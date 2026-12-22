@@ -1,0 +1,20 @@
+import { drizzle } from "drizzle-orm/node-postgres";
+import { sql } from "drizzle-orm";
+import pg from "pg";
+import * as schema from "@shared/schema/index";
+import { env } from "../config/env";
+
+const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
+// Bez ovoga prekid neaktivne konekcije (npr. restart Postgresa) ruši proces.
+pool.on("error", (error) => console.error("Idle database connection error:", error.message));
+
+export const db = drizzle(pool, { schema });
+
+/** Server ne starta ako baza nije dostupna. */
+export async function assertDatabaseConnection(): Promise<void> {
+  await db.execute(sql`select 1`);
+}
+
+export async function closeDatabase(): Promise<void> {
+  await pool.end();
+}

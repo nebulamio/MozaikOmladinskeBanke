@@ -41,6 +41,6 @@ Stack: React 18 + Vite + TanStack Query + wouter + Tailwind (`client/`), Express
 
 ## Prije commita
 
-1. `npx tsc --noEmit` i `npm run build` prolaze (provjeri izlazni kod).
+1. `npm run check` (tsc za server, klijent i shared) i `npm run build` prolaze (provjeri izlazni kod).
 2. Pokreni odgovarajuće recenzente iz `.claude/agents/` nad izmjenama i ispravi nalaze: `architecture-reviewer`, `clean-code-reviewer`, `typescript-reviewer`, `db-schema-reviewer` (šema i migracije), `security-reviewer` (auth, prava, rute), `be-fe-validation-reviewer`, `error-key-reviewer`, `form-validation-reviewer`, `mobile-responsive-reviewer`, `accessibility-reviewer`, `performance-reviewer` (upiti i liste).
 3. Skill `mob-provjera-zavrsetka`.
