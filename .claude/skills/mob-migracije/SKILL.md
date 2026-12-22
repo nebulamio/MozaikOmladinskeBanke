@@ -15,7 +15,7 @@ Migracija = fajl koji mijenja **strukturu** baze. Ne prenosi podatke.
 3. `npx drizzle-kit generate --name <kratak_opis>` → pročitaj generisani SQL cijeli.
 4. U SQL-u provjeri: nema neželjenog `DROP`, preimenovanje nije generisano kao drop + add, novi `NOT NULL` na postojećoj tabeli ima default ili korak popunjavanja, indeksi na velikim tabelama `CONCURRENTLY` gdje je moguće.
 5. `npx drizzle-kit migrate` na lokalnoj bazi.
-6. `npx tsc --noEmit` i `npm run build`.
+6. `npm run check` i `npm run build`.
 7. Agent `db-schema-reviewer` nad izmjenom.
 
 ## Zabranjeno

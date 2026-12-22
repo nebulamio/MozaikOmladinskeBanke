@@ -1,0 +1,9 @@
+{
+  // Server i alati (Vite, Drizzle): Node tipovi, bez DOM-a.
+  "extends": "./tsconfig.base.json",
+  "include": ["server/**/*", "vite.config.ts", "drizzle.config.ts"],
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  }
+}

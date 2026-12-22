@@ -1,0 +1,9 @@
+{
+  // shared/ koriste i klijent i server, pa ne smije zavisiti ni od DOM-a ni od Node-a.
+  "extends": "../tsconfig.base.json",
+  "include": ["**/*"],
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  }
+}

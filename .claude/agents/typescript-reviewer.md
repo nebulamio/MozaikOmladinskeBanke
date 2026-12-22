@@ -16,7 +16,7 @@ Prije pregleda pročitaj: `.claude/skills/mob-arhitektura/SKILL.md` i `CLAUDE.md
 - `any`, `as unknown as`, `!` (non-null), `@ts-ignore`/`@ts-expect-error` bez razloga.
 - Ručno pisani tipovi koji dupliraju `z.infer` ili Drizzle `$inferSelect`.
 - `switch` nad enumom bez `satisfies never` u `default`.
-- Pokreni `npx tsc --noEmit` i navedi izlazni kod.
+- Pokreni `npm run check` (tsc za server, klijent i shared) i navedi izlazni kod.
 
 ## Izvještaj (na bosanskom, kratko)
 
