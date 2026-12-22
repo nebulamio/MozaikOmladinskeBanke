@@ -1,0 +1,46 @@
+# Mozaik omladinske banke (novi MOB)
+
+Nova aplikacija samo za MOB. Stari sistem je repo `/Users/mersedaspahic/Projects/MOB/OmladinskeBanke` (u sesiji: `/add-dir` na tu putanju). Služi samo za čitanje i provjeru, nikad se ne mijenja odavde. Pratimo njegovu granu `development` preko commita upisanog u `docs/plan/mapa-prenosa.md`; prije svakog modula provjeri izmjene od tog commita (koraci su u mapi) i ažuriraj red u mapi kad se nešto prenese.
+
+Stack: React 18 + Vite + TanStack Query + wouter + Tailwind (`client/`), Express + zod (`server/`), Drizzle ORM + Postgres (lokalno dok ne odaberemo server), zajedničko u `shared/` (konstante, zod sheme, Drizzle šema, katalog prava). Plan rada: `docs/plan/`.
+
+## Kako radimo
+
+- Odgovori korisnici na bosanskom, kratko, jedna tema odjednom.
+- Prije koda: plan iz `docs/plan/`. Faze idu redom, jedna po jedna.
+- Razmišljaj kao principal arhitekt: šema i kod moraju biti skalabilni, ponovo upotrebljivi i laki za nadogradnju. → skill `mob-arhitektura`, `mob-baza`
+- Implementira se samo ono što je traženo; dodatke predloži, ne radi ih.
+- **Samo ono što treba sada (YAGNI):** dodaje se samo ono što trenutni korak stvarno koristi. Ništa „za kasnije“ i ništa samo zato što postoji u starom sistemu; dodaje se tek kad zatreba. → skill `mob-arhitektura`
+- Commit i push samo kad korisnica kaže.
+
+## Pravila koja uvijek važe
+
+1. **Ništa hardkodirano.** Statusi, vrste, granice, ključevi, rute, poruke i ponovljene vrijednosti su konstante ili enumi u `shared/`. Nikad `=== "draft"`, nikad magični broj. → skill `mob-arhitektura`
+2. **Greške:** server vraća `ErrorKey` (engleski ključ), FE prikazuje bosansku poruku iz jedne mape. Nikad bosanski tekst u API odgovoru. → skill `mob-error-key`
+3. **Prava:** pristup daju samo osoba × banka × godina i osoba × ekran × akcija (paketi + pojedinačne akcije). Uloga nikad ne daje pristup. Svaka ruta izjavljuje akciju; ruta bez izjave ruši start. → skill `mob-prava`
+4. **Validacija i opseg na serveru**, FE ponavlja ista pravila iz istih shema i konstanti. → skill `mob-validacija`
+5. **Liste:** paginacija, filteri i pretraga uvijek u SQL-u; svaka tabela ima pretragu; filteri su padajući izbori; kolona s datumom ima filter od–do.
+6. **API:** jedan oblik odgovora, liste i grešaka. → skill `mob-api`
+7. **Forme:** greška uz polje, granice kao server, dugme onemogućeno dok traje slanje. → skill `mob-forme`
+8. **Mobitel:** svi ekrani rade na 390 px, bez bočnog skrola. → skill `mob-mobile`
+9. **Tekst u UI:** bosanski, **oba roda punim riječima** (koordinator ili koordinatorica, bio ili bila; nikad `/ica`, `/la`). Bez uvodnih rečenica i objašnjenja ekrana. Oko = samo pregled; olovka = uređivanje.
+10. **Baza:** radi se samo na lokalnoj bazi iz `.env` (`localhost`, Postgres 16); svaki developer ima svoju, istu strukturu daju migracije i seed. Server i hosting baze biramo kad dođe prvo testno okruženje; agent nikad ne pokreće migracije izvan lokalne baze. Migracije samo kroz Drizzle. → skill `mob-migracije`
+11. **Tačnost:** sve što se napiše o ponašanju aplikacije (novoj ili staroj) mora biti provjereno u kodu u toj sesiji. → skill `mob-tacnost`
+12. **Tajne:** lozinke, tokeni, adrese baza i ključevi nikad u repo, dokumente ni chat. Samo `.env` (u `.gitignore`); `.env.example` bez vrijednosti.
+
+## Odluke o domeni (22.12.2026)
+
+- Sistem kreće prazan. Seed pravi samo jednog system admina; ostali se registruju i admin im dodjeljuje pristup. Stari sistem se kasnije uvozi skriptom; ono što uvoz treba (npr. `legacy_id`) dodaje se tek tada.
+- **Uloge postoje samo u timu banke:** asistent, koordinator, voditelj, savjetnik (modul Razvoj). Pravilo u kodu smije suziti akciju po ulozi, ali je nikad ne daje.
+- Komisija, OOG, OB admin, referent i slično **nisu uloge**: admin pravi paket (npr. „Referent“) i dodjeljuje ga.
+- Paket = imenovan skup ekrana i akcija, bez banke i godine; izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket za sve.
+- Akcije na grant ekranima nose vrstu: narandžasti, plavi ili obje; vrsta se bira u paketu ili kod osobe.
+- „Promjena statusa“: ko je ima, bira bilo koji status koji tok u tom trenutku nudi.
+- Registracija sadrži i nekadašnji prvi korak onboardinga (telefon, grad, datum rođenja, spol, pripadnost grupama). Email: Brevo, potvrda 6-cifrenim kodom.
+- Notifikacijski centar dolazi u fazi 2; do tada emailovi idu kroz `notify(akcija, podaci)` s ključevima akcija iz starog centra.
+
+## Prije commita
+
+1. `npx tsc --noEmit` i `npm run build` prolaze (provjeri izlazni kod).
+2. Pokreni odgovarajuće recenzente iz `.claude/agents/` nad izmjenama i ispravi nalaze: `architecture-reviewer`, `clean-code-reviewer`, `typescript-reviewer`, `db-schema-reviewer` (šema i migracije), `security-reviewer` (auth, prava, rute), `be-fe-validation-reviewer`, `error-key-reviewer`, `form-validation-reviewer`, `mobile-responsive-reviewer`, `accessibility-reviewer`, `performance-reviewer` (upiti i liste).
+3. Skill `mob-provjera-zavrsetka`.
