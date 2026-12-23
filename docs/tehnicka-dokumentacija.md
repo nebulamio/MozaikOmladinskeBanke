@@ -51,7 +51,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
 | `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
-| `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac |
+| `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac; ime se piše i u zaglavlju, podnožju i tekstu emailova. Bez njega se koristi `APP_NAME` |
 | `FILE_STORAGE_DIR` | ne | folder za učitane slike; prazno znači `uploads` u folderu aplikacije |
 | `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
 | `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
@@ -88,7 +88,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
-| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda |
+| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
@@ -158,6 +158,12 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
 | `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
 | `GET /api/bank-options?year=` | `banke-ljudi.pregled` ili `osobe-banke.pregled` | 200 banke koje imaju tu godinu |
+| `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
+| `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
+| `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
+| `PUT /api/notification-templates/:id` | `sabloni-obavijesti.uredi` | 204; 409 `NOTIFICATION_TEMPLATE_VERSION_CONFLICT` |
+| `GET /api/notification-emails` | `dnevnik-slanja.pregled` | 200 lista bez teksta emaila; filteri `action`, `status`, `createdFrom`, `createdTo`, a `q` traži ime i email |
+| `GET /api/notification-emails/:id` | `dnevnik-slanja.pregled` | 200 email s tekstom i greškom pri slanju; 404 `NOTIFICATION_EMAIL_NOT_FOUND` |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
@@ -333,7 +339,7 @@ Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje ban
 
 ### Uređivanje javnih stranica
 
-Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Landing se uređuje na `/javne-stranice/landing`, jer landing na `/` svima izgleda isto; pravne stranice se uređuju na svojoj javnoj adresi. Kod je u `client/src/modules/public-pages/`.
+Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Landing se uređuje na `/javne-stranice/landing`, jer landing na `/` svima izgleda isto; pravne stranice i „Naši rezultati“ se uređuju na svojoj javnoj adresi. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
 - **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner i layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
@@ -343,6 +349,7 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
+- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Članaka, SEO podataka i dijeljenja još nema.
 - **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
 - **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.
@@ -394,6 +401,10 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 
 - Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
 - Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
+- Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ su samo za system admina (`client/src/modules/notifications/`). Email se prikazuje u `iframe` bez skripti.
+- Tekst šablona mora sadržavati kod, naslov ga ne smije sadržavati, a dozvoljene su samo varijable te akcije (`shared/validation/notification.schema.ts`, ista shema na serveru i u formi). Server iz teksta briše skripte, slike i sve što nije u `TEMPLATE_HTML_TAGS` i `TEMPLATE_HTML_ATTRIBUTES`. Link mora biti puna adresa (`emailLinkSchema`), a varijabla smije stajati samo u tekstu, ne u linku.
+- Ime platforme je u šablonima varijabla `{{platformName}}`: slanje upisuje `APP_SENDER_NAME`, pa promjena (uz ponovni start servera) važi i za uređene šablone.
+- „Vrati početni tekst“ samo popuni formu; upisuje se tek na „Sačuvaj“.
 - Slanje ide u pozadini i ne ponavlja se; osoba traži novi kod.
 - Ime i prezime se pišu samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
 - Bez `BREVO_API_KEY` (samo u razvoju) email ide u konzolu, a u dnevniku piše `sent` bez oznake iz Breva.

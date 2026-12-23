@@ -3,6 +3,7 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { AlignCenter, AlignLeft, AlignRight, Palette } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { TEXT_ALIGN, TEXT_SIZE } from "@shared/constants/pageBlock.const";
+import { textLinkSchema } from "@shared/validation/contentLink";
 import { TEXT_STYLE_MARK } from "@shared/validation/richText.schema";
 import { BulletListIcon, LinkIcon, NumberListIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
@@ -13,8 +14,23 @@ import { RichTextLinkForm } from "./RichTextLinkForm";
 const PANEL = { LINK: "link", COLOR: "color" } as const;
 type Panel = (typeof PANEL)[keyof typeof PANEL];
 
+interface RichTextToolbarProps {
+  editor: Editor;
+  /** Email nema podnaslove. */
+  hasHeading?: boolean;
+  /** Koje adrese link smije imati. */
+  linkSchema?: typeof textLinkSchema;
+  /** Red ispod dugmadi, npr. podaci koji se umeću u tekst. */
+  children?: ReactNode;
+}
+
 /** Oblikovanje izabranog teksta. */
-export function RichTextToolbar({ editor }: { editor: Editor }) {
+export function RichTextToolbar({
+  editor,
+  hasHeading = true,
+  linkSchema = textLinkSchema,
+  children,
+}: RichTextToolbarProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   /** Strelica mijenja izbor odmah, pa bi povratak fokusa u tekst osobu izbacio iz liste. */
   const isSizeByKeyboard = useRef(false);
@@ -75,6 +91,8 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
     { key: "link", content: <LinkIcon />, onClick: () => togglePanel(PANEL.LINK), panel: PANEL.LINK },
   ];
 
+  const shownButtons = hasHeading ? buttons : buttons.filter(({ key }) => key !== "heading");
+
   return (
     <div className="border-b border-divider p-1">
       <div
@@ -86,7 +104,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
         }}
         className="flex flex-wrap gap-1"
       >
-        {buttons.map(({ key, content, onClick, panel: opens }) => (
+        {shownButtons.map(({ key, content, onClick, panel: opens }) => (
           <button
             key={key}
             type="button"
@@ -127,7 +145,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
           {t("richText.clear")}
         </button>
       </div>
-      {panel === PANEL.LINK && <RichTextLinkForm editor={editor} onClose={() => setPanel(null)} />}
+      {panel === PANEL.LINK && <RichTextLinkForm editor={editor} linkSchema={linkSchema} onClose={() => setPanel(null)} />}
       {panel === PANEL.COLOR && (
         <div className="p-2">
           <ColorSwatches
@@ -142,6 +160,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
           />
         </div>
       )}
+      {children}
     </div>
   );
 }

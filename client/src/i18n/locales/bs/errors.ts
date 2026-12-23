@@ -84,7 +84,17 @@ export const errors = {
     "Stranicu je u međuvremenu promijenila druga osoba. Kopiraj svoj tekst, odustani, pa uredi novu verziju.",
   [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Upiši tekst.",
   [ErrorKey.VALIDATION.TEXT_TOO_LONG]: "Tekst je predug. Skrati ga.",
+  [ErrorKey.NOTIFICATION_TEMPLATE.NOT_FOUND]: "Šablon ne postoji. Osvježi listu.",
+  [ErrorKey.NOTIFICATION_TEMPLATE.VERSION_CONFLICT]:
+    "Šablon je u međuvremenu promijenila druga osoba. Kopiraj svoj tekst, zatvori prozor i otvori šablon ponovo.",
+  [ErrorKey.NOTIFICATION_EMAIL.NOT_FOUND]: "Ovaj email više nije u dnevniku. Osvježi listu.",
+  [ErrorKey.VALIDATION.SUBJECT_REQUIRED]: "Upiši naslov emaila.",
+  [ErrorKey.VALIDATION.TEMPLATE_SUBJECT_VARIABLE]: "Naslov ne može imati kod ni vitičaste zagrade s nepoznatim podatkom.",
+  [ErrorKey.VALIDATION.TEMPLATE_VARIABLE_UNKNOWN]:
+    "U tekstu su dvostruke vitičaste zagrade koje sistem ne prepoznaje. Obriši ih i umetni podatak dugmetom iznad teksta.",
+  [ErrorKey.VALIDATION.TEMPLATE_CODE_REQUIRED]: "Tekst mora sadržavati kod. Umetni ga dugmetom iznad teksta.",
   [ErrorKey.VALIDATION.LINK_INVALID]: "Link mora početi sa https://, http://, /, mailto: ili tel:.",
+  [ErrorKey.VALIDATION.EMAIL_LINK_INVALID]: "Link u emailu mora početi sa https://, http://, mailto: ili tel:.",
   [ErrorKey.IMAGE.NOT_FOUND]: "Slika više ne postoji. Dodaj je ponovo.",
   [ErrorKey.IMAGE.TOO_LARGE]: "Slika je veća od {{imageMaxMegabytes}} MB. Izaberi manju.",
   [ErrorKey.IMAGE.NOT_SUPPORTED]: "Ovaj fajl se ne može dodati. Izaberi JPG, PNG ili WebP sliku.",

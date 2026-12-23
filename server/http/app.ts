@@ -6,6 +6,8 @@ import { authRoutes } from "../modules/auth/auth.routes";
 import { bankTeamRoutes } from "../modules/banks/team/bankTeam.routes";
 import { banksRoutes } from "../modules/banks/banks.routes";
 import { imagesRoutes } from "../modules/images/images.routes";
+import { notificationEmailsRoutes } from "../modules/notification-emails/notificationEmails.routes";
+import { notificationTemplatesRoutes } from "../modules/notification-templates/notificationTemplates.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
 import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
 import { supportRoutes } from "../modules/support/support.routes";
@@ -17,8 +19,8 @@ import { apiNotFound, errorHandler } from "./errorHandler";
 import { mountRoutes } from "./route";
 import { securityHeaders } from "./securityHeaders";
 
-/** Stranica s mnogo blokova je veća od zadanih 100 kB. */
-const PAGE_CONTENT_BODY_LIMIT = "1mb";
+/** Stranica s mnogo blokova i tekst šablona mogu biti veći od zadanih 100 kB. */
+const LONG_TEXT_BODY_LIMIT = "1mb";
 
 export type ClientAttacher = (app: Express) => void | Promise<void>;
 
@@ -42,7 +44,10 @@ export async function createApp(options: {
   app.use(securityHeaders(options.isProduction));
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin);
-  app.use(API_ROUTES.PUBLIC_PAGES.CONTENT, express.json({ limit: PAGE_CONTENT_BODY_LIMIT }));
+  app.use(
+    [API_ROUTES.PUBLIC_PAGES.CONTENT, API_ROUTES.NOTIFICATION_TEMPLATES.DETAILS],
+    express.json({ limit: LONG_TEXT_BODY_LIMIT }),
+  );
   app.use(API_PREFIX, express.json());
   mountRoutes(app, [
     ...authRoutes,
@@ -53,6 +58,8 @@ export async function createApp(options: {
     ...userBanksRoutes,
     ...banksRoutes,
     ...bankTeamRoutes,
+    ...notificationTemplatesRoutes,
+    ...notificationEmailsRoutes,
     ...imagesRoutes,
     ...publicPagesRoutes,
     ...supportRoutes,

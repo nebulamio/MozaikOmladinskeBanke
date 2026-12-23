@@ -36,6 +36,8 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.PACKAGES]: "/paketi",
   [SCREEN.USER_BANKS]: "/osobe-banke",
   [SCREEN.USER_ACCESS]: "/osobe-ekrani",
+  [SCREEN.NOTIFICATION_TEMPLATES]: "/sabloni-obavijesti",
+  [SCREEN.NOTIFICATION_LOG]: "/dnevnik-slanja",
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
   [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
 };
@@ -47,6 +49,7 @@ export const PUBLIC_PAGE_ROUTE: Record<PublicPageKey, { view: string; edit: stri
   [PUBLIC_PAGE.TERMS_OF_USE]: { view: CLIENT_ROUTE.TERMS_OF_USE, edit: CLIENT_ROUTE.TERMS_OF_USE },
   [PUBLIC_PAGE.PRIVACY_POLICY]: { view: CLIENT_ROUTE.PRIVACY_POLICY, edit: CLIENT_ROUTE.PRIVACY_POLICY },
   [PUBLIC_PAGE.PAYMENT_SECURITY]: { view: CLIENT_ROUTE.PAYMENT_SECURITY, edit: CLIENT_ROUTE.PAYMENT_SECURITY },
+  [PUBLIC_PAGE.RESULTS]: { view: CLIENT_ROUTE.RESULTS, edit: CLIENT_ROUTE.RESULTS },
 };
 
 const PUBLIC_ROUTES: ReadonlySet<string> = new Set([

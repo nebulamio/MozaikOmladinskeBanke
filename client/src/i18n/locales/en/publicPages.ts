@@ -9,7 +9,9 @@ export const publicPages: typeof bsPublicPages = {
     "terms-of-use": "Terms of use",
     "privacy-policy": "Privacy policy",
     "payment-security": "Payment security",
+    results: "Our results",
   },
+  underConstruction: "Page under construction.",
   list: {
     name: "Page",
     address: "Address",

@@ -84,7 +84,17 @@ export const errors: typeof bsErrors = {
     "Someone else has changed the page in the meantime. Copy your text, cancel, then edit the new version.",
   [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Enter the text.",
   [ErrorKey.VALIDATION.TEXT_TOO_LONG]: "The text is too long. Shorten it.",
+  [ErrorKey.NOTIFICATION_TEMPLATE.NOT_FOUND]: "The template does not exist. Refresh the list.",
+  [ErrorKey.NOTIFICATION_TEMPLATE.VERSION_CONFLICT]:
+    "Someone else has changed the template in the meantime. Copy your text, close the window and open the template again.",
+  [ErrorKey.NOTIFICATION_EMAIL.NOT_FOUND]: "This email is no longer in the log. Refresh the list.",
+  [ErrorKey.VALIDATION.SUBJECT_REQUIRED]: "Enter the email subject.",
+  [ErrorKey.VALIDATION.TEMPLATE_SUBJECT_VARIABLE]: "The subject can't contain the code or curly brackets with unknown data.",
+  [ErrorKey.VALIDATION.TEMPLATE_VARIABLE_UNKNOWN]:
+    "The text has double curly brackets the system does not recognise. Delete them and insert the data with the button above the text.",
+  [ErrorKey.VALIDATION.TEMPLATE_CODE_REQUIRED]: "The text must contain the code. Insert it with the button above the text.",
   [ErrorKey.VALIDATION.LINK_INVALID]: "The link must start with https://, http://, /, mailto: or tel:.",
+  [ErrorKey.VALIDATION.EMAIL_LINK_INVALID]: "A link in an email must start with https://, http://, mailto: or tel:.",
   [ErrorKey.IMAGE.NOT_FOUND]: "The image no longer exists. Add it again.",
   [ErrorKey.IMAGE.TOO_LARGE]: "The image is larger than {{imageMaxMegabytes}} MB. Choose a smaller one.",
   [ErrorKey.IMAGE.NOT_SUPPORTED]: "This file can't be added. Choose a JPG, PNG or WebP image.",

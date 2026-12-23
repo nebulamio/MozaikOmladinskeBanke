@@ -8,6 +8,7 @@ export const access: typeof bsAccess = {
   },
   group: {
     "uloge-prava": "Roles and rights",
+    obavijesti: "Notification centre",
   },
   screen: {
     banke: "Banks",
@@ -16,6 +17,8 @@ export const access: typeof bsAccess = {
     paketi: "Packages",
     "osobe-banke": "People and banks",
     "osobe-ekrani": "People and screens",
+    "sabloni-obavijesti": "Notification templates",
+    "dnevnik-slanja": "Sending log",
     "javne-stranice": "Public pages",
     "pravne-stranice": "Legal pages",
   },
@@ -35,6 +38,8 @@ export const access: typeof bsAccess = {
     paketi: { pregled: "View", uredi: "Edit" },
     "osobe-banke": { pregled: "View", dodijeli: "Assign banks" },
     "osobe-ekrani": { pregled: "View", dodijeli: "Assign access" },
+    "sabloni-obavijesti": { pregled: "View email templates", uredi: "Change the subject and text of templates" },
+    "dnevnik-slanja": { pregled: "View sent and failed emails" },
     "javne-stranice": { uredi: "Edit the content of public pages" },
     "pravne-stranice": { uredi: "Edit legal pages (terms, privacy, payment security)" },
   },

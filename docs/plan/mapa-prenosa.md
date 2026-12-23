@@ -25,6 +25,8 @@ Isti pregled još jednom pred uvoz podataka.
 | preneseno | radi u novom kao u starom |
 | izmijenjeno | preneseno, ali po novim pravilima (razlog u dijelu Odluke) |
 | ukinuto | namjerno se ne prenosi (razlog u dijelu Odluke) |
+| djelimično | dio radi u novom; u redu piše šta nedostaje |
+| čeka odluku | postoji u starom, u novom nema i nije odlučeno hoće li se i kada prenijeti (spisak u dijelu 6) |
 
 Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije planirano.
 
@@ -79,8 +81,8 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | OOG | Pregled banke | `client/src/pages/ob/municipal/MunicipalDashboard.tsx` | `server/ob-routes-fixed.ts` (/municipal), `server/services/municipal.service.ts` |  | nije preneseno | |
 | OB admin | Analitika | `client/src/components/ob/admin/analytics/OBAnalytics.tsx` | `server/routes/obAdminAnalytics.routes.ts`, `server/services/obAdminAnalytics.service.ts` |  | nije preneseno | |
 | OB admin | Pozivi | `client/src/components/ob/admin/calls/OBCallsManagement.tsx` | `server/ob-calls-routes.ts`, `server/services/calls.service.ts` |  | nije preneseno | |
-| OB admin | Banke | `client/src/components/ob/admin/youth-banks/OBYouthBanks.tsx` | `server/ob-admin-routes.ts`, `server/routes/obBanks.routes.ts` |  | nije preneseno | |
-| OB admin | Ljudi | `client/src/components/ob/admin/committee-people/OBCommitteePeople.tsx` | `server/routes/obPeople.routes.ts`, `server/services/obPeople.query.service.ts` |  | nije preneseno | |
+| OB admin | Banke | `client/src/components/ob/admin/youth-banks/OBYouthBanks.tsx` | `server/ob-admin-routes.ts`, `server/routes/obBanks.routes.ts` |  | u radu (logotipi, javna stranica i finansije godine dolaze kasnije) | `client/src/modules/banks/`, `server/modules/banks/` |
+| OB admin | Ljudi | `client/src/components/ob/admin/committee-people/OBCommitteePeople.tsx` | `server/routes/obPeople.routes.ts`, `server/services/obPeople.query.service.ts` |  | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | OB admin | Kampanje | `client/src/components/ob/admin/campaigns/OBCampaignsManagement.tsx` | `server/routes/obAdminCampaigns.routes.ts`, `server/services/obAdminCampaigns.service.ts` |  | nije preneseno | |
 | OB admin | Projekti (narandžasti) | `client/src/components/ob/admin/projects/OBProjectsManagement.tsx` | `server/routes/orange-grant-routes-fixed.ts`, `server/controllers/orangeGrants.controller.ts` |  | nije preneseno | |
 | OB admin | Biznisi (plavi) | `client/src/components/ob/admin/microbusiness/OBMicroBusinessManagement.tsx` | `server/routes/obAdminMicrobusiness.routes.ts`, `server/services/obAdminMicrobusiness.service.ts` |  | nije preneseno | |
@@ -91,11 +93,11 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | OB admin | Builder: stranice, članci, kategorije | `client/src/components/ob/admin/builder/OBAdminBuilder.tsx`, `client/src/features/ob-builder-pages/` | `server/routes/pages.routes.ts`, `server/routes/articles.routes.ts`, `server/routes/categories.routes.ts` |  | nije preneseno | |
 | OB admin | Builder: forme | `client/src/components/ob/admin/builder/components/forms/OBFormaBuilder.tsx`, `client/src/features/form-builder/` | `server/routes/forms.routes.ts`, `server/services/formSubmission.service.ts` |  | nije preneseno | |
 | OB admin | Builder: kviz | `client/src/components/ob/admin/builder/components/quiz/QuizBuilderTabs.tsx` | `server/routes/quizBuilder.routes.ts`, `server/services/quizBuilder.service.ts` |  | nije preneseno | |
-| OB admin | Uređivanje javnih stranica | `client/src/components/ob/sections/edit/useOBPageEditing.ts`, `client/src/hooks/usePageContentEditing.ts` | `server/routes/page-content.routes.ts`, `server/services/page-content.service.ts` |  | djelimično (landing, uslovi korištenja i politika privatnosti; bez kviza, forme i članaka) | |
+| OB admin | Uređivanje javnih stranica | `client/src/components/ob/sections/edit/useOBPageEditing.ts`, `client/src/hooks/usePageContentEditing.ts` | `server/routes/page-content.routes.ts`, `server/services/page-content.service.ts` |  | djelimično (landing, uslovi korištenja i politika privatnosti; bez kviza, forme i članaka) | `client/src/modules/public-pages/`, `client/src/modules/legal/`, `server/modules/public-pages/` |
 | Notifikacijski centar | Notifikacijski centar | `client/src/pages/notification-center/NotificationCenterPage.tsx` | `server/routes/notificationTemplates.routes.ts`, `server/notifications/center/` | faza 2 | nije preneseno | |
-| System admin | Korisnici | `client/src/pages/admin/user-management/UserManagementPage.tsx` | `server/routes/users.routes.ts`, `server/services/users.service.ts` | faza 1 | nije preneseno | |
-| System admin | Sigurnost: zemlje i domeni | `client/src/pages/admin/access-restrictions/AccessRestrictions.tsx` | `server/routes/security-routes.ts`, `server/services/accessRestrictions.service.ts` |  | nije preneseno | |
-| System admin | Sigurnost: pristup | `client/src/pages/admin/ip-access/IpAccess.tsx` | `server/routes/security-routes.ts`, `server/services/ipAccess.service.ts` |  | nije preneseno | |
+| System admin | Korisnici | `client/src/pages/admin/user-management/UserManagementPage.tsx` | `server/routes/users.routes.ts`, `server/services/users.service.ts` | faza 1 | djelimično (lista, detalji, suspenzija i aktivacija; ostale radnje: čeka odluku (dio 6)) | `client/src/modules/users/`, `server/modules/users/` |
+| System admin | Sigurnost: zemlje i domeni | `client/src/pages/admin/access-restrictions/AccessRestrictions.tsx` | `server/routes/security-routes.ts`, `server/services/accessRestrictions.service.ts` |  | nije preneseno; sama blokada po zemlji: čeka odluku (dio 6) | |
+| System admin | Sigurnost: pristup | `client/src/pages/admin/ip-access/IpAccess.tsx` | `server/routes/security-routes.ts`, `server/services/ipAccess.service.ts` |  | nije preneseno; automatska blokada adrese: čeka odluku (dio 6) | |
 | System admin | Sigurnost: logovi | `client/src/pages/admin/activity-logs/ActivityLogs.tsx` | `server/routes/security-routes.ts`, `server/services/activityLogs.service.ts` |  | nije preneseno | |
 | System admin | Sigurnost: događaji | `client/src/pages/admin/security-events/SecurityEvents.tsx` | `server/routes/security-routes.ts`, `server/services/securityEvents.service.ts` |  | nije preneseno | |
 | System admin | Podrška | `client/src/pages/admin/support/SupportAdminPage.tsx` | `server/routes/support.routes.ts`, `server/services/support.service.ts` |  | nije preneseno | |
@@ -232,10 +234,10 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Ekran | Akcija | Uslov danas | Status | Novi kod |
 |---|---|---|---|---|
-| Notifikacijski centar | Templejti: novi i uredi |  | nije preneseno | |
+| Notifikacijski centar | Templejti: novi i uredi |  | djelimično (uređivanje i početni tekst; novi dolaze uz module) | `client/src/modules/notifications/`, `server/modules/notification-templates/` |
 | Notifikacijski centar | Templejti: aktiviraj, arhiviraj, vrati |  | nije preneseno | |
 | Notifikacijski centar | Izgled emaila | Sačuvaj, vrati početne vrijednosti | nije preneseno | |
-| Notifikacijski centar | Dnevnik slanja i pošalji ponovo |  | nije preneseno | |
+| Notifikacijski centar | Dnevnik slanja i pošalji ponovo |  | djelimično (dnevnik; „Pošalji ponovo“ u dijelu 2b) | `client/src/modules/notifications/`, `server/modules/notification-emails/` |
 | Notifikacijski centar | Analitika: osvježi iz Breva |  | nije preneseno | |
 | Notifikacijski centar | Podsjetnici o realizaciji: pregled |  | nije preneseno | |
 
@@ -243,14 +245,14 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Ekran | Akcija | Uslov danas | Status | Novi kod |
 |---|---|---|---|---|
-| Korisnici | Pregled i detalji |  | nije preneseno | |
-| Korisnici | Novi korisnik i uredi |  | nije preneseno | |
-| Korisnici | Suspenduj i aktiviraj |  | nije preneseno | |
-| Korisnici | Reset lozinke |  | nije preneseno | |
-| Korisnici | Historija pristupa |  | nije preneseno | |
-| Korisnici | Obriši |  | nije preneseno | |
+| Korisnici | Pregled i detalji | Bez filtera Spol i Godište od–do i bez pretrage po ID-u: čeka odluku (dio 6) | djelimično | `client/src/modules/users/`, `server/modules/users/` |
+| Korisnici | Novi korisnik i uredi |  | čeka odluku (dio 6) | |
+| Korisnici | Suspenduj i aktiviraj |  | preneseno | `client/src/modules/users/`, `server/modules/users/` |
+| Korisnici | Reset lozinke |  | čeka odluku (dio 6) | |
+| Korisnici | Historija pristupa | Izmjene se upisuju u `access_audit`; ekrana za pregled nema | čeka odluku (dio 6) | |
+| Korisnici | Obriši |  | čeka odluku (dio 6) | |
 | Korisnici | Grupna promjena uloge |  | nije preneseno | |
-| Korisnici | Upravljaj dozvolama | Odabran tačno jedan korisnik | nije preneseno | |
+| Korisnici | Upravljaj dozvolama | Zamijenjeno ekranima „Osobe i ekrani“ i „Paketi“ | izmijenjeno | `client/src/modules/user-access/`, `server/modules/user-access/` |
 | Sigurnost: zemlje i domeni | Dodaj ili ukloni zemlju |  | nije preneseno | |
 | Sigurnost: zemlje i domeni | Dozvoli zemlju iz blokiranih pokušaja |  | nije preneseno | |
 | Sigurnost: zemlje i domeni | Blokiraj ili odblokiraj domenu |  | nije preneseno | |
@@ -330,7 +332,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Dio | Ruta | Stari fajl | Svrha | Plan | Status | Novi kod |
 |---|---|---|---|---|---|---|
-| Javno | `/ob` | `client/src/pages/ob.tsx` | Početna OB stranica |  | nije preneseno | |
+| Javno | `/ob` | `client/src/pages/ob.tsx` | Početna OB stranica |  | izmijenjeno (landing na `/`, uređuje se inline editorom) | `client/src/modules/public-pages/landing/` |
 | Javno | `/ob/landing-a` | `client/src/components/ob/landing/Landing.tsx` | Druga varijanta početne |  | nije preneseno | |
 | Javno | `/ob/youth-banks` | `client/src/pages/ob/YouthBanksGrid.tsx` | Lista omladinskih banaka |  | nije preneseno | |
 | Javno | `/ob/:bankSlug` | `client/src/pages/ob/bank-detail-page/BankDetailPage.tsx` | Stranica banke |  | nije preneseno | |
@@ -340,9 +342,9 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Javno | `/ob/crowdfunding/success, /cancel` | `client/src/pages/PaymentSuccessPage.tsx`, `client/src/pages/PaymentCancelPage.tsx` | Ishod plaćanja donacije (Monri) |  | nije preneseno | |
 | Javno | `/donation-confirm/:token` | `client/src/pages/donation-confirm.tsx` | Potvrda donacije |  | nije preneseno | |
 | Javno | `/sigurnost-placanja` | `client/src/pages/sigurnost-placanja.tsx` | Sigurnost plaćanja | faza 1 | preneseno (23.12.2026; isti tekst, kartice i logotipi banke; fajlovi stranice nisu mijenjani do `82c0051f8`) | `client/src/modules/legal/`, `client/src/i18n/locales/bs/paymentSecurity.ts` |
-| Javno | `/nasi-rezultati, /nasi-rezultati/:slug` | `client/src/pages/nasi-rezultati/NasiRezultatiPage.tsx`, `client/src/pages/nasi-rezultati/ArticleDetailPage.tsx` | Rezultati i članci |  | nije preneseno | |
+| Javno | `/nasi-rezultati, /nasi-rezultati/:slug` | `client/src/pages/nasi-rezultati/NasiRezultatiPage.tsx`, `client/src/pages/nasi-rezultati/ArticleDetailPage.tsx` | Rezultati i članci |  | započeto (23.12.2026; stranica `/nasi-rezultati` od blokova s inline editorom, na `82c0051f8`; nema: blok „Kategorije i članci“, članci na `/nasi-rezultati/:slug`, SEO podaci stranice, dugme „Podijeli“) | `client/src/modules/public-pages/results/` |
 | Javno | `/mob/:pageSlug` | `client/src/pages/dynamic-page/DynamicPage.tsx` | Stranice iz Buildera |  | nije preneseno | |
-| Javno | `/privacy-policy, /terms-of-service` | `client/src/pages/privacy-policy.tsx`, `client/src/pages/terms-of-service.tsx` | Politika privatnosti, Uslovi korištenja | faza 1 | nije preneseno | |
+| Javno | `/privacy-policy, /terms-of-service` | `client/src/pages/privacy-policy.tsx`, `client/src/pages/terms-of-service.tsx` | Politika privatnosti, Uslovi korištenja | faza 1 | djelimično (tekst isti kao stari; obavještenje o kolačićima i dugme „Postavke kolačića“: čeka odluku (dio 6)) | `client/src/modules/legal/` |
 | Javno | `/help` | `client/src/pages/help-page/HelpPage.tsx` | Pomoć | faza 1 | djelimično (23.12.2026, na `/pomoc`; fajlovi stranice i podrške nisu mijenjani do `82c0051f8`. Radi: pitanja o računu i prijavi, obrazac „Kontaktiraj nas“ sa slikama, ograničenje slanja i skriveno polje. Nedostaje: tema „Grant aplikacije“ i pitanje o profilu (dolaze s tim modulima, jer odgovor mora opisivati ono što aplikacija radi), linkovi na Uputstvo (dolaze s Uputstvom), emailovi `support_ticket_created` timu podrške i pošiljaocu (faza 2: primalac bez računa), pregled poruka (red „Podrška“, faza 4). Izmijenjeno: umjesto sličica lista naziva slika; poslije slanja obrazac ostaje otvoren s porukom o uspjehu) | `client/src/modules/help/`, `server/modules/support/` |
 | Javno | `/uputstvo` | `client/src/pages/user-manual/UserManualPage.tsx` | Uputstvo |  | nije preneseno | |
 | Javno | `/kviz/:slug` | `client/src/pages/PublicQuizPage.tsx` | Javni kviz |  | nije preneseno | |
@@ -350,14 +352,14 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Javno | `/profile/:profileSlug` | `client/src/pages/profile/ProfilePage.tsx` | Javni profil |  | nije preneseno | |
 | Javno | `/volunteer-confirm, /confirm-volunteer` | `client/src/pages/confirm-volunteer/ConfirmVolunteerPage.tsx` | Potvrda volontiranja |  | nije preneseno | |
 | Javno | `/epotvrda/:token` | `client/src/pages/EPotvrda/EPotvrdaConfirmation.tsx` | ePotvrda |  | nije preneseno | |
-| Račun | `/register` | `client/src/pages/register.tsx` | Registracija | faza 1 · izmijenjeno | u radu | |
-| Račun | `/auth/verify` | `client/src/pages/auth-verify.tsx` | Potvrda emaila kodom | faza 1 · izmijenjeno | u radu | |
-| Račun | `/onboarding` | `client/src/pages/onboarding.tsx` | Onboarding (3 koraka) | izmijenjeno | nije preneseno | |
-| Račun | `/login` | `client/src/pages/login.tsx` | Prijava | faza 1 | u radu | |
-| Račun | `/forgot-password` | `client/src/pages/forgot-password.tsx` | Zaboravljena lozinka | faza 1 | u radu | |
-| Račun | `/password-reset, /reset-password` | `client/src/pages/PasswordReset.tsx` | Nova lozinka | faza 1 | u radu | |
+| Račun | `/register` | `client/src/pages/register.tsx` | Registracija | faza 1 · izmijenjeno | izmijenjeno (bez povratne adrese; telefon bez nule se odbija: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
+| Račun | `/auth/verify` | `client/src/pages/auth-verify.tsx` | Potvrda emaila kodom | faza 1 · izmijenjeno | izmijenjeno | `client/src/modules/auth/`, `server/modules/auth/` |
+| Račun | `/onboarding` | `client/src/pages/onboarding.tsx` | Onboarding (3 koraka) | izmijenjeno | djelimično (korak 1 je u registraciji; interesovanja iz koraka 2: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
+| Račun | `/login` | `client/src/pages/login.tsx` | Prijava | faza 1 | djelimično (bez povratne adrese i poruke pri prekidu sesije suspendovane osobe: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
+| Račun | `/forgot-password` | `client/src/pages/forgot-password.tsx` | Zaboravljena lozinka | faza 1 | izmijenjeno (kod i nova lozinka na jednom ekranu; kod ima 8 cifara) | `client/src/modules/auth/`, `server/modules/auth/` |
+| Račun | `/password-reset, /reset-password` | `client/src/pages/PasswordReset.tsx` | Nova lozinka | faza 1 | izmijenjeno (nova lozinka kodom; link s tokenom koji šalje admin: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
 | Račun | `/admin/login` | `client/src/pages/admin-login.tsx` | Prijava admina |  | nije preneseno | |
-| Račun | `/external/login, /register, /logout` | `client/src/pages/external/` | Vanjska integracija (SSO) |  | nije preneseno | |
+| Račun | `/external/login, /register, /logout` | `client/src/pages/external/` | Vanjska integracija (SSO za partnere) | `06-sso.md`; na čekanju, klijent potvrđuje da li još treba | nije preneseno | |
 | Admin | `/admin/forms…` | `client/src/pages/admin/forms/` | Forme: lista, nova, uređivanje, odgovori |  | nije preneseno | |
 | Admin | `/ob/manage/:bankId` | obrisano u starom (`6a23fe807`) | Upravljanje jednom bankom; zamjenjuje je OB admin › Banke |  | ukinuto | |
 | Admin | `/ob/payment-document/:id/:documentType` | `client/src/pages/ob/admin/paymentDocumentViewPage.tsx` | Pregled dokumenta plaćanja |  | nije preneseno | |
@@ -374,7 +376,28 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Šta | Plan | Status |
 |---|---|---|
-| Osobe i ekrani (pristup po osobi: paketi i pojedinačne akcije) | faza 1 | nije urađeno |
-| Paketi | faza 1 | nije urađeno |
+| Osobe i ekrani (pristup po osobi: paketi i pojedinačne akcije) | faza 1 | urađeno |
+| Paketi | faza 1 | urađeno |
 | Osobe i banke (osoba × banka × godina) | s modulom Banke | urađeno (23.12.2026) |
-| Seed system admina | faza 1 | nije urađeno |
+| Seed system admina | faza 1 | urađeno |
+
+## 6. Čeka odluku (poređenje sa starim, 23.12.2026)
+
+Poređenje prenesenih dijelova sa starim kodom na `82c0051f8`. Ovo postoji u starom, u novom nema, a odluka nije zapisana. Ništa od ovoga se ne radi dok korisnica ne odluči: prenijeti (i uz koji modul) ili ukinuti.
+
+| # | Dio | Šta nedostaje | Stari kod | Odluka |
+|---|---|---|---|---|
+| 1 | Korisnici | Pregled historije pristupa po osobi (novi je upisuje u `access_audit`, ali je ne prikazuje) | `client/src/pages/admin/user-management/modals/AccessHistoryModal.tsx`, `server/services/userAccessHistory.service.ts` | |
+| 2 | Korisnici | Admin šalje osobi link za novu lozinku (važi 24 sata; obavijest `password_reset_by_admin`) | `server/services/users.service.ts:375-405` | |
+| 3 | Korisnici | Brisanje osobe s anonimizacijom (najavljeno u `02-korak-2-racun.md`, „Audit i brisanje“) | `server/services/users.service.ts:407-539` | |
+| 4 | Korisnici | Uređivanje podataka osobe (email, ime, spol, godina rođenja, grad, telefon) | `client/src/pages/admin/user-management/user-forms/UserForm.tsx`, `server/services/users.service.ts:632-669` | |
+| 5 | Korisnici | Kreiranje osobe od strane admina (račun je odmah potvrđen) | `server/services/users.service.ts:550-592` | |
+| 6 | Korisnici | Filteri Spol i Godište od–do; pretraga po ID-u | `client/src/pages/admin/user-management/components/SearchFiltersBar.tsx`, `server/services/users.service.ts:206-236` | |
+| 7 | Račun | Povratak na traženu stranicu poslije prijave ili registracije (`returnUrl`, samo unutar aplikacije) i popunjen email ili ime iz adrese; koriste ga forme, kviz i prijava na poziv | `client/src/pages/login.tsx`, `client/src/pages/register.tsx`, `client/src/lib/safe-redirect.ts` | |
+| 8 | Račun | Blokada po zemlji i po IP adresi; 20 neuspjelih pokušaja u 15 min blokira adresu na 1 sat | `server/geo-blocking-middleware.ts`, `shared/constants/ipAccess.const.ts:26-30` | |
+| 9 | Račun | Telefon upisan bez nule (`61234567`) i `387…` stara forma pretvara u `+387…`; nova ih odbija | `client/src/pages/onboarding.tsx:104-126` | |
+| 10 | Račun | Poruka osobi kojoj je sesija prekinuta jer je račun suspendovan ili obrisan; u novom samo završi na prijavi | `server/auth-jwt.ts:1099-1121`, `client/src/auth/auth.provider.tsx:91-113` | |
+| 11 | Račun | Interesovanja (korak 2 starog onboardinga, obavezno bar jedno) | `client/src/pages/onboarding.tsx`, `shared/schema/validations.ts:402-404` | |
+| 12 | Javne stranice | Obavještenje o kolačićima („Prihvati sve“, „Odbij sve“) i dugme „Postavke kolačića“ u Politici privatnosti; tekst Politike ih i dalje opisuje | `client/src/components/cookie-consent/CookieBanner.tsx`, `client/src/pages/legal/defaults/privacyPolicy.defaults.ts:9-11` | |
+| 13 | Javne stranice | Footer s podacima Fondacije i linkovima na tri pravne stranice (u starom na stranicama doniranja i `/ob/landing-a`) | `client/src/components/footer/SimpleIntesaFooter.tsx` | |
+| 14 | Tim banke i Ljudi | Pretraga u izboru banke (filter na Ljudima i dodavanje banke osobi); u novom je običan padajući izbor | `client/src/components/ob/admin/committee-people/components/BankPicker.tsx`, `PeopleFilters.tsx` | |

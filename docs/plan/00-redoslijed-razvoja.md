@@ -22,4 +22,5 @@ Potvrđeno 23.12.2026. Prije svakog modula zavisnosti se provjeravaju u starom k
 - Jezgro prava mijenja samo A. Nova akcija ide u katalog kao zaseban mali PR.
 - Migracije se spajaju jedna po jedna. Ko spaja drugi, svoju pravi ponovo na novom `main`.
 - Prije koda se dogovore tabele i API modula.
+- Ko dodaje ekran ili akciju u katalog prava, u istom koraku dodaje i obavijesti tog modula u notifikacijski centar, s tekstom šablona tačno kao u starom sistemu (`03-faza-2-obavijesti.md`, dijelovi 1a i 7).
 - Modul je završen tek kad su njegove stare tabele upisane u mapiranje u `uvoz-podataka.md` (dio 3), i one koje se ne uvoze, s razlogom.

@@ -1,0 +1,2 @@
+ALTER TABLE "page_contents" DROP CONSTRAINT "page_contents_page_key_check";--> statement-breakpoint
+ALTER TABLE "page_contents" ADD CONSTRAINT "page_contents_page_key_check" CHECK ("page_contents"."page_key" = ANY (ARRAY['landing', 'terms-of-use', 'privacy-policy', 'payment-security', 'results']::text[]));

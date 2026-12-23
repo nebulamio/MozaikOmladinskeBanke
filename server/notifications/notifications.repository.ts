@@ -4,7 +4,7 @@ import { NOTIFICATION_EMAIL_STATUS, type NotificationAction } from "@shared/cons
 import { notificationEmails, notificationTemplates, notificationTemplateTexts } from "@shared/schema/index";
 import type { DbExecutor, Transaction } from "../db/client";
 import { minutesInterval } from "../db/interval";
-import type { TemplateText } from "./templates/defaultTemplate";
+import type { TemplateTextInput } from "@shared/validation/notification.schema";
 
 type NewEmail = Pick<
   typeof notificationEmails.$inferInsert,
@@ -29,7 +29,7 @@ export async function ensureTemplate(
   tx: Transaction,
   action: NotificationAction,
   locale: Locale,
-  text: TemplateText,
+  text: TemplateTextInput,
 ): Promise<void> {
   await tx.insert(notificationTemplates).values({ action }).onConflictDoNothing();
   const [template] = await tx
@@ -42,7 +42,7 @@ export async function ensureTemplate(
     .values({ templateId: template.id, locale, ...text })
     .onConflictDoUpdate({
       target: [notificationTemplateTexts.templateId, notificationTemplateTexts.locale],
-      set: text,
+      set: { ...text, version: sql`${notificationTemplateTexts.version} + 1` },
       setWhere: and(
         isNull(notificationTemplateTexts.updatedBy),
         or(

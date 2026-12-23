@@ -1,6 +1,6 @@
 {
-  "id": "b1ff7b74-ad75-40a8-9d74-265bf7cdf09a",
-  "prevId": "7aed8439-1356-4f9e-8170-97557f2825d0",
+  "id": "9b56c8d9-546f-4812-aab9-f8a58ff36fd0",
+  "prevId": "9c03495d-2f80-4948-bc66-67d8e49d5ae2",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1548,6 +1548,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1640,6 +1647,10 @@
         "notification_template_texts_body_not_blank_check": {
           "name": "notification_template_texts_body_not_blank_check",
           "value": "btrim(\"notification_template_texts\".\"body_html\") <> ''"
+        },
+        "notification_template_texts_version_check": {
+          "name": "notification_template_texts_version_check",
+          "value": "\"notification_template_texts\".\"version\" >= 1"
         }
       },
       "isRLSEnabled": false
@@ -2053,7 +2064,7 @@
       "checkConstraints": {
         "page_contents_page_key_check": {
           "name": "page_contents_page_key_check",
-          "value": "\"page_contents\".\"page_key\" = ANY (ARRAY['landing', 'terms-of-use', 'privacy-policy', 'payment-security']::text[])"
+          "value": "\"page_contents\".\"page_key\" = ANY (ARRAY['landing', 'terms-of-use', 'privacy-policy', 'payment-security', 'results']::text[])"
         },
         "page_contents_version_check": {
           "name": "page_contents_version_check",

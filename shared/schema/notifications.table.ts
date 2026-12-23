@@ -32,6 +32,8 @@ export const notificationTemplateTexts = pgTable(
     locale: text("locale").$type<Locale>().notNull(),
     subject: varchar("subject", { length: NOTIFICATION_SUBJECT_MAX_LENGTH }).notNull(),
     bodyHtml: text("body_html").notNull(),
+    /** Raste sa svakom izmjenom; po njoj server odbija izmjenu nastalu na starom tekstu. */
+    version: integer("version").notNull().default(1),
     ...auditColumns(),
   },
   (table) => [
@@ -45,6 +47,7 @@ export const notificationTemplateTexts = pgTable(
     check("notification_template_texts_locale_check", isOneOf(table.locale, Object.values(LOCALES))),
     check("notification_template_texts_subject_not_blank_check", isNotBlank(table.subject)),
     check("notification_template_texts_body_not_blank_check", isNotBlank(table.bodyHtml)),
+    check("notification_template_texts_version_check", sql`${table.version} >= 1`),
   ],
 );
 

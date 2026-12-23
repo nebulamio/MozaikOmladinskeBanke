@@ -41,6 +41,7 @@ export const PAGE_CONTENT_SCHEMA = {
   [PUBLIC_PAGE.TERMS_OF_USE]: blockPageSchema,
   [PUBLIC_PAGE.PRIVACY_POLICY]: blockPageSchema,
   [PUBLIC_PAGE.PAYMENT_SECURITY]: blockPageSchema,
+  [PUBLIC_PAGE.RESULTS]: blockPageSchema,
 } satisfies Record<PublicPageKey, z.ZodType>;
 
 export type PageContentMap = { [Key in PublicPageKey]: z.infer<(typeof PAGE_CONTENT_SCHEMA)[Key]> };

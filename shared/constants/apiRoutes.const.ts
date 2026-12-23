@@ -61,6 +61,17 @@ export const API_ROUTES = {
     BULK_ADD: `${API_PREFIX}/bank-people/bulk-add`,
     BULK_REMOVE: `${API_PREFIX}/bank-people/bulk-remove`,
   },
+  NOTIFICATION_TEMPLATES: {
+    LIST: `${API_PREFIX}/notification-templates`,
+    DETAILS: `${API_PREFIX}/notification-templates/:id`,
+    /** Email s tekstom iz zahtjeva i podacima iz primjera; ništa ne upisuje. */
+    PREVIEW: `${API_PREFIX}/notification-templates/:id/preview`,
+  },
+  /** Dnevnik slanja. */
+  NOTIFICATION_EMAILS: {
+    LIST: `${API_PREFIX}/notification-emails`,
+    DETAILS: `${API_PREFIX}/notification-emails/:id`,
+  },
   IMAGES: {
     UPLOAD: `${API_PREFIX}/images`,
     /** Javna slika. */
