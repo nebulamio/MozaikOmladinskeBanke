@@ -1,0 +1,38 @@
+import { and, eq, exists, inArray, sql, type SQL } from "drizzle-orm";
+import type { PackageOption } from "@shared/api/accessContract";
+import { isNotDeleted } from "@shared/schema/audit";
+import { packages, userPackages, users } from "@shared/schema/index";
+import type { DbExecutor } from "../../db/client";
+import { containsText } from "../../db/search";
+
+/** Upiti koje dijele liste osoba (Korisnici, Osobe i ekrani). */
+
+export function matchesPerson(text: string): SQL {
+  return containsText(sql`${users.firstName} || ' ' || ${users.lastName} || ' ' || ${users.email}`, text);
+}
+
+export function holdsPackage(executor: DbExecutor, packageId: number): SQL {
+  return exists(
+    executor
+      .select({ one: sql`1` })
+      .from(userPackages)
+      .where(and(eq(userPackages.userId, users.id), eq(userPackages.packageId, packageId))),
+  );
+}
+
+/** Dodijeljeni paketi za sve osobe s jedne stranice liste, jednim upitom. */
+export async function findPackagesOfUsers(
+  executor: DbExecutor,
+  userIds: readonly number[],
+): Promise<Map<number, PackageOption[]>> {
+  const byUser = new Map<number, PackageOption[]>(userIds.map((id) => [id, []]));
+  if (userIds.length === 0) return byUser;
+  const rows = await executor
+    .select({ userId: userPackages.userId, id: packages.id, name: packages.name, systemKey: packages.systemKey })
+    .from(userPackages)
+    .innerJoin(packages, eq(packages.id, userPackages.packageId))
+    .where(and(inArray(userPackages.userId, [...userIds]), isNotDeleted(packages.deletedAt)))
+    .orderBy(packages.name);
+  for (const { userId, ...option } of rows) byUser.get(userId)?.push(option);
+  return byUser;
+}

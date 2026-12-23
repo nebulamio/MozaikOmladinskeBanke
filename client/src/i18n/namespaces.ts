@@ -4,6 +4,10 @@ export const I18N_NAMESPACE = {
   ERRORS: "errors",
   AUTH: "auth",
   LEGAL: "legal",
+  ACCESS: "access",
+  USERS: "users",
+  PACKAGES: "packages",
+  USER_ACCESS: "userAccess",
 } as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACE)[keyof typeof I18N_NAMESPACE];

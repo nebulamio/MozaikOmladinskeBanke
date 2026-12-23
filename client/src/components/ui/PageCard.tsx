@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { APP_NAME } from "@shared/constants/app.const";
 
-const WIDTH_STYLE = { form: "max-w-form", page: "max-w-page" } as const;
+const WIDTH_STYLE = { form: "max-w-form", page: "max-w-page", screen: "max-w-screen" } as const;
 
 /** Prvi ekran poslije učitavanja stranice; na njemu fokus ostaje gdje ga browser postavi. */
 let firstPageId: string | null = null;
@@ -11,11 +11,13 @@ interface PageCardProps {
   width: keyof typeof WIDTH_STYLE;
   /** Sadržaj iznad naslova, npr. izbor između prijave i registracije. */
   top?: ReactNode;
+  /** Glavna radnja ekrana, desno od naslova. */
+  action?: ReactNode;
   children: ReactNode;
 }
 
-/** Kartica javnog ekrana; naslov je i naslov kartice u browseru. */
-export function PageCard({ title, width, top, children }: PageCardProps) {
+/** Kartica ekrana; naslov je i naslov kartice u browseru. */
+export function PageCard({ title, width, top, action, children }: PageCardProps) {
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -36,14 +38,17 @@ export function PageCard({ title, width, top, children }: PageCardProps) {
       className={`mx-auto w-full rounded-card border border-line bg-card p-4 shadow-sm sm:p-7 ${WIDTH_STYLE[width]}`}
     >
       {top}
-      <h1
-        ref={heading}
-        id={titleId}
-        tabIndex={-1}
-        className="mb-4 font-heading text-2xl font-bold text-balance wrap-anywhere outline-none"
-      >
-        {title}
-      </h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1
+          ref={heading}
+          id={titleId}
+          tabIndex={-1}
+          className="min-w-0 font-heading text-2xl font-bold text-balance wrap-anywhere outline-none"
+        >
+          {title}
+        </h1>
+        {action}
+      </div>
       {children}
     </section>
   );

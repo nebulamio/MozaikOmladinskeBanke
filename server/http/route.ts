@@ -12,7 +12,7 @@ const ROUTE_ACCESS = {
   ACTION: "action",
 } as const;
 
-type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
+type HttpMethod = "get" | "post" | "put" | "delete";
 type PublicHandle = (req: Request, res: Response) => Promise<void>;
 type AuthenticatedHandle = (req: Request, res: Response, session: AuthenticatedSession) => Promise<void>;
 

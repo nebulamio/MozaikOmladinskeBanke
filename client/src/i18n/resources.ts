@@ -3,10 +3,18 @@ import { auth as bsAuth } from "./locales/bs/auth";
 import { common as bsCommon } from "./locales/bs/common";
 import { errors as bsErrors } from "./locales/bs/errors";
 import { legal as bsLegal } from "./locales/bs/legal";
+import { access as bsAccess } from "./locales/bs/access";
+import { packages as bsPackages } from "./locales/bs/packages";
+import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
+import { users as bsUsers } from "./locales/bs/users";
 import { auth as enAuth } from "./locales/en/auth";
 import { common as enCommon } from "./locales/en/common";
 import { errors as enErrors } from "./locales/en/errors";
 import { legal as enLegal } from "./locales/en/legal";
+import { access as enAccess } from "./locales/en/access";
+import { packages as enPackages } from "./locales/en/packages";
+import { userAccess as enUserAccess } from "./locales/en/userAccess";
+import { users as enUsers } from "./locales/en/users";
 import { I18N_NAMESPACE, type I18nNamespace } from "./namespaces";
 
 // `satisfies` traži katalog za svaki modul iz I18N_NAMESPACE.
@@ -15,6 +23,10 @@ const bs = {
   [I18N_NAMESPACE.ERRORS]: bsErrors,
   [I18N_NAMESPACE.AUTH]: bsAuth,
   [I18N_NAMESPACE.LEGAL]: bsLegal,
+  [I18N_NAMESPACE.ACCESS]: bsAccess,
+  [I18N_NAMESPACE.USERS]: bsUsers,
+  [I18N_NAMESPACE.PACKAGES]: bsPackages,
+  [I18N_NAMESPACE.USER_ACCESS]: bsUserAccess,
 } satisfies Record<I18nNamespace, object>;
 
 /** Oblik izvornog kataloga; iz njega i18next izvodi tipove ključeva. */
@@ -28,5 +40,9 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.ERRORS]: enErrors,
     [I18N_NAMESPACE.AUTH]: enAuth,
     [I18N_NAMESPACE.LEGAL]: enLegal,
+    [I18N_NAMESPACE.ACCESS]: enAccess,
+    [I18N_NAMESPACE.USERS]: enUsers,
+    [I18N_NAMESPACE.PACKAGES]: enPackages,
+    [I18N_NAMESPACE.USER_ACCESS]: enUserAccess,
   },
 };

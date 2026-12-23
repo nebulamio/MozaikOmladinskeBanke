@@ -1,6 +1,7 @@
 export const common = {
   nav: {
     signIn: "Prijava",
+    menu: "Meni",
   },
   field: {
     required: "obavezno",
@@ -35,6 +36,33 @@ export const common = {
   },
   state: {
     loading: "Učitavanje…",
+  },
+  dialog: {
+    close: "Zatvori",
+    cancel: "Odustani",
+    save: "Sačuvaj",
+  },
+  list: {
+    search: "Pretraga",
+    all: "Sve",
+    from: "Od",
+    to: "Do",
+    empty: "Nema rezultata.",
+    total: "Ukupno: {{total}}",
+    pages: "Stranice",
+    previous: "Prethodna",
+    next: "Sljedeća",
+    page: "Stranica {{page}} od {{pageCount}}",
+  },
+  format: {
+    date: "{{day}}. {{month}}. {{year}}.",
+  },
+  noAccess: {
+    title: "Nemaš pristup",
+    text: "Za ovaj ekran nemaš pravo. Obrati se administraciji.",
+  },
+  home: {
+    noScreens: "Još nemaš dodijeljen nijedan ekran.",
   },
   error: {
     network: "Nema veze sa serverom. Provjeri internet i pokušaj ponovo.",

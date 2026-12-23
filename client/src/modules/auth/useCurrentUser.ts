@@ -23,6 +23,8 @@ export function useSetCurrentUser() {
       // Čitanje koje je krenulo prije prijave ili odjave ne smije prepisati novo stanje.
       await queryClient.cancelQueries({ queryKey: queryKeys.auth.currentUser });
       queryClient.setQueryData(queryKeys.auth.currentUser, user);
+      // Podaci prethodne osobe ne smiju ostati u memoriji za sljedeću.
+      queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== queryKeys.auth.currentUser[0] });
     },
     [queryClient],
   );

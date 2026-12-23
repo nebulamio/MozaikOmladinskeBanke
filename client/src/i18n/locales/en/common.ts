@@ -3,6 +3,7 @@ import type { common as bsCommon } from "../bs/common";
 export const common: typeof bsCommon = {
   nav: {
     signIn: "Sign in",
+    menu: "Menu",
   },
   field: {
     required: "required",
@@ -36,6 +37,33 @@ export const common: typeof bsCommon = {
   },
   state: {
     loading: "Loading…",
+  },
+  dialog: {
+    close: "Close",
+    cancel: "Cancel",
+    save: "Save",
+  },
+  list: {
+    search: "Search",
+    all: "All",
+    from: "From",
+    to: "To",
+    empty: "No results.",
+    total: "Total: {{total}}",
+    pages: "Pages",
+    previous: "Previous",
+    next: "Next",
+    page: "Page {{page}} of {{pageCount}}",
+  },
+  format: {
+    date: "{{day}}/{{month}}/{{year}}",
+  },
+  noAccess: {
+    title: "No access",
+    text: "You do not have permission for this screen. Contact the administration.",
+  },
+  home: {
+    noScreens: "No screen has been assigned to you yet.",
   },
   error: {
     network: "Cannot reach the server. Check your internet connection and try again.",

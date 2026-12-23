@@ -38,6 +38,8 @@
   --spacing-digit: 38px;
   --container-form: 440px;
   --container-page: 760px;
+  --container-screen: 1200px;
+  --spacing-sidebar: 230px;
 }
 
 @layer base {

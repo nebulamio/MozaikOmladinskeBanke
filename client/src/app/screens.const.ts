@@ -1,0 +1,13 @@
+import type { ComponentType } from "react";
+import { SCREEN, type ScreenKey } from "@shared/access/catalog";
+import { PackagesPage } from "../modules/packages/PackagesPage";
+import { UserAccessPage } from "../modules/user-access/UserAccessPage";
+import { UsersPage } from "../modules/users/UsersPage";
+import { SCREEN_ROUTE } from "./clientRoutes.const";
+
+/** Svaki ekran iz kataloga ima adresu i stranicu; meni i rute se prave odavde. */
+export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType }> = {
+  [SCREEN.USERS]: { path: SCREEN_ROUTE[SCREEN.USERS], Page: UsersPage },
+  [SCREEN.PACKAGES]: { path: SCREEN_ROUTE[SCREEN.PACKAGES], Page: PackagesPage },
+  [SCREEN.USER_ACCESS]: { path: SCREEN_ROUTE[SCREEN.USER_ACCESS], Page: UserAccessPage },
+};

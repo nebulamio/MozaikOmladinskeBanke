@@ -36,26 +36,45 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   return response;
 }
 
-function sendPost(url: string, body: unknown): Promise<Response> {
+/** Izostavljeni filteri se ne šalju. */
+function withQuery(url: string, query: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [name, value] of Object.entries(query)) if (value !== undefined) params.set(name, String(value));
+  return params.size === 0 ? url : `${url}?${params}`;
+}
+
+function sendChange(method: "POST" | "PUT" | "DELETE", url: string, body?: unknown): Promise<Response> {
   return send(url, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json", [CSRF_HEADER.name]: CSRF_HEADER.value },
     body: JSON.stringify(body),
   });
 }
 
 /** Tip odgovora je ugovor iz `shared/api`; server ga tipizira istim interfejsom. */
-export async function apiGet<TResponse>(url: string): Promise<TResponse> {
-  const response = await send(url, {});
+export async function apiGet<TResponse>(
+  url: string,
+  query: Record<string, string | number | undefined> = {},
+): Promise<TResponse> {
+  const response = await send(withQuery(url, query), {});
   return (await response.json()) as TResponse;
 }
 
 export async function apiPost<TResponse>(url: string, body: unknown): Promise<TResponse> {
-  const response = await sendPost(url, body);
+  const response = await sendChange("POST", url, body);
   return (await response.json()) as TResponse;
 }
 
 /** Radnja bez sadržaja u odgovoru (204). */
 export async function apiPostAction(url: string, body: unknown = {}): Promise<void> {
-  await sendPost(url, body);
+  await sendChange("POST", url, body);
+}
+
+/** Upis cijelog novog stanja (204). */
+export async function apiPut(url: string, body: unknown): Promise<void> {
+  await sendChange("PUT", url, body);
+}
+
+export async function apiDelete(url: string): Promise<void> {
+  await sendChange("DELETE", url);
 }

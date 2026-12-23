@@ -1,9 +1,13 @@
 import type { ComponentType } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Route, Switch } from "wouter";
+import { SCREEN } from "@shared/access/catalog";
 import { CLIENT_ROUTE } from "./app/clientRoutes.const";
-import { PublicLayout } from "./app/layout/PublicLayout";
+import { AppLayout } from "./app/layout/AppLayout";
+import { queryClient } from "./app/queryClient";
+import { SCREEN_PAGE } from "./app/screens.const";
 import { AnnouncerProvider } from "./components/ui/Announcer";
+import { ScreenRoute } from "./modules/access/ScreenRoute";
 import { GuestRoute } from "./modules/auth/GuestRoute";
 import { ForgotPasswordPage } from "./modules/auth/pages/ForgotPasswordPage";
 import { NewPasswordPage } from "./modules/auth/pages/NewPasswordPage";
@@ -14,14 +18,6 @@ import { PendingVerificationProvider } from "./modules/auth/PendingVerificationC
 import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
 import { LegalPage } from "./modules/legal/LegalPage";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    // Zadano ponašanje bez mreže zadrži zahtjev na čekanju; ovako odmah padne i osoba dobije poruku.
-    queries: { networkMode: "always" },
-    mutations: { networkMode: "always" },
-  },
-});
 
 function guestOnly(Page: ComponentType) {
   return (
@@ -36,7 +32,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <PendingVerificationProvider>
         <AnnouncerProvider>
-          <PublicLayout>
+          <AppLayout>
             <Switch>
               <Route path={CLIENT_ROUTE.HOME} component={HomePage} />
               <Route path={CLIENT_ROUTE.SIGN_IN}>{guestOnly(SignInPage)}</Route>
@@ -50,9 +46,19 @@ export function App() {
               <Route path={CLIENT_ROUTE.PRIVACY_POLICY}>
                 <LegalPage documentKey="privacyPolicy" />
               </Route>
+              {Object.values(SCREEN).map((screen) => {
+                const { path, Page } = SCREEN_PAGE[screen];
+                return (
+                  <Route key={screen} path={path}>
+                    <ScreenRoute screen={screen}>
+                      <Page />
+                    </ScreenRoute>
+                  </Route>
+                );
+              })}
               <Route component={NotFoundPage} />
             </Switch>
-          </PublicLayout>
+          </AppLayout>
         </AnnouncerProvider>
       </PendingVerificationProvider>
     </QueryClientProvider>

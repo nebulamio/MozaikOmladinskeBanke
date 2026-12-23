@@ -1,5 +1,26 @@
+import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
+
 export const queryKeys = {
   auth: {
     currentUser: ["auth", "current-user"],
+  },
+  access: {
+    mine: ["access", "mine"],
+  },
+  users: {
+    all: ["users"],
+    list: (query: Partial<UserListQuery>) => ["users", "list", query],
+    details: (id: number) => ["users", "details", id],
+  },
+  packages: {
+    all: ["packages"],
+    options: ["packages", "options"],
+    list: (query: Partial<PackageListQuery>) => ["packages", "list", query],
+    details: (id: number) => ["packages", "details", id],
+  },
+  userAccess: {
+    all: ["user-access"],
+    list: (query: Partial<UserAccessListQuery>) => ["user-access", "list", query],
+    details: (id: number) => ["user-access", "details", id],
   },
 } as const;
