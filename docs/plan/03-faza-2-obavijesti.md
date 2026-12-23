@@ -110,7 +110,15 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 
 ### Koraci
 
-Koraci 1–4 su u kodu (23.12.2026). Za korak 0 postoji upit (`server/import/notifications/export.sql`); rezultat izvoza i poređenje sa seedom ovdje još nisu upisani.
+Koraci 0–4 su urađeni (23.12.2026).
+
+**Rezultat koraka 0** (izvoz iz stare baze 23.12.2026, upit `server/import/notifications/export.sql`):
+- U bazi je 95 šablona za 40 akcija, svi aktivni. Seed ima 71 šablon.
+- **Račun:** naslov i tijelo oba šablona se od početnog teksta u kodu razlikuju samo u odstupanjima iz dijela 1a. Boje zaglavlja i podnožje za račun su isti kao u bazi.
+- Od 70 šablona koji postoje i u seedu i u bazi, 65 je potpuno isto. U 4 (zahtjev i ugovor „odbijen“, plavi i narandžasti) je u tekstu zvona drugačiji redoslijed rečenica, a u „Crowdfunding – refund izvršen – donator“ nedostaje tačka na kraju rečenice. Pri uvozu važi tekst iz baze.
+- Samo u bazi je 25 šablona: 20 za finansije i 5 za podršku.
+- Samo u seedu je „Novi komentar na prijavu – Plavi grant“ (`blue_comment`), pa za tu akciju u bazi nema šablona.
+- Svi šabloni koriste samo HTML oznake dozvoljene u dijelu 1a.
 
 | # | Šta | Gotovo kad |
 |---|---|---|
@@ -162,17 +170,17 @@ Uz modul dolaze njegove akcije. Kontrolna lista za svaki modul koji dodaje ekran
 6. Proba: system admin dodijeli akciju testnoj osobi, koja dobije email i zvono; bez akcije ne dobije ništa.
 7. Upisati red u `mapa-prenosa.md`.
 
-| Modul | Akcije starog centra (48) | Šablona u seedu |
-|---|---|---|
-| Račun (2a) | `account_verification`, `password_reset_requested` | 2 |
-| Korisnici (kad dođe adminov reset lozinke) | `password_reset_by_admin` | 1 |
-| Prijave | `orange_status_change`, `blue_status_change`, `comment`, `blue_comment`, `team_invitation`, `blue_registration_status_change` | 11 |
-| Razvoj: mentorstvo | `orange_`/`blue_mentorship_request`, `_accepted` | 4 |
-| Finansije: zahtjevi i ugovori | `orange_`/`blue_payment_request_status_change`, `orange_`/`blue_contract_status_change`, `document_text_changed` | 32 |
-| Finansije: promjene projekta | `date_change_created`/`_approved`/`_rejected`, `orange_`/`blue_rebalance_created`/`_approved`/`_rejected` | 9 |
-| Izvještaji | `orange_`/`blue_report_submitted`/`_approved`/`_rejected` | 6 |
-| Kampanje i donacije | `donation_confirmation_request`, `epotvrda_confirmation_request`, `crowdfunding_campaign_success`/`_failure`, `crowdfunding_report_approved`, `crowdfunding_refund_completed` | 6 |
-| Podsjetnici o realizaciji | `orange_`/`blue_realization_monthly`, `_realization_ending`, `_obligations_reminder` | 0 |
-| Podrška | `support_ticket_created`, `_assigned`, `_status_change` | 0 |
+| Modul | Akcije starog centra (48) | Šablona u seedu | Šablona u bazi |
+|---|---|---|---|
+| Račun (2a) | `account_verification`, `password_reset_requested` | 2 | 2 |
+| Korisnici (kad dođe adminov reset lozinke) | `password_reset_by_admin` | 1 | 1 |
+| Prijave | `orange_status_change`, `blue_status_change`, `comment`, `blue_comment`, `team_invitation`, `blue_registration_status_change` | 11 | 10 |
+| Razvoj: mentorstvo | `orange_`/`blue_mentorship_request`, `_accepted` | 4 | 4 |
+| Finansije: zahtjevi i ugovori | `orange_`/`blue_payment_request_status_change`, `orange_`/`blue_contract_status_change`, `document_text_changed` | 32 | 52 |
+| Finansije: promjene projekta | `date_change_created`/`_approved`/`_rejected`, `orange_`/`blue_rebalance_created`/`_approved`/`_rejected` | 9 | 9 |
+| Izvještaji | `orange_`/`blue_report_submitted`/`_approved`/`_rejected` | 6 | 6 |
+| Kampanje i donacije | `donation_confirmation_request`, `epotvrda_confirmation_request`, `crowdfunding_campaign_success`/`_failure`, `crowdfunding_report_approved`, `crowdfunding_refund_completed` | 6 | 6 |
+| Podsjetnici o realizaciji | `orange_`/`blue_realization_monthly`, `_realization_ending`, `_obligations_reminder` | 0 | 0 |
+| Podrška | `support_ticket_created`, `_assigned`, `_status_change` | 0 | 5 |
 
-Akcije bez šablona u seedu (10) imaju šablone samo u staroj bazi, ako ih je admin napravio; to pokazuje izvoz iz koraka 0.
+Bez aktivnog šablona u bazi je 8 akcija: `blue_comment`, `document_text_changed` i šest podsjetnika o realizaciji.
