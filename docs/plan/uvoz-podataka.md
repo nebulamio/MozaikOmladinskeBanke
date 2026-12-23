@@ -2,7 +2,7 @@
 
 Uvoz je etapa 5 (`00-redoslijed-razvoja.md`), poslije svih modula. Do tada se ovdje samo bilježe odluke i mapiranje tabela; kod, kolone i skripta za uvoz ne prave se ranije.
 
-Staro stanje je provjereno u kodu na `development`, commit `5c416e3e0` (23.12.2026). Stvarni podaci u staroj bazi nisu pregledani, pa se ne zna koliko redova pogađa koji problem.
+Staro stanje je provjereno u kodu na `development`, commit `5c416e3e0` (23.12.2026), a banke (dio 4) na `82c0051f8`. Osim iznosa narandžastih grantova (dio 4), stvarni podaci u staroj bazi nisu pregledani, pa se ne zna koliko redova pogađa koji problem.
 
 ## 1. Odlučeno
 
@@ -75,12 +75,116 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Prava | `user_permissions` | `user_packages` | admin bira paket za svaku staru ulogu i permisiju, osim 4 uloge tima | mapiranje nije napravljeno |
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |
 | Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing: stari blokovi u nove vrste, HTML tekst u stablo, slike u novo skladište, slobodne boje u najbližu iz dizajna; ostale stranice (pozivi, članci, rezultati, pravne) mapira njihov modul | djelimično (samo landing) |
-| Banke | `ob_committee_assignments` | određuje modul Banke | osoba × banka × godina i uloga u timu (`position`) | čeka modul |
-| Banke | `youth_banks`, `youth_bank_years` | određuje modul Banke | | čeka modul |
+| Banke | `youth_banks` | `banks` | dio 4 | zapisano |
+| Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4 | zapisano; grantovi, budžet i logotipi se provjeravaju kad tabele budu napravljene |
+| Banke | `ob_committee_assignments` | `bank_team`, `user_banks` | dio 4 | zapisano; provjerava se kad tabele budu napravljene |
 
 Uloga se u starom čuva i u `users.role` i `users.secondary_role`, pa mapiranje na pakete mora obuhvatiti i njih.
 
-## 4. Prijedlog izvođenja (nije potvrđeno)
+## 4. Banke: kako se prenose podaci
+
+Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabele `banks` i `bank_years` postoje; ostale dolaze u koracima 3–5 plana, pa se tada ovaj dio provjerava ponovo. Od stvarnih podataka provjereni su samo narandžasti iznosi i raspon godina (2024–2026); ostalo nije pregledano.
+
+**Redoslijed:** `banks` → `bank_years` → grantovi i budžet → logotipi → tim i dodjele (poslije osoba).
+
+Skripta čuva spisak: stari ID banke i `slug` → novi ID. Treba svim kasnijim modulima, jer stare permisije pokazuju na banku slugom (`slug` ili `slug:godina`), a neki stari redovi ID-em. `slug` se prenosi kad nova tabela dobije tu kolonu (javna stranica banke), da stare adrese ostanu iste.
+
+### `youth_banks` → `banks`
+
+| Staro | Novo | Pretvaranje |
+|---|---|---|
+| `name` | `place` | skida se „Omladinska banka“ s početka; višak razmaka se briše; najviše 100 znakova (staro do 255) |
+| `prefix` | `municipality_type` | Grad → `city`, Opština → `opstina`, Općina → `opcina`; prazno ili drugo se ne pogađa, nego admin odredi |
+| `ob_id` | `code` | bez razmaka na krajevima, velikim slovima; prazno → `NULL` |
+| `status` | `status` | „aktivna“ i „active“ → `active`; „neaktivna“ → `inactive`; „u pripremi“ i „u_pripremi“ → `in_preparation`; prazno → `in_preparation` (tako ga čita i stara forma); ostalo u izvještaj |
+| `foundation_year` | `founded_year` | izvan 1990–2100 → prazno i u izvještaj |
+| `address` | `address` | najviše 1000 znakova |
+| `created_at`, `updated_at` | isto | `created_by` i `updated_by` ostaju prazni |
+
+`package`, `description`, `protocol_oog`, `date_oog`, `protocol_fm` i `date_fm` postoje i na banci i na godini. Uvozi se vrijednost godine; ako je na godini prazna, a na banci nije, ide u izvještaj da admin odredi kojoj godini pripada.
+
+### `youth_bank_years` → `bank_years`
+
+| Staro | Novo |
+|---|---|
+| `youth_bank_id`, `year` | `bank_id`, `year` |
+| `package` | `funding_package` |
+| `description` | `description` (najviše 5000 znakova) |
+| `protocol_oog`, `date_oog` | `oog_protocol`, `oog_protocol_date` |
+| `protocol_fm`, `date_fm` | `fm_protocol`, `fm_protocol_date` |
+| `mayor_name`, `mayor_phone`, `mayor_email` | isto (email najviše 254 znaka) |
+| `rep_position` | `representative_name` (u staroj koloni stoji ime, uprkos nazivu) |
+
+Prazan tekst postaje `NULL`. Protokoli su u starom bez granice, a u novom najviše 255 znakova.
+
+### `youth_bank_years` → `bank_year_grants` (korak 3)
+
+Od jednog starog reda nastaju do dva: narandžasti i plavi.
+
+| Novo | Narandžasti | Plavi |
+|---|---|---|
+| `planned_count` | `grants_projects_count` | `grants_micro_basic_count` |
+| `min_amount` | `min_grant_amount` | `min_grant_amount_micro` |
+| `max_amount` | `max_grant_amount` | `max_grant_amount_micro` |
+
+- Broj i iznosi nisu obavezni, kao u starom sistemu; prazno ostaje prazno.
+- **Plavi, prazno ili 0:** ostaje prazno, a aplikacija računa 1000 odnosno 6000 KM, kao i stara (`blue_grant_amount_limits.const.ts`).
+- **Narandžasti, prazno ili 0:** ostaje prazno, što znači da granice nema. Upit nad starom bazom (23.12.2026) nije našao nijedan prazan, nulti ni obrnut iznos u 155 godina za 60 banaka.
+- **Plavi, najmanji veći od najvećeg:** ne zamjenjuje se sam, ide u izvještaj (plavi iznosi nisu provjereni u bazi).
+
+### `youth_bank_years` → `bank_year_budgets` (korak 3)
+
+Šest starih kolona postaje do šest redova; prazan iznos nema red.
+
+| Kategorija | OOG | FM |
+|---|---|---|
+| Program | `budget_program_oog` | `budget_program_fm` |
+| Projekti | `budget_projects_oog` | `budget_projects_fm` |
+| Biznisi | `budget_micro_oog_total` | `budget_micro_fm_total` |
+
+Šest zbirova (`budget_program_total`, `budget_projects_total`, `budget_micro_total`, `budget_total_oog`, `budget_total_mozaik`, `budget_total_bank`) se ne prenosi, jer se računaju. Skripta ih poredi s izračunatim i razliku upisuje u izvještaj.
+
+### Logotipi (korak 5)
+
+- **Logo banke:** `youth_bank_years.logo_ob`, a ako je prazan `youth_banks.logo_ob`.
+- **Logo općine:** `youth_bank_years.logo_municipality` → `youth_banks.logo_oog` → `youth_bank_years.logo_oog`, prvi koji postoji. Taj redoslijed koristi stara javna stranica. Admin je mijenjao samo `youth_bank_years.logo_oog`, pa kad se razlikuju, admin bira ispravan.
+- Zamjena s nivoa banke ide samo u najnoviju godinu, kao što radi i stara stranica.
+
+### `ob_committee_assignments` → `bank_team` i `user_banks` (korak 4)
+
+| Stara uloga (`permission_type`) | Novo |
+|---|---|
+| `ob_asistent`, `ob_koordinator`, `ob_voditelj`, `ob_savjetnik` | red u `bank_team` s tom ulogom; paket se dobija kroz ulogu |
+| `ob_jury_member`, `ob_municipal` | red u `user_banks`, a paket određuje admin |
+| `ob_menadzer`, `ob_committee_member` | ne prenosi se; uloge su ukinute, spisak ide u izvještaj |
+
+- **Bez `permission_type`** (dodjele iz 2024): uloga se čita iz `position`, po istom pravilu kao u starom kodu (`permissionTypeForPosition`). Nepoznata pozicija ide u izvještaj.
+- Samo osobe koje gledamo (dio 2). Tekst iz `position` se ne prenosi.
+- Dodjela za godinu koju banka nema: napravi se prazna godina i upiše u izvještaj.
+- Asistent, koordinator ili savjetnik u dvije banke iste godine: nova baza to odbija, pa admin bira banku.
+
+### Šta može zapeti
+
+| Problem | Rješenje |
+|---|---|
+| Dvije banke istog mjesta (i kad se razlikuju samo kvačice ili velika slova) | Izvještaj; admin potvrđuje spajanje ili ispravlja naziv. Bez potvrde se ne spajaju |
+| Isti OB ID na dvije banke | Admin određuje kojoj pripada; druga ostaje bez njega |
+| Ista godina banke dvaput | Uvozi se najstariji red, kao što čita stari admin; razlike idu u izvještaj |
+| Godina izvan 2020–2100 | Izvještaj, ne uvozi se |
+| Predugačak tekst | Ne skraćuje se sam; izvještaj |
+| Red koji nije prava banka (npr. „BiH“) ili ima status u nazivu | Admin odlučuje prije uvoza |
+
+### Ne prenosi se
+
+Vaučeri, memorandum, `contact_person`, `note`, WordPress kolone, `landing_included`, galerija i slike zaglavlja, `grants_projects_planned`, `grants_micro_basic_planned`, statistika godine (projekti, volonteri, korisnici) i doprinosi zajednice. Novi ekran Banke ih nema. Ako ih zatreba javna stranica banke ili izvještaj, taj modul ovdje dodaje svoje mapiranje; do tada ostaju u šifriranoj kopiji stare baze.
+
+### Provjera poslije uvoza banaka
+
+- broj banaka, godina i dodjela: staro = uvezeno + spojeno + odbijeno + izostavljeno;
+- zbir šest iznosa budžeta po banci i godini jednak je starom;
+- svaka uvezena banka ima bar jednu godinu, ili je u izvještaju.
+
+## 5. Prijedlog izvođenja (nije potvrđeno)
 
 **Skripta**
 - Čita kopiju stare baze i nikad ne piše u staru.

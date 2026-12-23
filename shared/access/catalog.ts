@@ -3,6 +3,9 @@
  * Ključ akcije se nikad ne preimenuje (stoji u bazi); natpisi su u katalozima prevoda.
  */
 export const ACTION = {
+  BANKS_VIEW: "banke.pregled",
+  BANKS_CREATE: "banke.kreiraj",
+  BANKS_EDIT: "banke.uredi",
   USERS_VIEW: "korisnici.pregled",
   USERS_SUSPEND: "korisnici.suspenduj",
   PACKAGES_VIEW: "paketi.pregled",
@@ -16,6 +19,7 @@ export const ACTION = {
 export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 
 export const SCREEN = {
+  BANKS: "banke",
   USERS: "korisnici",
   PACKAGES: "paketi",
   USER_BANKS: "osobe-banke",
@@ -25,6 +29,7 @@ export const SCREEN = {
 export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 
 export const ACCESS_MODULE = {
+  YOUTH_BANKS: "omladinske-banke",
   CONTENT: "sadrzaj",
   ADMINISTRATION: "administracija",
 } as const;
@@ -53,6 +58,18 @@ export interface CatalogModule {
 }
 
 export const ACCESS_CATALOG: readonly CatalogModule[] = [
+  {
+    module: ACCESS_MODULE.YOUTH_BANKS,
+    screens: [
+      {
+        screen: SCREEN.BANKS,
+        group: null,
+        viewAction: ACTION.BANKS_VIEW,
+        otherActions: [ACTION.BANKS_CREATE, ACTION.BANKS_EDIT],
+        isSystemAdminOnly: false,
+      },
+    ],
+  },
   {
     module: ACCESS_MODULE.CONTENT,
     screens: [

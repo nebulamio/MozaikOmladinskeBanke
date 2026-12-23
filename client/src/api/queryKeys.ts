@@ -1,4 +1,5 @@
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
+import type { BankListQuery } from "@shared/validation/bank.schema";
 import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
 
 export const queryKeys = {
@@ -20,6 +21,11 @@ export const queryKeys = {
     options: ["packages", "options"],
     list: (query: Partial<PackageListQuery>) => ["packages", "list", query],
     details: (id: number) => ["packages", "details", id],
+  },
+  banks: {
+    lists: ["banks", "list"],
+    list: (query: Partial<BankListQuery>) => ["banks", "list", query],
+    details: (id: number) => ["banks", "details", id],
   },
   userAccess: {
     all: ["user-access"],

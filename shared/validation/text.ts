@@ -10,6 +10,12 @@ export function cleanText(value: string): string {
   return cleanCharacters(value).trim();
 }
 
-export function requiredText(required: ErrorKeyValue, tooLong: ErrorKeyValue, maxLength: number) {
-  return z.string({ error: required }).overwrite(cleanText).min(1, { error: required }).max(maxLength, { error: tooLong });
+/** Dužina se mjeri na sređenom tekstu, jer se takav upisuje u bazu. */
+export function requiredText(
+  required: ErrorKeyValue,
+  tooLong: ErrorKeyValue,
+  maxLength: number,
+  clean: (value: string) => string = cleanText,
+) {
+  return z.string({ error: required }).overwrite(clean).min(1, { error: required }).max(maxLength, { error: tooLong });
 }

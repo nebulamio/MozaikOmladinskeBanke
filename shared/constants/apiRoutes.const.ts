@@ -32,6 +32,10 @@ export const API_ROUTES = {
     OPTIONS: `${API_PREFIX}/package-options`,
     DETAILS: `${API_PREFIX}/packages/:id`,
   },
+  BANKS: {
+    LIST: `${API_PREFIX}/banks`,
+    DETAILS: `${API_PREFIX}/banks/:id`,
+  },
   IMAGES: {
     UPLOAD: `${API_PREFIX}/images`,
     /** Javna slika. */

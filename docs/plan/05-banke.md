@@ -37,7 +37,6 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 | Logo općine ima tri kolone; javna stranica prvo gleda `logo_municipality`, a admin mijenja `logo_oog`, pa se promjena možda ne vidi | Jedan logo općine po godini |
 | Ime predstavnika općine stoji u koloni `rep_position` | Kolona s tačnim imenom |
 | Nova godina tiho prepisuje i kolone koje forma ne pokazuje (vaučeri, memorandum, kontakt osoba) | Prepisuje se samo ono što osoba vidi |
-| Prazan iznos plavog granta znači 1.000–6.000 KM iz koda, pa bi promjena koda promijenila i stare godine | Iznos se upisuje u godinu; forma ga ponudi popunjenog |
 | Zaključana godina i dalje prima izmjene plana budžeta | Zaključana godina se ne mijenja (uz Finansije) |
 | Zadnji koji sačuva prepiše tuđe izmjene | `version`, kao kod javnih stranica |
 | Lista uvijek traži godinu, pa se banka bez te godine ne vidi | Filter godine ima i „Sve godine“ |
@@ -51,8 +50,8 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 |---|---|---|
 | `banks` | `id`, `place`, `municipality_type`, `code` (OB ID, neobavezan kao u starom), `status` (aktivna, neaktivna, u pripremi), `founded_year`, `address`, `version`, audit | jedinstveno bez razlike u velikim slovima: `code` i `place`, a `place` i bez razlike u kvačicama (`translate(lower(place), 'čćšžđ', 'ccszd')`) |
 | `bank_years` | `bank_id`, `year`, `funding_package` (P+, P++), `description`, `oog_protocol`, `oog_protocol_date`, `fm_protocol`, `fm_protocol_date`, `mayor_name`, `mayor_phone`, `mayor_email`, `representative_name`, `version`, audit; u koraku 5 `logo_bank` i `logo_municipality` | PK (`bank_id`, `year`); `bank_id` → `banks`, RESTRICT |
-| `bank_year_grants` | `bank_id`, `year`, `grant_type`, `planned_count`, `min_amount`, `max_amount`, audit | PK (banka, godina, vrsta); sve obavezno i ≥ 0; najmanji ≤ najveći; → `bank_years`, CASCADE |
-| `bank_year_budgets` | `bank_id`, `year`, `category`, `source`, `amount`, audit | PK (banka, godina, kategorija, izvor); iznos obavezan i ≥ 0, neunesen je 0; → `bank_years`, CASCADE |
+| `bank_year_grants` | `bank_id`, `year`, `grant_type`, `planned_count`, `min_amount`, `max_amount`, audit | PK (banka, godina, vrsta); broj i iznosi nisu obavezni (kao u starom), a upisani su ≥ 0; plavi: najmanji ≤ najveći; → `bank_years`, CASCADE |
+| `bank_year_budgets` | `bank_id`, `year`, `category`, `source`, `amount`, audit | PK (banka, godina, kategorija, izvor); iznos ≥ 0; polje u formi nije obavezno, a neunesen iznos nema red i u zbiru je 0; → `bank_years`, CASCADE |
 | `bank_team` | `user_id`, `bank_id`, `year`, `team_role` (obavezna), ko i kada je dodijelio | PK (osoba, banka, godina); → `bank_years`, RESTRICT; jedinstveno (osoba, godina) za asistenta, koordinatora i savjetnika; indeks (banka, godina) |
 | `user_banks` | `user_id`, `bank_id`, `year`, ko i kada je dodijelio | PK (osoba, banka, godina); → `bank_years`, RESTRICT; indeks (banka, godina) |
 
@@ -100,16 +99,17 @@ Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanj
 
 | # | Šta | Gotovo kad |
 |---|---|---|
-| 1 | `banks` i `bank_years` s konstantama i migracijom | baza odbija duplu godinu, naziv i OB ID |
-| 2 | akcije u katalogu, API i ekran Banke: lista, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
-| 3 | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
+| 1 (urađeno) | `banks` i `bank_years` s konstantama i migracijom | baza odbija duplu godinu, naziv i OB ID |
+| 2 (urađeno) | akcije u katalogu, API i ekran Banke: lista s filterom statusa, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
+| 3 | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta; filter godine u listi | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
 | 4 | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
 | | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |
 | 5 | logotipi | slika se učita i vidi poslije čuvanja |
-| 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa i mapiranje za uvoz | nema otvorenih nalaza |
+| 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa; provjera mapiranja za uvoz (`uvoz-podataka.md`, dio 4) | nema otvorenih nalaza |
 
 ## 7. Odluke
 
 1. **Nova godina (23.12.2026):** prepisuju se podaci, grantovi i plan budžeta; protokoli i tim se unose ponovo. Po potrebi se mijenja uz modul Razvoj.
+2. **Obavezna polja (23.12.2026):** ista su kao u starom sistemu; ništa ne postaje obavezno ni neobavezno bez odluke. Kod banke su obavezni mjesto, vrsta (nova banka ima „Grad“) i status (nova ima „U pripremi“). U podacima godine i budžetu nijedno polje nije obavezno; prazan plavi iznos znači 1.000 odnosno 6.000 KM.
 
 **Otvoreno:** osobe kojima trebaju sve banke (npr. referent). Prijedlog: „Sve banke“ u „Osobe i banke“ upisuje sve banke izabrane godine; banka dodana poslije se dodjeljuje posebno.

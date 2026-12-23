@@ -4,6 +4,7 @@ import { common as bsCommon } from "./locales/bs/common";
 import { errors as bsErrors } from "./locales/bs/errors";
 import { legal as bsLegal } from "./locales/bs/legal";
 import { access as bsAccess } from "./locales/bs/access";
+import { banks as bsBanks } from "./locales/bs/banks";
 import { packages as bsPackages } from "./locales/bs/packages";
 import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
 import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
@@ -13,6 +14,7 @@ import { common as enCommon } from "./locales/en/common";
 import { errors as enErrors } from "./locales/en/errors";
 import { legal as enLegal } from "./locales/en/legal";
 import { access as enAccess } from "./locales/en/access";
+import { banks as enBanks } from "./locales/en/banks";
 import { packages as enPackages } from "./locales/en/packages";
 import { publicPages as enPublicPages } from "./locales/en/publicPages";
 import { userAccess as enUserAccess } from "./locales/en/userAccess";
@@ -29,6 +31,7 @@ const bs = {
   [I18N_NAMESPACE.USERS]: bsUsers,
   [I18N_NAMESPACE.PACKAGES]: bsPackages,
   [I18N_NAMESPACE.USER_ACCESS]: bsUserAccess,
+  [I18N_NAMESPACE.BANKS]: bsBanks,
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
 } satisfies Record<I18nNamespace, object>;
 
@@ -47,6 +50,7 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.USERS]: enUsers,
     [I18N_NAMESPACE.PACKAGES]: enPackages,
     [I18N_NAMESPACE.USER_ACCESS]: enUserAccess,
+    [I18N_NAMESPACE.BANKS]: enBanks,
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
   },
 };

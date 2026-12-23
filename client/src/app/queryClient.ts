@@ -19,6 +19,8 @@ function handleError(error: unknown): void {
   } else if (hasErrorKey(error, ErrorKey.USER.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.users.lists });
     void queryClient.invalidateQueries({ queryKey: queryKeys.userAccess.lists });
+  } else if (hasErrorKey(error, ErrorKey.BANK.NOT_FOUND)) {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.banks.lists });
   }
 }
 

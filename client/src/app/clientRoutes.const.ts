@@ -24,6 +24,7 @@ export const CLIENT_ROUTE = {
 
 /** Adrese ekrana iz kataloga prava. */
 export const SCREEN_ROUTE: Record<ScreenKey, string> = {
+  [SCREEN.BANKS]: "/banke",
   [SCREEN.USERS]: "/korisnici",
   [SCREEN.PACKAGES]: "/paketi",
   [SCREEN.USER_BANKS]: "/osobe-banke",
