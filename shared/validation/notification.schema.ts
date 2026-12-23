@@ -43,7 +43,7 @@ function hasOnlyKnownVariables(action: NotificationAction, text: string): boolea
 
 /** Bez ovih podataka email nema svrhu, npr. kod za potvrdu. */
 export function requiredVariables(action: NotificationAction): readonly NotificationVariable[] {
-  return NOTIFICATION_ACTION_VARIABLES[action].filter((variable) => SECRET_NOTIFICATION_VARIABLES.includes(variable));
+  return NOTIFICATION_ACTION_VARIABLES[action].filter((variable) => SECRET_NOTIFICATION_VARIABLES.some((secret) => secret === variable));
 }
 
 /** Naslov i tekst šablona; pravila za varijable zavise od akcije. */

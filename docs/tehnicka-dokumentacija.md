@@ -51,7 +51,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
 | `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
-| `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac |
+| `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac; ime se piše i u zaglavlju, podnožju i tekstu emailova. Bez njega se koristi `APP_NAME` |
 | `FILE_STORAGE_DIR` | ne | folder za učitane slike; prazno znači `uploads` u folderu aplikacije |
 | `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
 | `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
@@ -388,10 +388,11 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 
 - Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
 - Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
-- Slanje ide u pozadini i ne ponavlja se; osoba traži novi kod.
 - Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ su samo za system admina (`client/src/modules/notifications/`). Email se prikazuje u `iframe` bez skripti.
 - Tekst šablona mora sadržavati kod, naslov ga ne smije sadržavati, a dozvoljene su samo varijable te akcije (`shared/validation/notification.schema.ts`, ista shema na serveru i u formi). Server iz teksta briše skripte, slike i sve što nije u `TEMPLATE_HTML_TAGS` i `TEMPLATE_HTML_ATTRIBUTES`. Link mora biti puna adresa (`emailLinkSchema`), a varijabla smije stajati samo u tekstu, ne u linku.
+- Ime platforme je u šablonima varijabla `{{platformName}}`: slanje upisuje `APP_SENDER_NAME`, pa promjena (uz ponovni start servera) važi i za uređene šablone.
 - „Vrati početni tekst“ samo popuni formu; upisuje se tek na „Sačuvaj“.
+- Slanje ide u pozadini i ne ponavlja se; osoba traži novi kod.
 - Ime i prezime se pišu samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
 - Bez `BREVO_API_KEY` (samo u razvoju) email ide u konzolu, a u dnevniku piše `sent` bez oznake iz Breva.
 

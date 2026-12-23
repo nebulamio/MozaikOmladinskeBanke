@@ -16,7 +16,7 @@ import { AppError } from "../../errors/AppError";
 import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { parseInput } from "../../http/parseInput";
 import { EXAMPLE_VALUES } from "../../notifications/email/exampleValues.const";
-import { renderEmail } from "../../notifications/email/renderEmail";
+import { fillPlatformName, renderEmail } from "../../notifications/email/renderEmail";
 import { getDefaultTemplate } from "../../notifications/templates/defaultTemplate";
 import { findTemplateById, findTemplatesPage, updateTemplateText } from "./notificationTemplates.repository";
 import { sanitizeTemplateHtml } from "./sanitizeTemplateHtml";
@@ -27,6 +27,7 @@ export async function listTemplates(
   const { rows, total } = await findTemplatesPage(db, DEFAULT_LOCALE, query);
   const items = rows.map(({ updatedAt, editor, ...row }) => ({
     ...row,
+    subject: fillPlatformName(row.subject),
     lastChange: editor && { at: updatedAt.toISOString(), ...editor },
   }));
   return { items, total, page: query.page, pageSize: query.pageSize };

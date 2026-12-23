@@ -17,6 +17,7 @@ export const notifications = {
     [NOTIFICATION_VARIABLE.RECIPIENT_NAME]: "Ime i prezime",
     [NOTIFICATION_VARIABLE.VERIFICATION_CODE]: "Kod za potvrdu",
     [NOTIFICATION_VARIABLE.RESET_CODE]: "Kod za novu lozinku",
+    [NOTIFICATION_VARIABLE.PLATFORM_NAME]: "Ime platforme",
   } satisfies Record<NotificationVariable, string>,
   status: {
     [NOTIFICATION_EMAIL_STATUS.SENDING]: "Šalje se",

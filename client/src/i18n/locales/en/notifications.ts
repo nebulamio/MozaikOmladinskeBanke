@@ -10,6 +10,7 @@ export const notifications: typeof bsNotifications = {
     [NOTIFICATION_VARIABLE.RECIPIENT_NAME]: "Full name",
     [NOTIFICATION_VARIABLE.VERIFICATION_CODE]: "Verification code",
     [NOTIFICATION_VARIABLE.RESET_CODE]: "New password code",
+    [NOTIFICATION_VARIABLE.PLATFORM_NAME]: "Platform name",
   },
   status: {
     [NOTIFICATION_EMAIL_STATUS.SENDING]: "Sending",
