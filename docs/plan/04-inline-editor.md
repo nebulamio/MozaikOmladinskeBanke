@@ -21,7 +21,7 @@ Slabosti koje ne prenosimo:
 ## 2. Šta pravimo prvo
 
 1. **Zajednički editor:** uređivanje teksta na mjestu, blokovi, nacrt, Sačuvaj, Odustani i upozorenje na nesačuvane izmjene.
-2. **Landing na `/`:** vidi je samo ko nije prijavljen, s dugmadi „Prijava“ i „Registracija“ gore desno. Prijavljena osoba na istoj adresi vidi svoju Početnu.
+2. **Landing na `/`:** vide je svi. Posjetilac gore desno ima „Prijava“ i „Registracija“, a prijavljena osoba „Nazad u moj prostor“; njena Početna je na `/pocetna` i prva je poslije prijave (vlasnica, 23.12.2026).
 
 Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi isti editor.
 
@@ -65,5 +65,5 @@ Svi koraci su urađeni 23.12.2026.
 | 1 | shema sadržaja, tabela, migracija, API | sadržaj se čita javno, a čuva samo s akcijom |
 | 2 | editor: tekst na mjestu, nacrt, čuvanje | izmjena se vidi odmah poslije čuvanja |
 | 3 | blokovi iz dijela 2 i učitavanje slika | svaki blok se doda, uredi, pomjeri i obriše na desktopu i na 390 px |
-| 4 | landing na `/` | gost vidi landing, prijavljena osoba Početnu |
+| 4 | landing na `/` | landing vide svi; Početna je na `/pocetna` |
 | 5 | recenzenti i tehnička dokumentacija | nema otvorenih nalaza |

@@ -2,7 +2,10 @@ import { SCREEN, type ScreenKey } from "@shared/access/catalog";
 import { PUBLIC_PAGE, type PublicPageKey } from "@shared/constants/publicPage.const";
 
 export const CLIENT_ROUTE = {
-  HOME: "/",
+  /** Javna početna; vide je i posjetilac i prijavljena osoba. */
+  LANDING: "/",
+  /** Početna prijavljene osobe. */
+  HOME: "/pocetna",
   SIGN_IN: "/prijava",
   REGISTER: "/registracija",
   VERIFY_EMAIL: "/potvrda-emaila",
@@ -35,11 +38,28 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
 
 /** Adresa javne stranice i adresa na kojoj se uređuje. */
 export const PUBLIC_PAGE_ROUTE: Record<PublicPageKey, { view: string; edit: string }> = {
-  // Prijavljena osoba na adresi landinga vidi svoju Početnu, pa se landing uređuje na posebnoj.
-  [PUBLIC_PAGE.LANDING]: { view: CLIENT_ROUTE.HOME, edit: `${SCREEN_ROUTE[SCREEN.PUBLIC_PAGES]}/landing` },
+  // Landing na javnoj adresi izgleda svima isto, pa se uređuje na posebnoj.
+  [PUBLIC_PAGE.LANDING]: { view: CLIENT_ROUTE.LANDING, edit: `${SCREEN_ROUTE[SCREEN.PUBLIC_PAGES]}/landing` },
   [PUBLIC_PAGE.TERMS_OF_USE]: { view: CLIENT_ROUTE.TERMS_OF_USE, edit: CLIENT_ROUTE.TERMS_OF_USE },
   [PUBLIC_PAGE.PRIVACY_POLICY]: { view: CLIENT_ROUTE.PRIVACY_POLICY, edit: CLIENT_ROUTE.PRIVACY_POLICY },
 };
+
+const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
+  CLIENT_ROUTE.LANDING,
+  CLIENT_ROUTE.YOUTH_BANKS,
+  CLIENT_ROUTE.CALLS,
+  CLIENT_ROUTE.SUPPORT_PROJECTS,
+  CLIENT_ROUTE.RESULTS,
+  CLIENT_ROUTE.TERMS_OF_USE,
+  CLIENT_ROUTE.PRIVACY_POLICY,
+]);
+
+/** Javna stranica: prijavljena osoba je vidi kao posjetilac, bez menija aplikacije. */
+export function isPublicRoute(location: string): boolean {
+  // Ruter ne razlikuje velika i mala slova ni kosu crtu na kraju, pa ne smije ni ova provjera.
+  const route = location.toLowerCase().replace(/\/$/, "");
+  return PUBLIC_ROUTES.has(route || CLIENT_ROUTE.LANDING);
+}
 
 /** Adresa ekrana ili stranice ispod njega. */
 export function isScreenOpen(location: string, screen: ScreenKey): boolean {

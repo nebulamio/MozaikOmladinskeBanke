@@ -275,7 +275,9 @@ Migracija nije potrebna.
 - Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
-- Na adresi `/` osoba koja nije prijavljena vidi landing stranicu, a prijavljena Početnu. Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
+- Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
+- Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
+- Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
 - Početni tekst politike privatnosti i uslova korištenja je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
 ### Banke
@@ -284,7 +286,7 @@ Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka
 
 ### Uređivanje javnih stranica
 
-Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Landing se uređuje na `/javne-stranice/landing`, jer prijavljena osoba na `/` vidi svoju Početnu; pravne stranice se uređuju na svojoj javnoj adresi. Kod je u `client/src/modules/public-pages/`.
+Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Landing se uređuje na `/javne-stranice/landing`, jer landing na `/` svima izgleda isto; pravne stranice se uređuju na svojoj javnoj adresi. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
 - **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner i layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Route, Switch } from "wouter";
 import { SCREEN } from "@shared/access/catalog";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
-import { CLIENT_ROUTE, PUBLIC_PAGE_ROUTE } from "./app/clientRoutes.const";
+import { CLIENT_ROUTE, isPublicRoute, PUBLIC_PAGE_ROUTE } from "./app/clientRoutes.const";
 import { AppLayout } from "./app/layout/AppLayout";
 import { PLACEHOLDER_PAGES } from "./app/placeholderPages.const";
 import { queryClient } from "./app/queryClient";
@@ -24,6 +24,7 @@ import { NotFoundPage } from "./modules/home/NotFoundPage";
 import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
 import { LandingEditPage } from "./modules/public-pages/landing/LandingEditPage";
+import { LandingPage } from "./modules/public-pages/landing/LandingPage";
 
 function guestOnly(Page: ComponentType) {
   return (
@@ -41,7 +42,12 @@ export function App() {
         <AnnouncerProvider>
           <AppLayout>
             <Switch>
-              <Route path={CLIENT_ROUTE.HOME} component={HomePage} />
+              <Route path={CLIENT_ROUTE.LANDING} component={LandingPage} />
+              <Route path={CLIENT_ROUTE.HOME}>
+                <SignedInRoute>
+                  <HomePage />
+                </SignedInRoute>
+              </Route>
               <Route path={CLIENT_ROUTE.SIGN_IN}>{guestOnly(SignInPage)}</Route>
               <Route path={CLIENT_ROUTE.REGISTER}>{guestOnly(RegisterPage)}</Route>
               <Route path={CLIENT_ROUTE.VERIFY_EMAIL}>{guestOnly(VerifyEmailPage)}</Route>
@@ -68,11 +74,11 @@ export function App() {
                   <LandingEditPage />
                 </ScreenRoute>
               </Route>
-              {PLACEHOLDER_PAGES.map(({ path, label, isPublic }) => {
+              {PLACEHOLDER_PAGES.map(({ path, label }) => {
                 const page = <PlaceholderPage title={t(label)} />;
                 return (
                   <Route key={path} path={path}>
-                    {isPublic ? page : <SignedInRoute>{page}</SignedInRoute>}
+                    {isPublicRoute(path) ? page : <SignedInRoute>{page}</SignedInRoute>}
                   </Route>
                 );
               })}

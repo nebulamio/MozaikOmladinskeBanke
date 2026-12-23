@@ -25,7 +25,7 @@ export function UserMenu({ user, isSystemAdmin }: { user: CurrentUser; isSystemA
       trigger={
         <>
           <Avatar firstName={user.firstName} lastName={user.lastName} isSelf />
-          <span className="hidden max-w-48 min-w-0 leading-tight sm:block">
+          <span className="hidden max-w-48 min-w-0 leading-tight sm:block lg:max-xl:max-w-24">
             <span className="block truncate font-semibold">{name}</span>
             {isSystemAdmin && <span className="block text-xs text-muted">{t("nav.global")}</span>}
           </span>

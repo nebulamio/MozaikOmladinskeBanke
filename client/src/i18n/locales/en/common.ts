@@ -27,6 +27,8 @@ export const common: typeof bsCommon = {
     allNotifications: "All notifications",
     allMessages: "All messages",
     waiting: "Waiting for me",
+    backToMySpace: "Back to my space",
+    mySpace: "My space",
   },
   placeholder: {
     notifications: "No new notifications.",

@@ -8,7 +8,7 @@ import { usePageContent } from "../usePageContent";
 import { LandingSections } from "./LandingSections";
 import { useDefaultLandingContent } from "./useDefaultLandingContent";
 
-/** Početna za osobu koja nije prijavljena. */
+/** Javna početna; ista za posjetioca i prijavljenu osobu. */
 export function LandingPage() {
   const defaultContent = useDefaultLandingContent();
   const { data, error, refetch } = usePageContent(PUBLIC_PAGE.LANDING);

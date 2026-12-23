@@ -25,6 +25,8 @@ export const common = {
     allNotifications: "Sva obavještenja",
     allMessages: "Sve poruke",
     waiting: "Šta čeka mene",
+    backToMySpace: "Nazad u moj prostor",
+    mySpace: "Moj prostor",
   },
   placeholder: {
     notifications: "Nema novih obavještenja.",
