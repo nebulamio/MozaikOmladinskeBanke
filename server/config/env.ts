@@ -5,6 +5,7 @@ import { loadEnvFile } from "./load-env-file";
 import { parseEnv } from "./parse-env";
 
 const HMAC_SECRET_MIN_LENGTH = 32;
+const DEFAULT_STORAGE_DIR = "uploads";
 
 /** Prazna vrijednost u .env je isto što i izostavljena. */
 const optionalText = z
@@ -27,6 +28,7 @@ const envSchema = databaseEnvSchema
     BREVO_CONTACT_LIST_ID: optionalText
       .transform((value) => (value === undefined ? undefined : Number(value)))
       .pipe(z.number().int().positive().optional()),
+    FILE_STORAGE_DIR: optionalText.transform((directory) => directory ?? DEFAULT_STORAGE_DIR),
     APP_SENDER_EMAIL: optionalText,
     APP_SENDER_NAME: optionalText,
   })

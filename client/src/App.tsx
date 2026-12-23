@@ -3,7 +3,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Route, Switch } from "wouter";
 import { SCREEN } from "@shared/access/catalog";
-import { CLIENT_ROUTE } from "./app/clientRoutes.const";
+import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
+import { CLIENT_ROUTE, PUBLIC_PAGE_ROUTE } from "./app/clientRoutes.const";
 import { AppLayout } from "./app/layout/AppLayout";
 import { PLACEHOLDER_PAGES } from "./app/placeholderPages.const";
 import { queryClient } from "./app/queryClient";
@@ -22,6 +23,7 @@ import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
 import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
+import { LandingEditPage } from "./modules/public-pages/landing/LandingEditPage";
 
 function guestOnly(Page: ComponentType) {
   return (
@@ -61,6 +63,11 @@ export function App() {
                   </Route>
                 );
               })}
+              <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING].edit}>
+                <ScreenRoute screen={SCREEN.PUBLIC_PAGES}>
+                  <LandingEditPage />
+                </ScreenRoute>
+              </Route>
               {PLACEHOLDER_PAGES.map(({ path, label, isPublic }) => {
                 const page = <PlaceholderPage title={t(label)} />;
                 return (

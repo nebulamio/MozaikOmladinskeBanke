@@ -4,7 +4,7 @@ import { Link, useLocation } from "wouter";
 import { ACCESS_MODULE, SCREEN_GROUP, type AccessModuleKey, type CatalogScreen, type ScreenGroupKey } from "@shared/access/catalog";
 import { ChevronIcon, PageIcon, ShieldIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
-import { SCREEN_ROUTE } from "../clientRoutes.const";
+import { isScreenOpen, SCREEN_ROUTE } from "../clientRoutes.const";
 import { NAV_ROW_RAISED_STYLE, NAV_ROW_STYLE } from "./navStyles";
 import { NavTile } from "./NavTile";
 
@@ -32,7 +32,7 @@ export function NavModule({ module, screens, isMini, onExpand, onNavigate }: Nav
   const [location] = useLocation();
   const listId = useId();
   const [isOpen, setIsOpen] = useState(true);
-  const isCurrent = screens.some(({ screen }) => location === SCREEN_ROUTE[screen]);
+  const isCurrent = screens.some(({ screen }) => isScreenOpen(location, screen));
   const isListShown = isOpen && !isMini;
   const inGroup = (group: CatalogScreen["group"]) => screens.filter((screen) => screen.group === group);
   const groups = SCREEN_GROUPS.map((group) => ({ group, items: inGroup(group) })).filter(({ items }) => items.length > 0);
@@ -92,7 +92,7 @@ function GroupLink({ group, items, onNavigate }: GroupLinkProps) {
   const [location] = useLocation();
   const [first] = items;
   if (!first) return null;
-  const isCurrent = items.some(({ screen }) => location === SCREEN_ROUTE[screen]);
+  const isCurrent = items.some(({ screen }) => isScreenOpen(location, screen));
   return (
     <Link
       href={SCREEN_ROUTE[first.screen]}
@@ -112,7 +112,7 @@ function ScreenLink({ screen, onNavigate }: Pick<CatalogScreen, "screen"> & Pick
       <Link
         href={SCREEN_ROUTE[screen]}
         onClick={onNavigate}
-        aria-current={location === SCREEN_ROUTE[screen] ? "page" : undefined}
+        aria-current={isScreenOpen(location, screen) ? "page" : undefined}
         className={`${SUB_ROW_STYLE} relative aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:shadow-raised aria-[current=page]:before:absolute aria-[current=page]:before:-left-[18px] aria-[current=page]:before:size-2.5 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-brand`}
       >
         {t(`screen.${screen}`)}

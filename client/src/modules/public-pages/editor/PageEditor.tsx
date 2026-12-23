@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useIsMutating } from "@tanstack/react-query";
 import { FormProvider } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
@@ -6,13 +7,14 @@ import { ErrorKey } from "@shared/constants/errorKeys.const";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import { PAGE_CONTENT_SCHEMA, type PageContentMap } from "@shared/validation/pageContent.schema";
 import { hasErrorKey } from "../../../api/apiError";
+import { queryKeys } from "../../../api/queryKeys";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { EditorBar } from "./EditorBar";
-import { PageContentProvider } from "./PageContentContext";
+import { PageEditProvider } from "./PageContentContext";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 
 interface PageEditorProps<Key extends PublicPageKey> {
@@ -52,6 +54,9 @@ export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key
     },
   });
   const { isDirty } = form.formState;
+  // Slika koja se još šalje ne bi ušla u sačuvanu stranicu.
+  const isUploading = useIsMutating({ mutationKey: queryKeys.publicPages.uploadImage }) > 0;
+  const isBusy = isPending || isUploading;
   useUnsavedChanges(isDirty, (path) => setLeave({ path }));
 
   function discard(): void {
@@ -62,11 +67,11 @@ export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key
   return (
     <FormProvider {...form}>
       <form
-        onSubmit={submit}
+        onSubmit={(event) => (isUploading ? event.preventDefault() : void submit(event))}
         noValidate
         aria-label={t("editor.title")}
         // Ljepljiva traka ne smije prekriti polje ni poruku do koje se skrola.
-        className="[&_[role=alert]]:scroll-mt-20 [&_input]:scroll-mt-20 [&_textarea]:scroll-mt-20"
+        className="[&_:is(input,textarea,select,button,a,label,[role=alert],[contenteditable])]:scroll-mt-32"
       >
         <EditorBar title={t("editor.title")} isEditing>
           <button
@@ -77,12 +82,12 @@ export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key
           >
             {tCommon("dialog.cancel")}
           </button>
-          <button type="submit" aria-disabled={isPending} aria-busy={isPending} className={BUTTON_STYLE.primary}>
+          <button type="submit" aria-disabled={isBusy} aria-busy={isBusy} className={BUTTON_STYLE.primary}>
             {tCommon("dialog.save")}
           </button>
         </EditorBar>
         <Alert tone="error">{alertMessage}</Alert>
-        <PageContentProvider value={{ content, isEditing: true }}>{children}</PageContentProvider>
+        <PageEditProvider>{children}</PageEditProvider>
       </form>
       {leave && (
         <ConfirmDialog

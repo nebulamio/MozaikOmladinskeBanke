@@ -1,4 +1,5 @@
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
+import { PUBLIC_PAGE, type PublicPageKey } from "@shared/constants/publicPage.const";
 
 export const CLIENT_ROUTE = {
   HOME: "/",
@@ -29,3 +30,15 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.USER_ACCESS]: "/osobe-ekrani",
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
 };
+
+/** Adresa javne stranice i adresa na kojoj se uređuje. */
+export const PUBLIC_PAGE_ROUTE: Record<PublicPageKey, { view: string; edit: string }> = {
+  // Prijavljena osoba na adresi landinga vidi svoju Početnu, pa se landing uređuje na posebnoj.
+  [PUBLIC_PAGE.LANDING]: { view: CLIENT_ROUTE.HOME, edit: `${SCREEN_ROUTE[SCREEN.PUBLIC_PAGES]}/landing` },
+};
+
+/** Adresa ekrana ili stranice ispod njega. */
+export function isScreenOpen(location: string, screen: ScreenKey): boolean {
+  const route = SCREEN_ROUTE[screen];
+  return location === route || location.startsWith(`${route}/`);
+}

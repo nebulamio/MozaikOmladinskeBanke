@@ -12,12 +12,13 @@ interface FieldProps {
   label: string;
   error?: string;
   className?: string;
+  isRequired?: boolean;
   /** Sadržaj između polja i greške; čitač ekrana ga čita uz polje. */
   description?: ReactNode;
   children: (control: FieldControlProps) => ReactNode;
 }
 
-export function Field({ label, error, className = "", description, children }: FieldProps) {
+export function Field({ label, error, className = "", isRequired = true, description, children }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   const descriptionId = `${id}-description`;
@@ -26,7 +27,7 @@ export function Field({ label, error, className = "", description, children }: F
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="font-semibold">
-        <RequiredLabel>{label}</RequiredLabel>
+        {isRequired ? <RequiredLabel>{label}</RequiredLabel> : label}
       </label>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy || undefined })}
       {description && <div id={descriptionId}>{description}</div>}

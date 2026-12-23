@@ -28,6 +28,9 @@ export const queryKeys = {
     details: (id: number) => ["user-access", "details", id],
   },
   publicPages: {
+    list: ["public-pages", "list"],
     content: (key: PublicPageKey) => ["public-pages", "content", key],
+    draft: (key: PublicPageKey) => ["public-pages", "draft", key],
+    uploadImage: ["public-pages", "upload-image"],
   },
 } as const;

@@ -1,8 +1,9 @@
 import express, { type Express, type RequestHandler } from "express";
-import { API_PREFIX } from "@shared/constants/apiRoutes.const";
+import { API_PREFIX, API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { env } from "../config/env";
 import { accessRoutes } from "../modules/access/access.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
+import { imagesRoutes } from "../modules/images/images.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
 import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
 import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
@@ -11,6 +12,9 @@ import { requireTrustedOrigin } from "./csrf";
 import { apiNotFound, errorHandler } from "./errorHandler";
 import { mountRoutes } from "./route";
 import { securityHeaders } from "./securityHeaders";
+
+/** Stranica s mnogo blokova je veća od zadanih 100 kB. */
+const PAGE_CONTENT_BODY_LIMIT = "1mb";
 
 export type ClientAttacher = (app: Express) => void | Promise<void>;
 
@@ -33,13 +37,16 @@ export async function createApp(options: {
   app.set("trust proxy", env.TRUSTED_PROXY_HOPS);
   app.use(securityHeaders(options.isProduction));
 
-  app.use(API_PREFIX, noStore, requireTrustedOrigin, express.json());
+  app.use(API_PREFIX, noStore, requireTrustedOrigin);
+  app.use(API_ROUTES.PUBLIC_PAGES.CONTENT, express.json({ limit: PAGE_CONTENT_BODY_LIMIT }));
+  app.use(API_PREFIX, express.json());
   mountRoutes(app, [
     ...authRoutes,
     ...accessRoutes,
     ...usersRoutes,
     ...packagesRoutes,
     ...userAccessRoutes,
+    ...imagesRoutes,
     ...publicPagesRoutes,
   ]);
   app.use(API_PREFIX, apiNotFound);

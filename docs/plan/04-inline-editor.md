@@ -25,13 +25,14 @@ Slabosti koje ne prenosimo:
 
 Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi isti editor.
 
-**Blokovi u prvom koraku:** naslov, podnaslov, tekst, slika, YouTube, dugme, kartice, statistike, koraci, česta pitanja. Ostali dolaze sa stranicom koja ih koristi: kviz i forma s Builderom, članci s „Našim rezultatima“, uslovi s Pozivima.
+**Blokovi:** svi iz starog editora (vlasnica, 23.12.2026: završiti sve opcije), osim onih koji zavise od drugih modula: kviz i forma dolaze s Builderom, „Kategorije i članci“ s „Našim rezultatima“. Embed je isključen i u starom, pa se ne prenosi.
 
 ## 3. Baza
 
 | Tabela | Kolone | Pravila |
 |---|---|---|
 | `page_contents` | `page_key` (primarni ključ), `content` (JSON), `version`, audit kolone | jedan red po stranici; `page_key` iz konstante |
+| `images` | `id`, `created_at`, `created_by` | fajl je u skladištu pod istim id-jem |
 
 - `content` provjerava zod shema iz `shared/`, ista na serveru i u editoru.
 - `version` sprečava prepisivanje: ako je neko drugi u međuvremenu sačuvao, izmjena se ne upisuje i prikaže se poruka (409).
@@ -47,9 +48,16 @@ Uređivanje je akcija u katalogu (ekran „Javne stranice“ u modulu „Sadrža
 2. **Ko uređuje:** po odluci od 23.12.2026 system admin ima samo sistemske ekrane, pa landing uređuje osoba koja dobije paket.
 3. **Slike:** gdje se čuvaju na serveru zavisi od hostinga; lokalno idu na disk.
 
+4. **Spisak:** „Javne stranice“ je spisak, a stranica se otvara u novom tabu s dugmetom „Uredi stranicu“ (vlasnica, 23.12.2026).
+5. **Način čuvanja** (nezavisna provjera 23.12.2026): ostaje jedan JSON po stranici, jer se stranica uvijek čita i čuva cijela. Pozivi i članci dobijaju svoje tabele s kolonom istih blokova, jer im trebaju pretraga i datumi. Formatiran tekst je stablo, ne HTML; slika je id, ne adresa.
+
+**Nije preneseno iz starog, čeka potvrdu vlasnice:** slobodne boje, veličina i boja slova, zaobljenost dugmeta u pikselima, podebljane i kose brojke, emoji umjesto ikone, oblik i mjesto ikone na kartici, obavijest preko cijele širine ekrana, poravnanje koraka i uslova. Umjesto slobodnih boja nude se četiri iz dizajna.
+
+**Predloženo za kasnije:** historija verzija s vraćanjem (najkasnije prije pravnih stranica) i brisanje slika koje nijedna stranica ne koristi.
+
 ## 6. Koraci
 
-Koraci 1, 2 i 4 su urađeni 23.12.2026. Slijedi korak 3 (blokovi i slike).
+Svi koraci su urađeni 23.12.2026.
 
 | # | Šta | Gotovo kad |
 |---|---|---|

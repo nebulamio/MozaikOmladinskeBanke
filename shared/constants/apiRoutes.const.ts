@@ -32,13 +32,21 @@ export const API_ROUTES = {
     OPTIONS: `${API_PREFIX}/package-options`,
     DETAILS: `${API_PREFIX}/packages/:id`,
   },
+  IMAGES: {
+    UPLOAD: `${API_PREFIX}/images`,
+    /** Javna slika. */
+    FILE: `${API_PREFIX}/images/:id`,
+  },
   PUBLIC_PAGES: {
+    LIST: `${API_PREFIX}/public-pages`,
     /** GET je javan; PUT upisuje cijeli novi sadržaj. */
     CONTENT: `${API_PREFIX}/public-pages/:key/content`,
+    /** Sadržaj od kojeg uređivanje kreće, i sa sakrivenim blokovima. */
+    DRAFT: `${API_PREFIX}/public-pages/:key/draft`,
   },
 } as const;
 
 /** Popunjava `:id` u putanji. */
-export function withId(route: string, id: number): string {
+export function withId(route: string, id: number | string): string {
   return route.replace(":id", String(id));
 }

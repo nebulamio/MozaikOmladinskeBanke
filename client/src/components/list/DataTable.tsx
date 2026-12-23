@@ -14,7 +14,7 @@ interface DataTableProps<TRow> {
   /** Prva kolona je naziv reda i na uskom ekranu stoji kao naslov kartice. */
   columns: readonly Column<TRow>[];
   rows: readonly TRow[];
-  rowKey: (row: TRow) => number;
+  rowKey: (row: TRow) => number | string;
 }
 
 const CELL_STYLE = {

@@ -1,10 +1,23 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import { pageContents } from "@shared/schema/index";
+import { pageContents, users } from "@shared/schema/index";
 import type { PageContentMap } from "@shared/validation/pageContent.schema";
 import type { DbExecutor } from "../../db/client";
 
 type StoredContent = PageContentMap[PublicPageKey];
+
+/** Kada je i ko zadnji sačuvao svaku stranicu. */
+export async function findLastChanges(executor: DbExecutor) {
+  return executor
+    .select({
+      key: pageContents.pageKey,
+      at: pageContents.updatedAt,
+      firstName: users.firstName,
+      lastName: users.lastName,
+    })
+    .from(pageContents)
+    .innerJoin(users, eq(users.id, pageContents.updatedBy));
+}
 
 export async function findPageContent(executor: DbExecutor, pageKey: PublicPageKey) {
   const [row] = await executor

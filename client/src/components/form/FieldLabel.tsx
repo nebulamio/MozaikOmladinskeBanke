@@ -15,7 +15,7 @@ export function RequiredLabel({ children }: { children: ReactNode }) {
   );
 }
 
-export function FieldError({ id, message }: { id: string; message?: string }) {
+export function FieldError({ id, message }: { id?: string; message?: string }) {
   if (!message) return null;
   return (
     <p id={id} className="text-hint font-medium text-danger">
