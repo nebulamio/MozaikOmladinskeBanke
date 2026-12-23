@@ -23,5 +23,8 @@ export const emailDomainBlocked = () =>
 export const codeInvalid = () =>
   new AppError("Code is invalid or expired", HTTP_STATUS.BAD_REQUEST, ErrorKey.AUTH.CODE_INVALID);
 
+export const resetLinkInvalid = () =>
+  new AppError("Reset link is invalid or expired", HTTP_STATUS.BAD_REQUEST, ErrorKey.AUTH.RESET_LINK_INVALID);
+
 export const codeAttemptsExceeded = () =>
   new AppError("Too many wrong codes", HTTP_STATUS.BAD_REQUEST, ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED);

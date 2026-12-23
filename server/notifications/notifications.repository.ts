@@ -1,6 +1,7 @@
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import type { Locale } from "@shared/constants/locale.const";
 import { NOTIFICATION_EMAIL_STATUS, type NotificationAction } from "@shared/constants/notification.const";
+import { DELETED_USER } from "@shared/constants/user.const";
 import { notificationEmails, notificationTemplates, notificationTemplateTexts } from "@shared/schema/index";
 import type { DbExecutor, Transaction } from "../db/client";
 import { minutesInterval } from "../db/interval";
@@ -85,4 +86,12 @@ export async function failInterruptedEmails(executor: DbExecutor, olderThanMinut
       ),
     );
   return result.rowCount ?? 0;
+}
+
+/** Poslije brisanja računa: u dnevniku ostaje da je email poslan, ali bez adrese, naslova i teksta (šablon u njih može staviti ime). */
+export async function anonymiseUserEmails(tx: Transaction, userId: number): Promise<void> {
+  await tx
+    .update(notificationEmails)
+    .set({ email: DELETED_USER.email(userId), subject: "", bodyHtml: "" })
+    .where(eq(notificationEmails.userId, userId));
 }

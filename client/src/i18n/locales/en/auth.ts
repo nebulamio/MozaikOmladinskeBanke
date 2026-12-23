@@ -88,6 +88,8 @@ export const auth: typeof bsAuth = {
     submit: "Save password",
     notReceived: "Did not get the code?",
     requestNew: "Request a new code",
+    linkExpired: "Is the link no longer valid?",
+    requestCode: "Request a code for a new password",
     doneTitle: "The password has been changed",
     doneText: "All sessions on that account have been signed out.",
     signIn: "Sign in",

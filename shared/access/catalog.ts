@@ -13,6 +13,10 @@ export const ACTION = {
   BANK_PEOPLE_ASSIGN: "banke-ljudi.dodijeli",
   USERS_VIEW: "korisnici.pregled",
   USERS_SUSPEND: "korisnici.suspenduj",
+  USERS_CREATE: "korisnici.kreiraj",
+  USERS_EDIT: "korisnici.uredi",
+  USERS_RESET_PASSWORD: "korisnici.reset-lozinke",
+  USERS_DELETE: "korisnici.obrisi",
   PACKAGES_VIEW: "paketi.pregled",
   PACKAGES_EDIT: "paketi.uredi",
   USER_BANKS_VIEW: "osobe-banke.pregled",
@@ -139,7 +143,13 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         screen: SCREEN.USERS,
         group: null,
         viewAction: ACTION.USERS_VIEW,
-        otherActions: [ACTION.USERS_SUSPEND],
+        otherActions: [
+          ACTION.USERS_CREATE,
+          ACTION.USERS_EDIT,
+          ACTION.USERS_SUSPEND,
+          ACTION.USERS_RESET_PASSWORD,
+          ACTION.USERS_DELETE,
+        ],
         isSystemAdminOnly: true,
       },
       {
@@ -174,6 +184,12 @@ export const GRANTABLE_CATALOG: readonly CatalogModule[] = ACCESS_CATALOG.map(({
 })).filter(({ screens }) => screens.length > 0);
 
 const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
+
+/** Ekran kojem akcija pripada. */
+export function screenOf(action: ActionKey): ScreenKey | undefined {
+  return CATALOG_SCREENS.find(({ viewAction, otherActions }) => viewAction === action || otherActions.includes(action))
+    ?.screen;
+}
 
 /** Sve akcije ovih ekrana; pregled je prvi. */
 export function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {

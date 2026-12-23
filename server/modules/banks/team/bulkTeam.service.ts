@@ -1,6 +1,6 @@
 import { isAssignableBank, planTeamJoin } from "@shared/access/teamRules";
 import type { BulkTeamAddResult, BulkTeamRemoveResult } from "@shared/api/bankContract";
-import { ACCESS_AUDIT_TYPE, type AccessAuditType } from "@shared/constants/accessAudit.const";
+import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
 import type { BulkTeamChange } from "@shared/validation/bankTeam.schema";
 import { db, type Transaction } from "../../../db/client";
 import { insertAccessAudits } from "../../access/accessAudit.repository";
@@ -43,7 +43,9 @@ export async function removePeopleFromBanks(actorId: number, input: BulkTeamChan
   });
 }
 
-function auditTeamRows(tx: Transaction, type: AccessAuditType, actorId: number, rows: readonly TeamRow[]) {
+type TeamAuditType = typeof ACCESS_AUDIT_TYPE.BANK_TEAM_ADDED | typeof ACCESS_AUDIT_TYPE.BANK_TEAM_REMOVED;
+
+function auditTeamRows(tx: Transaction, type: TeamAuditType, actorId: number, rows: readonly TeamRow[]) {
   return insertAccessAudits(
     tx,
     rows.map(({ userId, ...details }) => ({ type, actorId, userId, details })),

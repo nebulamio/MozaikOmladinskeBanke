@@ -7,6 +7,7 @@ const exampleCode = (length: number) => "1234567890".slice(0, length);
 const CODES = {
   [NOTIFICATION_VARIABLE.VERIFICATION_CODE]: exampleCode(AUTH_CODE_LENGTH[AUTH_CODE_PURPOSE.EMAIL_VERIFICATION]),
   [NOTIFICATION_VARIABLE.RESET_CODE]: exampleCode(AUTH_CODE_LENGTH[AUTH_CODE_PURPOSE.PASSWORD_RESET]),
+  [NOTIFICATION_VARIABLE.RESET_LINK]: "https://primjer.ba/nova-lozinka?link=primjer",
 };
 
 /** Podaci u pregledu emaila; nisu od stvarne osobe. */

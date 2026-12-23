@@ -4,7 +4,8 @@ import type { BankListQuery } from "@shared/validation/bank.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
 import type { NotificationEmailListQuery, NotificationTemplateListQuery } from "@shared/validation/notification.schema";
 import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
-import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
+import type { PackageListQuery, UserAccessListQuery } from "@shared/validation/access.schema";
+import type { AccessHistoryQuery, UserListQuery } from "@shared/validation/user.schema";
 
 export const queryKeys = {
   auth: {
@@ -18,6 +19,7 @@ export const queryKeys = {
     lists: ["users", "list"],
     list: (query: Partial<UserListQuery>) => ["users", "list", query],
     details: (id: number) => ["users", "details", id],
+    accessHistory: (id: number, query: Partial<AccessHistoryQuery>) => ["users", "access-history", id, query],
   },
   packages: {
     all: ["packages"],

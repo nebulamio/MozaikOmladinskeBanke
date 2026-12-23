@@ -67,7 +67,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 
 | Tabela | Šta čuva |
 |---|---|
-| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave; `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
+| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave (uslovi i privatnost su oba upisana ili oba prazna; prazni su kod računa koji je napravio system admin); `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
@@ -91,7 +91,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
-| `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
+| `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije, te kreiranje, izmjena i brisanje računa i poslani link za lozinku; čuva se trajno. Oblik `details` za vrste koje historija čita je u `server/modules/access/accessAuditDetails.ts` i važi i za upis |
 
 ### Ko je i kada mijenjao
 
@@ -119,12 +119,18 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/auth/me` | prijavljena osoba | 200 osoba |
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
+| `POST /api/auth/password/reset-link` | javna | 204; nova lozinka preko linka koji je poslao system admin |
 
 | `GET /api/moj-pristup` | prijavljena osoba | 200 osoba, akcije i ekrani |
 | `GET /api/package-options` | pregled bilo kojeg od tri admin ekrana | 200 paketi za izbor |
 | `GET /api/users` | `korisnici.pregled` | 200 lista |
 | `GET /api/users/:id` | `korisnici.pregled` | 200 detalji |
 | `POST /api/users/:id/suspend`, `/activate` | `korisnici.suspenduj` | 204 |
+| `POST /api/users` | `korisnici.kreiraj` | 201 `{ id }` |
+| `PUT /api/users/:id` | `korisnici.uredi` | 204 |
+| `POST /api/users/:id/password-reset` | `korisnici.reset-lozinke` | 204; 409 ako email nije otišao |
+| `DELETE /api/users/:id` | `korisnici.obrisi` | 204 |
+| `GET /api/users/:id/access-history` | `korisnici.pregled` | 200 lista |
 | `GET /api/packages` | `paketi.pregled` | 200 lista |
 | `GET /api/packages/:id` | `paketi.pregled` | 200 detalji |
 | `POST /api/packages` | `paketi.uredi` | 201 `{ id }` |
@@ -224,6 +230,7 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 - Zahtjev za kod uvijek odgovara isto, postojao račun ili ne.
 - Kod ima 8 cifara i važi 15 minuta.
 - Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
+- **Link od system admina** (`userPasswordReset.service.ts`): adresa `/nova-lozinka#link=<ID osobe>.<token>`. Token ima 256 nasumičnih bita, u bazi je samo njegov heš (`auth_codes`, namjena `password_reset_link`) i važi 24 sata. Stoji iza `#`, pa ga browser ne šalje serveru. Troši se jednom; novi link, promjena emaila, suspenzija i brisanje gase raniji. Pogrešan token se ne broji, jer se ne može pogoditi, a brojanje bi svakome dalo da poništi tuđi link. Šalje se samo aktivnom računu; trenutna lozinka i prijave ostaju dok osoba ne postavi novu.
 
 ### Sesije
 
@@ -310,6 +317,16 @@ Migracija nije potrebna.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
 - Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
+### Korisnici
+
+Ekran je samo za system admina (`client/src/modules/users/`, `server/modules/users/`). Svaka radnja ima svoju akciju u katalogu, a vlastiti račun se ovdje ne može mijenjati, suspendovati ni obrisati.
+
+- **Lista:** pretraga po imenu, emailu ili tačnom ID-u; filteri stanje, paket, spol, godište od–do i datum registracije; kolona „Zadnja prijava“.
+- **Novi račun** (`userAccount.service.ts`): ime, prezime, email i privremena lozinka koju admin sam prenosi osobi. Račun je odmah aktivan i potvrđen, bez ličnih podataka i bez prihvaćenih uslova, kao u starom sistemu.
+- **Izmjena:** ime, prezime, email i lični podaci, ako ih račun ima. Upisuje se samo stvarna promjena, a u historiji ostaju nazivi promijenjenih polja, bez vrijednosti. Promjena emaila briše kodove i sve prijave osobe i mijenja kontakt u Brevu (stari se uklanja).
+- **Brisanje** (`userDeletion.service.ts`) se ne može poništiti. U jednoj transakciji: brišu se sesije, kodovi, lični podaci i sve dodjele (paketi, akcije, banke, timovi); u dnevnicima aktivnosti, sigurnosnih događaja i emailova i u porukama podršci (i onim poslanim bez prijave s istog emaila) nestaju adresa, IP, uređaj, naslov i tekst emaila; račun dobija ime „Deleted User“, email `deleted_<id>@deleted.local` i `deleted_at`. Red ostaje radi historije, a email se može ponovo registrovati. Šta je račun imao ostaje u `access_audit` (`user_deleted`). Kontakt potvrđenog računa se uklanja iz Breva. Tekst i slike poruka podršci ostaju. Modul koji doda tabelu s ličnim podacima dodaje svoj korak u `anonymiseUser`.
+- **Historija pristupa** u panelu osobe čita `access_audit` te osobe, najnovije prvo, s nazivima paketa i banaka. Historija obrisanog računa se ne prikazuje.
+
 ### Banke
 
 Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka: ko ima akciju, ima je za sve banke. Akcije `banke.*` dodjeljuje system admin; sam ovaj ekran nema. Forma upisuje samo mjesto, a „Omladinska banka“ dodaje prikaz. `PUT` nosi verziju s kojom je forma otvorena, pa server odbija izmjenu nastalu na starim podacima. Kod je u `server/modules/banks/` i `client/src/modules/banks/`.
@@ -350,7 +367,7 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
-- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Članaka i dugmeta „Podijeli“ još nema.
+- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Dugme „Podijeli“ (`content/SharePageButton.tsx`) vodi na Facebook, LinkedIn i X ili kopira link; u uređivanju se ne prikazuje. Članaka još nema.
 - **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
 - **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.

@@ -120,6 +120,20 @@
       "when": 1798046790856,
       "tag": "20261223172630_podrska_poruke",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798049060656,
+      "tag": "20261223180420_korisnici_radnje",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798049786899,
+      "tag": "20261223181626_korisnici_saglasnosti",
+      "breakpoints": true
     }
   ]
 }

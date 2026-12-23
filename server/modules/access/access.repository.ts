@@ -102,3 +102,13 @@ export async function findPackageOptions(executor: DbExecutor) {
     .where(and(isNotDeleted(packages.deletedAt), isNull(packages.systemKey)))
     .orderBy(packages.name);
 }
+
+/** Nazivi i obrisanih paketa: historija pristupa ih i dalje pominje. */
+export async function findPackageNames(executor: DbExecutor, packageIds: readonly number[]): Promise<Map<number, string>> {
+  if (packageIds.length === 0) return new Map();
+  const rows = await executor
+    .select({ id: packages.id, name: packages.name })
+    .from(packages)
+    .where(inArray(packages.id, [...packageIds]));
+  return new Map(rows.map(({ id, name }) => [id, name]));
+}

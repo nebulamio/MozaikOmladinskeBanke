@@ -2,7 +2,7 @@ import type { UserDetails, UserListItem } from "@shared/api/accessContract";
 import type { ListResponse } from "@shared/api/listContract";
 import { ACCESS_AUDIT_TYPE, type AccessAuditType } from "@shared/constants/accessAudit.const";
 import { USER_STATUS, type UserStatus } from "@shared/constants/user.const";
-import type { UserListQuery } from "@shared/validation/access.schema";
+import type { UserListQuery } from "@shared/validation/user.schema";
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { assertNotOwnAccount } from "../access/accessRules.service";
@@ -13,10 +13,10 @@ import { lockAccount } from "../auth/user.repository";
 import { findUserDetails, findUsersPage, updateUserStatus } from "./users.repository";
 import { userNotFound } from "./usersErrors";
 
-const AUDIT_TYPE_BY_STATUS: Record<UserStatus, AccessAuditType> = {
+const AUDIT_TYPE_BY_STATUS = {
   [USER_STATUS.SUSPENDED]: ACCESS_AUDIT_TYPE.USER_SUSPENDED,
   [USER_STATUS.ACTIVE]: ACCESS_AUDIT_TYPE.USER_ACTIVATED,
-};
+} as const satisfies Record<UserStatus, AccessAuditType>;
 
 export async function listUsers(query: UserListQuery): Promise<ListResponse<UserListItem>> {
   const { rows, total } = await findUsersPage(db, query);
@@ -27,6 +27,7 @@ export async function listUsers(query: UserListQuery): Promise<ListResponse<User
   const items = rows.map((row) => ({
     ...row,
     createdAt: row.createdAt.toISOString(),
+    lastLoginAt: row.lastLoginAt?.toISOString() ?? null,
     packages: packagesByUser.get(row.id) ?? [],
   }));
   return { items, total, page: query.page, pageSize: query.pageSize };

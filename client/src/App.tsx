@@ -13,7 +13,7 @@ import { AnnouncerProvider } from "./components/ui/Announcer";
 import { ScreenRoute } from "./modules/access/ScreenRoute";
 import { GuestRoute } from "./modules/auth/GuestRoute";
 import { ForgotPasswordPage } from "./modules/auth/pages/ForgotPasswordPage";
-import { NewPasswordPage } from "./modules/auth/pages/NewPasswordPage";
+import { NewPasswordRoute } from "./modules/auth/pages/NewPasswordRoute";
 import { RegisterPage } from "./modules/auth/pages/RegisterPage";
 import { SignInPage } from "./modules/auth/pages/SignInPage";
 import { VerifyEmailPage } from "./modules/auth/pages/VerifyEmailPage";
@@ -55,7 +55,7 @@ export function App() {
               <Route path={CLIENT_ROUTE.REGISTER}>{guestOnly(RegisterPage)}</Route>
               <Route path={CLIENT_ROUTE.VERIFY_EMAIL}>{guestOnly(VerifyEmailPage)}</Route>
               <Route path={CLIENT_ROUTE.FORGOT_PASSWORD}>{guestOnly(ForgotPasswordPage)}</Route>
-              <Route path={CLIENT_ROUTE.NEW_PASSWORD}>{guestOnly(NewPasswordPage)}</Route>
+              <Route path={CLIENT_ROUTE.NEW_PASSWORD} component={NewPasswordRoute} />
               {LEGAL_PAGE_KEYS.map((page) => (
                 <Route key={page} path={PUBLIC_PAGE_ROUTE[page].view}>
                   <LegalPage pageKey={page} />

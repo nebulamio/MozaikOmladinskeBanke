@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { AUTH_CODE_LENGTH, AUTH_CODE_PURPOSE, type AuthCodePurpose } from "../constants/authCode.const";
+import {
+  AUTH_CODE_LENGTH,
+  AUTH_CODE_PURPOSE,
+  PASSWORD_RESET_LINK_TOKEN_PATTERN,
+  type TypedCodePurpose,
+} from "../constants/authCode.const";
 import { ErrorKey } from "../constants/errorKeys.const";
 import {
   CITY_MAX_LENGTH,
@@ -26,7 +31,7 @@ export const emailField = z
   .min(1, { error: KEY.EMAIL_REQUIRED })
   .pipe(z.email({ error: KEY.EMAIL_INVALID }).max(EMAIL_MAX_LENGTH, { error: KEY.EMAIL_INVALID }));
 
-const newPasswordField = z
+export const newPasswordField = z
   .string({ error: KEY.PASSWORD_REQUIRED })
   .min(1, { error: KEY.PASSWORD_REQUIRED })
   .refine((password) => !isPasswordTooLong(password), { error: KEY.PASSWORD_TOO_LONG })
@@ -60,14 +65,15 @@ const socialCategoriesField = z
     error: KEY.SOCIAL_CATEGORY_NONE_EXCLUSIVE,
   });
 
-function codeField(purpose: AuthCodePurpose) {
+function codeField(purpose: TypedCodePurpose) {
   return z
     .string({ error: KEY.CODE_INCOMPLETE })
     .trim()
     .regex(new RegExp(`^[0-9]{${AUTH_CODE_LENGTH[purpose]}}$`), { error: KEY.CODE_INCOMPLETE });
 }
 
-const passwordPairShape = {
+/** Nova lozinka i njena potvrda; uz njih uvijek ide `passwordsMatch`. */
+export const passwordPairShape = {
   password: newPasswordField,
   passwordConfirmation: passwordConfirmationField,
 };
@@ -75,7 +81,7 @@ const passwordPairShape = {
 const passwordPairSchema = z.object({ password: z.string(), passwordConfirmation: z.string().min(1) });
 
 /** Nejednake lozinke se javljaju i kad druga polja imaju grešku, da forma pokaže sve odjednom. */
-const passwordsMatch = {
+export const passwordsMatch = {
   check: (data: z.infer<typeof passwordPairSchema>) => data.password === data.passwordConfirmation,
   params: {
     error: KEY.PASSWORDS_DO_NOT_MATCH,
@@ -84,16 +90,26 @@ const passwordsMatch = {
   },
 };
 
+/** Ime i prezime; ista pravila u registraciji i u Postavkama. */
+export const personNameShape = {
+  firstName: requiredText(KEY.FIRST_NAME_REQUIRED, KEY.NAME_TOO_LONG, USER_NAME_MAX_LENGTH),
+  lastName: requiredText(KEY.LAST_NAME_REQUIRED, KEY.NAME_TOO_LONG, USER_NAME_MAX_LENGTH),
+};
+
+/** Lični podaci koje osoba poslije registracije sama mijenja. */
+export const personalDataShape = {
+  phone: phoneField,
+  city: requiredText(KEY.CITY_REQUIRED, KEY.CITY_TOO_LONG, CITY_MAX_LENGTH),
+  birthDate: birthDateField,
+  gender: z.enum(GENDER, { error: KEY.GENDER_REQUIRED }),
+};
+
 export const registerSchema = z
   .object({
-    firstName: requiredText(KEY.FIRST_NAME_REQUIRED, KEY.NAME_TOO_LONG, USER_NAME_MAX_LENGTH),
-    lastName: requiredText(KEY.LAST_NAME_REQUIRED, KEY.NAME_TOO_LONG, USER_NAME_MAX_LENGTH),
+    ...personNameShape,
     email: emailField,
     ...passwordPairShape,
-    phone: phoneField,
-    city: requiredText(KEY.CITY_REQUIRED, KEY.CITY_TOO_LONG, CITY_MAX_LENGTH),
-    birthDate: birthDateField,
-    gender: z.enum(GENDER, { error: KEY.GENDER_REQUIRED }),
+    ...personalDataShape,
     socialCategories: socialCategoriesField,
     termsAccepted: z.literal(true, { error: KEY.TERMS_REQUIRED }),
   })
@@ -101,7 +117,7 @@ export const registerSchema = z
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 /** Lozinka kakvu je osoba već postavila: pravila važe pri postavljanju, ovdje samo da je upisana. */
-const currentPasswordField = z
+export const currentPasswordField = z
   .string({ error: KEY.PASSWORD_REQUIRED })
   .min(1, { error: KEY.PASSWORD_REQUIRED });
 
@@ -130,6 +146,17 @@ export const resetPasswordSchema = z
   })
   .refine(passwordsMatch.check, passwordsMatch.params);
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/** Token je u adresi linka; neispravan oblik ima isti odgovor kao istekao link. */
+export const resetPasswordByLinkSchema = z
+  .object({
+    token: z.string({ error: ErrorKey.AUTH.RESET_LINK_INVALID }).regex(PASSWORD_RESET_LINK_TOKEN_PATTERN, {
+      error: ErrorKey.AUTH.RESET_LINK_INVALID,
+    }),
+    ...passwordPairShape,
+  })
+  .refine(passwordsMatch.check, passwordsMatch.params);
+export type ResetPasswordByLinkInput = z.infer<typeof resetPasswordByLinkSchema>;
 
 /** Ista pravila za račun koji pravi seed. */
 export const accountCredentialsSchema = z.object({ email: emailField, password: newPasswordField });

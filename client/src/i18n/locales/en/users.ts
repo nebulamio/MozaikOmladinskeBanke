@@ -1,4 +1,6 @@
+import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
 import { ACCOUNT_STATE, GENDER } from "@shared/constants/user.const";
+import { USER_FIELD } from "@shared/constants/user.const";
 import type { users as bs } from "../bs/users";
 
 export const users: typeof bs = {
@@ -15,9 +17,18 @@ export const users: typeof bs = {
     city: "City",
     birthDate: "Date of birth",
     gender: "Gender",
+    firstName: "First name",
+    lastName: "Last name",
+    temporaryPassword: "Temporary password",
   },
   filter: {
-    search: "Search by name or email",
+    search: "Search by name, email or ID",
+    allGenders: "All genders",
+    birthYearFrom: "Born from",
+    birthYearTo: "Born until",
+    birthYearFromValue: "Born from {{year}}",
+    birthYearToValue: "Born until {{year}}",
+    birthYearReversed: "The “from” year is after the “until” year.",
     allStates: "All states",
     package: "Package",
     allPackages: "All packages",
@@ -34,6 +45,18 @@ export const users: typeof bs = {
   },
   neverSignedIn: "Not signed in yet",
   view: "View: {{name}}",
+  edit: "Edit: {{name}}",
+  create: {
+    action: "Create account",
+    title: "New account",
+    passwordNote: "The account is active right away. Pass the temporary password on to the person.",
+    done: "Account created: {{name}}.",
+  },
+  update: {
+    title: "Edit data",
+    personal: "Personal data",
+    done: "Data saved: {{name}}.",
+  },
   suspend: {
     action: "Suspend account",
     title: "Account suspension",
@@ -45,5 +68,53 @@ export const users: typeof bs = {
     title: "Account activation",
     text: "{{name}}: the person can sign in again, with the same packages and rights as before the suspension.",
     done: "The account is activated.",
+  },
+  resetPassword: {
+    action: "Reset password",
+    title: "Reset password",
+    text: "{{name}}: an email with a link for a new password goes to {{email}}. The link is valid for {{hours}} hours. Sending is recorded in the access history.",
+    done: "The email with the link for a new password has been sent.",
+  },
+  delete: {
+    action: "Delete account",
+    title: "Delete account",
+    text: "{{name}} ({{email}}, ID {{id}}): the account is deleted and the personal data is permanently anonymised. The person loses all packages, actions, banks and team places. This cannot be undone.",
+    done: "Account deleted: {{name}}.",
+  },
+  history: {
+    title: "Access history",
+    empty: "No recorded changes.",
+    system: "System",
+    added: "Added: {{items}}",
+    removed: "Removed: {{items}}",
+    packages: "Packages",
+    actions: "Actions",
+    banks: "Banks",
+    year: "Year {{year}}",
+    fields: "Fields: {{items}}",
+    type: {
+      [ACCESS_AUDIT_TYPE.PACKAGE_CREATED]: "Package created",
+      [ACCESS_AUDIT_TYPE.PACKAGE_UPDATED]: "Package changed",
+      [ACCESS_AUDIT_TYPE.PACKAGE_DELETED]: "Package deleted",
+      [ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED]: "Packages and actions changed",
+      [ACCESS_AUDIT_TYPE.USER_BANKS_CHANGED]: "Assigned banks changed",
+      [ACCESS_AUDIT_TYPE.BANK_TEAM_ADDED]: "Added to a bank team",
+      [ACCESS_AUDIT_TYPE.BANK_TEAM_REMOVED]: "Removed from a bank team",
+      [ACCESS_AUDIT_TYPE.USER_CREATED]: "Account created",
+      [ACCESS_AUDIT_TYPE.USER_UPDATED]: "Data changed",
+      [ACCESS_AUDIT_TYPE.USER_PASSWORD_RESET_SENT]: "New password link sent",
+      [ACCESS_AUDIT_TYPE.USER_DELETED]: "Account deleted",
+      [ACCESS_AUDIT_TYPE.USER_SUSPENDED]: "Account suspended",
+      [ACCESS_AUDIT_TYPE.USER_ACTIVATED]: "Account activated",
+    },
+    field: {
+      [USER_FIELD.FIRST_NAME]: "first name",
+      [USER_FIELD.LAST_NAME]: "last name",
+      [USER_FIELD.EMAIL]: "email",
+      [USER_FIELD.PHONE]: "phone number",
+      [USER_FIELD.CITY]: "city",
+      [USER_FIELD.BIRTH_DATE]: "date of birth",
+      [USER_FIELD.GENDER]: "gender",
+    },
   },
 };

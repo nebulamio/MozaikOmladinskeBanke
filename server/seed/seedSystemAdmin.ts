@@ -44,7 +44,7 @@ export async function seedSystemAdmin(): Promise<boolean> {
       type: ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED,
       actorId: null,
       userId: admin.id,
-      details: { before: { ...before, isSystemAdmin: false }, after: { isSystemAdmin: true } },
+      details: { before: { ...before, isSystemAdmin: false }, after: { packageIds: [], actions: [], isSystemAdmin: true } },
     });
     return true;
   });

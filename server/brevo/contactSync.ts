@@ -1,6 +1,6 @@
 import type { RegisterInput } from "@shared/validation/auth.schema";
 import { env } from "../config/env";
-import { postToBrevo } from "./brevoClient";
+import { deleteBrevoContact, postToBrevo } from "./brevoClient";
 
 type BrevoContact = Pick<
   RegisterInput,
@@ -27,4 +27,10 @@ export async function syncNewContact(contact: BrevoContact): Promise<void> {
       BIRTH_YEAR: new Date(contact.birthDate).getUTCFullYear(),
     },
   });
+}
+
+/** Poslije brisanja računa (kao stari sistem). Radi pod istim uslovom kao upis, da probni račun ne obriše stvaran kontakt. */
+export async function removeContact(email: string): Promise<void> {
+  if (env.BREVO_API_KEY === undefined || env.BREVO_CONTACT_LIST_ID === undefined) return;
+  await deleteBrevoContact(env.BREVO_API_KEY, email);
 }

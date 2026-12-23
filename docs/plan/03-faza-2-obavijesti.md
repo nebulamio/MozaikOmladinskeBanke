@@ -39,15 +39,17 @@ Da tekst može ostati isti, isto ostaje i ono na šta se oslanja:
 | Kod za novu lozinku | „3. Unesite ovaj 6-cifren kod“ | „3. Unesite ovaj 8-cifren kod“ | kod za novu lozinku ima 8 cifara |
 | Kod za novu lozinku | „2. Kliknite "Zaboravio sam lozinku"“ | „2. Kliknite "Zaboravljena lozinka?"“ | tako se link zove na ekranu prijave |
 | Kod za novu lozinku | „Zdravo {{recipientName}},“ | isto; za račun s nepotvrđenim emailom ime je prazno, pa piše „Zdravo,“ | isti razlog kao u prvom redu |
+| Reset lozinke od admina | „Kliknite na dugme ispod da kreirate novu lozinku“ i dugme s linkom | „Kopirajte i zalijepite sljedeći link u vaš browser da kreirate novu lozinku:“ i link kao tekst | link nosi token, a šablon ga ne smije staviti u `href` ni u naslov (u dnevniku slanja je maskiran); okvir emaila zato nema dugme s tokenom |
+| Reset lozinke od admina | „Pozdrav {{recipientName}},“ | isto; za račun s nepotvrđenim emailom ime je prazno | isti razlog kao u prvom redu |
 
 Naslovi („Potvrdite vašu email adresu - …“, „Kod za resetovanje lozinke - …“), rok od 15 minuta, potpis i boje ostaju kao u starom. Isto pravilo važi za šablone ostalih modula: odstupa se samo kad stari tekst opisuje nešto čega u novom nema, i to se upisuje u ovu tabelu.
 
 ## 2. Šta novi sistem danas stvarno šalje
 
-Dva emaila: kod za potvrdu računa i kod za novu lozinku. Oba:
+Tri emaila: kod za potvrdu računa, kod za novu lozinku i link za novu lozinku koji šalje system admin (ekran Korisnici). Svi:
 - idu odmah, bez reda i ponavljanja;
 - šalju se s tekstom iz šablona u bazi, a svaki se upisuje u dnevnik;
-- imaju samo jednog primaoca, osobu na koju se odnose;
+- imaju samo jednog primaoca, osobu na koju se odnosi;
 - nemaju zvono ni u starom sistemu.
 
 Bosanski tekst je prepisan iz starog sistema, uz odstupanja iz dijela 1a. Ako slanje ne uspije, razlog piše u dnevniku slanja.
@@ -173,7 +175,7 @@ Uz modul dolaze njegove akcije. Kontrolna lista za svaki modul koji dodaje ekran
 | Modul | Akcije starog centra (48) | Šablona u seedu | Šablona u bazi |
 |---|---|---|---|
 | Račun (2a) | `account_verification`, `password_reset_requested` | 2 | 2 |
-| Korisnici (kad dođe adminov reset lozinke) | `password_reset_by_admin` | 1 | 1 |
+| Korisnici (preneseno 23.12.2026) | `password_reset_by_admin` | 1 | 1 |
 | Prijave | `orange_status_change`, `blue_status_change`, `comment`, `blue_comment`, `team_invitation`, `blue_registration_status_change` | 11 | 10 |
 | Razvoj: mentorstvo | `orange_`/`blue_mentorship_request`, `_accepted` | 4 | 4 |
 | Finansije: zahtjevi i ugovori | `orange_`/`blue_payment_request_status_change`, `orange_`/`blue_contract_status_change`, `document_text_changed` | 32 | 52 |

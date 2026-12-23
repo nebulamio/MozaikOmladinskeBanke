@@ -1,7 +1,13 @@
 import type { CurrentUser, RegisterResponse } from "@shared/api/authContract";
 import { API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
-import type { LoginInput, RegisterInput, ResetPasswordInput, VerifyEmailInput } from "@shared/validation/auth.schema";
+import type {
+  LoginInput,
+  RegisterInput,
+  ResetPasswordByLinkInput,
+  ResetPasswordInput,
+  VerifyEmailInput,
+} from "@shared/validation/auth.schema";
 import { apiGet, apiPost, apiPostAction } from "../../api/apiClient";
 import { hasErrorKey } from "../../api/apiError";
 
@@ -21,4 +27,6 @@ export const verifyEmail = (input: VerifyEmailInput) => apiPost<CurrentUser>(API
 export const resendVerification = (email: string) => apiPostAction(API_ROUTES.AUTH.RESEND_VERIFICATION, { email });
 export const requestPasswordReset = (email: string) => apiPostAction(API_ROUTES.AUTH.FORGOT_PASSWORD, { email });
 export const resetPassword = (input: ResetPasswordInput) => apiPostAction(API_ROUTES.AUTH.RESET_PASSWORD, input);
+export const resetPasswordByLink = (input: ResetPasswordByLinkInput) =>
+  apiPostAction(API_ROUTES.AUTH.RESET_PASSWORD_BY_LINK, input);
 export const signOut = () => apiPostAction(API_ROUTES.AUTH.LOGOUT);

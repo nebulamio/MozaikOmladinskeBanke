@@ -99,3 +99,13 @@ export async function updateBankRow(
     .returning({ id: banks.id });
   return rows.length > 0;
 }
+
+/** Mjesta banaka po ID-u, za prikaze koji banku samo pominju. */
+export async function findBankPlaces(executor: DbExecutor, bankIds: readonly number[]): Promise<Map<number, string>> {
+  if (bankIds.length === 0) return new Map();
+  const rows = await executor
+    .select({ id: banks.id, place: banks.place })
+    .from(banks)
+    .where(inArray(banks.id, [...bankIds]));
+  return new Map(rows.map(({ id, place }) => [id, place]));
+}

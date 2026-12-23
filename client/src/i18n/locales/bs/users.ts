@@ -1,4 +1,6 @@
+import { ACCESS_AUDIT_TYPE, type AccessAuditType } from "@shared/constants/accessAudit.const";
 import { ACCOUNT_STATE, GENDER, type AccountState, type Gender } from "@shared/constants/user.const";
+import { USER_FIELD, type UserField } from "@shared/constants/user.const";
 
 export const users = {
   field: {
@@ -14,9 +16,18 @@ export const users = {
     city: "Grad",
     birthDate: "Datum rođenja",
     gender: "Spol",
+    firstName: "Ime",
+    lastName: "Prezime",
+    temporaryPassword: "Privremena lozinka",
   },
   filter: {
-    search: "Traži po imenu ili emailu",
+    search: "Traži po imenu, emailu ili ID-u",
+    allGenders: "Svi spolovi",
+    birthYearFrom: "Godište od",
+    birthYearTo: "Godište do",
+    birthYearFromValue: "Godište od {{year}}",
+    birthYearToValue: "Godište do {{year}}",
+    birthYearReversed: "Godište „od“ je veće od godišta „do“.",
     allStates: "Sva stanja",
     package: "Paket",
     allPackages: "Svi paketi",
@@ -33,6 +44,18 @@ export const users = {
   } satisfies Record<Gender, string>,
   neverSignedIn: "Još nema prijave",
   view: "Pregled: {{name}}",
+  edit: "Uredi: {{name}}",
+  create: {
+    action: "Kreiraj račun",
+    title: "Novi račun",
+    passwordNote: "Račun je odmah aktivan. Privremenu lozinku prenesi osobi.",
+    done: "Račun je kreiran: {{name}}.",
+  },
+  update: {
+    title: "Uredi podatke",
+    personal: "Lični podaci",
+    done: "Podaci su sačuvani: {{name}}.",
+  },
   suspend: {
     action: "Suspenduj račun",
     title: "Suspenzija računa",
@@ -44,5 +67,53 @@ export const users = {
     title: "Aktivacija računa",
     text: "{{name}}: osoba se ponovo može prijaviti, s istim paketima i pravima kao prije suspenzije.",
     done: "Račun je aktiviran.",
+  },
+  resetPassword: {
+    action: "Reset lozinke",
+    title: "Reset lozinke",
+    text: "{{name}}: na {{email}} ide email s linkom za novu lozinku. Link važi {{hours}} sata. Slanje se upisuje u historiju pristupa.",
+    done: "Email s linkom za novu lozinku je poslan.",
+  },
+  delete: {
+    action: "Obriši račun",
+    title: "Brisanje računa",
+    text: "{{name}} ({{email}}, ID {{id}}): račun se briše, a lični podaci se trajno anonimiziraju. Osoba gubi sve pakete, akcije, banke i mjesta u timovima. Ovo se ne može poništiti.",
+    done: "Račun je obrisan: {{name}}.",
+  },
+  history: {
+    title: "Historija pristupa",
+    empty: "Nema zabilježenih promjena.",
+    system: "Sistem",
+    added: "Dodano: {{items}}",
+    removed: "Uklonjeno: {{items}}",
+    packages: "Paketi",
+    actions: "Akcije",
+    banks: "Banke",
+    year: "Godina {{year}}",
+    fields: "Polja: {{items}}",
+    type: {
+      [ACCESS_AUDIT_TYPE.PACKAGE_CREATED]: "Paket kreiran",
+      [ACCESS_AUDIT_TYPE.PACKAGE_UPDATED]: "Paket izmijenjen",
+      [ACCESS_AUDIT_TYPE.PACKAGE_DELETED]: "Paket obrisan",
+      [ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED]: "Promjena paketa i akcija",
+      [ACCESS_AUDIT_TYPE.USER_BANKS_CHANGED]: "Promjena dodijeljenih banaka",
+      [ACCESS_AUDIT_TYPE.BANK_TEAM_ADDED]: "Dodavanje u tim banke",
+      [ACCESS_AUDIT_TYPE.BANK_TEAM_REMOVED]: "Uklanjanje iz tima banke",
+      [ACCESS_AUDIT_TYPE.USER_CREATED]: "Račun kreiran",
+      [ACCESS_AUDIT_TYPE.USER_UPDATED]: "Podaci izmijenjeni",
+      [ACCESS_AUDIT_TYPE.USER_PASSWORD_RESET_SENT]: "Poslan link za novu lozinku",
+      [ACCESS_AUDIT_TYPE.USER_DELETED]: "Račun obrisan",
+      [ACCESS_AUDIT_TYPE.USER_SUSPENDED]: "Račun suspendovan",
+      [ACCESS_AUDIT_TYPE.USER_ACTIVATED]: "Račun aktiviran",
+    } satisfies Record<AccessAuditType, string>,
+    field: {
+      [USER_FIELD.FIRST_NAME]: "ime",
+      [USER_FIELD.LAST_NAME]: "prezime",
+      [USER_FIELD.EMAIL]: "email",
+      [USER_FIELD.PHONE]: "broj telefona",
+      [USER_FIELD.CITY]: "grad",
+      [USER_FIELD.BIRTH_DATE]: "datum rođenja",
+      [USER_FIELD.GENDER]: "spol",
+    } satisfies Record<UserField, string>,
   },
 };

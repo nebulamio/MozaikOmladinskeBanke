@@ -1,4 +1,5 @@
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
+import { NEW_PASSWORD_PATH } from "@shared/constants/passwordResetLink.const";
 import { normalizePath } from "@shared/pages/normalizePath";
 import { PUBLIC_PAGE, PUBLIC_PAGE_PATH, type PublicPageKey } from "@shared/constants/publicPage.const";
 
@@ -11,7 +12,7 @@ export const CLIENT_ROUTE = {
   REGISTER: "/registracija",
   VERIFY_EMAIL: "/potvrda-emaila",
   FORGOT_PASSWORD: "/zaboravljena-lozinka",
-  NEW_PASSWORD: "/nova-lozinka",
+  NEW_PASSWORD: NEW_PASSWORD_PATH,
   TERMS_OF_USE: PUBLIC_PAGE_PATH[PUBLIC_PAGE.TERMS_OF_USE],
   PRIVACY_POLICY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PRIVACY_POLICY],
   PAYMENT_SECURITY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PAYMENT_SECURITY],

@@ -1,4 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
+import { DELETED_USER } from "@shared/constants/user.const";
 import { userProfiles, users } from "@shared/schema/index";
 import { isNotDeleted } from "@shared/schema/audit";
 import type { DbExecutor, Transaction } from "../../db/client";
@@ -11,6 +12,14 @@ const accountColumns = {
   passwordHash: users.passwordHash,
   status: users.status,
   emailVerifiedAt: users.emailVerifiedAt,
+};
+
+/** Lični podaci kako ih vide osoba i system admin; pripadnost grupama nije među njima. */
+export const personalDataColumns = {
+  phone: userProfiles.phone,
+  city: userProfiles.city,
+  birthDate: userProfiles.birthDate,
+  gender: userProfiles.gender,
 };
 
 /** Podaci računa za prijavu i kodove; `passwordHash` ne smije napustiti server. */
@@ -54,10 +63,7 @@ export async function findContact(executor: DbExecutor, userId: number) {
       email: users.email,
       firstName: users.firstName,
       lastName: users.lastName,
-      phone: userProfiles.phone,
-      city: userProfiles.city,
-      birthDate: userProfiles.birthDate,
-      gender: userProfiles.gender,
+      ...personalDataColumns,
     })
     .from(users)
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
@@ -95,5 +101,26 @@ export async function touchLastLogin(executor: DbExecutor, userId: number): Prom
     .update(users)
     // Prijava nije izmjena podataka, pa `updated_at` ostaje isti.
     .set({ lastLoginAt: sql`now()`, updatedAt: sql`${users.updatedAt}` })
+    .where(eq(users.id, userId));
+}
+
+/**
+ * Brisanje računa: red ostaje radi historije, a ime, email i lozinka se zamjenjuju.
+ * Lični podaci iz registracije se brišu sasvim.
+ */
+export async function anonymiseAccount(tx: Transaction, userId: number, deletedBy: number): Promise<void> {
+  await tx.delete(userProfiles).where(eq(userProfiles.userId, userId));
+  await tx
+    .update(users)
+    .set({
+      email: DELETED_USER.email(userId),
+      firstName: DELETED_USER.FIRST_NAME,
+      lastName: DELETED_USER.LAST_NAME,
+      passwordHash: DELETED_USER.PASSWORD_HASH,
+      lastLoginAt: null,
+      deletedAt: sql`now()`,
+      deletedBy,
+      updatedBy: deletedBy,
+    })
     .where(eq(users.id, userId));
 }

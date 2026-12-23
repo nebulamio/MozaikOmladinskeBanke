@@ -18,6 +18,8 @@ export const ErrorKey = {
     /** Jedan ključ za pogrešan i istekao kod, da odgovor ne otkriva koji je slučaj. */
     CODE_INVALID: "AUTH_CODE_INVALID",
     CODE_ATTEMPTS_EXCEEDED: "AUTH_CODE_ATTEMPTS_EXCEEDED",
+    /** Jedan ključ za neispravan, iskorišten i istekao link. */
+    RESET_LINK_INVALID: "AUTH_RESET_LINK_INVALID",
   },
   ACCESS: {
     FORBIDDEN: "ACCESS_FORBIDDEN",
@@ -27,6 +29,12 @@ export const ErrorKey = {
   USER: {
     NOT_FOUND: "USER_NOT_FOUND",
     OWN_ACCOUNT: "USER_OWN_ACCOUNT",
+    EMAIL_TAKEN: "USER_EMAIL_TAKEN",
+    /** Link za novu lozinku ide samo aktivnom računu. */
+    SUSPENDED: "USER_SUSPENDED",
+    RESET_EMAIL_NOT_SENT: "USER_RESET_EMAIL_NOT_SENT",
+    /** Zahtjev mijenja lične podatke računa koji ih nema, ili ih izostavlja kod računa koji ih ima. */
+    PERSONAL_DATA_MISMATCH: "USER_PERSONAL_DATA_MISMATCH",
   },
   PACKAGE: {
     NOT_FOUND: "PACKAGE_NOT_FOUND",

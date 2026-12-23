@@ -1,19 +1,19 @@
 import { AUTH_CODE_PURPOSE } from "@shared/constants/authCode.const";
 import { RATE_LIMIT_RULE } from "@shared/constants/rateLimit.const";
 import { USER_STATUS } from "@shared/constants/user.const";
-import type { ResetPasswordInput } from "@shared/validation/auth.schema";
-import { db } from "../../db/client";
+import type { ResetPasswordByLinkInput, ResetPasswordInput } from "@shared/validation/auth.schema";
+import { db, type Transaction } from "../../db/client";
 import type { RequestContext } from "../../lib/requestContext";
 import { runInBackground } from "../../lib/background";
 import { ipSubject } from "../../rate-limit/clientSubject";
 import { consumeOrThrow, tryConsume } from "../../rate-limit/rateLimit.service";
 import { hashPassword } from "../../security/password";
 import { deleteUserAuthCodes } from "./authCode.repository";
-import { CODE_CHECK, consumeAuthCode } from "./authCode.service";
+import { CODE_CHECK, consumeAuthCode, consumeResetLinkToken, parseResetLinkToken } from "./authCode.service";
 import { sendAuthCode } from "./authCodeEmail";
-import { codeInvalid } from "./authErrors";
+import { codeInvalid, resetLinkInvalid } from "./authErrors";
 import { deleteUserSessions } from "./session.repository";
-import { findAccountByEmail, lockAccount, markEmailVerified, updatePassword } from "./user.repository";
+import { findAccountByEmail, lockAccount, markEmailVerified, updatePassword, type Account } from "./user.repository";
 import { syncVerifiedContact } from "./verifiedContact";
 
 /** Odgovor i njegovo trajanje su isti za svaki email; račun se traži tek poslije odgovora. */
@@ -39,19 +39,42 @@ export async function resetPassword(input: ResetPasswordInput, context: RequestC
   const found = await findAccountByEmail(db, input.email);
   if (!found) throw codeInvalid();
 
-  const result = await db.transaction(async (tx) => {
-    const account = await lockAccount(tx, found.id);
-    if (!account || account.status !== USER_STATUS.ACTIVE) return null;
+  const isReset = await setNewPassword(found.id, passwordHash, async (tx, account) => {
     const owner = { userId: account.id, purpose: AUTH_CODE_PURPOSE.PASSWORD_RESET };
-    if ((await consumeAuthCode(tx, owner, input.code)) !== CODE_CHECK.VALID) return null;
+    return (await consumeAuthCode(tx, owner, input.code)) === CODE_CHECK.VALID;
+  });
+  if (!isReset) throw codeInvalid();
+}
+
+/** Link koji je osobi poslao system admin; ishod je isti kao kod koda iz emaila. */
+export async function resetPasswordByLink(input: ResetPasswordByLinkInput, context: RequestContext): Promise<void> {
+  await consumeOrThrow([{ rule: RATE_LIMIT_RULE.PASSWORD_RESET_PER_IP, subject: ipSubject(context.ip) }]);
+  const passwordHash = await hashPassword(input.password);
+  const token = parseResetLinkToken(input.token);
+  const isReset =
+    token !== undefined && (await setNewPassword(token.userId, passwordHash, (tx) => consumeResetLinkToken(tx, token)));
+  if (!isReset) throw resetLinkInvalid();
+}
+
+/** Upisuje lozinku ako `consumeProof` potvrdi dokaz (kod ili token) nad zaključanim aktivnim računom. */
+async function setNewPassword(
+  userId: number,
+  passwordHash: string,
+  consumeProof: (tx: Transaction, account: Account) => Promise<boolean>,
+): Promise<boolean> {
+  const isNewlyVerified = await db.transaction(async (tx) => {
+    const account = await lockAccount(tx, userId);
+    if (!account || account.status !== USER_STATUS.ACTIVE) return null;
+    if (!(await consumeProof(tx, account))) return null;
 
     await updatePassword(tx, account.id, passwordHash);
-    // Kod je stigao na taj email, pa je i email potvrđen.
+    // Dokaz je stigao na taj email, pa je i email potvrđen.
     await markEmailVerified(tx, account.id);
     await deleteUserAuthCodes(tx, account.id);
     await deleteUserSessions(tx, account.id);
-    return { isNewlyVerified: account.emailVerifiedAt === null };
+    return account.emailVerifiedAt === null;
   });
-  if (!result) throw codeInvalid();
-  if (result.isNewlyVerified) syncVerifiedContact(found.id);
+  if (isNewlyVerified === null) return false;
+  if (isNewlyVerified) syncVerifiedContact(userId);
+  return true;
 }

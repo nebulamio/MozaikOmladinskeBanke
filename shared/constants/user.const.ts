@@ -12,6 +12,29 @@ export const ACCOUNT_STATE = {
 } as const;
 export type AccountState = (typeof ACCOUNT_STATE)[keyof typeof ACCOUNT_STATE];
 
+/**
+ * Šta ostaje u računu poslije brisanja: red se čuva radi historije, a lični podaci se zamjenjuju ovim.
+ * Ime i oblik adrese su isti kao u starom sistemu, da se obrisani računi iz uvoza ne razlikuju.
+ */
+export const DELETED_USER = {
+  FIRST_NAME: "Deleted",
+  LAST_NAME: "User",
+  PASSWORD_HASH: "DELETED",
+  email: (userId: number) => `deleted_${userId}@deleted.local`,
+} as const;
+
+/** Polja koja izmjena može promijeniti; u historiji ostaje samo njihov naziv, bez vrijednosti. */
+export const USER_FIELD = {
+  FIRST_NAME: "firstName",
+  LAST_NAME: "lastName",
+  EMAIL: "email",
+  PHONE: "phone",
+  CITY: "city",
+  BIRTH_DATE: "birthDate",
+  GENDER: "gender",
+} as const;
+export type UserField = (typeof USER_FIELD)[keyof typeof USER_FIELD];
+
 export const USER_NAME_MAX_LENGTH = 50;
 /** Najveća dužina email adrese po RFC 5321. */
 export const EMAIL_MAX_LENGTH = 254;
@@ -39,6 +62,8 @@ export type SocialCategory = (typeof SOCIAL_CATEGORY)[keyof typeof SOCIAL_CATEGO
 /** Isti broj piše u Politici privatnosti (tačka 10) i Uslovima korištenja; mijenja se samo zajedno s njima. */
 export const REGISTRATION_MIN_AGE_YEARS = 16;
 export const BIRTH_YEAR_MIN = 1920;
+/** Gornja granica godine u filteru; samo zaštita od besmislenog unosa. */
+export const BIRTH_YEAR_FILTER_MAX = 9999;
 
 /** Međunarodni oblik (E.164): `+` i 8 do 15 cifara. Lokalni broj zajednička shema pretvara u `+387…`. */
 export const PHONE_PATTERN = /^\+[1-9][0-9]{7,14}$/;

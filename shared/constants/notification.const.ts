@@ -2,6 +2,7 @@
 export const NOTIFICATION_ACTION = {
   ACCOUNT_VERIFICATION: "account_verification",
   PASSWORD_RESET_REQUESTED: "password_reset_requested",
+  PASSWORD_RESET_BY_ADMIN: "password_reset_by_admin",
 } as const;
 export type NotificationAction = (typeof NOTIFICATION_ACTION)[keyof typeof NOTIFICATION_ACTION];
 
@@ -10,6 +11,7 @@ export const NOTIFICATION_VARIABLE = {
   RECIPIENT_NAME: "recipientName",
   VERIFICATION_CODE: "verificationCode",
   RESET_CODE: "resetCode",
+  RESET_LINK: "resetLink",
   /** Ime iz `APP_SENDER_NAME`; upisuje ga samo slanje, pa ga pozivalac ne daje. */
   PLATFORM_NAME: "platformName",
 } as const;
@@ -30,6 +32,11 @@ export const NOTIFICATION_ACTION_VARIABLES = {
     NOTIFICATION_VARIABLE.RESET_CODE,
     NOTIFICATION_VARIABLE.PLATFORM_NAME,
   ],
+  [NOTIFICATION_ACTION.PASSWORD_RESET_BY_ADMIN]: [
+    NOTIFICATION_VARIABLE.RECIPIENT_NAME,
+    NOTIFICATION_VARIABLE.RESET_LINK,
+    NOTIFICATION_VARIABLE.PLATFORM_NAME,
+  ],
 } as const satisfies Record<NotificationAction, readonly NotificationVariable[]>;
 export type SuppliedVariable = Exclude<NotificationVariable, typeof NOTIFICATION_VARIABLE.PLATFORM_NAME>;
 export type ActionVariable<Action extends NotificationAction> = Extract<
@@ -41,6 +48,7 @@ export type ActionVariable<Action extends NotificationAction> = Extract<
 export const SECRET_NOTIFICATION_VARIABLES: readonly SuppliedVariable[] = [
   NOTIFICATION_VARIABLE.VERIFICATION_CODE,
   NOTIFICATION_VARIABLE.RESET_CODE,
+  NOTIFICATION_VARIABLE.RESET_LINK,
 ];
 export const NOTIFICATION_SECRET_MASK = "••••••";
 

@@ -4,6 +4,7 @@ import {
   emailOnlySchema,
   loginSchema,
   registerSchema,
+  resetPasswordByLinkSchema,
   resetPasswordSchema,
   verifyEmailSchema,
 } from "@shared/validation/auth.schema";
@@ -13,7 +14,7 @@ import { getRequestContext } from "../../http/requestContext";
 import { clearSessionCookie, readSessionCookie, setSessionCookie } from "../../http/sessionCookie";
 import { resendVerification, verifyEmail, type SignedIn } from "./emailVerification.service";
 import { login } from "./login.service";
-import { requestPasswordReset, resetPassword } from "./passwordReset.service";
+import { requestPasswordReset, resetPassword, resetPasswordByLink } from "./passwordReset.service";
 import { register } from "./registration.service";
 import { endSession, type AuthenticatedSession } from "./session.service";
 
@@ -61,5 +62,10 @@ export async function handleForgotPassword(req: Request, res: Response): Promise
 
 export async function handleResetPassword(req: Request, res: Response): Promise<void> {
   await resetPassword(parseInput(resetPasswordSchema, req.body), getRequestContext(req));
+  res.status(HTTP_STATUS.NO_CONTENT).end();
+}
+
+export async function handleResetPasswordByLink(req: Request, res: Response): Promise<void> {
+  await resetPasswordByLink(parseInput(resetPasswordByLinkSchema, req.body), getRequestContext(req));
   res.status(HTTP_STATUS.NO_CONTENT).end();
 }
