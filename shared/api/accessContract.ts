@@ -35,6 +35,8 @@ export interface PackageListItem extends PackageOption {
   actionCount: number;
   /** `null` za paket koji imaju svi. */
   userCount: number | null;
+  /** Dozvoljavaju li pravila izmjenu ovog paketa osobi koja pita; uz to joj treba i pravo uređivanja. */
+  canEdit: boolean;
 }
 
 export interface PackageDetails extends PackageListItem {

@@ -1,11 +1,12 @@
 import type { ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
-import type { Transaction } from "../../db/client";
+import type { DbExecutor, Transaction } from "../../db/client";
+import type { AppError } from "../../errors/AppError";
 import {
   countActiveHolders,
   findActionsOfPackages,
   findEffectiveActions,
-  hasPackage,
+  findPackageIdsOf,
   hasSystemAdminPackage,
   lockPackages,
   lockSystemAdminPackage,
@@ -60,16 +61,31 @@ export async function assertMayChangeUserAccess(
   await assertHoldsAll(tx, actorId, [...changed.actions, ...(await findActionsOfPackages(tx, changed.packageIds))]);
 }
 
+type PackageRef = Pick<LockedPackage, "id" | "systemKey">;
+
 /**
- * Zaključava paket za izmjenu ili brisanje; poslije toga modul čita njegove akcije.
- * Paket koji osoba ima ne mijenja ni ona sama; „Korisničku zonu“ imaju svi, pa je mijenja samo system admin.
+ * Zašto osoba ne smije mijenjati paket, ili `null` ako smije. Paket koji ima ne mijenja ni ona sama;
+ * „Korisničku zonu“ imaju svi, pa je mijenja samo system admin.
  */
+export async function createPackageGuard(
+  executor: DbExecutor,
+  actorId: number,
+): Promise<(target: PackageRef) => AppError | null> {
+  const ownPackageIds = await findPackageIdsOf(executor, actorId);
+  const isSystemAdmin = await hasSystemAdminPackage(executor, actorId);
+  return ({ id, systemKey }) => {
+    if (systemKey === SYSTEM_PACKAGE.SYSTEM_ADMIN) return packageSystemLocked();
+    if (systemKey === SYSTEM_PACKAGE.USER_ZONE && !isSystemAdmin) return systemAdminOnly();
+    return ownPackageIds.includes(id) ? ownAccess() : null;
+  };
+}
+
+/** Zaključava paket za izmjenu ili brisanje; poslije toga modul čita njegove akcije. */
 export async function lockPackageForChange(tx: Transaction, actorId: number, packageId: number): Promise<LockedPackage> {
   const [found] = await lockPackages(tx, [packageId]);
   if (!found) throw packageNotFound();
-  if (found.systemKey === SYSTEM_PACKAGE.SYSTEM_ADMIN) throw packageSystemLocked();
-  if (found.systemKey === SYSTEM_PACKAGE.USER_ZONE) await assertIsSystemAdmin(tx, actorId);
-  if (await hasPackage(tx, actorId, packageId)) throw ownAccess();
+  const refusal = (await createPackageGuard(tx, actorId))(found);
+  if (refusal) throw refusal;
   return found;
 }
 

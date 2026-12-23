@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useController, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, Redirect, useLocation } from "wouter";
@@ -27,7 +28,8 @@ export function NewPasswordPage() {
   if (isDone) return <PasswordChanged />;
   if (!requested.success) return <Redirect to={CLIENT_ROUTE.FORGOT_PASSWORD} replace />;
   function finish(): void {
-    setIsDone(true);
+    // Upis mora završiti prije promjene historije: bez emaila u njoj bi ovaj ekran vratio osobu nazad.
+    flushSync(() => setIsDone(true));
     // Bez emaila u historiji osvježavanje ne vraća formu s iskorištenim kodom.
     navigate(CLIENT_ROUTE.NEW_PASSWORD, { replace: true, state: null });
   }

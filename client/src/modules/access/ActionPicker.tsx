@@ -21,6 +21,12 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map(), editabl
     onChange(selected.filter((key) => !removed.includes(key)));
   }
 
+  /** Gašenje pregleda gasi cijeli ekran, pa nije moguće dok je na njemu akcija koju osoba ne smije mijenjati. */
+  function canToggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey): boolean {
+    if (!editable.includes(action)) return false;
+    return action !== viewAction || otherActions.every((key) => !selected.includes(key) || editable.includes(key));
+  }
+
   return (
     <div className="space-y-4">
       {ACCESS_CATALOG.map(({ module, screens }) => (
@@ -41,7 +47,7 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map(), editabl
                         type="checkbox"
                         className="size-5 shrink-0 accent-brand-strong"
                         checked={sources !== undefined || selected.includes(action)}
-                        disabled={sources !== undefined || !editable.includes(action)}
+                        disabled={sources !== undefined || !canToggle(entry, action)}
                         onChange={(event) => toggle(entry, action, event.target.checked)}
                       />
                       <span>

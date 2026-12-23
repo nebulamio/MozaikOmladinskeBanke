@@ -29,6 +29,9 @@ function countActiveActions(executor: DbExecutor) {
   return executor.$count(packageActions, and(eq(packageActions.packageId, packages.id), isActive));
 }
 
+/** Red iz baze; broj osoba i `canEdit` dopunjava servis. */
+export type PackageRow = Omit<PackageListItem, "canEdit">;
+
 function selectListItems(executor: DbExecutor) {
   return executor
     .select({
@@ -44,7 +47,7 @@ function selectListItems(executor: DbExecutor) {
 export async function findPackages(
   executor: DbExecutor,
   { page, pageSize, q }: PackageListQuery,
-): Promise<{ items: PackageListItem[]; total: number }> {
+): Promise<{ items: PackageRow[]; total: number }> {
   const where: SQL | undefined = and(
     isNotDeleted(packages.deletedAt),
     q === undefined ? undefined : containsText(packages.name, q),
@@ -61,7 +64,7 @@ export async function findPackages(
   return { items, total };
 }
 
-export async function findPackage(executor: DbExecutor, packageId: number): Promise<PackageListItem | undefined> {
+export async function findPackage(executor: DbExecutor, packageId: number): Promise<PackageRow | undefined> {
   const [row] = await selectListItems(executor).where(and(eq(packages.id, packageId), isNotDeleted(packages.deletedAt)));
   return row;
 }

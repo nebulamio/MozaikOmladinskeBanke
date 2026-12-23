@@ -81,9 +81,9 @@ export async function lockPackages(tx: Transaction, packageIds: readonly number[
     .for("no key update");
 }
 
-export async function findActionsOfPackages(tx: Transaction, packageIds: readonly number[]): Promise<ActionKey[]> {
+export async function findActionsOfPackages(executor: DbExecutor, packageIds: readonly number[]): Promise<ActionKey[]> {
   if (packageIds.length === 0) return [];
-  const rows = await tx
+  const rows = await executor
     .selectDistinct({ key: packageActions.actionKey })
     .from(packageActions)
     .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
@@ -91,12 +91,16 @@ export async function findActionsOfPackages(tx: Transaction, packageIds: readonl
   return rows.map(({ key }) => key);
 }
 
-export async function hasPackage(tx: Transaction, userId: number, packageId: number): Promise<boolean> {
-  return (await tx.$count(userPackages, and(eq(userPackages.userId, userId), eq(userPackages.packageId, packageId)))) > 0;
+export async function findPackageIdsOf(executor: DbExecutor, userId: number): Promise<number[]> {
+  const rows = await executor
+    .select({ id: userPackages.packageId })
+    .from(userPackages)
+    .where(eq(userPackages.userId, userId));
+  return rows.map(({ id }) => id);
 }
 
-export async function hasSystemAdminPackage(tx: Transaction, userId: number): Promise<boolean> {
-  const rows = await tx
+export async function hasSystemAdminPackage(executor: DbExecutor, userId: number): Promise<boolean> {
+  const rows = await executor
     .select({ id: packages.id })
     .from(userPackages)
     .innerJoin(packages, eq(packages.id, userPackages.packageId))

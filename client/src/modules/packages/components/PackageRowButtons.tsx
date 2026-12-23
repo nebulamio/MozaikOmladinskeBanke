@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import type { PackageListItem } from "@shared/api/accessContract";
-import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import { ICON_BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { EyeIcon, PencilIcon, TrashIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
@@ -20,7 +19,7 @@ export function PackageRowButtons({ item, canEdit, onView, onEdit, onDelete }: P
 
   return (
     <div className="flex justify-end gap-1 md:justify-start">
-      {canEdit && systemKey !== SYSTEM_PACKAGE.SYSTEM_ADMIN ? (
+      {canEdit ? (
         <button type="button" onClick={onEdit} aria-label={t("button.edit", { name })} className={ICON_BUTTON_STYLE}>
           <PencilIcon />
         </button>

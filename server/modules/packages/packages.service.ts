@@ -5,12 +5,12 @@ import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
 import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import { PACKAGES_NAME_UNIQUE } from "@shared/schema/access.table";
 import type { PackageInput, PackageListQuery } from "@shared/validation/access.schema";
-import { db, type Transaction } from "../../db/client";
+import { db, type DbExecutor, type Transaction } from "../../db/client";
 import { isUniqueViolation } from "../../db/dbError";
 import { findActionsOfPackages } from "../access/access.repository";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { packageNotFound, packageSystemLocked } from "../access/accessErrors";
-import { assertMayChangePackageActions, lockPackageForChange } from "../access/accessRules.service";
+import { assertMayChangePackageActions, createPackageGuard, lockPackageForChange } from "../access/accessRules.service";
 import {
   addPackageActions,
   findPackage,
@@ -20,17 +20,23 @@ import {
   removePackageActions,
   softDeletePackage,
   updatePackageRow,
+  type PackageRow,
 } from "./packages.repository";
 import { packageInUse, packageNameTaken } from "./packagesErrors";
 
 /** „Korisničku zonu“ imaju svi bez dodjele, pa broj dodjela ne znači ništa. */
-function withUserCount(item: PackageListItem): PackageListItem {
-  return item.systemKey === SYSTEM_PACKAGE.USER_ZONE ? { ...item, userCount: null } : item;
+async function createItemMapper(executor: DbExecutor, actorId: number): Promise<(row: PackageRow) => PackageListItem> {
+  const findRefusal = await createPackageGuard(executor, actorId);
+  return (row) => ({
+    ...row,
+    userCount: row.systemKey === SYSTEM_PACKAGE.USER_ZONE ? null : row.userCount,
+    canEdit: findRefusal(row) === null,
+  });
 }
 
 /** Aktivne akcije paketa, redom iz kataloga. */
-async function findActions(tx: Transaction, packageId: number): Promise<ActionKey[]> {
-  const actions = await findActionsOfPackages(tx, [packageId]);
+async function findActions(executor: DbExecutor, packageId: number): Promise<ActionKey[]> {
+  const actions = await findActionsOfPackages(executor, [packageId]);
   return ACTION_KEYS.filter((key) => actions.includes(key));
 }
 
@@ -44,17 +50,19 @@ async function changeWithUniqueName<T>(change: (tx: Transaction) => Promise<T>):
   }
 }
 
-export async function listPackages(query: PackageListQuery): Promise<ListResponse<PackageListItem>> {
-  const { items, total } = await findPackages(db, query);
-  return { items: items.map(withUserCount), total, page: query.page, pageSize: query.pageSize };
+export async function listPackages(
+  actorId: number,
+  query: PackageListQuery,
+): Promise<ListResponse<PackageListItem>> {
+  const [{ items, total }, toItem] = await Promise.all([findPackages(db, query), createItemMapper(db, actorId)]);
+  return { items: items.map(toItem), total, page: query.page, pageSize: query.pageSize };
 }
 
-export function getPackage(packageId: number): Promise<PackageDetails> {
-  return db.transaction(async (tx) => {
-    const found = await findPackage(tx, packageId);
-    if (!found) throw packageNotFound();
-    return { ...withUserCount(found), actions: await findActions(tx, packageId) };
-  });
+export async function getPackage(actorId: number, packageId: number): Promise<PackageDetails> {
+  const found = await findPackage(db, packageId);
+  if (!found) throw packageNotFound();
+  const [toItem, actions] = await Promise.all([createItemMapper(db, actorId), findActions(db, packageId)]);
+  return { ...toItem(found), actions };
 }
 
 export function createPackage(actorId: number, { name, actions }: PackageInput): Promise<CreatedPackage> {

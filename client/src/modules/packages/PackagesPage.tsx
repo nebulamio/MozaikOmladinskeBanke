@@ -55,7 +55,7 @@ export function PackagesPage() {
       cell: (item) => (
         <PackageRowButtons
           item={item}
-          canEdit={canEdit}
+          canEdit={canEdit && item.canEdit}
           onView={() => openDialog({ kind: "view", item })}
           onEdit={() => openDialog({ kind: "edit", item })}
           onDelete={() => openDialog({ kind: "delete", item })}
