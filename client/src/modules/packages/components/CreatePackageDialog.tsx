@@ -1,13 +1,12 @@
 import { useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ACTION, withViewActions, type ActionKey } from "@shared/access/catalog";
+import { GRANTABLE_ACTION_KEYS, withViewActions, type ActionKey } from "@shared/access/catalog";
 import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { Alert } from "../../../components/ui/Alert";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { useCan, useMyAccess } from "../../access/useMyAccess";
 import { usePackageOptions } from "../../access/usePackageOptions";
 import { fetchUserAccess } from "../../user-access/userAccess.api";
 import { createPackage, fetchPackage } from "../packages.api";
@@ -29,21 +28,18 @@ async function fetchAllActions(userId: number): Promise<ActionKey[]> {
   return withViewActions([...directActions, ...packages.flatMap(({ actions }) => actions)]);
 }
 
-/** Prazan paket, kopija postojećeg ili pristupa osobe; kopiraju se samo akcije koje osoba i sama ima. */
+/** Prazan paket, kopija postojećeg ili pristupa osobe; akcije koje ima samo system admin se ne kopiraju. */
 export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PACKAGES);
   const sourceSelectId = useId();
   const [sourceId, setSourceId] = useState(NO_SOURCE);
   const options = usePackageOptions();
   const [personId, setPersonId] = useState<number>();
-  const canCopyPerson = useCan(ACTION.USER_ACCESS_VIEW);
   const source = useMutation({ mutationFn: (load: () => Promise<ActionKey[]>) => load() });
-  const { data: access } = useMyAccess();
   const nameActions = useActionNames();
   const packageForm = usePackageForm({ name: "", save: createPackage, onSaved });
 
-  const held = access?.actions ?? [];
-  const notCopied = source.data?.filter((action) => !held.includes(action)) ?? [];
+  const notCopied = source.data?.filter((action) => !GRANTABLE_ACTION_KEYS.includes(action)) ?? [];
 
   function copyFrom(load: (() => Promise<ActionKey[]>) | null): void {
     packageForm.form.setValue("actions", []);
@@ -53,7 +49,7 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
       onSuccess: (actions) =>
         packageForm.form.setValue(
           "actions",
-          actions.filter((action) => held.includes(action)),
+          actions.filter((action) => GRANTABLE_ACTION_KEYS.includes(action)),
         ),
       onError: clearSources,
     });
@@ -100,11 +96,9 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
           value={sourceId}
           onChange={(event) => changePackage(event.target.value)}
         />
-        {canCopyPerson && (
-          <div className="mt-4">
-            <PersonSource selectedId={personId} onSelect={changePerson} />
-          </div>
-        )}
+        <div className="mt-4">
+          <PersonSource selectedId={personId} onSelect={changePerson} />
+        </div>
         {/* Poruka ima svoj razmak ispod, a razmak između dijelova forme već daje mreža. */}
         <div className="has-[p]:-mb-4 has-[p]:pt-3">
           <Alert tone="error">{sourceError && getApiErrorMessage(sourceError)}</Alert>

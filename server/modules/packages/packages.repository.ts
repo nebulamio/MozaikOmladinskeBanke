@@ -29,8 +29,8 @@ function countActiveActions(executor: DbExecutor) {
   return executor.$count(packageActions, and(eq(packageActions.packageId, packages.id), isActive));
 }
 
-/** Red iz baze; broj osoba i `canEdit` dopunjava servis. */
-export type PackageRow = Omit<PackageListItem, "canEdit">;
+/** Red iz baze; paketu koji imaju svi servis sklanja broj osoba. */
+export type PackageRow = Omit<PackageListItem, "userCount"> & { userCount: number };
 
 function selectListItems(executor: DbExecutor) {
   return executor
@@ -67,6 +67,15 @@ export async function findPackages(
 export async function findPackage(executor: DbExecutor, packageId: number): Promise<PackageRow | undefined> {
   const [row] = await selectListItems(executor).where(and(eq(packages.id, packageId), isNotDeleted(packages.deletedAt)));
   return row;
+}
+
+export async function findPackageActions(executor: DbExecutor, packageId: number): Promise<ActionKey[]> {
+  const rows = await executor
+    .select({ key: packageActions.actionKey })
+    .from(packageActions)
+    .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
+    .where(and(accessActions.isActive, eq(packageActions.packageId, packageId)));
+  return rows.map(({ key }) => key);
 }
 
 /** Poziva se poslije zaključavanja paketa, pa se dodjela ne može desiti između provjere i brisanja. */

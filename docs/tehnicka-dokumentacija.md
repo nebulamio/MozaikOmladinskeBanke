@@ -198,18 +198,26 @@ Osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju g
 
 Pri startu servera se katalog upiše u `access_actions`, napravi dva sistemska paketa ako ih nema, a „System admin“ dobije sve akcije.
 
+### Ekrani koje ima samo system admin
+
+„Paketi“ i „Osobe i ekrani“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
+
+- vidi ih i koristi samo osoba s paketom „System admin“; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
+- njihove akcije se ne mogu staviti u drugi paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
+- `findEffectiveActions` ih priznaje jedino iz paketa „System admin“, i kad bi u bazi stajale negdje drugo.
+
 ### Pravila za izmjene
 
-Sva su u `server/modules/access/accessRules.service.ts` i moduli ih moraju zvati u transakciji izmjene:
+Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli ih moraju zvati u transakciji izmjene. Naziv „Korisničke zone“ i brisanje paketa koji neko ima provjerava `packages.service.ts`.
 
-- Niko ne mijenja vlastiti pristup, ni kroz paket koji ima. Vlastiti račun se ne suspenduje.
-- Dodjeljuju se i oduzimaju samo akcije koje osoba i sama ima.
-- „System admin“ dodjeljuje, oduzima i suspenduje samo system admin. Akcije tog paketa se ne mijenjaju.
-- Akcije „Korisničke zone“ mijenja samo system admin.
+- Pakete i pristup osoba mijenja samo system admin.
+- Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
+- System admina suspenduje i aktivira samo drugi system admin.
+- Paket „System admin“ se ne mijenja; „Korisničkoj zoni“ se mijenjaju samo akcije.
 - Uvijek ostaje bar jedan aktivan system admin s potvrđenim emailom.
 - Paket koji neko ima se ne može obrisati.
 
-Zaključava se prvo osoba, pa paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika. `PUT` nosi cijelo novo stanje: kad dvije osobe istovremeno uređuju isto, važi zadnji upis.
+Pravo system admina se provjerava i u rutama i ponovo u transakciji, da upravo oduzeto pravo ne provuče izmjenu. Zaključava se prvo osoba, pa paket „System admin“, pa ostali paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika. `PUT` nosi cijelo novo stanje: kad dvije osobe istovremeno uređuju isto, važi zadnji upis.
 
 Suspenzija odmah briše sesije i kodove te osobe.
 
@@ -219,7 +227,7 @@ Suspenzija odmah briše sesije i kodove te osobe.
 
 ### Nova akcija ili ekran
 
-1. Dodaj ključ u `shared/access/catalog.ts`. Ključ se poslije ne preimenuje, jer stoji u bazi.
+1. Dodaj ključ u `shared/access/catalog.ts`. Ključ se poslije ne preimenuje, jer stoji u bazi. Za novi ekran odredi i `isSystemAdminOnly`.
 2. Dodaj naziv u `client/src/i18n/locales/bs/access.ts` i `en/access.ts`.
 3. Za novi ekran dodaj adresu u `SCREEN_ROUTE` i stranicu u `SCREEN_PAGE` (`client/src/app/`). Meni se pravi sam.
 4. Rute napravi kroz `actionRoute`.

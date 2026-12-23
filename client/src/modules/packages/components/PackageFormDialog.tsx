@@ -10,7 +10,6 @@ import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { Dialog } from "../../../components/ui/Dialog";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionPicker } from "../../access/ActionPicker";
-import { useMyAccess } from "../../access/useMyAccess";
 import type { PackageForm } from "../usePackageForm";
 
 interface PackageFormDialogProps {
@@ -35,7 +34,6 @@ export function PackageFormDialog(props: PackageFormDialogProps) {
   const formId = useId();
   const { form, submit, errorOf, isPending, alertMessage } = packageForm;
   const actions = useWatch({ control: form.control, name: "actions" });
-  const { data: access } = useMyAccess();
 
   // Dugme je u podnožju, pa poruka na vrhu skrolanog dijaloga inače ostane van vidika.
   const alertBox = useRef<HTMLDivElement>(null);
@@ -96,11 +94,7 @@ export function PackageFormDialog(props: PackageFormDialogProps) {
         ) : (
           <div>
             <Alert tone="error">{errorOf("actions")}</Alert>
-            <ActionPicker
-              selected={actions}
-              onChange={(changed) => form.setValue("actions", changed)}
-              editable={access?.actions ?? []}
-            />
+            <ActionPicker selected={actions} onChange={(changed) => form.setValue("actions", changed)} />
           </div>
         )}
       </form>

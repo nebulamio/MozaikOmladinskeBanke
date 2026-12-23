@@ -23,12 +23,7 @@ export function ViewUserAccessDialog({ person, onClose }: { person: CurrentUser;
             <h3 className="mb-1.5 font-heading font-bold">{t("field.packages")}</h3>
             <PackageTags packages={data.packages} />
           </section>
-          <ActionPicker
-            selected={data.directActions}
-            onChange={() => undefined}
-            lockedBy={actionSources(data.packages)}
-            editable={[]}
-          />
+          <ActionPicker selected={data.directActions} lockedBy={actionSources(data.packages)} />
         </div>
       ) : error ? (
         <LoadError error={error} onRetry={() => void refetch()} />

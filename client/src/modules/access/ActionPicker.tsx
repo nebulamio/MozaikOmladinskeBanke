@@ -1,39 +1,38 @@
 import { useTranslation } from "react-i18next";
-import { ACCESS_CATALOG, withViewActions, type ActionKey, type CatalogScreen } from "@shared/access/catalog";
+import {
+  ACCESS_CATALOG,
+  GRANTABLE_CATALOG,
+  withViewActions,
+  type ActionKey,
+  type CatalogScreen,
+} from "@shared/access/catalog";
 import { Checkbox } from "../../components/form/Checkbox";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 
 interface ActionPickerProps {
   selected: readonly ActionKey[];
-  onChange: (actions: ActionKey[]) => void;
+  /** Bez ovoga je samo pregled, s cijelim katalogom; za izbor se nude samo akcije koje se mogu dodijeliti. */
+  onChange?: (actions: ActionKey[]) => void;
   /** Akcije koje su uključene i ne mogu se isključiti, s nazivima paketa iz kojih dolaze. */
   lockedBy?: ReadonlyMap<ActionKey, readonly string[]>;
-  /** Akcije koje ova osoba smije mijenjati; ostale su onemogućene. */
-  editable: readonly ActionKey[];
 }
 
 /** Izbor akcija po modulu i ekranu. Pregled se uključuje sam uz drugu akciju, a njegovo gašenje gasi cijeli ekran. */
-export function ActionPicker({ selected, onChange, lockedBy = new Map(), editable }: ActionPickerProps) {
+export function ActionPicker({ selected, onChange, lockedBy = new Map() }: ActionPickerProps) {
   const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
 
   function toggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey, isOn: boolean): void {
-    if (isOn) return onChange(withViewActions([...selected, action]));
+    if (isOn) return onChange?.(withViewActions([...selected, action]));
     const kept = selected.filter((key) => key !== action);
     // Pregled koji daje paket ovdje se ne vidi kao pojedinačan, pa ne smije ostati upisan bez druge akcije.
     const hasOther = otherActions.some((key) => kept.includes(key));
     const dropsScreen = action === viewAction || (!hasOther && lockedBy.has(viewAction));
-    onChange(dropsScreen ? kept.filter((key) => key !== viewAction && !otherActions.includes(key)) : kept);
-  }
-
-  /** Gašenje pregleda gasi cijeli ekran, pa nije moguće dok je na njemu akcija koju osoba ne smije mijenjati. */
-  function canToggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey): boolean {
-    if (!editable.includes(action)) return false;
-    return action !== viewAction || otherActions.every((key) => !selected.includes(key) || editable.includes(key));
+    onChange?.(dropsScreen ? kept.filter((key) => key !== viewAction && !otherActions.includes(key)) : kept);
   }
 
   return (
     <div className="space-y-4">
-      {ACCESS_CATALOG.map(({ module, screens }) => (
+      {(onChange ? GRANTABLE_CATALOG : ACCESS_CATALOG).map(({ module, screens }) => (
         <section key={module} className="space-y-3">
           <h3 className="font-heading font-bold">{t(`module.${module}`)}</h3>
           {screens.map((entry) => (
@@ -49,7 +48,7 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map(), editabl
                     >
                       <Checkbox
                         checked={sources !== undefined || selected.includes(action)}
-                        disabled={sources !== undefined || !canToggle(entry, action)}
+                        disabled={sources !== undefined || !onChange}
                         onChange={(event) => toggle(entry, action, event.target.checked)}
                       />
                       <span className="min-w-0 wrap-anywhere">

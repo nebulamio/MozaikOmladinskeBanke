@@ -13,8 +13,8 @@ export async function handleList(req: Request, res: Response): Promise<void> {
   res.json(body);
 }
 
-export async function handleDetails(req: Request, res: Response, { user }: AuthenticatedSession): Promise<void> {
-  const body: UserAccessDetails = await getUserAccess(user.id, parseInput(idParamsSchema, req.params).id);
+export async function handleDetails(req: Request, res: Response): Promise<void> {
+  const body: UserAccessDetails = await getUserAccess(parseInput(idParamsSchema, req.params).id);
   res.json(body);
 }
 

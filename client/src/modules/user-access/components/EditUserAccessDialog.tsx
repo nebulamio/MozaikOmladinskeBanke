@@ -13,7 +13,6 @@ import { LoadError } from "../../../components/ui/LoadError";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionPicker } from "../../access/ActionPicker";
-import { useMyAccess } from "../../access/useMyAccess";
 import { fullName } from "../../access/fullName";
 import { actionSources, isForEveryone } from "../packageAccess";
 import { updateUserAccess } from "../userAccess.api";
@@ -31,7 +30,6 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
   const { t: tCommon } = useTranslation();
   const formId = useId();
-  const { data: myAccess } = useMyAccess();
   const details = useUserAccessDetails(person.id);
   // Kroz `useMutation`, da istekla sesija i oduzeto pravo odmah osvježe prijavu i spisak prava.
   const { mutateAsync: save } = useMutation({
@@ -59,7 +57,6 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
     });
   }, [details.data, reset]);
 
-  const editable = myAccess?.actions ?? [];
   const isLoaded = details.data !== undefined;
 
   function submitWhenLoaded(event: FormEvent): void {
@@ -112,7 +109,6 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
                   ...details.data.packages.filter(isForEveryone),
                   ...details.data.assignablePackages.filter(({ id }) => packageIds.includes(id)),
                 ])}
-                editable={editable}
               />
             </div>
           </div>

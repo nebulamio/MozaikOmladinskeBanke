@@ -20,10 +20,8 @@ export const ErrorKey = {
   },
   ACCESS: {
     FORBIDDEN: "ACCESS_FORBIDDEN",
-    /** Niko ne mijenja vlastiti pristup, ni kroz paket koji ima. */
+    /** Niko ne mijenja vlastiti pristup. */
     OWN_ACCESS: "ACCESS_OWN_ACCESS",
-    /** Dodjeljuju se i oduzimaju samo akcije koje osoba i sama ima. */
-    ACTION_NOT_HELD: "ACCESS_ACTION_NOT_HELD",
     LAST_SYSTEM_ADMIN: "ACCESS_LAST_SYSTEM_ADMIN",
     SYSTEM_ADMIN_ONLY: "ACCESS_SYSTEM_ADMIN_ONLY",
   },

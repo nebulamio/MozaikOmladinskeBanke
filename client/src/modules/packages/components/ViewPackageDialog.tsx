@@ -14,7 +14,7 @@ export function ViewPackageDialog({ item, onClose }: { item: PackageListItem; on
   return (
     <Dialog title={t("dialog.view", { name: item.name })} width="page" onClose={onClose}>
       {data ? (
-        <ActionPicker selected={data.actions} onChange={() => undefined} editable={[]} />
+        <ActionPicker selected={data.actions} />
       ) : error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : (

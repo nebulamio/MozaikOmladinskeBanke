@@ -167,10 +167,9 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 - Prava se čitaju iz baze na svaki zahtjev, bez keša, pa promjena važi odmah.
 
 **Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
-- Niko ne mijenja vlastiti pristup, ni kroz paket koji ima.
-- Dodjeljuju se i oduzimaju samo akcije koje osoba i sama ima.
-- „System admin“ dodjeljuje, oduzima i suspenduje samo system admin; zadnji se ne može ukloniti. Akcije tog paketa se ne mijenjaju.
-- Akcije „Korisničke zone“ mijenja samo system admin, jer ih dobijaju svi.
+- Ekrane „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u drugi paket ni dodijeliti osobi.
+- Ni system admin ne mijenja vlastiti pristup.
+- System admina suspenduje samo drugi system admin; zadnji se ne može ukloniti. Paket „System admin“ se ne mijenja.
 - Paket koji neko ima se ne može obrisati.
 
 **Zaštita ruta:**
@@ -197,7 +196,7 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 | Ekran | Šta radi |
 |---|---|
 | Korisnici | lista sa pretragom i stranicama, detalji osobe, suspenduj ili aktiviraj |
-| Osobe i ekrani | lista osoba s paketima; olovka otvara panel s paketima i svim ekranima i akcijama; akcije iz paketa su zaključane |
+| Osobe i ekrani | lista osoba s paketima; olovka otvara panel s paketima i akcijama koje se mogu dodijeliti; akcije iz paketa su zaključane |
 | Paketi | lista, novi paket (prazan, kopija paketa ili pristup osobe), uređivanje; izmjena važi odmah za sve koji ga imaju |
 
 ## 3. Podjela na dva developera

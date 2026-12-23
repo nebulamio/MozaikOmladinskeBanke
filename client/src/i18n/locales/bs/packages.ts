@@ -24,7 +24,7 @@ export const packages = {
     sourceNone: "Bez kopiranja",
     person: "Kopiraj pristup osobe",
     personResult: "Osoba (nađeno: {{total}})",
-    notCopied: "Nije kopirano, jer nemaš ova prava: {{actions}}",
+    notCopied: "Nije kopirano, jer pripada samo system adminu: {{actions}}",
   },
   delete: {
     title: "Brisanje paketa",

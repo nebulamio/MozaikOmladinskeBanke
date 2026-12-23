@@ -18,7 +18,6 @@ export const userAccess = {
   },
   package: {
     everyone: "Imaju ga svi",
-    notHeld: "Sadrži prava koja nemaš",
   },
   saved: "Pristup je sačuvan: {{name}}",
 };

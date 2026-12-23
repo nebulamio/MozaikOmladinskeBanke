@@ -35,8 +35,6 @@ export interface PackageListItem extends PackageOption {
   actionCount: number;
   /** `null` za paket koji imaju svi. */
   userCount: number | null;
-  /** Dozvoljavaju li pravila izmjenu ovog paketa osobi koja pita; uz to joj treba i pravo uređivanja. */
-  canEdit: boolean;
 }
 
 export interface PackageDetails extends PackageListItem {
@@ -58,6 +56,6 @@ export interface UserAccessDetails {
   /** Dodijeljeni paketi s akcijama, da se vidi odakle dolazi koje pravo; uključuje i paket koji imaju svi. */
   packages: (PackageOption & { actions: ActionKey[] })[];
   directActions: ActionKey[];
-  /** Svi paketi koji se dodjeljuju; `canAssign` je pravilo za osobu koja pita. */
-  assignablePackages: (PackageOption & { actions: ActionKey[]; canAssign: boolean })[];
+  /** Svi paketi koji se dodjeljuju. */
+  assignablePackages: (PackageOption & { actions: ActionKey[] })[];
 }

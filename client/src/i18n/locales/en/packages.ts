@@ -26,7 +26,7 @@ export const packages: typeof bs = {
     sourceNone: "Do not copy",
     person: "Copy a person's access",
     personResult: "Person (found: {{total}})",
-    notCopied: "Not copied, because you do not have these rights: {{actions}}",
+    notCopied: "Not copied, because only a system admin can have it: {{actions}}",
   },
   delete: {
     title: "Delete package",

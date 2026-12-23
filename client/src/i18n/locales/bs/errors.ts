@@ -43,8 +43,7 @@ export const errors = {
   [ErrorKey.VALIDATION.CODE_INCOMPLETE]: "Upiši sve cifre koda iz emaila.",
 
   [ErrorKey.ACCESS.FORBIDDEN]: "Nemaš pristup ovoj radnji. Obrati se administraciji.",
-  [ErrorKey.ACCESS.OWN_ACCESS]: "Vlastiti pristup ne možeš mijenjati. Zatraži to od druge osobe s ovim pravom.",
-  [ErrorKey.ACCESS.ACTION_NOT_HELD]: "Možeš dodijeliti ili oduzeti samo prava koja i sam ili sama imaš.",
+  [ErrorKey.ACCESS.OWN_ACCESS]: "Vlastiti pristup ne možeš mijenjati. Zatraži to od druge osobe s paketom System admin.",
   [ErrorKey.ACCESS.LAST_SYSTEM_ADMIN]: "Ovo je zadnji system admin. Prvo dodijeli taj paket drugoj osobi.",
   [ErrorKey.ACCESS.SYSTEM_ADMIN_ONLY]: "Ovo može uraditi samo osoba s paketom System admin.",
   [ErrorKey.USER.NOT_FOUND]: "Osoba ne postoji. Osvježi listu.",

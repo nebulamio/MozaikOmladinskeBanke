@@ -15,12 +15,7 @@ export function PackagePicker({ forEveryone, assignable, selectedIds, onChange }
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
   const rows = [
     ...forEveryone.map(({ id, name }) => ({ id, name, isChecked: true, lockReason: t("package.everyone") })),
-    ...assignable.map(({ id, name, canAssign }) => ({
-      id,
-      name,
-      isChecked: selectedIds.includes(id),
-      lockReason: canAssign ? undefined : t("package.notHeld"),
-    })),
+    ...assignable.map(({ id, name }) => ({ id, name, isChecked: selectedIds.includes(id), lockReason: undefined })),
   ];
 
   return (

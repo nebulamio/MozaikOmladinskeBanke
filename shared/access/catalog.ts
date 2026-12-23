@@ -29,6 +29,8 @@ export interface CatalogScreen {
   /** Bez pregleda ekran se ne vidi, pa ga svaka druga akcija istog ekrana povlači sa sobom. */
   viewAction: ActionKey;
   otherActions: readonly ActionKey[];
+  /** Ekran i akcije ima samo paket „System admin“; ne mogu se staviti u drugi paket ni dodijeliti osobi. */
+  isSystemAdminOnly: boolean;
 }
 
 export interface CatalogModule {
@@ -40,20 +42,46 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
   {
     module: ACCESS_MODULE.ADMINISTRATION,
     screens: [
-      { screen: SCREEN.USERS, viewAction: ACTION.USERS_VIEW, otherActions: [ACTION.USERS_SUSPEND] },
-      { screen: SCREEN.PACKAGES, viewAction: ACTION.PACKAGES_VIEW, otherActions: [ACTION.PACKAGES_EDIT] },
-      { screen: SCREEN.USER_ACCESS, viewAction: ACTION.USER_ACCESS_VIEW, otherActions: [ACTION.USER_ACCESS_ASSIGN] },
+      {
+        screen: SCREEN.USERS,
+        viewAction: ACTION.USERS_VIEW,
+        otherActions: [ACTION.USERS_SUSPEND],
+        isSystemAdminOnly: false,
+      },
+      {
+        screen: SCREEN.PACKAGES,
+        viewAction: ACTION.PACKAGES_VIEW,
+        otherActions: [ACTION.PACKAGES_EDIT],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.USER_ACCESS,
+        viewAction: ACTION.USER_ACCESS_VIEW,
+        otherActions: [ACTION.USER_ACCESS_ASSIGN],
+        isSystemAdminOnly: true,
+      },
     ],
   },
 ];
 
+/** Dio kataloga koji se stavlja u pakete i dodjeljuje osobama. */
+export const GRANTABLE_CATALOG: readonly CatalogModule[] = ACCESS_CATALOG.map(({ module, screens }) => ({
+  module,
+  screens: screens.filter(({ isSystemAdminOnly }) => !isSystemAdminOnly),
+})).filter(({ screens }) => screens.length > 0);
+
 const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
 
+function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
+  return screens.flatMap(({ viewAction, otherActions }) => [viewAction, ...otherActions]);
+}
+
 /** Redoslijed kao u katalogu. */
-export const ACTION_KEYS: readonly ActionKey[] = CATALOG_SCREENS.flatMap(({ viewAction, otherActions }) => [
-  viewAction,
-  ...otherActions,
-]);
+export const ACTION_KEYS: readonly ActionKey[] = actionsOf(CATALOG_SCREENS);
+
+export const GRANTABLE_ACTION_KEYS: readonly ActionKey[] = actionsOf(
+  GRANTABLE_CATALOG.flatMap(({ screens }) => screens),
+);
 
 /** Samo akcije iz kataloga, njegovim redom i bez ponavljanja. */
 export function inCatalogOrder(actions: readonly ActionKey[]): ActionKey[] {

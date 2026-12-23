@@ -7,13 +7,13 @@ import { PACKAGES_NAME_UNIQUE } from "@shared/schema/access.table";
 import type { PackageInput, PackageListQuery } from "@shared/validation/access.schema";
 import { db, type DbExecutor, type Transaction } from "../../db/client";
 import { isUniqueViolation } from "../../db/dbError";
-import { findActionsOfPackages } from "../access/access.repository";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { packageNotFound, packageSystemLocked } from "../access/accessErrors";
-import { assertMayChangePackageActions, createPackageGuard, lockPackageForChange } from "../access/accessRules.service";
+import { assertStillSystemAdmin, lockPackageForChange } from "../access/accessRules.service";
 import {
   addPackageActions,
   findPackage,
+  findPackageActions,
   findPackages,
   insertPackage,
   isPackageHeld,
@@ -25,18 +25,13 @@ import {
 import { packageInUse, packageNameTaken } from "./packagesErrors";
 
 /** „Korisničku zonu“ imaju svi bez dodjele, pa broj dodjela ne znači ništa. */
-async function createItemMapper(executor: DbExecutor, actorId: number): Promise<(row: PackageRow) => PackageListItem> {
-  const findRefusal = await createPackageGuard(executor, actorId);
-  return (row) => ({
-    ...row,
-    userCount: row.systemKey === SYSTEM_PACKAGE.USER_ZONE ? null : row.userCount,
-    canEdit: findRefusal(row) === null,
-  });
+function toItem(row: PackageRow): PackageListItem {
+  return { ...row, userCount: row.systemKey === SYSTEM_PACKAGE.USER_ZONE ? null : row.userCount };
 }
 
 /** Aktivne akcije paketa, redom iz kataloga. */
 async function findActions(executor: DbExecutor, packageId: number): Promise<ActionKey[]> {
-  return inCatalogOrder(await findActionsOfPackages(executor, [packageId]));
+  return inCatalogOrder(await findPackageActions(executor, packageId));
 }
 
 /** O zauzetom nazivu odlučuje unique indeks, pa pravilo važi i kad dva zahtjeva stignu istovremeno. */
@@ -49,24 +44,20 @@ async function changeWithUniqueName<T>(change: (tx: Transaction) => Promise<T>):
   }
 }
 
-export async function listPackages(
-  actorId: number,
-  query: PackageListQuery,
-): Promise<ListResponse<PackageListItem>> {
-  const [{ items, total }, toItem] = await Promise.all([findPackages(db, query), createItemMapper(db, actorId)]);
+export async function listPackages(query: PackageListQuery): Promise<ListResponse<PackageListItem>> {
+  const { items, total } = await findPackages(db, query);
   return { items: items.map(toItem), total, page: query.page, pageSize: query.pageSize };
 }
 
-export async function getPackage(actorId: number, packageId: number): Promise<PackageDetails> {
+export async function getPackage(packageId: number): Promise<PackageDetails> {
   const found = await findPackage(db, packageId);
   if (!found) throw packageNotFound();
-  const [toItem, actions] = await Promise.all([createItemMapper(db, actorId), findActions(db, packageId)]);
-  return { ...toItem(found), actions };
+  return { ...toItem(found), actions: await findActions(db, packageId) };
 }
 
 export function createPackage(actorId: number, { name, actions }: PackageInput): Promise<CreatedPackage> {
   return changeWithUniqueName(async (tx) => {
-    await assertMayChangePackageActions(tx, actorId, actions);
+    await assertStillSystemAdmin(tx, actorId);
     const id = await insertPackage(tx, name, actorId);
     await addPackageActions(tx, id, actions);
     await insertAccessAudit(tx, {
@@ -81,14 +72,14 @@ export function createPackage(actorId: number, { name, actions }: PackageInput):
 
 export function updatePackage(actorId: number, packageId: number, { name, actions }: PackageInput): Promise<void> {
   return changeWithUniqueName(async (tx) => {
-    const locked = await lockPackageForChange(tx, actorId, packageId);
+    await assertStillSystemAdmin(tx, actorId);
+    const locked = await lockPackageForChange(tx, packageId);
     if (locked.systemKey !== null && locked.name !== name) throw packageSystemLocked();
 
     const current = await findActions(tx, packageId);
     const added = actions.filter((action) => !current.includes(action));
     const removed = current.filter((action) => !actions.includes(action));
     if (locked.name === name && added.length === 0 && removed.length === 0) return;
-    await assertMayChangePackageActions(tx, actorId, [...added, ...removed]);
 
     await updatePackageRow(tx, packageId, name, actorId);
     await addPackageActions(tx, packageId, added);
@@ -104,10 +95,10 @@ export function updatePackage(actorId: number, packageId: number, { name, action
 
 export function deletePackage(actorId: number, packageId: number): Promise<void> {
   return db.transaction(async (tx) => {
-    const locked = await lockPackageForChange(tx, actorId, packageId);
+    await assertStillSystemAdmin(tx, actorId);
+    const locked = await lockPackageForChange(tx, packageId);
     if (locked.systemKey !== null) throw packageSystemLocked();
     const actions = await findActions(tx, packageId);
-    await assertMayChangePackageActions(tx, actorId, actions);
     if (await isPackageHeld(tx, packageId)) throw packageInUse();
 
     await softDeletePackage(tx, packageId, actorId);

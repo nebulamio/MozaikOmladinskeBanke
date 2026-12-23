@@ -43,8 +43,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.CODE_INCOMPLETE]: "Enter all the digits of the code from the email.",
 
   [ErrorKey.ACCESS.FORBIDDEN]: "You do not have access to this action. Contact the administration.",
-  [ErrorKey.ACCESS.OWN_ACCESS]: "You cannot change your own access. Ask another person with this permission.",
-  [ErrorKey.ACCESS.ACTION_NOT_HELD]: "You can only grant or remove permissions that you have yourself.",
+  [ErrorKey.ACCESS.OWN_ACCESS]: "You cannot change your own access. Ask another person with the System admin package.",
   [ErrorKey.ACCESS.LAST_SYSTEM_ADMIN]: "This is the last system admin. Assign the package to another person first.",
   [ErrorKey.ACCESS.SYSTEM_ADMIN_ONLY]: "Only a person with the System admin package can do this.",
   [ErrorKey.USER.NOT_FOUND]: "The person does not exist. Refresh the list.",

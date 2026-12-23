@@ -10,6 +10,7 @@ description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, poj
 - **Pristup = osoba × banka × godina + osoba × ekran × akcija.** Ništa drugo ne daje pristup.
 - **Katalog** (`shared/access/catalog.ts`): modul → ekran → akcije. Ključ akcije je stabilan (`korisnici.pregled`) i nikad se ne preimenuje; akcija koja nestane označava se neaktivnom. Akcija na grant ekranu ima dozvoljene vrste (`orange`, `blue`).
 - **Paket:** imenovan skup akcija s vrstama granta, bez banke i godine. Izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket.
+- **Samo system admin:** ekran s `isSystemAdminOnly: true` u katalogu („Paketi“, „Osobe i ekrani“) ne može u drugi paket ni pojedinačno osobi. Sheme i forme koriste `GRANTABLE_*`.
 - **Pojedinačne akcije** idu preko paketa; efektivni pristup je unija.
 - **Uloge tima banke** (asistent, koordinator, voditelj, savjetnik) postoje za Razvoj. Pravilo u kodu smije **suziti** već dodijeljenu akciju po ulozi, nikad je dati.
 - Komisija, OOG, OB admin, referent… **nisu uloge**; to su paketi.
@@ -17,7 +18,7 @@ description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, poj
 
 ## Kod
 
-- `can(userId, actionKey, { bankId?, year?, grantType? })` vraća `{ allowed, reason }`; jedina funkcija odluke.
+- `can(userId, anyOf)` vraća `boolean`; jedina funkcija odluke. Opseg banke i godine dolazi s modulom Banke, vrsta granta s prvim grant ekranom.
 - Liste koriste helper koji vraća dozvoljene banke i godine za akciju i ide u SQL WHERE.
 - Svaka ruta izjavljuje akciju; ruta bez izjave ruši start servera.
 - `GET /moj-pristup` je jedini izvor za FE (sidebar, dugmad).
@@ -29,7 +30,7 @@ description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, poj
 1. Dodaj u katalog (mali zaseban PR).
 2. Ruta izjavljuje akciju; servis i SQL poštuju opseg.
 3. FE sakriva po `/moj-pristup`.
-4. Ako je admin akcija, seed system admina je dobija pri sljedećem pokretanju.
+4. Paket „System admin“ novu akciju dobija sam, pri sljedećem startu servera.
 
 ## Provjera prije završetka
 

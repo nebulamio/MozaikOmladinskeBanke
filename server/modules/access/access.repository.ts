@@ -1,12 +1,15 @@
 import { and, eq, exists, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
-import { ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
+import { ACTION_KEYS, GRANTABLE_ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
 import { USER_STATUS } from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { accessActions, packageActions, packages, userActions, userPackages, users } from "@shared/schema/index";
 import type { DbExecutor, Transaction } from "../../db/client";
 
-/** Unija akcija iz paketa osobe, paketa koji imaju svi i pojedinačnih akcija. */
+/**
+ * Unija akcija iz paketa osobe, paketa koji imaju svi i pojedinačnih akcija.
+ * Akcije koje ima samo system admin važe jedino iz njegovog paketa, ma šta stajalo u drugim redovima.
+ */
 export async function findEffectiveActions(executor: DbExecutor, userId: number): Promise<ActionKey[]> {
   const isAssigned = exists(
     executor
@@ -24,13 +27,23 @@ export async function findEffectiveActions(executor: DbExecutor, userId: number)
         accessActions.isActive,
         isNotDeleted(packages.deletedAt),
         or(eq(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE), isAssigned),
+        or(
+          eq(packages.systemKey, SYSTEM_PACKAGE.SYSTEM_ADMIN),
+          inArray(packageActions.actionKey, [...GRANTABLE_ACTION_KEYS]),
+        ),
       ),
     );
   const direct = executor
     .select({ key: userActions.actionKey })
     .from(userActions)
     .innerJoin(accessActions, eq(accessActions.key, userActions.actionKey))
-    .where(and(accessActions.isActive, eq(userActions.userId, userId)));
+    .where(
+      and(
+        accessActions.isActive,
+        eq(userActions.userId, userId),
+        inArray(userActions.actionKey, [...GRANTABLE_ACTION_KEYS]),
+      ),
+    );
   const rows = await fromPackages.union(direct);
   return rows.map(({ key }) => key);
 }
@@ -79,24 +92,6 @@ export async function lockPackages(tx: Transaction, packageIds: readonly number[
     .where(and(inArray(packages.id, [...packageIds]), isNotDeleted(packages.deletedAt)))
     .orderBy(packages.id)
     .for("no key update");
-}
-
-export async function findActionsOfPackages(executor: DbExecutor, packageIds: readonly number[]): Promise<ActionKey[]> {
-  if (packageIds.length === 0) return [];
-  const rows = await executor
-    .selectDistinct({ key: packageActions.actionKey })
-    .from(packageActions)
-    .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
-    .where(and(accessActions.isActive, inArray(packageActions.packageId, [...packageIds])));
-  return rows.map(({ key }) => key);
-}
-
-export async function findPackageIdsOf(executor: DbExecutor, userId: number): Promise<number[]> {
-  const rows = await executor
-    .select({ id: userPackages.packageId })
-    .from(userPackages)
-    .where(eq(userPackages.userId, userId));
-  return rows.map(({ id }) => id);
 }
 
 export async function hasSystemAdminPackage(executor: DbExecutor, userId: number): Promise<boolean> {

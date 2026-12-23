@@ -7,10 +7,10 @@ import type { UserAccessInput, UserAccessListQuery } from "@shared/validation/ac
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import {
-  assertMayChangeUserAccess,
   assertNotOwnAccess,
+  assertStillSystemAdmin,
   assertSystemAdminRemains,
-  createAssignCheck,
+  lockAssignablePackages,
 } from "../access/accessRules.service";
 import { findPackagesOfUsers } from "../access/people.repository";
 import { lockAccount } from "../auth/user.repository";
@@ -49,12 +49,11 @@ export async function listUserAccess(query: UserAccessListQuery): Promise<ListRe
   return { items, total, page: query.page, pageSize: query.pageSize };
 }
 
-export async function getUserAccess(actorId: number, userId: number): Promise<UserAccessDetails> {
-  const [user, rows, directActions, canAssign] = await Promise.all([
+export async function getUserAccess(userId: number): Promise<UserAccessDetails> {
+  const [user, rows, directActions] = await Promise.all([
     findPerson(db, userId),
     findPackagesWithActions(db, userId),
     findDirectActions(db, userId),
-    createAssignCheck(db, actorId),
   ]);
   if (!user) throw userNotFound();
   const packages = rows.map(({ isAssigned, ...item }) => ({
@@ -66,8 +65,8 @@ export async function getUserAccess(actorId: number, userId: number): Promise<Us
     packages: packages.filter(({ isHeld }) => isHeld).map(({ item }) => item),
     directActions: inCatalogOrder(directActions),
     assignablePackages: packages
-      .filter(({ item }) => item.systemKey !== SYSTEM_PACKAGE.USER_ZONE)
-      .map(({ item }) => ({ ...item, canAssign: canAssign(item) })),
+      .map(({ item }) => item)
+      .filter(({ systemKey }) => systemKey !== SYSTEM_PACKAGE.USER_ZONE),
   };
 }
 
@@ -79,6 +78,7 @@ export async function updateUserAccess(actorId: number, userId: number, input: U
   assertNotOwnAccess(actorId, userId);
   await db.transaction(async (tx) => {
     if (!(await lockAccount(tx, userId))) throw userNotFound();
+    await assertStillSystemAdmin(tx, actorId);
     const heldPackages = (await findPackagesOfUsers(tx, [userId])).get(userId) ?? [];
     const before = {
       packageIds: heldPackages.map(({ id }) => id),
@@ -86,12 +86,9 @@ export async function updateUserAccess(actorId: number, userId: number, input: U
     };
     const packageIds = difference(before.packageIds, input.packageIds);
     const actions = difference(before.actions, input.actions);
-    const changed = {
-      packageIds: [...packageIds.added, ...packageIds.removed],
-      actions: [...actions.added, ...actions.removed],
-    };
-    if (changed.packageIds.length === 0 && changed.actions.length === 0) return;
-    await assertMayChangeUserAccess(tx, actorId, changed);
+    const changes = [packageIds.added, packageIds.removed, actions.added, actions.removed];
+    if (changes.every((items) => items.length === 0)) return;
+    await lockAssignablePackages(tx, [...packageIds.added, ...packageIds.removed]);
 
     await removeUserPackages(tx, userId, packageIds.removed);
     await addUserPackages(tx, userId, packageIds.added, actorId);

@@ -20,7 +20,6 @@ export const userAccess: typeof bs = {
   },
   package: {
     everyone: "Everyone has it",
-    notHeld: "Contains permissions you do not have",
   },
   saved: "Access saved: {{name}}",
 };

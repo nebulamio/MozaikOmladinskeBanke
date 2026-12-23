@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ACTION_KEYS, withViewActions } from "../access/catalog";
+import { GRANTABLE_ACTION_KEYS, withViewActions } from "../access/catalog";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { PACKAGE_NAME_MAX_LENGTH, USER_PACKAGES_MAX } from "../constants/package.const";
 import { ACCOUNT_STATE } from "../constants/user.const";
@@ -8,9 +8,10 @@ import { requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
 
+/** Akcije koje ima samo system admin ovdje su nepoznate, pa ih nijedan upis ne može dodijeliti. */
 const actionsField = z
-  .array(z.enum(ACTION_KEYS, { error: KEY.ACTION_UNKNOWN }), { error: KEY.ACTION_UNKNOWN })
-  .max(ACTION_KEYS.length, { error: KEY.ACTION_UNKNOWN })
+  .array(z.enum(GRANTABLE_ACTION_KEYS, { error: KEY.ACTION_UNKNOWN }), { error: KEY.ACTION_UNKNOWN })
+  .max(GRANTABLE_ACTION_KEYS.length, { error: KEY.ACTION_UNKNOWN })
   .overwrite(withViewActions);
 
 export const userListQuerySchema = listQuerySchema.extend({
