@@ -158,7 +158,7 @@ Svaka greška ima isti oblik:
 2. Osoba, profil i zapis u dnevniku upisuju se u jednoj transakciji.
 3. Na email ide kod od 6 cifara koji važi 15 minuta.
 
-Zauzet email vraća 409. Pravila polja su u `shared/validation/auth.schema.ts` i ista su za klijent i server: najmanje 14 godina, telefon u međunarodnom obliku (lokalni broj se pretvara u `+387…`), „Ništa od navedenog“ samo samo.
+Zauzet email vraća 409. Pravila polja su u `shared/validation/auth.schema.ts` i ista su za klijent i server: najmanje 16 godina (kao u Politici privatnosti i Uslovima), telefon u međunarodnom obliku (lokalni broj se pretvara u `+387…`), „Ništa od navedenog“ samo samo.
 
 ### Potvrda emaila
 

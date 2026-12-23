@@ -5,12 +5,12 @@ Svaka funkcionalnost starog sistema i gdje je u prenosu. Ovo je dokument za pra�
 ## Referenca starog koda
 
 - Repo: `/Users/mersedaspahic/Projects/MOB/OmladinskeBanke` (samo čitanje). Putanje ispod su relativne na taj repo.
-- Pratimo granu **`development`**. Pregledano na commitu **`d8aecbea1`** (17.12.2026).
+- Pratimo granu **`development`**. Pregledano na commitu **`5c416e3e0`** (pregled 23.12.2026; prvi pregled je bio na `d8aecbea1`, 17.12.2026). Šta je novo: dio 1a.
 - `main` ima hitne ispravke kojih nema na `development` (npr. namjerno isključeni refundi); takve privremene izmjene se ne prenose kao funkcionalnost.
 
 **Prije početka svakog modula:**
 1. `git -C /Users/mersedaspahic/Projects/MOB/OmladinskeBanke fetch origin`
-2. `git -C … log --oneline d8aecbea1..origin/development -- <fajlovi modula iz tabele>`
+2. `git -C … log --oneline 5c416e3e0..origin/development -- <fajlovi modula iz tabele>`
 3. Svaka izmjena dobija napomenu u redu (prenijeti ili nije bitno, s razlogom).
 4. Pomjeri commit iz ovog dijela na novi i upiši datum.
 
@@ -43,7 +43,29 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 | Kod za potvrdu: 6 znakova iz UUID-a | 6 cifara |
 | Notifikacijski centar: primaoci su uloge i permisije | Faza 2; primaoci su osobe s akcijom na banci |
 
-## 2. Ekrani (41)
+## 1a. Izmjene u starom sistemu od 17. do 22.12.2026
+
+Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`. Ništa od ovoga ne utiče na fazu 1: registracija, prijava, admin ekran Korisnici, Politika privatnosti i Uslovi nisu mijenjani. Sve ispod se prenosi zajedno sa svojim modulom. Opisi su iz poruka commita, a tabele, rute i prava ekrana Obrasci i ugovori provjereni su u kodu; prije prenosa modula ponašanje se provjerava u kodu.
+
+| Tema | Šta je novo | Prenijeti uz | Napomena |
+|---|---|---|---|
+| Obrasci i ugovori | Finansije same mijenjaju tekst 8 dokumenata i Podatke Fondacije: verzije, vraćanje ranije verzije, pregled PDF-a, napredno uređivanje uz riječ IZMIJENI. Uz zahtjev se pamti iz koje je verzije dokument napravljen | Finansije (sve banke) | novi ekran, tabela `document_text_versions` i obavijest `document_text_changed`; pregled ima cijelo osoblje finansija, izmjenu Finance admin i Global admin → u novom dvije akcije |
+| PDF dokumenti na serveru | Izjave, obrazac s podacima i izvještaj o izvršenom poslu pravi server, ne browser | Forme zahtjeva | nove PDF rute uz ugovor i kupoprodajni ugovor |
+| Izjava o sigurnosti djece | Uz „Ugovor“ se potpisuje i lična izjava; obavezna prije slanja potpisanih dokumenata; link na Politiku sigurnosti djece (verzija 02) | Forme zahtjeva | samo ugovor o djelu i autorski honorar, ne kupoprodajni; dvije nove kolone |
+| Strani izvršilac | Obavezno ime jednog roditelja i poštanski broj banke; idu i u TXT i Excel za inostranstvo | Forme zahtjeva, Finansije | kolone `supplier_parent_name`, `supplier_bank_postal_code` |
+| Banka i država | Prijedlozi dok se kuca, uz slobodan unos | Forme zahtjeva | jedna komponenta za oba polja |
+| Kurs eura | Kurs za inostranstvo se mijenja u aplikaciji i dio je verzije skale provizije; plaćen zahtjev zadržava svoj kurs | Finansije (sve banke) | kolona `km_per_eur` |
+| Finansije: raspored ekrana | Podstavke Zahtjevi, Bankarske provizije, Porezi, Obrasci i ugovori; filter Poziv; potvrda izmjene provizija i poreza riječju IZMIJENI | Finansije (sve banke) | provizije i porezi su sada stranice, ne prozori |
+| Finansije: rebalans | Oznaka zadnjeg rebalansa uz zahtjev; „Rebalans čeka“ i kod zahtjeva spremnih za plaćanje | Finansije (sve banke) | takav zahtjev ne ide u Export TXT |
+| Finansije Odbora | Tri podstavke (plaćanje, rebalans, promjena datuma) s brojevima na čekanju; obavijest vodi na pravu podstavku | Finansije banke | |
+| Prazna zadnja stranica | Lista prelazi na prethodnu kad zadnja stranica ostane bez redova | sve liste | provjeriti u našoj zajedničkoj listi |
+| OB admin Banke | Uklonjeni stari tab i stranica `/ob/manage/:bankId`; greške uz polje kao na serveru; promjena sluga banke seli i prava tima | Banke | seljenje prava ne treba prenositi ako novi model pristupa koristi ID banke umjesto sluga |
+| Komisija | Engleske serverske poruke s vlastitim ključevima | ne prenosi se | komisija više nije uloga |
+| Ispravke zahtjeva | Opis posla ne briše podatke ugovora; razlog vraćanja starog računa vidi se do ponovnog slanja; „radni odnos“ umjesto „Zaposlen/a“ | Forme zahtjeva | novi kod mora od početka raditi ovako |
+
+**Još nije na `development`:** grana `feature/finance-notifications` (8 commita, zadnji 23.12.2026) daje finansijama ekran za tekst obavijesti o zahtjevima i ugovorima. Uzeta je u obzir u planu faze 2 (`03-faza-2-obavijesti.md`); pregledati je ponovo kad se spoji.
+
+## 2. Ekrani (42)
 
 | Modul | Ekran | Stari FE | Stari BE | Plan | Status | Novi kod |
 |---|---|---|---|---|---|---|
@@ -63,6 +85,7 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 | OB admin | Projekti (narandžasti) | `client/src/components/ob/admin/projects/OBProjectsManagement.tsx` | `server/routes/orange-grant-routes-fixed.ts`, `server/controllers/orangeGrants.controller.ts` |  | nije preneseno | |
 | OB admin | Biznisi (plavi) | `client/src/components/ob/admin/microbusiness/OBMicroBusinessManagement.tsx` | `server/routes/obAdminMicrobusiness.routes.ts`, `server/services/obAdminMicrobusiness.service.ts` |  | nije preneseno | |
 | OB admin | Finansije (sve banke) | `client/src/components/ob/admin/finance/oBAdminFinanceManagement.tsx` | `server/routes/obFinance.routes.ts`, `server/services/obFinance.service.ts` |  | nije preneseno | |
+| OB admin | Finansije: Obrasci i ugovori | `client/src/features/document-texts/` | `server/routes/obFinance.routes.ts`, `server/services/documentTexts.service.ts` |  | nije preneseno | |
 | OB admin | Protokol | `client/src/components/ob/admin/protocol/protocol.tsx` | `server/routes/obProtocol.routes.ts`, `server/services/obProtocol.service.ts` |  | nije preneseno | |
 | OB admin | Setup | `client/src/components/ob/admin/setup/OBAdminSetup.tsx` | `server/routes/obBankPayments.routes.ts`, `server/routes/obDonorPlans.routes.ts`, `server/routes/obDonorSchedule.routes.ts` |  | nije preneseno | |
 | OB admin | Builder: stranice, članci, kategorije | `client/src/components/ob/admin/builder/OBAdminBuilder.tsx`, `client/src/features/ob-builder-pages/` | `server/routes/pages.routes.ts`, `server/routes/articles.routes.ts`, `server/routes/categories.routes.ts` |  | nije preneseno | |
@@ -89,9 +112,9 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 | Projekat i biznis | Plavi biznis | `client/src/features/application-wizard/blue/BlueWizardPage.tsx`, `client/src/pages/blue-grant/canvasPlaviPregled.tsx` | `server/routes/blueGrant.routes.ts`, `server/services/blueCanvas.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Javne liste i pozivi | `client/src/pages/ob/calls/CallsPage.tsx`, `client/src/pages/odobrene-aplikacije.tsx` | `server/ob-calls-routes.ts`, `server/routes/orange-grants-approved-routes.ts` |  | nije preneseno | |
 
-## 3. Akcije na ekranima (172)
+## 3. Akcije na ekranima (174)
 
-„Uslov danas“ opisuje stari sistem (iz koda, `d8aecbea1`), uključujući stare uloge; u novom sistemu važe odluke iz dijela 1.
+„Uslov danas“ opisuje stari sistem (iz koda, `d8aecbea1`; novi redovi iz `5c416e3e0`), uključujući stare uloge; u novom sistemu važe odluke iz dijela 1.
 
 ### OB odbor
 
@@ -180,6 +203,8 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 | Finansije (sve banke) | Provizija i porez |  | nije preneseno | |
 | Finansije (sve banke) | Ugovor granta (PDF) |  | nije preneseno | |
 | Finansije (sve banke) | Dokument zahtjeva: pregled i preuzimanje |  | nije preneseno | |
+| Finansije: Obrasci i ugovori | Pregled tekstova, historije i PDF primjera | Osoblje finansija | nije preneseno | |
+| Finansije: Obrasci i ugovori | Uredi tekst, vrati verziju, Podaci Fondacije | Finance admin i Global admin | nije preneseno | |
 | Protokol | Pregled |  | nije preneseno | |
 | Protokol | Export |  | nije preneseno | |
 | Setup | Pregled |  | nije preneseno | |
@@ -334,7 +359,7 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 | Račun | `/admin/login` | `client/src/pages/admin-login.tsx` | Prijava admina |  | nije preneseno | |
 | Račun | `/external/login, /register, /logout` | `client/src/pages/external/` | Vanjska integracija (SSO) |  | nije preneseno | |
 | Admin | `/admin/forms…` | `client/src/pages/admin/forms/` | Forme: lista, nova, uređivanje, odgovori |  | nije preneseno | |
-| Admin | `/ob/manage/:bankId` | `client/src/pages/ob/admin/banks/BankManagePage.tsx` | Upravljanje jednom bankom |  | nije preneseno | |
+| Admin | `/ob/manage/:bankId` | obrisano u starom (`6a23fe807`) | Upravljanje jednom bankom; zamjenjuje je OB admin › Banke |  | ukinuto | |
 | Admin | `/ob/payment-document/:id/:documentType` | `client/src/pages/ob/admin/paymentDocumentViewPage.tsx` | Pregled dokumenta plaćanja |  | nije preneseno | |
 | Zona | `/zona/registracija/:applicationId` | `client/src/pages/zona/registration-form/RegistrationFormPage.tsx` | Registracijska forma odobrene prijave |  | nije preneseno | |
 | Zona | `/zahtjev-za-placanje/…` | `client/src/pages/zahtjev-za-placanje.tsx` | Zahtjev za plaćanje: novi, uređivanje, pregled |  | nije preneseno | |

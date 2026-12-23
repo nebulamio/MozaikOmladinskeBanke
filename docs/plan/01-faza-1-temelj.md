@@ -88,7 +88,7 @@ Prototip ekrana: https://claude.ai/artifact/7HaHKyWEjyrkDaaG7UydcF
 | Lozinka, Potvrda lozinke | da | pravila iz 2.3 |
 | Broj telefona | da | spremi se kao `+387…`; `0…` se pretvara u `+387…` (kao danas) |
 | Grad | da | |
-| **Datum rođenja** | da | **cijeli datum**, ne samo godina; najmanje 14 godina (kao danas: zadnja godina u izboru je tekuća − 14) |
+| **Datum rođenja** | da | **cijeli datum**, ne samo godina; najmanje 16 godina, kako piše u Politici privatnosti i Uslovima (odluka 23.12.2026; stari sistem je nudio godine do tekuće − 14) |
 | Spol | da | Ženski, Muški, Ostalo |
 | Pripadnost grupama | da | bar jedna opcija; „Ništa od navedenog“ isključuje ostale. Opcije su iste kao danas (`SOCIAL_CATEGORIES`) |
 | Uslovi korištenja i Politika privatnosti | da | sprema se datum prihvatanja |
@@ -233,11 +233,13 @@ Ništa se ne uvozi sada, ali šema se pravi tako da kasnije stane jedna skripta:
 
 ## 6. Poslije faze 1: notifikacijski centar (faza 2)
 
+Detaljan plan i prijedlog podjele na 2a i 2b (čeka potvrdu): `03-faza-2-obavijesti.md`.
+
 Dogovoreno 22.12.2026:
 - **Faza 1:** emailovi za potvrdu računa i novu lozinku idu kroz jednu funkciju `notify(akcija, podaci)`. Ključevi akcija su isti kao u starom centru (`account_verification`, `password_reset_requested`), a funkcija za sada samo šalje email preko Brevo.
 - **Faza 2:** stari notifikacijski centar se prenosi u komplet:
   - šabloni, red za email, zvono u headeru, log, postavke i admin ekran;
   - mijenja se samo unutrašnjost `notify`;
   - primaoci se vežu za akcije i banke („osobe koje imaju akciju X na banci“) umjesto uloga i permisija.
-- **Faza 3+:** svaki novi modul donosi svoje akcije u centar. Stari centar ima 47 akcija (`shared/constants/notification-center/actions.const.ts`), od kojih su samo 3 za račun.
+- **Faza 3+:** svaki novi modul donosi svoje akcije u centar. Stari centar ima 48 akcija (stanje 23.12.2026) (`shared/constants/notification-center/actions.const.ts`), od kojih su samo 3 za račun.
 - Šabloni iz stare baze dolaze s uvozom podataka.
