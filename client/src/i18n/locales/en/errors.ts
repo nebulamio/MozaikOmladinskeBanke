@@ -44,6 +44,8 @@ export const errors: typeof bsErrors = {
 
   [ErrorKey.ACCESS.FORBIDDEN]: "You do not have access to this action. Contact the administration.",
   [ErrorKey.ACCESS.OWN_ACCESS]: "You cannot change your own access.",
+  [ErrorKey.ACCOUNT.PASSWORD_INCORRECT]: "The password is incorrect.",
+  [ErrorKey.ACCOUNT.SYSTEM_ADMIN_LOCKED]: "The system admin account cannot be deactivated.",
   [ErrorKey.USER.NOT_FOUND]: "The person does not exist. Refresh the list.",
   [ErrorKey.USER.OWN_ACCOUNT]: "You cannot suspend or activate your own account.",
   [ErrorKey.PACKAGE.NOT_FOUND]: "The package does not exist. Refresh the list.",

@@ -1,6 +1,7 @@
 import express, { type Express, type RequestHandler } from "express";
 import { API_PREFIX, API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { env } from "../config/env";
+import { accountRoutes } from "../modules/account/account.routes";
 import { accessRoutes } from "../modules/access/access.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
 import { bankTeamRoutes } from "../modules/banks/team/bankTeam.routes";
@@ -45,6 +46,7 @@ export async function createApp(options: {
   app.use(API_PREFIX, express.json());
   mountRoutes(app, [
     ...authRoutes,
+    ...accountRoutes,
     ...accessRoutes,
     ...usersRoutes,
     ...packagesRoutes,

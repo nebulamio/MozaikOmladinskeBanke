@@ -44,6 +44,8 @@ export const errors = {
 
   [ErrorKey.ACCESS.FORBIDDEN]: "Nemaš pristup ovoj radnji. Obrati se administraciji.",
   [ErrorKey.ACCESS.OWN_ACCESS]: "Vlastiti pristup ne možeš mijenjati.",
+  [ErrorKey.ACCOUNT.PASSWORD_INCORRECT]: "Lozinka nije tačna.",
+  [ErrorKey.ACCOUNT.SYSTEM_ADMIN_LOCKED]: "Račun system admina se ne može deaktivirati.",
   [ErrorKey.USER.NOT_FOUND]: "Osoba ne postoji. Osvježi listu.",
   [ErrorKey.USER.OWN_ACCOUNT]: "Vlastiti račun ne možeš suspendovati ni aktivirati.",
   [ErrorKey.PACKAGE.NOT_FOUND]: "Paket ne postoji. Osvježi listu.",

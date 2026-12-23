@@ -3,6 +3,7 @@ export const I18N_NAMESPACE = {
   COMMON: "common",
   ERRORS: "errors",
   AUTH: "auth",
+  ACCOUNT: "account",
   LEGAL: "legal",
   ACCESS: "access",
   USERS: "users",

@@ -4,13 +4,21 @@ import { useTranslation } from "react-i18next";
 import { Route, Switch } from "wouter";
 import { SCREEN } from "@shared/access/catalog";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
-import { CLIENT_ROUTE, isPublicRoute, PUBLIC_PAGE_ROUTE } from "./app/clientRoutes.const";
+import {
+  CLIENT_ROUTE,
+  isPublicRoute,
+  PUBLIC_PAGE_ROUTE,
+  SETTINGS_ROUTE,
+  SETTINGS_SECTION,
+} from "./app/clientRoutes.const";
 import { AppLayout } from "./app/layout/AppLayout";
 import { PLACEHOLDER_PAGES } from "./app/placeholderPages.const";
 import { queryClient } from "./app/queryClient";
 import { SCREEN_PAGE } from "./app/screens.const";
 import { AnnouncerProvider } from "./components/ui/Announcer";
 import { ScreenRoute } from "./modules/access/ScreenRoute";
+import { ProfilePage } from "./modules/account/ProfilePage";
+import { SettingsPage } from "./modules/account/SettingsPage";
 import { GuestRoute } from "./modules/auth/GuestRoute";
 import { ForgotPasswordPage } from "./modules/auth/pages/ForgotPasswordPage";
 import { NewPasswordPage } from "./modules/auth/pages/NewPasswordPage";
@@ -74,6 +82,18 @@ export function App() {
                   <LandingEditPage />
                 </ScreenRoute>
               </Route>
+              <Route path={CLIENT_ROUTE.PROFILE}>
+                <SignedInRoute>
+                  <ProfilePage />
+                </SignedInRoute>
+              </Route>
+              {Object.values(SETTINGS_SECTION).map((section) => (
+                <Route key={section} path={SETTINGS_ROUTE[section]}>
+                  <SignedInRoute>
+                    <SettingsPage section={section} />
+                  </SignedInRoute>
+                </Route>
+              ))}
               {PLACEHOLDER_PAGES.map(({ path, label }) => {
                 const page = <PlaceholderPage title={t(label)} />;
                 return (

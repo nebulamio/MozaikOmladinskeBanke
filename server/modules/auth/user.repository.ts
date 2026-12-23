@@ -13,6 +13,14 @@ const accountColumns = {
   emailVerifiedAt: users.emailVerifiedAt,
 };
 
+/** Lični podaci kako ih vide osoba i system admin; pripadnost grupama nije među njima. */
+export const personalDataColumns = {
+  phone: userProfiles.phone,
+  city: userProfiles.city,
+  birthDate: userProfiles.birthDate,
+  gender: userProfiles.gender,
+};
+
 /** Podaci računa za prijavu i kodove; `passwordHash` ne smije napustiti server. */
 export type Account = Pick<typeof users.$inferSelect, keyof typeof accountColumns>;
 type NewUser = typeof users.$inferInsert;
@@ -23,6 +31,14 @@ export async function findAccountByEmail(executor: DbExecutor, email: string): P
     .select(accountColumns)
     .from(users)
     .where(and(eq(users.email, email), isNotDeleted(users.deletedAt)));
+  return account;
+}
+
+export async function findAccount(executor: DbExecutor, userId: number): Promise<Account | undefined> {
+  const [account] = await executor
+    .select(accountColumns)
+    .from(users)
+    .where(and(eq(users.id, userId), isNotDeleted(users.deletedAt)));
   return account;
 }
 
@@ -54,10 +70,7 @@ export async function findContact(executor: DbExecutor, userId: number) {
       email: users.email,
       firstName: users.firstName,
       lastName: users.lastName,
-      phone: userProfiles.phone,
-      city: userProfiles.city,
-      birthDate: userProfiles.birthDate,
-      gender: userProfiles.gender,
+      ...personalDataColumns,
     })
     .from(users)
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))

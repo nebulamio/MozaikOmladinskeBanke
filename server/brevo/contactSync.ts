@@ -8,10 +8,11 @@ type BrevoContact = Pick<
 >;
 
 /**
- * Nova osoba u Brevo kontaktima (kao stari sistem). Radi samo kad je lista podešena,
- * da probni računi iz razvoja ne završe u stvarnim kontaktima. Pripadnost grupama se ne šalje.
+ * Upisuje osobu u Brevo kontakte ili osvježava postojeći kontakt (kao stari sistem: poslije potvrde emaila
+ * i poslije izmjene profila). Radi samo kad je lista podešena, da probni računi iz razvoja ne završe
+ * u stvarnim kontaktima. Pripadnost grupama se ne šalje.
  */
-export async function syncNewContact(contact: BrevoContact): Promise<void> {
+export async function syncContact(contact: BrevoContact): Promise<void> {
   if (env.BREVO_API_KEY === undefined || env.BREVO_CONTACT_LIST_ID === undefined) return;
   await postToBrevo(env.BREVO_API_KEY, "/contacts", {
     email: contact.email,

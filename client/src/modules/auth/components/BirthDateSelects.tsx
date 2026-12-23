@@ -9,6 +9,12 @@ const DAYS_IN_LONGEST_MONTH = 31;
 const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const;
 const EMPTY_PARTS = { year: "", month: "", day: "" };
 
+/** Dijelovi sačuvanog datuma `YYYY-MM-DD`; bez njega su svi izbori prazni. */
+function toParts(birthDate: string | undefined): typeof EMPTY_PARTS {
+  const [year, month, day] = birthDate?.split("-") ?? [];
+  return year && month && day ? { year, month, day } : EMPTY_PARTS;
+}
+
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 const DAY_OPTIONS = Array.from({ length: DAYS_IN_LONGEST_MONTH }, (_, index) => ({
@@ -28,15 +34,17 @@ function getYearOptions() {
 interface BirthDateSelectsProps {
   /** `YYYY-MM-DD`, ili prazno dok nisu izabrana sva tri dijela. */
   onChange: (birthDate: string) => void;
+  /** Sačuvan datum pri uređivanju. */
+  defaultValue?: string;
   control: GroupControlProps;
 }
 
 export const BirthDateSelects = forwardRef<HTMLSelectElement, BirthDateSelectsProps>(function BirthDateSelects(
-  { onChange, control },
+  { onChange, defaultValue, control },
   ref,
 ) {
   const { t } = useTranslation();
-  const [parts, setParts] = useState(EMPTY_PARTS);
+  const [parts, setParts] = useState(() => toParts(defaultValue));
   const monthOptions = MONTHS.map((month) => ({ value: month, label: t(`month.${month}`) }));
 
   function change(part: Partial<typeof EMPTY_PARTS>): void {

@@ -118,6 +118,10 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/auth/me` | prijavljena osoba | 200 osoba |
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
+| `GET /api/account/profile` | prijavljena osoba | 200 ime, prezime, email i lični podaci (`personal`, `null` za račun bez njih) |
+| `PUT /api/account/profile` | prijavljena osoba | 204 |
+| `POST /api/account/password/change` | prijavljena osoba | 204; 400 `ACCOUNT_PASSWORD_INCORRECT` |
+| `POST /api/account/deactivate` | prijavljena osoba | 204 i brisanje kolačića; 403 `ACCOUNT_SYSTEM_ADMIN_LOCKED` |
 
 | `GET /api/moj-pristup` | prijavljena osoba | 200 osoba, akcije i ekrani |
 | `GET /api/package-options` | pregled bilo kojeg od tri admin ekrana | 200 paketi za izbor |
@@ -217,6 +221,19 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 - Zahtjev za kod uvijek odgovara isto, postojao račun ili ne.
 - Kod ima 8 cifara i važi 15 minuta.
 - Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
+
+### Vlastiti račun (Moj profil i Postavke)
+
+Plan: `docs/plan/07-profil-postavke.md`. Server: `server/modules/account/`, klijent: `client/src/modules/account/`.
+
+- Rute rade samo nad osobom iz sesije i ne primaju ID, pa nemaju akciju u katalogu.
+- **Profil:** osoba mijenja ime, prezime, telefon, grad, datum rođenja i spol, po istim pravilima kao u registraciji (`personNameShape` i `personalDataShape` u `shared/validation/auth.schema.ts`). Email i pripadnost grupama se ne mijenjaju. Poslije izmjene se osvježava kontakt u Brevu.
+- Račun bez ličnih podataka (system admin) šalje `personal: null` i mijenja samo ime. Zahtjev koji se ne slaže s računom dobija 400.
+- **Promjena lozinke:** traži trenutnu lozinku. Briše ostale sesije i sve kodove osobe; sesija iz koje je promijenjena ostaje.
+- **Deaktivacija:** traži lozinku. Račun postaje suspendovan, sesije i kodovi se brišu, a u `access_audit` se upisuje `user_suspended` s osobom kao autorom. Vraća ga system admin na ekranu Korisnici. System admin svoj račun ne može deaktivirati.
+- Pogrešna lozinka u obje radnje broji se zajedno, po osobi (dio 8).
+- Postavke imaju četiri dijela, svaki na svojoj adresi (`SETTINGS_ROUTE`): `/postavke`, `/postavke/sigurnost`, `/postavke/privatnost`, `/postavke/racun`.
+- Slika profila, datum izmjene lozinke i brisanje računa dolaze u fazi 2 plana.
 
 ### Sesije
 
@@ -363,8 +380,9 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Novi kod za potvrdu | 10 u 15 min po IP-u; po emailu 1 u minuti, 3 u 15 min i 10 u 24 sata |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; po osobi 1 kod u minuti i 5 na sat |
 | Postavljanje nove lozinke | 30 u 15 min po IP-u |
+| Potvrda lozinkom u Postavkama (promjena lozinke, deaktivacija), neuspjela | 10 u 15 min po osobi |
 
-- Pokušaj se broji prije provjere. Gdje se broje samo neuspjeli (prijava, potvrda koda), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
+- Pokušaj se broji prije provjere. Gdje se broje samo neuspjeli (prijava, potvrda koda, potvrda lozinkom), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
 - Kad jedna granica zaustavi pokušaj, šire ga ne broje. Osoba koja griješi ne zaključava prijavu drugima iza istog IP-a.
 - Ključ brojača nosi heš IP-a ili emaila. IPv6 se broji po mreži /64.
 - Prekoračenje vraća 429. Granica po osobi kod zaboravljene lozinke se ne javlja: odgovor je isti, a email se ne šalje.

@@ -1,4 +1,4 @@
-import { syncNewContact } from "../../brevo/contactSync";
+import { syncContact } from "../../brevo/contactSync";
 import { db } from "../../db/client";
 import { runInBackground } from "../../lib/background";
 import { findContact } from "./user.repository";
@@ -10,6 +10,6 @@ import { findContact } from "./user.repository";
 export function syncVerifiedContact(userId: number): void {
   runInBackground("Brevo contact", async () => {
     const contact = await findContact(db, userId);
-    if (contact) await syncNewContact(contact);
+    if (contact) await syncContact(contact);
   });
 }

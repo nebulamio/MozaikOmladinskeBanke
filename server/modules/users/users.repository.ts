@@ -6,6 +6,7 @@ import { userProfiles, users } from "@shared/schema/index";
 import type { UserListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { holdsPackage, matchesPerson } from "../access/people.repository";
+import { personalDataColumns } from "../auth/user.repository";
 
 /** Isti izraz za prikaz i filter, da se lista i filter ne mogu razići. */
 const accountState = sql<AccountState>`CASE
@@ -63,12 +64,7 @@ export async function findUserDetails(executor: DbExecutor, userId: number) {
     .select({
       ...listColumns,
       lastLoginAt: users.lastLoginAt,
-      profile: {
-        phone: userProfiles.phone,
-        city: userProfiles.city,
-        birthDate: userProfiles.birthDate,
-        gender: userProfiles.gender,
-      },
+      profile: personalDataColumns,
     })
     .from(users)
     .leftJoin(userProfiles, eq(userProfiles.userId, users.id))

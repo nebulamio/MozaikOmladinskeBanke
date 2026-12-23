@@ -26,4 +26,11 @@ export const RATE_LIMIT_RULE = {
   PASSWORD_FORGOT_PER_USER_HOUR: { keyPrefix: "password_forgot_user_hour", max: 5, windowMinutes: 60 },
 
   PASSWORD_RESET_PER_IP: { keyPrefix: "password_reset_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
+
+  /** Nova granica: pogrešna lozinka pri promjeni lozinke i deaktivaciji, zajedno po osobi. */
+  ACCOUNT_PASSWORD_FAILED_PER_USER: {
+    keyPrefix: "account_password_failed_user",
+    max: 10,
+    windowMinutes: STANDARD_WINDOW_MINUTES,
+  },
 } as const satisfies Record<string, RateLimitRule>;

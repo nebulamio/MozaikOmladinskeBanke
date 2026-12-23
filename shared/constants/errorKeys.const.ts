@@ -19,6 +19,12 @@ export const ErrorKey = {
     CODE_INVALID: "AUTH_CODE_INVALID",
     CODE_ATTEMPTS_EXCEEDED: "AUTH_CODE_ATTEMPTS_EXCEEDED",
   },
+  ACCOUNT: {
+    /** Lozinka kojom osoba potvrđuje radnju nad svojim računom. */
+    PASSWORD_INCORRECT: "ACCOUNT_PASSWORD_INCORRECT",
+    /** System admin je jedini, pa svoj račun ne može deaktivirati. */
+    SYSTEM_ADMIN_LOCKED: "ACCOUNT_SYSTEM_ADMIN_LOCKED",
+  },
   ACCESS: {
     FORBIDDEN: "ACCESS_FORBIDDEN",
     /** Niko ne mijenja vlastiti pristup. */

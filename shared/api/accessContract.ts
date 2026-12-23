@@ -1,6 +1,7 @@
 import type { ActionKey, ScreenKey } from "../access/catalog";
 import type { SystemPackageKey } from "../constants/package.const";
-import type { AccountState, Gender } from "../constants/user.const";
+import type { AccountState } from "../constants/user.const";
+import type { PersonalData } from "./accountContract";
 import type { CurrentUser } from "./authContract";
 
 /** Jedini izvor za sidebar i dugmad na klijentu. */
@@ -29,7 +30,7 @@ export interface UserListItem extends CurrentUser {
 export interface UserDetails extends UserListItem {
   lastLoginAt: string | null;
   /** System admin iz seeda nema profil. */
-  profile: { phone: string; city: string; birthDate: string; gender: Gender } | null;
+  profile: PersonalData | null;
 }
 
 // Paketi

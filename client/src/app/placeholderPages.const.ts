@@ -9,7 +9,5 @@ export const PLACEHOLDER_PAGES = [
   { path: CLIENT_ROUTE.CALENDAR, label: "nav.calendar" },
   { path: CLIENT_ROUTE.NOTIFICATIONS, label: "nav.notifications" },
   { path: CLIENT_ROUTE.MESSAGES, label: "nav.messages" },
-  { path: CLIENT_ROUTE.PROFILE, label: "nav.profile" },
-  { path: CLIENT_ROUTE.SETTINGS, label: "nav.settings" },
   { path: CLIENT_ROUTE.GUIDE, label: "nav.guide" },
 ] as const;
