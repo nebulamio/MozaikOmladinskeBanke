@@ -22,9 +22,9 @@ function UnderConstruction() {
   const blocks = usePageValue<PageBlock[]>("blocks");
   if (isEditing || blocks.some(({ isHidden }) => !isHidden)) return null;
   return (
-    <div className="space-y-2 py-16 text-center">
-      <PageTitle id={titleId} title={t(`page.${PUBLIC_PAGE.RESULTS}`)} className="sm:text-3xl" />
-      <p className="text-muted">{t("underConstruction")}</p>
+    <div className="flex min-h-[40vh] items-center justify-center text-center">
+      <PageTitle id={titleId} title={t(`page.${PUBLIC_PAGE.RESULTS}`)} className="sr-only" />
+      <p className="text-sm text-muted">{t("underConstruction")}</p>
     </div>
   );
 }
