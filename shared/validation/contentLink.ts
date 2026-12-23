@@ -35,6 +35,11 @@ export const textLinkSchema = anyLink.refine(
   { error: KEY.LINK_INVALID },
 );
 
+/** Link u emailu mora biti puna adresa: `/prijava` kod primaoca ne vodi nigdje. */
+export const emailLinkSchema = anyLink.refine((link) => isWebLink(link) || isContactLink(link), {
+  error: KEY.EMAIL_LINK_INVALID,
+});
+
 /** Dugme smije voditi i na drugi blok iste stranice (`#id`). */
 export const buttonLinkSchema = anyLink.refine(
   (link) => textLinkSchema.safeParse(link).success || BLOCK_ID_PATTERN.test(linkedBlockId(link) ?? ""),

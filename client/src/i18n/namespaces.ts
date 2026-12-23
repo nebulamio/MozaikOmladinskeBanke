@@ -11,6 +11,7 @@ export const I18N_NAMESPACE = {
   USER_BANKS: "userBanks",
   BANKS: "banks",
   PUBLIC_PAGES: "publicPages",
+  NOTIFICATIONS: "notifications",
 } as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACE)[keyof typeof I18N_NAMESPACE];

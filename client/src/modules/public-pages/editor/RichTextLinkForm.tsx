@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { textLinkSchema } from "@shared/validation/contentLink";
+import type { textLinkSchema } from "@shared/validation/contentLink";
 import { FieldErrorBox } from "./FieldErrorBox";
 import { Field } from "../../../components/form/Field";
 import { TextInput } from "../../../components/form/TextInput";
@@ -9,8 +9,14 @@ import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { getFieldErrorMessage } from "../../../i18n/errorMessage";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 
+interface RichTextLinkFormProps {
+  editor: Editor;
+  linkSchema: typeof textLinkSchema;
+  onClose: () => void;
+}
+
 /** Link za izabrani tekst; bez izbora se na mjesto kursora upisuje sama adresa. */
-export function RichTextLinkForm({ editor, onClose }: { editor: Editor; onClose: () => void }) {
+export function RichTextLinkForm({ editor, linkSchema, onClose }: RichTextLinkFormProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const current: unknown = editor.getAttributes("link").href;
   const hasLink = typeof current === "string";
@@ -19,7 +25,7 @@ export function RichTextLinkForm({ editor, onClose }: { editor: Editor; onClose:
   const [error, setError] = useState<string>();
 
   function apply(): void {
-    const parsed = textLinkSchema.safeParse(link);
+    const parsed = linkSchema.safeParse(link);
     if (!parsed.success) return setError(getFieldErrorMessage(parsed.error.issues[0]?.message));
     const href = parsed.data;
     const chain = editor.chain().focus();

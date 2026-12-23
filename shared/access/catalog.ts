@@ -19,6 +19,9 @@ export const ACTION = {
   USER_BANKS_ASSIGN: "osobe-banke.dodijeli",
   USER_ACCESS_VIEW: "osobe-ekrani.pregled",
   USER_ACCESS_ASSIGN: "osobe-ekrani.dodijeli",
+  NOTIFICATION_TEMPLATES_VIEW: "sabloni-obavijesti.pregled",
+  NOTIFICATION_TEMPLATES_EDIT: "sabloni-obavijesti.uredi",
+  NOTIFICATION_LOG_VIEW: "dnevnik-slanja.pregled",
   PUBLIC_PAGES_EDIT: "javne-stranice.uredi",
   LEGAL_PAGES_EDIT: "pravne-stranice.uredi",
 } as const;
@@ -31,6 +34,8 @@ export const SCREEN = {
   PACKAGES: "paketi",
   USER_BANKS: "osobe-banke",
   USER_ACCESS: "osobe-ekrani",
+  NOTIFICATION_TEMPLATES: "sabloni-obavijesti",
+  NOTIFICATION_LOG: "dnevnik-slanja",
   PUBLIC_PAGES: "javne-stranice",
   LEGAL_PAGES: "pravne-stranice",
 } as const;
@@ -46,6 +51,7 @@ export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE]
 /** Podmeni unutar modula. */
 export const SCREEN_GROUP = {
   ROLES_AND_RIGHTS: "uloge-prava",
+  NOTIFICATIONS: "obavijesti",
 } as const;
 export type ScreenGroupKey = (typeof SCREEN_GROUP)[keyof typeof SCREEN_GROUP];
 
@@ -136,6 +142,21 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         group: SCREEN_GROUP.ROLES_AND_RIGHTS,
         viewAction: ACTION.PACKAGES_VIEW,
         otherActions: [ACTION.PACKAGES_EDIT],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.NOTIFICATION_TEMPLATES,
+        group: SCREEN_GROUP.NOTIFICATIONS,
+        viewAction: ACTION.NOTIFICATION_TEMPLATES_VIEW,
+        otherActions: [ACTION.NOTIFICATION_TEMPLATES_EDIT],
+        isSystemAdminOnly: true,
+      },
+      {
+        // Dnevnik sadrži email adrese.
+        screen: SCREEN.NOTIFICATION_LOG,
+        group: SCREEN_GROUP.NOTIFICATIONS,
+        viewAction: ACTION.NOTIFICATION_LOG_VIEW,
+        otherActions: [],
         isSystemAdminOnly: true,
       },
     ],

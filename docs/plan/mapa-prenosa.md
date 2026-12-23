@@ -232,10 +232,10 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Ekran | Akcija | Uslov danas | Status | Novi kod |
 |---|---|---|---|---|
-| Notifikacijski centar | Templejti: novi i uredi |  | nije preneseno | |
+| Notifikacijski centar | Templejti: novi i uredi |  | djelimično (uređivanje i početni tekst; novi dolaze uz module) | `client/src/modules/notifications/`, `server/modules/notification-templates/` |
 | Notifikacijski centar | Templejti: aktiviraj, arhiviraj, vrati |  | nije preneseno | |
 | Notifikacijski centar | Izgled emaila | Sačuvaj, vrati početne vrijednosti | nije preneseno | |
-| Notifikacijski centar | Dnevnik slanja i pošalji ponovo |  | nije preneseno | |
+| Notifikacijski centar | Dnevnik slanja i pošalji ponovo |  | djelimično (dnevnik; „Pošalji ponovo“ u dijelu 2b) | `client/src/modules/notifications/`, `server/modules/notification-emails/` |
 | Notifikacijski centar | Analitika: osvježi iz Breva |  | nije preneseno | |
 | Notifikacijski centar | Podsjetnici o realizaciji: pregled |  | nije preneseno | |
 

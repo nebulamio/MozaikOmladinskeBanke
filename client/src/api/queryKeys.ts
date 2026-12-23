@@ -2,6 +2,7 @@ import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
+import type { NotificationEmailListQuery, NotificationTemplateListQuery } from "@shared/validation/notification.schema";
 import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
 import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
 
@@ -52,6 +53,16 @@ export const queryKeys = {
     lists: ["user-banks", "list"],
     list: (query: Partial<UserBanksListQuery>) => ["user-banks", "list", query],
     details: (id: number, year: number) => ["user-banks", "details", id, year],
+  },
+  notificationTemplates: {
+    all: ["notification-templates"],
+    list: (query: Partial<NotificationTemplateListQuery>) => ["notification-templates", "list", query],
+    details: (id: number) => ["notification-templates", "details", id],
+    preview: (id: number) => ["notification-templates", "preview", id],
+  },
+  notificationEmails: {
+    list: (query: Partial<NotificationEmailListQuery>) => ["notification-emails", "list", query],
+    details: (id: number) => ["notification-emails", "details", id],
   },
   publicPages: {
     list: (screen: PageScreenKey) => ["public-pages", "list", screen],

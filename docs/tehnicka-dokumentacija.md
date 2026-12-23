@@ -88,7 +88,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
-| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda |
+| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
@@ -158,6 +158,12 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
 | `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
 | `GET /api/bank-options?year=` | `banke-ljudi.pregled` ili `osobe-banke.pregled` | 200 banke koje imaju tu godinu |
+| `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
+| `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
+| `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
+| `PUT /api/notification-templates/:id` | `sabloni-obavijesti.uredi` | 204; 409 `NOTIFICATION_TEMPLATE_VERSION_CONFLICT` |
+| `GET /api/notification-emails` | `dnevnik-slanja.pregled` | 200 lista bez teksta emaila; filteri `action`, `status`, `createdFrom`, `createdTo`, a `q` traži ime i email |
+| `GET /api/notification-emails/:id` | `dnevnik-slanja.pregled` | 200 email s tekstom i greškom pri slanju; 404 `NOTIFICATION_EMAIL_NOT_FOUND` |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
@@ -382,6 +388,9 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 - Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
 - Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
 - Slanje ide u pozadini i ne ponavlja se; osoba traži novi kod.
+- Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ su samo za system admina (`client/src/modules/notifications/`). Email se prikazuje u `iframe` bez skripti.
+- Tekst šablona mora sadržavati kod, naslov ga ne smije sadržavati, a dozvoljene su samo varijable te akcije (`shared/validation/notification.schema.ts`, ista shema na serveru i u formi). Server iz teksta briše skripte, slike i sve što nije u `TEMPLATE_HTML_TAGS` i `TEMPLATE_HTML_ATTRIBUTES`. Link mora biti puna adresa (`emailLinkSchema`), a varijabla smije stajati samo u tekstu, ne u linku.
+- „Vrati početni tekst“ samo popuni formu; upisuje se tek na „Sačuvaj“.
 - Ime i prezime se pišu samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
 - Bez `BREVO_API_KEY` (samo u razvoju) email ide u konzolu, a u dnevniku piše `sent` bez oznake iz Breva.
 

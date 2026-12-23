@@ -1,0 +1,2 @@
+ALTER TABLE "notification_template_texts" ADD COLUMN "version" integer DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "notification_template_texts" ADD CONSTRAINT "notification_template_texts_version_check" CHECK ("notification_template_texts"."version" >= 1);

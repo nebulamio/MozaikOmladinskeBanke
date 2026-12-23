@@ -7,6 +7,7 @@ export const access = {
   },
   group: {
     "uloge-prava": "Uloge i prava",
+    obavijesti: "Notifikacijski centar",
   },
   screen: {
     banke: "Banke",
@@ -15,6 +16,8 @@ export const access = {
     paketi: "Paketi",
     "osobe-banke": "Osobe i banke",
     "osobe-ekrani": "Osobe i ekrani",
+    "sabloni-obavijesti": "Šabloni obavijesti",
+    "dnevnik-slanja": "Dnevnik slanja",
     "javne-stranice": "Javne stranice",
     "pravne-stranice": "Pravne stranice",
   },
@@ -34,6 +37,8 @@ export const access = {
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled", dodijeli: "Dodjela banaka" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
+    "sabloni-obavijesti": { pregled: "Pregled šablona emailova", uredi: "Izmjena naslova i teksta šablona" },
+    "dnevnik-slanja": { pregled: "Pregled poslanih i neuspjelih emailova" },
     "javne-stranice": { uredi: "Uređivanje sadržaja javnih stranica" },
     "pravne-stranice": { uredi: "Uređivanje pravnih stranica (uslovi, privatnost, sigurnost plaćanja)" },
   },

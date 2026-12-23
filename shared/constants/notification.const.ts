@@ -13,6 +13,9 @@ export const NOTIFICATION_VARIABLE = {
 } as const;
 export type NotificationVariable = (typeof NOTIFICATION_VARIABLE)[keyof typeof NOTIFICATION_VARIABLE];
 
+/** Jedna varijabla u tekstu šablona; grupa je njen ključ. */
+export const NOTIFICATION_VARIABLE_PATTERN = /\{\{\s*(\w+)\s*\}\}/g;
+
 /** Varijable koje šablon akcije može koristiti; ko šalje obavijest, mora dati sve. */
 export const NOTIFICATION_ACTION_VARIABLES = {
   [NOTIFICATION_ACTION.ACCOUNT_VERIFICATION]: [
@@ -43,3 +46,10 @@ export type NotificationEmailStatus = (typeof NOTIFICATION_EMAIL_STATUS)[keyof t
 export const NOTIFICATION_SUBJECT_MAX_LENGTH = 255;
 /** Dnevnik slanja se čuva 6 mjeseci, kao u starom sistemu. */
 export const NOTIFICATION_EMAIL_RETENTION_DAYS = 183;
+export const NOTIFICATION_BODY_MAX_LENGTH = 100_000;
+
+/** Oznake i atributi koje dozvoljava i stari editor, da stari tekst prođe neizmijenjen. */
+export const TEMPLATE_HTML_TAGS = [
+  "p", "br", "div", "span", "strong", "b", "em", "i", "u", "s", "strike", "a", "ul", "ol", "li", "font",
+] as const;
+export const TEMPLATE_HTML_ATTRIBUTES = ["href", "target", "rel", "style", "color", "size", "align"] as const;

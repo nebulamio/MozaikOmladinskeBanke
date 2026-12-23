@@ -91,6 +91,7 @@ export const common = {
   },
   format: {
     date: "{{day}}. {{month}}. {{year}}.",
+    dateTime: "{{date}} {{hour}}:{{minute}}",
     amount: "{{amount}} KM",
   },
   noAccess: {

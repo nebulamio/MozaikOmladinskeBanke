@@ -1,10 +1,10 @@
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
-import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
 import { ACCOUNT_STATE, USER_STATUS, type AccountState, type UserStatus } from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { userProfiles, users } from "@shared/schema/index";
 import type { UserListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
+import { isWithinDays } from "../../db/dateRange";
 import { holdsPackage, matchesPerson } from "../access/people.repository";
 
 /** Isti izraz za prikaz i filter, da se lista i filter ne mogu razići. */
@@ -24,11 +24,6 @@ const listColumns = {
   createdAt: users.createdAt,
 };
 
-/** Trenutak u kojem u zoni aplikacije počinje dan `date` pomjeren za `addDays`. */
-function startOfDay(date: string, addDays = 0): SQL {
-  return sql`((${date}::date + ${addDays}::integer)::timestamp AT TIME ZONE ${APP_TIME_ZONE})`;
-}
-
 function matchesFilters(
   executor: DbExecutor,
   { q, state, packageId, registeredFrom, registeredTo }: UserListQuery,
@@ -38,8 +33,7 @@ function matchesFilters(
     q ? matchesPerson(q) : undefined,
     state && eq(accountState, state),
     packageId === undefined ? undefined : holdsPackage(executor, packageId),
-    registeredFrom ? sql`${users.createdAt} >= ${startOfDay(registeredFrom)}` : undefined,
-    registeredTo ? sql`${users.createdAt} < ${startOfDay(registeredTo, 1)}` : undefined,
+    isWithinDays(users.createdAt, registeredFrom, registeredTo),
   );
 }
 

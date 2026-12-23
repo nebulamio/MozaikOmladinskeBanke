@@ -34,6 +34,8 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.PACKAGES]: "/paketi",
   [SCREEN.USER_BANKS]: "/osobe-banke",
   [SCREEN.USER_ACCESS]: "/osobe-ekrani",
+  [SCREEN.NOTIFICATION_TEMPLATES]: "/sabloni-obavijesti",
+  [SCREEN.NOTIFICATION_LOG]: "/dnevnik-slanja",
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
   [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
 };
