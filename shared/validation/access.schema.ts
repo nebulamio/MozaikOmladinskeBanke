@@ -1,15 +1,16 @@
 import { z } from "zod";
 import { ACTION_KEYS, withViewActions } from "../access/catalog";
 import { ErrorKey } from "../constants/errorKeys.const";
-import { PACKAGE_NAME_MAX_LENGTH } from "../constants/package.const";
+import { PACKAGE_NAME_MAX_LENGTH, USER_PACKAGES_MAX } from "../constants/package.const";
 import { ACCOUNT_STATE } from "../constants/user.const";
-import { idSchema, listQuerySchema, optionalParam } from "./list.schema";
+import { bodyIdSchema, idSchema, listQuerySchema, optionalParam } from "./list.schema";
 import { requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
 
 const actionsField = z
   .array(z.enum(ACTION_KEYS, { error: KEY.ACTION_UNKNOWN }), { error: KEY.ACTION_UNKNOWN })
+  .max(ACTION_KEYS.length, { error: KEY.ACTION_UNKNOWN })
   .overwrite(withViewActions);
 
 export const userListQuerySchema = listQuerySchema.extend({
@@ -35,7 +36,10 @@ export type UserAccessListQuery = z.infer<typeof userAccessListQuerySchema>;
 
 /** Cijelo novo stanje pristupa osobe. */
 export const userAccessSchema = z.object({
-  packageIds: z.array(idSchema, { error: KEY.PACKAGE_UNKNOWN }).overwrite((ids) => [...new Set(ids)]),
+  packageIds: z
+    .array(bodyIdSchema, { error: KEY.PACKAGE_UNKNOWN })
+    .max(USER_PACKAGES_MAX, { error: KEY.PACKAGE_UNKNOWN })
+    .overwrite((ids) => [...new Set(ids)]),
   actions: actionsField,
 });
 export type UserAccessInput = z.infer<typeof userAccessSchema>;

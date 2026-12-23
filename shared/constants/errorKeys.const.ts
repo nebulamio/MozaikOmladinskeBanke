@@ -25,6 +25,7 @@ export const ErrorKey = {
     /** Dodjeljuju se i oduzimaju samo akcije koje osoba i sama ima. */
     ACTION_NOT_HELD: "ACCESS_ACTION_NOT_HELD",
     LAST_SYSTEM_ADMIN: "ACCESS_LAST_SYSTEM_ADMIN",
+    SYSTEM_ADMIN_ONLY: "ACCESS_SYSTEM_ADMIN_ONLY",
   },
   USER: {
     NOT_FOUND: "USER_NOT_FOUND",

@@ -6,7 +6,13 @@ export function optionalParam<T extends z.ZodType>(schema: T) {
   return z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 }
 
-export const idSchema = z.coerce.number().int().positive().max(2_147_483_647);
+/** Najveći `integer` u Postgresu. */
+const ID_MAX = 2_147_483_647;
+
+/** ID u JSON tijelu mora biti broj. */
+export const bodyIdSchema = z.number().int().positive().max(ID_MAX);
+/** ID iz adrese je uvijek tekst. */
+export const idSchema = z.string().regex(/^\d+$/).transform(Number).pipe(bodyIdSchema);
 export const idParamsSchema = z.object({ id: idSchema });
 
 /** Zajednički parametri svake liste; modul dodaje svoje filtere kroz `.extend`. */

@@ -56,7 +56,7 @@ Pristup daju osoba × banka × godina i osoba × ekran × akcija (paketi + pojed
 | Zahtjev iz modela prava | Kako radi sa sesijom |
 |---|---|
 | Svaka ruta izjavljuje akciju; `can(userId, actionKey, scope)` | middleware iz sesije dobije `userId`, pa ruta zove `can()`; opseg (banka, godina, vrsta granta) dolazi iz zahtjeva, ne iz tokena |
-| Izmjena paketa ili akcija važi odmah, bez ponovne prijave | prava se ne čuvaju u sesiji, pa nema starih prava. Keš prava je vezan za broj izmjene (`access_revision`): svaka izmjena pristupa ga poveća, a keš s drugim brojem se ne koristi. To radi i s više instanci servera, bez čekanja da keš istekne |
+| Izmjena paketa ili akcija važi odmah, bez ponovne prijave | prava se ne čuvaju u sesiji, pa nema starih prava. Čitaju se iz baze na svaki zahtjev, bez keša, pa to radi i s više instanci servera |
 | Ukloni paket → ekran nestaje i API vraća 403 | sljedeći zahtjev ide kroz `can()` s novim pravima → 403. FE ponovo učita `/api/moj-pristup` kad dobije 403 i kad se prozor vrati u fokus; prelaz na drugu stranicu čita spisak iz memorije, bez poziva serveru |
 | Suspenzija gasi pristup odmah | brišu se sve sesije osobe; sljedeći zahtjev → 401 |
 | Sidebar i dugmad po pravima | iz `/api/moj-pristup`; FE ništa ne odlučuje, samo prikazuje |

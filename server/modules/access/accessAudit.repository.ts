@@ -7,7 +7,8 @@ export async function insertAccessAudit(
   tx: Transaction,
   entry: {
     type: AccessAuditType;
-    actorId: number;
+    /** `null` = seed. */
+    actorId: number | null;
     userId?: number;
     packageId?: number;
     details: Record<string, unknown>;

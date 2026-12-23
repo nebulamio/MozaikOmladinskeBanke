@@ -38,6 +38,10 @@ export const packages = pgTable(
   ],
 );
 
+/**
+ * Vezne tabele (ova i dvije ispod) nemaju `deleted_at`: red se briše, a ko je i kada
+ * šta dodao ili uklonio ostaje u `access_audit`, u istoj transakciji.
+ */
 export const packageActions = pgTable(
   "package_actions",
   {
@@ -103,5 +107,8 @@ export const accessAudit = pgTable(
     details: jsonb("details").$type<Record<string, unknown>>().notNull(),
     createdAt: createdAt(),
   },
-  (table) => [check("access_audit_type_check", isOneOf(table.type, Object.values(ACCESS_AUDIT_TYPE)))],
+  (table) => [
+    check("access_audit_type_check", isOneOf(table.type, Object.values(ACCESS_AUDIT_TYPE))),
+    check("access_audit_subject_check", sql`num_nonnulls(${table.userId}, ${table.packageId}) >= 1`),
+  ],
 );

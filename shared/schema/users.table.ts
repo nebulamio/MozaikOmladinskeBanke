@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, integer, pgTable, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { check, date, index, integer, pgTable, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import {
   BIRTH_YEAR_MIN,
   CITY_MAX_LENGTH,
@@ -43,6 +43,8 @@ export const users = pgTable(
   (table) => [
     // Email je jedinstven među neobrisanim računima; obrisan račun ne blokira novu registraciju.
     uniqueIndex(USERS_EMAIL_UNIQUE).on(table.email).where(isNotDeleted(table.deletedAt)),
+    // Lista korisnika: najnoviji prvo i filter po datumu registracije.
+    index("users_created_at_id_idx").on(table.createdAt, table.id).where(isNotDeleted(table.deletedAt)),
     // Jedinstvenost važi samo ako je email uvijek malim slovima.
     check("users_email_lowercase_check", isLowercase(table.email)),
     check("users_deleted_by_check", deletedByRequiresDeletedAt(table)),

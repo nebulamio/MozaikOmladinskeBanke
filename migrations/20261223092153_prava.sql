@@ -11,7 +11,8 @@ CREATE TABLE "access_audit" (
 	"package_id" integer,
 	"details" jsonb NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "access_audit_type_check" CHECK ("access_audit"."type" = ANY (ARRAY['package_created', 'package_updated', 'package_deleted', 'user_access_changed', 'user_suspended', 'user_activated']::text[]))
+	CONSTRAINT "access_audit_type_check" CHECK ("access_audit"."type" = ANY (ARRAY['package_created', 'package_updated', 'package_deleted', 'user_access_changed', 'user_suspended', 'user_activated']::text[])),
+	CONSTRAINT "access_audit_subject_check" CHECK (num_nonnulls("access_audit"."user_id", "access_audit"."package_id") >= 1)
 );
 --> statement-breakpoint
 CREATE TABLE "package_actions" (
@@ -68,4 +69,5 @@ ALTER TABLE "user_packages" ADD CONSTRAINT "user_packages_user_id_users_id_fk" F
 ALTER TABLE "user_packages" ADD CONSTRAINT "user_packages_package_id_packages_id_fk" FOREIGN KEY ("package_id") REFERENCES "public"."packages"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_packages" ADD CONSTRAINT "user_packages_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "packages_name_unique" ON "packages" USING btree (lower("name")) WHERE "packages"."deleted_at" IS NULL;--> statement-breakpoint
-CREATE INDEX "user_packages_package_id_idx" ON "user_packages" USING btree ("package_id");
+CREATE INDEX "user_packages_package_id_idx" ON "user_packages" USING btree ("package_id");--> statement-breakpoint
+CREATE INDEX "users_created_at_id_idx" ON "users" USING btree ("created_at","id") WHERE "users"."deleted_at" IS NULL;

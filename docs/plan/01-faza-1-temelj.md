@@ -147,11 +147,11 @@ Na startu servera sync upisuje katalog u `access_actions`, da bi baza imala stra
 
 | Tabela | Šta drži |
 |---|---|
-| `access_actions` | ključ, modul, ekran, naziv, dozvoljene vrste granta, aktivna |
-| `packages` | naziv (jedinstven), `is_automatic` („Korisnička zona“) |
-| `package_actions` | paket, akcija, `grant_types` |
+| `access_actions` | ključ, aktivna (modul i ekran su u katalogu, nazivi u prevodima) |
+| `packages` | naziv (jedinstven), `system_key` („Korisnička zona“ i „System admin“ pravi aplikacija) |
+| `package_actions` | paket, akcija |
 | `user_packages` | osoba, paket |
-| `user_actions` | pojedinačne akcije osobe s `grant_types` |
+| `user_actions` | pojedinačne akcije osobe |
 | `access_audit` | ko je kome šta promijenio i kad |
 
 Tabele `user_banks` (osoba×banka×godina) i `bank_team` (4 uloge) dolaze s modulom Banke.
@@ -159,23 +159,30 @@ Tabele `user_banks` (osoba×banka×godina) i `bank_team` (4 uloge) dolaze s modu
 **Odluka:**
 
 ```ts
-can(userId, actionKey, scope?: { bankId?, year?, grantType? }): Promise<{ allowed: boolean; reason: string }>
+can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 ```
 
 - Efektivne akcije = unija paketa osobe i njenih pojedinačnih akcija.
-- Opseg banke i godine se dodaje s modulom Banke, bez promjene potpisa.
-- Prava se čitaju po zahtjevu uz kratki keš, pa promjena važi odmah.
+- Opseg banke i godine se dodaje s modulom Banke, a vrsta granta (`grant_types`) s prvim grant ekranom.
+- Prava se čitaju iz baze na svaki zahtjev, bez keša, pa promjena važi odmah.
+
+**Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
+- Niko ne mijenja vlastiti pristup, ni kroz paket koji ima.
+- Dodjeljuju se i oduzimaju samo akcije koje osoba i sama ima.
+- „System admin“ dodjeljuje, oduzima i suspenduje samo system admin; zadnji se ne može ukloniti. Akcije tog paketa se ne mijenjaju.
+- Akcije „Korisničke zone“ mijenja samo system admin, jer ih dobijaju svi.
+- Paket koji neko ima se ne može obrisati.
 
 **Zaštita ruta:**
-- Svaka ruta izjavljuje akciju: `route({ action: "korisnici.pregled" })`. Javne se označavaju kao `public: true`.
+- Svaka ruta izjavljuje pristup: `actionRoute(metoda, putanja, ACTION.USERS_VIEW, …)`, `authenticatedRoute` ili `publicRoute`.
 - Ruta bez izjave ruši start servera (deny by default).
 - Server provjerava akciju, nikad ekran.
 
 **`GET /api/moj-pristup`** vraća jedan odgovor; FE iz njega gradi sidebar i skriva dugmad:
 
 ```json
-{ "user": { "id": 1, "name": "…" },
-  "actions": { "korisnici.pregled": { "grantTypes": null } },
+{ "user": { "id": 1, "email": "…", "firstName": "…", "lastName": "…" },
+  "actions": ["korisnici.pregled"],
   "screens": ["korisnici"] }
 ```
 

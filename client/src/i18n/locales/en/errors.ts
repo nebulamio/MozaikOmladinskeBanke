@@ -46,6 +46,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.ACCESS.OWN_ACCESS]: "You cannot change your own access. Ask another person with this permission.",
   [ErrorKey.ACCESS.ACTION_NOT_HELD]: "You can only grant or remove permissions that you have yourself.",
   [ErrorKey.ACCESS.LAST_SYSTEM_ADMIN]: "This is the last system admin. Assign the package to another person first.",
+  [ErrorKey.ACCESS.SYSTEM_ADMIN_ONLY]: "Only a person with the System admin package can do this.",
   [ErrorKey.USER.NOT_FOUND]: "The person does not exist. Refresh the list.",
   [ErrorKey.USER.OWN_ACCOUNT]: "You cannot suspend or activate your own account.",
   [ErrorKey.PACKAGE.NOT_FOUND]: "The package does not exist. Refresh the list.",

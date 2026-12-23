@@ -1,5 +1,5 @@
 {
-  "id": "9639b950-26ca-4f12-a001-11b951980c13",
+  "id": "4dc465a9-4b7a-486c-aed0-c56b1f16ec88",
   "prevId": "e44865dc-68ed-4f43-ac15-bab8ae540fd7",
   "version": "7",
   "dialect": "postgresql",
@@ -138,6 +138,10 @@
         "access_audit_type_check": {
           "name": "access_audit_type_check",
           "value": "\"access_audit\".\"type\" = ANY (ARRAY['package_created', 'package_updated', 'package_deleted', 'user_access_changed', 'user_suspended', 'user_activated']::text[])"
+        },
+        "access_audit_subject_check": {
+          "name": "access_audit_subject_check",
+          "value": "num_nonnulls(\"access_audit\".\"user_id\", \"access_audit\".\"package_id\") >= 1"
         }
       },
       "isRLSEnabled": false
@@ -1469,6 +1473,28 @@
             }
           ],
           "isUnique": true,
+          "where": "\"users\".\"deleted_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_created_at_id_idx": {
+          "name": "users_created_at_id_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "where": "\"users\".\"deleted_at\" IS NULL",
           "concurrently": false,
           "method": "btree",

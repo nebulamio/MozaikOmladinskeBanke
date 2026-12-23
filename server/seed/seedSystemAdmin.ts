@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
 import { accountCredentialsSchema } from "@shared/validation/auth.schema";
 import { parseEnv } from "../config/parse-env";
 import { db } from "../db/client";
-import { assignPackage, lockSystemAdminPackage } from "../modules/access/access.repository";
+import { assignPackage, countActiveHolders, lockSystemAdminPackage } from "../modules/access/access.repository";
+import { insertAccessAudit } from "../modules/access/accessAudit.repository";
 import { findAccountByEmail, insertUser } from "../modules/auth/user.repository";
 import { hashPassword } from "../security/password";
 
@@ -11,7 +13,7 @@ const systemAdminEnvSchema = z.object({ SYSTEM_ADMIN_EMAIL: email, SYSTEM_ADMIN_
 
 const SYSTEM_ADMIN_NAME = { firstName: "System", lastName: "Admin" } as const;
 
-/** Pravi račun samo ako ne postoji (lozinku postojećeg ne mijenja) i dodjeljuje mu paket „System admin“. */
+/** Pravi račun samo ako ne postoji (lozinku postojećeg ne mijenja) i dodjeljuje mu paket „System admin“ ako ga niko nema. */
 export async function seedSystemAdmin(): Promise<boolean> {
   const credentials = parseEnv(systemAdminEnvSchema);
   const passwordHash = await hashPassword(credentials.SYSTEM_ADMIN_PASSWORD);
@@ -30,7 +32,17 @@ export async function seedSystemAdmin(): Promise<boolean> {
         termsAcceptedAt: now,
         privacyAcceptedAt: now,
       }));
-    await assignPackage(tx, admin.id, await lockSystemAdminPackage(tx));
+    const packageId = await lockSystemAdminPackage(tx);
+    // Samo kad nema nijednog system admina: seed ne smije vratiti paket koji je nekome oduzet.
+    if ((await countActiveHolders(tx, packageId)) === 0 && (await assignPackage(tx, admin.id, packageId))) {
+      await insertAccessAudit(tx, {
+        type: ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED,
+        actorId: null,
+        userId: admin.id,
+        packageId,
+        details: { addedPackageIds: [packageId] },
+      });
+    }
     return existing === undefined;
   });
 }

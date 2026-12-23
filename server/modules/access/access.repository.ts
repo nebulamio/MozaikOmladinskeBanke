@@ -1,4 +1,4 @@
-import { and, eq, exists, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import { ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
 import { USER_STATUS } from "@shared/constants/user.const";
@@ -54,15 +54,54 @@ export async function ensureSystemPackage(tx: Transaction, systemKey: SystemPack
     .onConflictDoNothing({ target: packages.systemKey });
 }
 
-/** Zaključava paket: ovako se redaju i provjere zadnjeg system admina. */
+/**
+ * Zaključava paket: ovako se redaju i provjere zadnjeg system admina. Slabije zaključavanje od
+ * `update` je namjerno: dodjela paketa već drži red zbog stranog ključa, pa bi dvije dodjele čekale jedna drugu.
+ */
 export async function lockSystemAdminPackage(tx: Transaction): Promise<number> {
   const [found] = await tx
     .select({ id: packages.id })
     .from(packages)
     .where(eq(packages.systemKey, SYSTEM_PACKAGE.SYSTEM_ADMIN))
-    .for("update");
+    .for("no key update");
   if (!found) throw new Error("System admin package is missing");
   return found.id;
+}
+
+export type LockedPackage = Pick<typeof packages.$inferSelect, "id" | "name" | "systemKey">;
+
+/** Zaključava neobrisane pakete, uvijek istim redom, da se dvije izmjene ne blokiraju međusobno. */
+export async function lockPackages(tx: Transaction, packageIds: readonly number[]): Promise<LockedPackage[]> {
+  if (packageIds.length === 0) return [];
+  return tx
+    .select({ id: packages.id, name: packages.name, systemKey: packages.systemKey })
+    .from(packages)
+    .where(and(inArray(packages.id, [...packageIds]), isNotDeleted(packages.deletedAt)))
+    .orderBy(packages.id)
+    .for("no key update");
+}
+
+export async function findActionsOfPackages(tx: Transaction, packageIds: readonly number[]): Promise<ActionKey[]> {
+  if (packageIds.length === 0) return [];
+  const rows = await tx
+    .selectDistinct({ key: packageActions.actionKey })
+    .from(packageActions)
+    .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
+    .where(and(accessActions.isActive, inArray(packageActions.packageId, [...packageIds])));
+  return rows.map(({ key }) => key);
+}
+
+export async function hasPackage(tx: Transaction, userId: number, packageId: number): Promise<boolean> {
+  return (await tx.$count(userPackages, and(eq(userPackages.userId, userId), eq(userPackages.packageId, packageId)))) > 0;
+}
+
+export async function hasSystemAdminPackage(tx: Transaction, userId: number): Promise<boolean> {
+  const rows = await tx
+    .select({ id: packages.id })
+    .from(userPackages)
+    .innerJoin(packages, eq(packages.id, userPackages.packageId))
+    .where(and(eq(userPackages.userId, userId), eq(packages.systemKey, SYSTEM_PACKAGE.SYSTEM_ADMIN)));
+  return rows.length > 0;
 }
 
 export async function grantAllActions(tx: Transaction, packageId: number): Promise<void> {
@@ -95,14 +134,21 @@ export async function countActiveHolders(tx: Transaction, packageId: number): Pr
   );
 }
 
-export async function assignPackage(tx: Transaction, userId: number, packageId: number): Promise<void> {
-  await tx.insert(userPackages).values({ userId, packageId }).onConflictDoNothing();
+/** Vraća `false` ako osoba paket već ima. */
+export async function assignPackage(tx: Transaction, userId: number, packageId: number): Promise<boolean> {
+  const added = await tx
+    .insert(userPackages)
+    .values({ userId, packageId })
+    .onConflictDoNothing()
+    .returning({ userId: userPackages.userId });
+  return added.length > 0;
 }
 
+/** Paketi koji se mogu dodijeliti; paket koji imaju svi se ne dodjeljuje. */
 export async function findPackageOptions(executor: DbExecutor) {
   return executor
     .select({ id: packages.id, name: packages.name, systemKey: packages.systemKey })
     .from(packages)
-    .where(isNotDeleted(packages.deletedAt))
+    .where(and(isNotDeleted(packages.deletedAt), sql`${packages.systemKey} IS DISTINCT FROM ${SYSTEM_PACKAGE.USER_ZONE}`))
     .orderBy(packages.name);
 }
