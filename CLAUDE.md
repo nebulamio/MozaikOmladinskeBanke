@@ -23,7 +23,7 @@ Stack: React 18 + Vite + TanStack Query + wouter + Tailwind (`client/`), Express
 6. **API:** jedan oblik odgovora, liste i grešaka. → skill `mob-api`
 7. **Forme:** greška uz polje, granice kao server, dugme onemogućeno dok traje slanje. → skill `mob-forme`
 8. **Mobitel:** svi ekrani rade na 390 px, bez bočnog skrola. → skill `mob-mobile`
-9. **Tekst u UI:** bosanski, **oba roda punim riječima** (koordinator ili koordinatorica, bio ili bila; nikad `/ica`, `/la`). Bez uvodnih rečenica i objašnjenja ekrana. Oko = samo pregled; olovka = uređivanje.
+9. **Tekst u UI:** bosanski, ali uvijek kroz lokalizaciju (katalozi `bs` i `en`, nikad tekst zakucan u komponenti; detalji u `docs/plan/02-korak-2-racun.md`, dio 3); **oba roda punim riječima** (koordinator ili koordinatorica, bio ili bila; nikad `/ica`, `/la`). Bez uvodnih rečenica i objašnjenja ekrana. Oko = samo pregled; olovka = uređivanje.
 10. **Baza:** radi se samo na lokalnoj bazi iz `.env` (`localhost`, Postgres 16); svaki developer ima svoju, istu strukturu daju migracije i seed. Server i hosting baze biramo kad dođe prvo testno okruženje; agent nikad ne pokreće migracije izvan lokalne baze. Migracije samo kroz Drizzle. → skill `mob-migracije`
 11. **Tačnost:** sve što se napiše o ponašanju aplikacije (novoj ili staroj) mora biti provjereno u kodu u toj sesiji. → skill `mob-tacnost`
 12. **Tajne:** lozinke, tokeni, adrese baza i ključevi nikad u repo, dokumente ni chat. Samo `.env` (u `.gitignore`); `.env.example` bez vrijednosti.

@@ -111,7 +111,7 @@ Danas je kod 6 znakova iz UUID-a (slova i brojevi, `auth-routes-extracted.ts:264
 | `users` | `id`, `email` (jedinstven), `first_name`, `last_name`, `password_hash`, `email_verified_at`, `status` (aktivan/suspendovan), `terms_accepted_at`, `created_at`, `last_login_at` |
 | `user_profiles` | `user_id`, `phone`, `city`, `birth_date` (date), `gender`, `social_categories` (niz) |
 | `auth_codes` | `user_id`, tip (potvrda/nova lozinka), hash koda, ističe, broj pokušaja, iskorišten |
-| `sessions` | refresh tokeni: hash, ističe, opozvan |
+| `sessions` | sesija na serveru (ne JWT ni refresh token): heš tokena, rokovi; vidi `02-korak-2-racun.md` |
 
 - Lozinke: **bcrypt**, isto kao stara aplikacija, da uvezeni hashevi kasnije rade bez reseta.
 - Kod se u bazi čuva samo kao hash; poslije 5 pogrešnih pokušaja kod se poništava.
