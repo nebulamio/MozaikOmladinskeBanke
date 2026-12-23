@@ -15,13 +15,15 @@ export function CodeField({ purpose, field, error }: CodeFieldProps) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   return (
     <FieldGroup label={t("field.code")} error={error}>
-      <CodeInput
-        ref={field.ref}
-        length={AUTH_CODE_LENGTH[purpose]}
-        value={field.value}
-        onChange={field.onChange}
-        isInvalid={Boolean(error)}
-      />
+      {(control) => (
+        <CodeInput
+          ref={field.ref}
+          length={AUTH_CODE_LENGTH[purpose]}
+          value={field.value}
+          onChange={field.onChange}
+          control={control}
+        />
+      )}
     </FieldGroup>
   );
 }

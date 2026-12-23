@@ -34,7 +34,7 @@ export function RegisterPage() {
     defaultValues: REGISTER_DEFAULT_VALUES,
     onSubmit: async (values) => {
       const { email } = await registerAccount(values);
-      startVerification({ email, password: values.password });
+      startVerification({ email, password: values.password, codeSentAt: Date.now() });
       navigate(CLIENT_ROUTE.VERIFY_EMAIL);
     },
     fieldByErrorKey: { [ErrorKey.AUTH.EMAIL_TAKEN]: "email", [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "email" },

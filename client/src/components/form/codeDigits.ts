@@ -5,6 +5,20 @@ export function toDigits(value: string, length: number): string[] {
   return Array.from({ length }, (_, index) => value[index] ?? EMPTY);
 }
 
+/** Kod duži od ovoga dijeli se u grupe, da se na uskom ekranu prelomi u jednake redove. */
+const MAX_UNGROUPED_LENGTH = 6;
+const GROUP_SIZE = 4;
+
+/** Pozicije cifara po grupama; grupe stoje u jednom redu dok ima mjesta. */
+export function groupPositions(length: number): number[][] {
+  const positions = Array.from({ length }, (_, position) => position);
+  if (length <= MAX_UNGROUPED_LENGTH) return [positions];
+  const groupCount = Math.ceil(length / GROUP_SIZE);
+  return Array.from({ length: groupCount }, (_, group) =>
+    positions.slice(group * GROUP_SIZE, (group + 1) * GROUP_SIZE),
+  );
+}
+
 export function isFilled(digit: string | undefined): boolean {
   return digit !== undefined && digit !== EMPTY;
 }

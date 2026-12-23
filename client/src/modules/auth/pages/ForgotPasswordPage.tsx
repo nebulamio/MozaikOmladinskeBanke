@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
-import type { z } from "zod";
-import { emailOnlySchema } from "@shared/validation/auth.schema";
+import { emailOnlySchema, type EmailOnlyInput } from "@shared/validation/auth.schema";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
@@ -11,8 +10,6 @@ import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { requestPasswordReset } from "../auth.api";
 import { EmailField } from "../components/EmailField";
-
-type EmailOnlyInput = z.infer<typeof emailOnlySchema>;
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);

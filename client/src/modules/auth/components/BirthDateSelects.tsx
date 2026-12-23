@@ -1,6 +1,7 @@
 import { forwardRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BIRTH_YEAR_MIN, REGISTRATION_MIN_AGE_YEARS } from "@shared/constants/user.const";
+import type { GroupControlProps } from "../../../components/form/FieldGroup";
 import { SelectInput } from "../../../components/form/SelectInput";
 
 const DAYS_IN_LONGEST_MONTH = 31;
@@ -27,11 +28,11 @@ function getYearOptions() {
 interface BirthDateSelectsProps {
   /** `YYYY-MM-DD`, ili prazno dok nisu izabrana sva tri dijela. */
   onChange: (birthDate: string) => void;
-  isInvalid: boolean;
+  control: GroupControlProps;
 }
 
 export const BirthDateSelects = forwardRef<HTMLSelectElement, BirthDateSelectsProps>(function BirthDateSelects(
-  { onChange, isInvalid },
+  { onChange, control },
   ref,
 ) {
   const { t } = useTranslation();
@@ -46,13 +47,13 @@ export const BirthDateSelects = forwardRef<HTMLSelectElement, BirthDateSelectsPr
   }
 
   return (
-    <div className="grid grid-cols-[4fr_7fr_5fr] gap-2">
+    <div className="flex flex-wrap gap-2 *:w-auto *:flex-auto *:shrink-0">
       <SelectInput
         ref={ref}
         placeholder={t("field.selectDay")}
         options={DAY_OPTIONS}
         autoComplete="bday-day"
-        aria-invalid={isInvalid}
+        {...control}
         value={parts.day}
         onChange={(event) => change({ day: event.target.value })}
       />
@@ -60,7 +61,7 @@ export const BirthDateSelects = forwardRef<HTMLSelectElement, BirthDateSelectsPr
         placeholder={t("field.selectMonth")}
         options={monthOptions}
         autoComplete="bday-month"
-        aria-invalid={isInvalid}
+        {...control}
         value={parts.month}
         onChange={(event) => change({ month: event.target.value })}
       />
@@ -68,7 +69,7 @@ export const BirthDateSelects = forwardRef<HTMLSelectElement, BirthDateSelectsPr
         placeholder={t("field.selectYear")}
         options={getYearOptions()}
         autoComplete="bday-year"
-        aria-invalid={isInvalid}
+        {...control}
         value={parts.year}
         onChange={(event) => change({ year: event.target.value })}
       />

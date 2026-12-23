@@ -68,6 +68,8 @@ export const auth: typeof bsAuth = {
   verify: {
     title: "Verify your email",
     sentTo: "The code was sent to <email>{{email}}</email>. It is valid for {{codeTtlMinutes}} minutes.",
+    enterLatest:
+      "Enter the latest code sent to <email>{{email}}</email>. A code is valid for {{codeTtlMinutes}} minutes after it is sent.",
     submit: "Verify",
     notReceived: "Did not get the code?",
     resend: "Send a new code",

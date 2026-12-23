@@ -9,7 +9,7 @@ import { Field } from "../../../components/form/Field";
 import { PasswordInput } from "../../../components/form/PasswordInput";
 import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
-import { Alert } from "../../../components/ui/Alert";
+import { Alert, PageNotice } from "../../../components/ui/Alert";
 import { TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
 import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
@@ -33,7 +33,7 @@ export function SignInPage() {
       await setCurrentUser(await signIn(values));
     } catch (error) {
       if (!hasErrorKey(error, ErrorKey.AUTH.EMAIL_NOT_VERIFIED)) throw error;
-      startVerification(values);
+      startVerification({ ...values, codeSentAt: null });
       navigate(CLIENT_ROUTE.VERIFY_EMAIL);
     }
   }
@@ -46,7 +46,9 @@ export function SignInPage() {
 
   return (
     <PageCard title={t("signIn.title")} width="form" top={<AuthSwitch current={CLIENT_ROUTE.SIGN_IN} />}>
-      {isVerificationInterrupted(historyState) && <Alert tone="info">{t("signIn.verificationInterrupted")}</Alert>}
+      {isVerificationInterrupted(historyState) && (
+        <PageNotice tone="info">{t("signIn.verificationInterrupted")}</PageNotice>
+      )}
       <Alert tone="error">{alertMessage}</Alert>
       <form noValidate onSubmit={submit}>
         <div className="grid gap-3.5">

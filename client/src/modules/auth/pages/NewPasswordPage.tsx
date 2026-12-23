@@ -9,7 +9,7 @@ import { emailOnlySchema, resetPasswordSchema, type ResetPasswordInput } from "@
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
-import { Alert } from "../../../components/ui/Alert";
+import { Alert, PageNotice } from "../../../components/ui/Alert";
 import { BUTTON_STYLE, TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
 import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
@@ -77,7 +77,7 @@ function PasswordChanged() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   return (
     <PageCard title={t("reset.doneTitle")} width="form">
-      <Alert tone="success">{t("reset.doneText")}</Alert>
+      <PageNotice tone="success">{t("reset.doneText")}</PageNotice>
       <Link href={CLIENT_ROUTE.SIGN_IN} className={`${BUTTON_STYLE.primary} w-full`}>
         {t("reset.signIn")}
       </Link>

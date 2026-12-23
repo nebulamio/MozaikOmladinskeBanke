@@ -2,7 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 
 interface SentToProps {
-  message: "verify.sentTo" | "reset.sentTo";
+  message: "verify.sentTo" | "verify.enterLatest" | "reset.sentTo";
   email: string;
 }
 

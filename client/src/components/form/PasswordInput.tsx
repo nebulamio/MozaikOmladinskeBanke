@@ -18,7 +18,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
         type={isVisible ? "text" : "password"}
         autoCapitalize="none"
         spellCheck={false}
-        className={`${INPUT_STYLE} pr-11`}
+        className={`${INPUT_STYLE} pr-touch`}
       />
       <button
         type="button"

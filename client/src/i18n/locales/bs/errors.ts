@@ -6,7 +6,7 @@ export const errors = {
   [ErrorKey.COMMON.BAD_REQUEST]: "Zahtjev nije ispravan. Osvježi stranicu i pokušaj ponovo.",
   [ErrorKey.COMMON.VALIDATION_FAILED]: "Popravi označena polja.",
   [ErrorKey.COMMON.REQUEST_ORIGIN_REJECTED]: "Zahtjev je odbijen. Osvježi stranicu i pokušaj ponovo.",
-  [ErrorKey.COMMON.TOO_MANY_REQUESTS]: "Previše pokušaja. Sačekaj malo pa pokušaj ponovo.",
+  [ErrorKey.COMMON.TOO_MANY_REQUESTS]: "Previše pokušaja. Pokušaj ponovo kasnije.",
   [ErrorKey.COMMON.API_ROUTE_NOT_FOUND]: "Tražena adresa ne postoji. Osvježi stranicu i pokušaj ponovo.",
   [ErrorKey.COMMON.INTERNAL_SERVER_ERROR]: "Došlo je do greške. Pokušaj ponovo malo kasnije.",
 
@@ -17,7 +17,7 @@ export const errors = {
   [ErrorKey.AUTH.EMAIL_TAKEN]: "Račun s ovim emailom već postoji. Prijavi se ili promijeni lozinku.",
   [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "S ovog email domena registracija nije moguća. Upiši drugi email.",
   [ErrorKey.AUTH.CODE_INVALID]: "Kod nije ispravan ili je istekao. Provjeri kod ili zatraži novi.",
-  [ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED]: "Previše pogrešnih unosa. Zatraži novi kod.",
+  [ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED]: "Previše pogrešnih unosa. Sačekaj {{verifyWaitMinutes}} minuta, pa zatraži novi kod.",
 
   [ErrorKey.VALIDATION.FIRST_NAME_REQUIRED]: "Upiši ime.",
   [ErrorKey.VALIDATION.LAST_NAME_REQUIRED]: "Upiši prezime.",

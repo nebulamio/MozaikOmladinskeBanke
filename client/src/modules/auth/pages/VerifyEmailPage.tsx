@@ -16,24 +16,21 @@ import { verifyEmail } from "../auth.api";
 import { CodeField } from "../components/CodeField";
 import { ResendCode } from "../components/ResendCode";
 import { SentTo } from "../components/SentTo";
-import { usePendingVerification } from "../PendingVerificationContext";
+import { usePendingVerification, type PendingVerification } from "../PendingVerificationContext";
 import { VERIFICATION_INTERRUPTED } from "../signInState";
 import { useSetCurrentUser } from "../useCurrentUser";
 
 export function VerifyEmailPage() {
-  const { pending, markCodeRequested } = usePendingVerification();
+  const { pending, markCodeSent } = usePendingVerification();
   if (!pending) return <Redirect to={CLIENT_ROUTE.SIGN_IN} replace state={VERIFICATION_INTERRUPTED} />;
-  return <VerifyEmailForm {...pending} onResent={markCodeRequested} />;
+  return <VerifyEmailForm {...pending} onResent={markCodeSent} />;
 }
 
-interface VerifyEmailFormProps {
-  email: string;
-  password: string;
-  codeRequestedAt: number;
+interface VerifyEmailFormProps extends PendingVerification {
   onResent: () => void;
 }
 
-function VerifyEmailForm({ email, password, codeRequestedAt, onResent }: VerifyEmailFormProps) {
+function VerifyEmailForm({ email, password, codeSentAt, onResent }: VerifyEmailFormProps) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const setCurrentUser = useSetCurrentUser();
   const { form, submit, errorOf, isPending, alertMessage } = useApiForm<VerifyEmailInput, VerifyEmailInput>({
@@ -60,13 +57,13 @@ function VerifyEmailForm({ email, password, codeRequestedAt, onResent }: VerifyE
 
   return (
     <PageCard title={t("verify.title")} width="form">
-      <SentTo message="verify.sentTo" email={email} />
+      <SentTo message={codeSentAt === null ? "verify.enterLatest" : "verify.sentTo"} email={email} />
       <Alert tone="error">{alertMessage}</Alert>
       <form noValidate onSubmit={submit}>
         <CodeField purpose={AUTH_CODE_PURPOSE.EMAIL_VERIFICATION} field={code} error={errorOf("code")} />
         <SubmitButton isPending={isPending}>{t("verify.submit")}</SubmitButton>
       </form>
-      <ResendCode email={email} codeRequestedAt={codeRequestedAt} onResent={handleResent} />
+      <ResendCode email={email} codeSentAt={codeSentAt} onResent={handleResent} />
       <Link href={CLIENT_ROUTE.REGISTER} className={TEXT_LINK_STYLE}>
         {t("verify.changeEmail")}
       </Link>

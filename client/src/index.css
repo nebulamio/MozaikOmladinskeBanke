@@ -13,6 +13,10 @@
   --color-brand-deep: #174f73;
   --color-accent: #fcb432;
   --color-surface: #eef4fa;
+  /* Kartice, polja i header. */
+  --color-card: #ffffff;
+  /* Tekst i znakovi na glavnoj boji. */
+  --color-on-brand: #ffffff;
   --color-line: #cfe3f1;
   /* Okvir polja za unos: najmanje 3:1 prema bijeloj (WCAG 1.4.11). */
   --color-field: #7d94a6;
@@ -23,10 +27,15 @@
   --color-success: #15803d;
   --color-success-soft: #effaf3;
 
+  /* Napomena i greška uz polje. */
+  --text-hint: 13px;
+
   --radius-field: 10px;
   --radius-card: 10px;
   --spacing-header: 60px;
   --spacing-touch: 44px;
+  /* Najuže polje za cifru; ispod toga se dugi kod lomi u dva reda. */
+  --spacing-digit: 38px;
   --container-form: 440px;
   --container-page: 760px;
 }

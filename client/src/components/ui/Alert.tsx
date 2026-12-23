@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useAnnounce } from "./Announcer";
 
 const TONE_STYLE = {
   error: "bg-danger-soft text-danger",
@@ -6,16 +7,21 @@ const TONE_STYLE = {
   info: "bg-surface text-brand-strong",
 } as const;
 
-interface AlertProps {
-  tone: keyof typeof TONE_STYLE;
-  children: ReactNode;
+type Tone = keyof typeof TONE_STYLE;
+
+function Message({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return <p className={`mb-4 rounded-field px-3 py-2.5 font-medium ${TONE_STYLE[tone]}`}>{children}</p>;
 }
 
-/** Omotač s ulogom je uvijek u DOM-u, da čitač ekrana pročita poruku kad se pojavi. */
-export function Alert({ tone, children }: AlertProps) {
+/** Poruka koja se pojavi poslije radnje. Omotač s ulogom je uvijek u DOM-u, da je čitač ekrana pročita. */
+export function Alert({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <div role={tone === "error" ? "alert" : "status"}>
-      {children && <p className={`mb-4 rounded-field px-3 py-2.5 font-medium ${TONE_STYLE[tone]}`}>{children}</p>}
-    </div>
+    <div role={tone === "error" ? "alert" : "status"}>{children && <Message tone={tone}>{children}</Message>}</div>
   );
+}
+
+/** Poruka koja stoji na ekranu od otvaranja. */
+export function PageNotice({ tone, children }: { tone: Tone; children: string }) {
+  useAnnounce(children);
+  return <Message tone={tone}>{children}</Message>;
 }

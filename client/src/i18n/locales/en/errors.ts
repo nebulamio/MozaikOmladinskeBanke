@@ -6,7 +6,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.COMMON.BAD_REQUEST]: "The request is not valid. Refresh the page and try again.",
   [ErrorKey.COMMON.VALIDATION_FAILED]: "Fix the highlighted fields.",
   [ErrorKey.COMMON.REQUEST_ORIGIN_REJECTED]: "The request was rejected. Refresh the page and try again.",
-  [ErrorKey.COMMON.TOO_MANY_REQUESTS]: "Too many attempts. Wait a moment and try again.",
+  [ErrorKey.COMMON.TOO_MANY_REQUESTS]: "Too many attempts. Try again later.",
   [ErrorKey.COMMON.API_ROUTE_NOT_FOUND]: "The requested address does not exist. Refresh the page and try again.",
   [ErrorKey.COMMON.INTERNAL_SERVER_ERROR]: "Something went wrong. Try again a little later.",
 
@@ -17,7 +17,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.AUTH.EMAIL_TAKEN]: "An account with this email already exists. Sign in or change your password.",
   [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "Registration is not possible from this email domain. Enter a different email.",
   [ErrorKey.AUTH.CODE_INVALID]: "The code is incorrect or has expired. Check the code or request a new one.",
-  [ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED]: "Too many incorrect entries. Request a new code.",
+  [ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED]: "Too many incorrect entries. Wait {{verifyWaitMinutes}} minutes, then request a new code.",
 
   [ErrorKey.VALIDATION.FIRST_NAME_REQUIRED]: "Enter your first name.",
   [ErrorKey.VALIDATION.LAST_NAME_REQUIRED]: "Enter your last name.",

@@ -17,7 +17,7 @@ export function AuthSwitch({ current }: { current: (typeof TABS)[number]["href"]
           key={href}
           href={href}
           aria-current={href === current ? "page" : undefined}
-          className="flex min-h-touch items-center justify-center rounded-field font-semibold text-muted hover:text-brand-strong aria-[current=page]:bg-surface aria-[current=page]:text-brand-strong"
+          className="flex min-h-touch items-center justify-center rounded-field border-b-4 border-transparent font-semibold text-muted hover:text-brand-strong aria-[current=page]:border-brand-strong aria-[current=page]:bg-surface aria-[current=page]:text-brand-strong"
         >
           {t(label)}
         </Link>

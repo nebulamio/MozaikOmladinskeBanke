@@ -2,20 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { flushSync } from "react-dom";
 import { useCurrentUser } from "./useCurrentUser";
 
-interface Credentials {
+export interface PendingVerification {
   email: string;
   password: string;
-}
-
-interface PendingVerification extends Credentials {
-  /** Kad je kod zadnji put tražen; od toga teče razmak do novog. */
-  codeRequestedAt: number;
+  /**
+   * Kad je kod sigurno poslan; od toga teče razmak do novog. `null` poslije prijave na nepotvrđen račun:
+   * server tada zbog granica možda nije poslao novi kod, a u odgovoru to ne javlja.
+   */
+  codeSentAt: number | null;
 }
 
 interface PendingVerificationValue {
   pending: PendingVerification | null;
-  startVerification: (credentials: Credentials) => void;
-  markCodeRequested: () => void;
+  startVerification: (verification: PendingVerification) => void;
+  markCodeSent: () => void;
 }
 
 const PendingVerificationContext = createContext<PendingVerificationValue | null>(null);
@@ -28,12 +28,12 @@ export function PendingVerificationProvider({ children }: { children: ReactNode 
   const { data: user } = useCurrentUser();
   const [pending, setPending] = useState<PendingVerification | null>(null);
 
-  const startVerification = useCallback((credentials: Credentials) => {
+  const startVerification = useCallback((verification: PendingVerification) => {
     // Upis mora završiti prije prelaska na ekran potvrde: bez podataka bi taj ekran vratio osobu na prijavu.
-    flushSync(() => setPending({ ...credentials, codeRequestedAt: Date.now() }));
+    flushSync(() => setPending(verification));
   }, []);
-  const markCodeRequested = useCallback(
-    () => setPending((current) => current && { ...current, codeRequestedAt: Date.now() }),
+  const markCodeSent = useCallback(
+    () => setPending((current) => current && { ...current, codeSentAt: Date.now() }),
     [],
   );
 
@@ -43,8 +43,8 @@ export function PendingVerificationProvider({ children }: { children: ReactNode 
   }, [user]);
 
   const value = useMemo(
-    () => ({ pending, startVerification, markCodeRequested }),
-    [pending, startVerification, markCodeRequested],
+    () => ({ pending, startVerification, markCodeSent }),
+    [pending, startVerification, markCodeSent],
   );
   return <PendingVerificationContext.Provider value={value}>{children}</PendingVerificationContext.Provider>;
 }

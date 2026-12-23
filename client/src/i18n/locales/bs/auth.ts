@@ -67,6 +67,8 @@ export const auth = {
   verify: {
     title: "Potvrdi email",
     sentTo: "Kod je poslan na <email>{{email}}</email>. Važi {{codeTtlMinutes}} minuta.",
+    enterLatest:
+      "Upiši zadnji kod poslan na <email>{{email}}</email>. Kod važi {{codeTtlMinutes}} minuta od slanja.",
     submit: "Potvrdi",
     notReceived: "Nije stigao kod?",
     resend: "Pošalji novi kod",
