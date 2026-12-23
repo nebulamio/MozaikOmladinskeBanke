@@ -64,7 +64,9 @@ export const publicPages = {
     "terms-of-use": "Uslovi korištenja",
     "privacy-policy": "Politika privatnosti",
     "payment-security": "Sigurnost plaćanja",
+    results: "Naši rezultati",
   },
+  underConstruction: "Stranica u izradi.",
   list: {
     name: "Stranica",
     address: "Adresa",

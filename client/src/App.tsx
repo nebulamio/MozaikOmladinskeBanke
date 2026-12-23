@@ -26,6 +26,7 @@ import { LegalPage } from "./modules/legal/LegalPage";
 import { LEGAL_PAGE_KEYS } from "./modules/legal/legalPages.const";
 import { LandingEditPage } from "./modules/public-pages/landing/LandingEditPage";
 import { LandingPage } from "./modules/public-pages/landing/LandingPage";
+import { ResultsPage } from "./modules/public-pages/results/ResultsPage";
 
 function guestOnly(Page: ComponentType) {
   return (
@@ -59,6 +60,7 @@ export function App() {
                   <LegalPage pageKey={page} />
                 </Route>
               ))}
+              <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.RESULTS].view} component={ResultsPage} />
               {Object.values(SCREEN).map((screen) => {
                 const { path, Page } = SCREEN_PAGE[screen];
                 return (
