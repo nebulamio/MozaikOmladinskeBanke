@@ -17,7 +17,7 @@ import { PersonCell } from "../access/PersonCell";
 import { AccountStateTag } from "./AccountStateTag";
 import { UserDetailsDialog } from "./UserDetailsDialog";
 import { UserFilters, type UserListFilters } from "./UserFilters";
-import { fullName } from "./fullName";
+import { fullName } from "../access/fullName";
 import { fetchUsers } from "./users.api";
 
 export function UsersPage() {

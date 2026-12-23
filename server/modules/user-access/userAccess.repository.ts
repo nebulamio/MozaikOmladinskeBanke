@@ -1,7 +1,6 @@
-import { and, count, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, count, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { ActionKey } from "@shared/access/catalog";
 import type { CurrentUser } from "@shared/api/authContract";
-import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { accessActions, packageActions, packages, userActions, userPackages, users } from "@shared/schema/index";
 import type { UserAccessListQuery } from "@shared/validation/access.schema";
@@ -66,25 +65,21 @@ export async function findDirectActions(executor: DbExecutor, userId: number): P
   return rows.map(({ key }) => key);
 }
 
-/** Paketi osobe i paket koji imaju svi, s aktivnim akcijama. */
+/** Svi neobrisani paketi s aktivnim akcijama; `isAssigned` kaže ima li ga osoba. */
 export async function findPackagesWithActions(executor: DbExecutor, userId: number) {
   return executor
     .select({
       id: packages.id,
       name: packages.name,
       systemKey: packages.systemKey,
+      isAssigned: sql<boolean>`bool_or(${userPackages.userId} IS NOT NULL)`,
       actions: sql<ActionKey[]>`coalesce(array_agg(${accessActions.key}) FILTER (WHERE ${accessActions.key} IS NOT NULL), '{}')`,
     })
     .from(packages)
     .leftJoin(userPackages, and(eq(userPackages.packageId, packages.id), eq(userPackages.userId, userId)))
     .leftJoin(packageActions, eq(packageActions.packageId, packages.id))
     .leftJoin(accessActions, and(eq(accessActions.key, packageActions.actionKey), accessActions.isActive))
-    .where(
-      and(
-        isNotDeleted(packages.deletedAt),
-        or(eq(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE), eq(userPackages.userId, userId)),
-      ),
-    )
+    .where(isNotDeleted(packages.deletedAt))
     .groupBy(packages.id)
     .orderBy(packages.name);
 }

@@ -58,4 +58,6 @@ export interface UserAccessDetails {
   /** Dodijeljeni paketi s akcijama, da se vidi odakle dolazi koje pravo; uključuje i paket koji imaju svi. */
   packages: (PackageOption & { actions: ActionKey[] })[];
   directActions: ActionKey[];
+  /** Svi paketi koji se dodjeljuju; `canAssign` je pravilo za osobu koja pita. */
+  assignablePackages: (PackageOption & { actions: ActionKey[]; canAssign: boolean })[];
 }

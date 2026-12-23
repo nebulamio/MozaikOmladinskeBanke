@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { PackageListItem } from "@shared/api/accessContract";
 import { LoadError } from "../../../components/ui/LoadError";
@@ -24,7 +24,8 @@ export function EditPackageDialog({ item, onSaved, onClose }: EditPackageDialogP
   });
 
   const { reset } = packageForm.form;
-  useEffect(() => {
+  // Prije crtanja, da se izbor ni na tren ne pokaže prazan.
+  useLayoutEffect(() => {
     if (data) reset({ name: data.name, actions: data.actions });
   }, [data, reset]);
 

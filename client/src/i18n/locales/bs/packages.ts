@@ -22,6 +22,8 @@ export const packages = {
     nameLocked: "Ovaj paket pravi aplikacija, pa se naziv ne mijenja.",
     source: "Kopiraj akcije iz paketa",
     sourceNone: "Bez kopiranja",
+    person: "Kopiraj pristup osobe",
+    personResult: "Osoba (nađeno: {{total}})",
     notCopied: "Nije kopirano, jer nemaš ova prava: {{actions}}",
   },
   delete: {

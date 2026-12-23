@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ACCESS_CATALOG, withViewActions, type ActionKey, type CatalogScreen } from "@shared/access/catalog";
+import { Checkbox } from "../../components/form/Checkbox";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 
 interface ActionPickerProps {
@@ -17,8 +18,11 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map(), editabl
 
   function toggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey, isOn: boolean): void {
     if (isOn) return onChange(withViewActions([...selected, action]));
-    const removed: readonly ActionKey[] = action === viewAction ? [viewAction, ...otherActions] : [action];
-    onChange(selected.filter((key) => !removed.includes(key)));
+    const kept = selected.filter((key) => key !== action);
+    // Pregled koji daje paket ovdje se ne vidi kao pojedinačan, pa ne smije ostati upisan bez druge akcije.
+    const hasOther = otherActions.some((key) => kept.includes(key));
+    const dropsScreen = action === viewAction || (!hasOther && lockedBy.has(viewAction));
+    onChange(dropsScreen ? kept.filter((key) => key !== viewAction && !otherActions.includes(key)) : kept);
   }
 
   /** Gašenje pregleda gasi cijeli ekran, pa nije moguće dok je na njemu akcija koju osoba ne smije mijenjati. */
@@ -43,9 +47,7 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map(), editabl
                       key={action}
                       className="flex min-h-touch items-center gap-2 has-disabled:cursor-not-allowed has-disabled:text-muted"
                     >
-                      <input
-                        type="checkbox"
-                        className="size-5 shrink-0 accent-brand-strong"
+                      <Checkbox
                         checked={sources !== undefined || selected.includes(action)}
                         disabled={sources !== undefined || !canToggle(entry, action)}
                         onChange={(event) => toggle(entry, action, event.target.checked)}

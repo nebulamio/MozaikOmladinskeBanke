@@ -6,7 +6,7 @@ import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionPicker } from "../../access/ActionPicker";
 import { PackageTags } from "../../access/PackageTags";
-import { fullName } from "../../users/fullName";
+import { fullName } from "../../access/fullName";
 import { actionSources } from "../packageAccess";
 import { useUserAccessDetails } from "../useUserAccessDetails";
 

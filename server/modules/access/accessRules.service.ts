@@ -61,6 +61,19 @@ export async function assertMayChangeUserAccess(
   await assertHoldsAll(tx, actorId, [...changed.actions, ...(await findActionsOfPackages(tx, changed.packageIds))]);
 }
 
+/** Isto pravilo kao `assertMayChangeUserAccess`, za prikaz: koje pakete osoba smije dodijeliti ili oduzeti. */
+export async function createAssignCheck(
+  executor: DbExecutor,
+  actorId: number,
+): Promise<(target: Pick<LockedPackage, "systemKey"> & { actions: readonly ActionKey[] }) => boolean> {
+  const [held, isSystemAdmin] = await Promise.all([
+    findEffectiveActions(executor, actorId),
+    hasSystemAdminPackage(executor, actorId),
+  ]);
+  return ({ systemKey, actions }) =>
+    systemKey === SYSTEM_PACKAGE.SYSTEM_ADMIN ? isSystemAdmin : actions.every((action) => held.includes(action));
+}
+
 type PackageRef = Pick<LockedPackage, "id" | "systemKey">;
 
 /**

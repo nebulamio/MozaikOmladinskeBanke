@@ -6,7 +6,12 @@ import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import type { UserAccessInput, UserAccessListQuery } from "@shared/validation/access.schema";
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
-import { assertMayChangeUserAccess, assertNotOwnAccess, assertSystemAdminRemains } from "../access/accessRules.service";
+import {
+  assertMayChangeUserAccess,
+  assertNotOwnAccess,
+  assertSystemAdminRemains,
+  createAssignCheck,
+} from "../access/accessRules.service";
 import { findPackagesOfUsers } from "../access/people.repository";
 import { lockAccount } from "../auth/user.repository";
 import { userNotFound } from "../users/usersErrors";
@@ -46,17 +51,25 @@ export async function listUserAccess(query: UserAccessListQuery): Promise<ListRe
   return { items, total, page: query.page, pageSize: query.pageSize };
 }
 
-export async function getUserAccess(userId: number): Promise<UserAccessDetails> {
-  const [user, packages, directActions] = await Promise.all([
+export async function getUserAccess(actorId: number, userId: number): Promise<UserAccessDetails> {
+  const [user, rows, directActions, canAssign] = await Promise.all([
     findPerson(db, userId),
     findPackagesWithActions(db, userId),
     findDirectActions(db, userId),
+    createAssignCheck(db, actorId),
   ]);
   if (!user) throw userNotFound();
+  const packages = rows.map(({ isAssigned, ...item }) => ({
+    isHeld: isAssigned || item.systemKey === SYSTEM_PACKAGE.USER_ZONE,
+    item: { ...item, actions: inCatalogOrder(item.actions) },
+  }));
   return {
     user,
-    packages: packages.map((item) => ({ ...item, actions: inCatalogOrder(item.actions) })),
+    packages: packages.filter(({ isHeld }) => isHeld).map(({ item }) => item),
     directActions: inCatalogOrder(directActions),
+    assignablePackages: packages
+      .filter(({ item }) => item.systemKey !== SYSTEM_PACKAGE.USER_ZONE)
+      .map(({ item }) => ({ ...item, canAssign: canAssign(item) })),
   };
 }
 

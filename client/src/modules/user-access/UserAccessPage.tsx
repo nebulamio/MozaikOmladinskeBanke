@@ -15,7 +15,7 @@ import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { PackageTags } from "../access/PackageTags";
 import { PersonCell } from "../access/PersonCell";
 import { useCan, useMyAccess } from "../access/useMyAccess";
-import { fullName } from "../users/fullName";
+import { fullName } from "../access/fullName";
 import { EditUserAccessDialog } from "./components/EditUserAccessDialog";
 import { UserAccessFilters, type UserAccessListFilters } from "./components/UserAccessFilters";
 import { ViewUserAccessDialog } from "./components/ViewUserAccessDialog";

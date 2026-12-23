@@ -6,6 +6,7 @@ import logoUrl from "../../assets/ob-logo-full.png";
 import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { SignOutButton } from "../../modules/auth/components/SignOutButton";
 import { useCurrentUser } from "../../modules/auth/useCurrentUser";
+import { fullName } from "../../modules/access/fullName";
 import { CLIENT_ROUTE } from "../clientRoutes.const";
 import { MobileMenu } from "./MobileMenu";
 
@@ -23,7 +24,7 @@ export function AppHeader({ screens }: { screens: readonly ScreenKey[] }) {
         </Link>
         {user ? (
           <>
-            <span className="hidden min-w-0 truncate font-semibold sm:block">{`${user.firstName} ${user.lastName}`}</span>
+            <span className="hidden min-w-0 truncate font-semibold sm:block">{fullName(user)}</span>
             <SignOutButton />
           </>
         ) : (

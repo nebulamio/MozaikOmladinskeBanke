@@ -24,6 +24,8 @@ export const packages: typeof bs = {
     nameLocked: "The application creates this package, so its name cannot be changed.",
     source: "Copy actions from package",
     sourceNone: "Do not copy",
+    person: "Copy a person's access",
+    personResult: "Person (found: {{total}})",
     notCopied: "Not copied, because you do not have these rights: {{actions}}",
   },
   delete: {

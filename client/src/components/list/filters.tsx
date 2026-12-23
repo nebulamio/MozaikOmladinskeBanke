@@ -50,12 +50,14 @@ export function SearchFilter({ onChange }: { onChange: (text: string | undefined
 
 interface SelectFilterProps {
   label: string;
+  /** Natpis kad ništa nije izabrano; zadano „Sve“. */
+  emptyLabel?: string;
   options: readonly { value: string; label: string }[];
   value: string | undefined;
   onChange: (value: string | undefined) => void;
 }
 
-export function SelectFilter({ label, options, value, onChange }: SelectFilterProps) {
+export function SelectFilter({ label, emptyLabel, options, value, onChange }: SelectFilterProps) {
   const { t } = useTranslation();
   return (
     <LabeledFilter label={label}>
@@ -66,7 +68,7 @@ export function SelectFilter({ label, options, value, onChange }: SelectFilterPr
           onChange={(event) => onChange(event.target.value || undefined)}
           className={INPUT_STYLE}
         >
-          <option value="">{t("list.all")}</option>
+          <option value="">{emptyLabel ?? t("list.all")}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

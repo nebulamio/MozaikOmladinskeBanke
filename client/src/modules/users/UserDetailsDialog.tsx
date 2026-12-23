@@ -16,7 +16,7 @@ import { LoadingState } from "../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { useCan } from "../access/useMyAccess";
 import { useCurrentUser } from "../auth/useCurrentUser";
-import { fullName } from "./fullName";
+import { fullName } from "../access/fullName";
 import { UserDetailsList } from "./UserDetailsList";
 import { activateUser, fetchUserDetails, suspendUser } from "./users.api";
 

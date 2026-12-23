@@ -1,4 +1,4 @@
-import { useEffect, useId, type FormEvent } from "react";
+import { useLayoutEffect, useId, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -14,8 +14,7 @@ import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionPicker } from "../../access/ActionPicker";
 import { useMyAccess } from "../../access/useMyAccess";
-import { usePackageOptions } from "../../access/usePackageOptions";
-import { fullName } from "../../users/fullName";
+import { fullName } from "../../access/fullName";
 import { actionSources, isForEveryone } from "../packageAccess";
 import { updateUserAccess } from "../userAccess.api";
 import { useUserAccessDetails } from "../useUserAccessDetails";
@@ -34,7 +33,6 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
   const formId = useId();
   const { data: myAccess } = useMyAccess();
   const details = useUserAccessDetails(person.id);
-  const options = usePackageOptions();
   // Kroz `useMutation`, da istekla sesija i oduzeto pravo odmah osvježe prijavu i spisak prava.
   const { mutateAsync: save } = useMutation({
     mutationFn: (input: UserAccessInput) => updateUserAccess(person.id, input),
@@ -50,7 +48,8 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
   const [packageIds, actions] = useWatch({ control: form.control, name: ["packageIds", "actions"] });
 
   const { reset } = form;
-  useEffect(() => {
+  // Prije crtanja, da se izbor ni na tren ne pokaže prazan.
+  useLayoutEffect(() => {
     if (!details.data) return;
     const { packages, directActions } = details.data;
     reset({
@@ -61,8 +60,7 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
   }, [details.data, reset]);
 
   const editable = myAccess?.actions ?? [];
-  const isLoaded = details.data !== undefined && options.data !== undefined;
-  const failed = [details, options].find(({ data, error }) => data === undefined && error !== null);
+  const isLoaded = details.data !== undefined;
 
   function submitWhenLoaded(event: FormEvent): void {
     if (!isLoaded) return event.preventDefault();
@@ -99,11 +97,10 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
             <div>
               <Alert tone="error">{errorOf("packageIds")}</Alert>
               <PackagePicker
-                options={options.data}
-                assigned={details.data.packages}
+                forEveryone={details.data.packages.filter(isForEveryone)}
+                assignable={details.data.assignablePackages}
                 selectedIds={packageIds}
                 onChange={(changed) => form.setValue("packageIds", changed)}
-                editable={editable}
               />
             </div>
             <div>
@@ -111,15 +108,16 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
               <ActionPicker
                 selected={actions}
                 onChange={(changed) => form.setValue("actions", changed)}
-                lockedBy={actionSources(
-                  details.data.packages.filter((item) => isForEveryone(item) || packageIds.includes(item.id)),
-                )}
+                lockedBy={actionSources([
+                  ...details.data.packages.filter(isForEveryone),
+                  ...details.data.assignablePackages.filter(({ id }) => packageIds.includes(id)),
+                ])}
                 editable={editable}
               />
             </div>
           </div>
-        ) : failed ? (
-          <LoadError error={failed.error} onRetry={() => void failed.refetch()} />
+        ) : details.error ? (
+          <LoadError error={details.error} onRetry={() => void details.refetch()} />
         ) : (
           <LoadingState />
         )}
