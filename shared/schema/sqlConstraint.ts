@@ -44,9 +44,9 @@ export function isBetween(column: AnyColumn, min: number, max: number): SQL {
   return sql`${column} BETWEEN ${sql.raw(String(min))} AND ${sql.raw(String(max))}`;
 }
 
-/** Tekst bez razlike u velikim slovima i kvačicama, za jedinstvene indekse (`unaccent` u indeksu nije dozvoljen). */
-export function foldedText(column: AnyColumn): SQL {
-  return sql`translate(lower(${column}), 'čćšžđ', 'ccszd')`;
+/** Tekst bez razlike u velikim slovima i kvačicama, za jedinstvene indekse i pretragu (`unaccent` u indeksu nije dozvoljen). */
+export function foldedText(text: AnyColumn | SQL): SQL {
+  return sql`translate(lower(${text}), 'čćšžđ', 'ccszd')`;
 }
 
 /**

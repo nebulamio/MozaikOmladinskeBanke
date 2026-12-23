@@ -131,6 +131,10 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
+| `GET /api/banks` | `banke.pregled` | 200 lista s godinama svake banke; filter `status`, a `q` traži mjesto i OB ID bez razlike u kvačicama |
+| `GET /api/banks/:id` | `banke.pregled` | 200 detalji i verzija |
+| `POST /api/banks` | `banke.kreiraj` | 201 `{ id }`; pravi i praznu tekuću godinu; 409 `BANK_PLACE_TAKEN`, `BANK_CODE_TAKEN` |
+| `PUT /api/banks/:id` | `banke.uredi` | 204; 409 i `BANK_VERSION_CONFLICT` |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
@@ -264,7 +268,7 @@ Migracija nije potrebna.
 - Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
 - Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
 - Svaki poziv servera ide kroz TanStack Query (`useQuery`, `useMutation`), i iz forme, jer se 401, 403 i „ne postoji“ obrađuju na jednom mjestu (`app/queryClient.ts`). Forme računa prije prijave su izuzetak.
-- Kad paket ili osoba više ne postoji, liste se same osvježe.
+- Kad paket, osoba ili banka više ne postoji, liste se same osvježe.
 - `zodConfig.ts` se uvozi prvi: isključuje `new Function` u zodu, koji CSP u produkciji odbija.
 - 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
 - Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
@@ -273,6 +277,10 @@ Migracija nije potrebna.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
 - Na adresi `/` osoba koja nije prijavljena vidi landing stranicu, a prijavljena Početnu. Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
 - Početni tekst politike privatnosti i uslova korištenja je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+
+### Banke
+
+Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka: ko ima akciju, ima je za sve banke. Akcije `banke.pregled`, `banke.kreiraj` i `banke.uredi` dodjeljuje system admin; sam ovaj ekran nema. Forma upisuje samo mjesto, a „Omladinska banka“ dodaje prikaz. `PUT` nosi verziju s kojom je forma otvorena, pa server odbija izmjenu nastalu na starim podacima. Kod je u `server/modules/banks/` i `client/src/modules/banks/`.
 
 ### Uređivanje javnih stranica
 

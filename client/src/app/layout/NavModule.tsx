@@ -2,13 +2,14 @@ import { useId, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
 import { ACCESS_MODULE, SCREEN_GROUP, type AccessModuleKey, type CatalogScreen, type ScreenGroupKey } from "@shared/access/catalog";
-import { ChevronIcon, PageIcon, ShieldIcon } from "../../components/ui/icons";
+import { BuildingIcon, ChevronIcon, PageIcon, ShieldIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { isScreenOpen, SCREEN_ROUTE } from "../clientRoutes.const";
 import { NAV_ROW_RAISED_STYLE, NAV_ROW_STYLE } from "./navStyles";
 import { NavTile } from "./NavTile";
 
 const MODULE_ICON: Record<AccessModuleKey, ComponentType<{ className?: string }>> = {
+  [ACCESS_MODULE.YOUTH_BANKS]: BuildingIcon,
   [ACCESS_MODULE.CONTENT]: PageIcon,
   [ACCESS_MODULE.ADMINISTRATION]: ShieldIcon,
 };

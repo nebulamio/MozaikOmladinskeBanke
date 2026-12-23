@@ -1,26 +1,17 @@
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { UserDetails } from "@shared/api/accessContract";
+import { Detail, DetailList } from "../../components/ui/DetailList";
 import { formatDate } from "../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { AccountStateTag } from "./AccountStateTag";
 import { UserAccessTags } from "./UserAccessTags";
-
-function Detail({ label, isWide = false, children }: { label: string; isWide?: boolean; children: ReactNode }) {
-  return (
-    <div className={`min-w-0 rounded-field border border-divider bg-row px-3.5 py-2.5 ${isWide ? "sm:col-span-full" : ""}`}>
-      <dt className="mb-0.5 text-hint text-muted">{label}</dt>
-      <dd className="font-semibold wrap-anywhere">{children}</dd>
-    </div>
-  );
-}
 
 export function UserDetailsList({ details }: { details: UserDetails }) {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
   const { email, state, createdAt, lastLoginAt, profile } = details;
 
   return (
-    <dl className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+    <DetailList>
       <Detail label={t("field.email")}>{email}</Detail>
       <Detail label={t("field.state")}>
         <AccountStateTag state={state} />
@@ -38,6 +29,6 @@ export function UserDetailsList({ details }: { details: UserDetails }) {
       <Detail label={t("field.packages")} isWide>
         <UserAccessTags user={details} />
       </Detail>
-    </dl>
+    </DetailList>
   );
 }

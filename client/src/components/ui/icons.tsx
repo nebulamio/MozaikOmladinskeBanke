@@ -213,3 +213,12 @@ export function LinkIcon({ className }: { className?: string }) {
     </Icon>
   );
 }
+
+export function BuildingIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="5" y="3" width="14" height="18" rx="1" />
+      <path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5" />
+    </Icon>
+  );
+}
