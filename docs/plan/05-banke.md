@@ -59,7 +59,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 - Iznosi su `numeric(14,2)`. Vrijednosti iz konstanti i rasponi godina imaju CHECK.
 - `version` je na `banks` i `bank_years`; čuvanje grantova ili budžeta provjerava i povećava verziju godine.
 - `slug` se odgađa: dolazi s javnom stranicom banke, jer ga prije toga ništa ne koristi.
-- Ista osoba može za istu banku i godinu biti u obje tabele. Pristup je unija; kad izgubi ulogu, gubi paket uloge, a dodjela system admina ostaje.
+- Ista osoba može za istu banku i godinu biti u obje tabele. Uklanjanje iz tima briše red u `bank_team` i osoba odmah gubi sva prava te uloge za tu banku i godinu. Red u `user_banks` postoji samo ako ga je system admin posebno dodao i sam ne daje nijedno pravo: važi samo uz paket ili akciju koju je osoba dobila od njega.
 - Vrsta granta, kategorija i izvor su redovi, pa nova vrijednost ne traži novu kolonu.
 - Dvije tabele, jer dodjele imaju različito značenje i upisuju ih različite osobe: `bank_team` osoba s akcijom na ekranu Ljudi, `user_banks` samo system admin. Tako uređivanje tima ne može obrisati ono što je dodijelio admin, ni obrnuto.
 - **Prava na banci i godini** = akcije paketa uloge iz `bank_team` (samo za tu banku i godinu) + akcije ručno dodijeljenih paketa i pojedinačne akcije (na bankama iz obje tabele). Računa ih jedan helper; niko ne čita tabele direktno.
@@ -89,6 +89,8 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 **Banke:** lista kao danas (pretraga, status, godina), nova banka, olovka, dodaj godinu i panel godine s karticama Podaci godine, Budžet (samo plan) i Tim (dodaj i ukloni člana uz akciju ekrana Ljudi, inače pregled).
 
 **Ljudi:** zasebna stavka u meniju (odluka 23.12.2026, bez prekidača na ekranu Banke). Lista osoba s ulogom i bankama za godinu; filteri godina, banka (i bez banke) i uloga; panel osobe i grupna dodjela s pregledom prije čuvanja. Čita i piše isti `bank_team` kao kartica Tim.
+
+**Uklanjanje iz tima** (kartica Tim, panel osobe i grupno) uvijek traži potvrdu: modal navodi osobu, ulogu, banku i godinu i upozorava da osoba gubi sva prava te uloge (odluka 23.12.2026). Ostaju joj svi ekrani i akcije koje ima iz drugih paketa ili pojedinačno, i kad se ista akcija nalazi i u paketu uloge. Akcije s opsegom banke tada važe samo na bankama koje i dalje ima (druga uloga u timu ili `user_banks`).
 
 **Osobe i banke** (system admin): matrica osoba × banka za `user_banks`; uz banku se vidi i kad je osoba ima iz tima.
 
