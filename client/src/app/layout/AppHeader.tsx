@@ -12,7 +12,7 @@ import { MobileMenu } from "./MobileMenu";
 /** Isti header prije i poslije prijave. */
 export function AppHeader({ screens }: { screens: readonly ScreenKey[] }) {
   const { t } = useTranslation();
-  const { data: user } = useCurrentUser();
+  const { data: user, isFetched } = useCurrentUser();
 
   return (
     <header className="sticky top-0 z-10 bg-card">
@@ -27,9 +27,12 @@ export function AppHeader({ screens }: { screens: readonly ScreenKey[] }) {
             <SignOutButton />
           </>
         ) : (
-          <Link href={CLIENT_ROUTE.SIGN_IN} className={BUTTON_STYLE.outline}>
-            {t("nav.signIn")}
-          </Link>
+          // Dok se osoba učitava, ne zna se da li je prijavljena.
+          isFetched && (
+            <Link href={CLIENT_ROUTE.SIGN_IN} className={BUTTON_STYLE.outline}>
+              {t("nav.signIn")}
+            </Link>
+          )
         )}
       </div>
       <div aria-hidden="true" className="h-0.5 bg-linear-to-r from-brand via-accent to-brand opacity-60" />

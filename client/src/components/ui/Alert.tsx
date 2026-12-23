@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useAnnounce } from "./Announcer";
 
 const TONE_STYLE = {
@@ -15,8 +15,16 @@ function Message({ tone, children }: { tone: Tone; children: ReactNode }) {
 
 /** Poruka koja se pojavi poslije radnje. Omotač s ulogom je uvijek u DOM-u, da je čitač ekrana pročita. */
 export function Alert({ tone, children }: { tone: Tone; children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+
+  // Greška iznad duge forme inače ostane van ekrana. Kad je fokus na neispravnom polju, prednost ima polje.
+  useEffect(() => {
+    if (!children || tone !== "error" || document.activeElement?.matches("[aria-invalid=true]")) return;
+    container.current?.scrollIntoView({ block: "nearest" });
+  }, [children, tone]);
+
   return (
-    <div role={tone === "error" ? "alert" : "status"}>{children && <Message tone={tone}>{children}</Message>}</div>
+    <div ref={container} role={tone === "error" ? "alert" : "status"}>{children && <Message tone={tone}>{children}</Message>}</div>
   );
 }
 

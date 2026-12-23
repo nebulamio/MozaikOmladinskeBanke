@@ -3,7 +3,7 @@ import { ACTION_KEYS, withViewActions } from "../access/catalog";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { PACKAGE_NAME_MAX_LENGTH, USER_PACKAGES_MAX } from "../constants/package.const";
 import { ACCOUNT_STATE } from "../constants/user.const";
-import { bodyIdSchema, idSchema, listQuerySchema, optionalParam } from "./list.schema";
+import { bodyIdSchema, dateParam, idSchema, listQuerySchema, optionalParam } from "./list.schema";
 import { requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
@@ -16,8 +16,8 @@ const actionsField = z
 export const userListQuerySchema = listQuerySchema.extend({
   state: optionalParam(z.enum(ACCOUNT_STATE)),
   packageId: optionalParam(idSchema),
-  registeredFrom: optionalParam(z.iso.date()),
-  registeredTo: optionalParam(z.iso.date()),
+  registeredFrom: dateParam,
+  registeredTo: dateParam,
 });
 export type UserListQuery = z.infer<typeof userListQuerySchema>;
 

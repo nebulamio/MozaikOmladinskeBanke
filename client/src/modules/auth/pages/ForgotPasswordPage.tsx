@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
+import { useHistoryState } from "wouter/use-browser-location";
 import { emailOnlySchema, type EmailOnlyInput } from "@shared/validation/auth.schema";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { SubmitButton } from "../../../components/form/SubmitButton";
@@ -14,9 +15,11 @@ import { EmailField } from "../components/EmailField";
 export function ForgotPasswordPage() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const [, navigate] = useLocation();
+  const previous = emailOnlySchema.safeParse(useHistoryState());
   const { form, submit, errorOf, isPending, alertMessage } = useApiForm<EmailOnlyInput, EmailOnlyInput>({
     schema: emailOnlySchema,
-    defaultValues: { email: "" },
+    // Email dolazi s ekrana za novu lozinku, kad osoba traži novi kod.
+    defaultValues: { email: previous.data?.email ?? "" },
     onSubmit: async ({ email }) => {
       await requestPasswordReset(email);
       // Email ide kroz historiju browsera, ne kroz URL, da preživi osvježavanje stranice.

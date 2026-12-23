@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ErrorKeyValue } from "../constants/errorKeys.const";
 
 /** Nevidljivi znakovi ne smiju proći kao tekst, a Postgres odbija NUL. */
-function cleanText(value: string): string {
+export function cleanText(value: string): string {
   return value.replace(/\p{Cf}/gu, "").replace(/\p{Cc}/gu, " ").trim();
 }
 

@@ -47,6 +47,7 @@ export const common = {
     all: "Sve",
     from: "Od",
     to: "Do",
+    none: "Nema",
     empty: "Nema rezultata.",
     total: "Ukupno: {{total}}",
     pages: "Stranice",

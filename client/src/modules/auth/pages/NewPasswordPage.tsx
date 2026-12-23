@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useController, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Link, Redirect } from "wouter";
+import { Link, Redirect, useLocation } from "wouter";
 import { useHistoryState } from "wouter/use-browser-location";
 import { AUTH_CODE_PURPOSE } from "@shared/constants/authCode.const";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
@@ -20,12 +20,19 @@ import { SentTo } from "../components/SentTo";
 
 export function NewPasswordPage() {
   const historyState: unknown = useHistoryState();
+  const [, navigate] = useLocation();
   const [isDone, setIsDone] = useState(false);
   const requested = emailOnlySchema.safeParse(historyState);
 
   if (isDone) return <PasswordChanged />;
   if (!requested.success) return <Redirect to={CLIENT_ROUTE.FORGOT_PASSWORD} replace />;
-  return <NewPasswordForm email={requested.data.email} onDone={() => setIsDone(true)} />;
+  function finish(): void {
+    setIsDone(true);
+    // Bez emaila u historiji osvježavanje ne vraća formu s iskorištenim kodom.
+    navigate(CLIENT_ROUTE.NEW_PASSWORD, { replace: true, state: null });
+  }
+
+  return <NewPasswordForm email={requested.data.email} onDone={finish} />;
 }
 
 function NewPasswordForm({ email, onDone }: { email: string; onDone: () => void }) {
@@ -65,7 +72,7 @@ function NewPasswordForm({ email, onDone }: { email: string; onDone: () => void 
       </form>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 text-muted">
         <span>{t("reset.notReceived")}</span>
-        <Link href={CLIENT_ROUTE.FORGOT_PASSWORD} className={TEXT_LINK_STYLE}>
+        <Link href={CLIENT_ROUTE.FORGOT_PASSWORD} state={{ email }} className={TEXT_LINK_STYLE}>
           {t("reset.requestNew")}
         </Link>
       </div>

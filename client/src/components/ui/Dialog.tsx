@@ -26,7 +26,9 @@ export function Dialog({ title, width, onClose, children, footer }: DialogProps)
     element?.showModal();
     return () => {
       element?.close();
-      if (opener instanceof HTMLElement) opener.focus();
+      // Red s dugmetom može nestati s liste poslije izmjene; tada fokus ide na naslov ekrana.
+      const target = opener?.isConnected ? opener : document.querySelector("h1");
+      if (target instanceof HTMLElement) target.focus();
     };
   }, []);
 

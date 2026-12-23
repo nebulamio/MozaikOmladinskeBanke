@@ -48,6 +48,7 @@ export const common: typeof bsCommon = {
     all: "All",
     from: "From",
     to: "To",
+    none: "None",
     empty: "No results.",
     total: "Total: {{total}}",
     pages: "Pages",

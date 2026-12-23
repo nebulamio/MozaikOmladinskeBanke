@@ -7,7 +7,7 @@ const SEARCH_DELAY_MS = 300;
 
 /** Filteri iznad liste; na uskom ekranu idu jedan ispod drugog. */
 export function FilterBar({ children }: { children: ReactNode }) {
-  return <div className="mb-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
+  return <div className="mb-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{children}</div>;
 }
 
 function LabeledFilter({ label, children }: { label: string; children: (id: string) => ReactNode }) {
@@ -89,7 +89,7 @@ interface DateRangeFilterProps {
 export function DateRangeFilter({ label, from, to, onChange }: DateRangeFilterProps) {
   const { t } = useTranslation();
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0 sm:col-span-2">
       <legend className="mb-1 font-semibold">{label}</legend>
       <div className="grid grid-cols-2 gap-2">
         <input

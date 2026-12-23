@@ -27,12 +27,13 @@ export async function findAccountByEmail(executor: DbExecutor, email: string): P
 }
 
 /** Zaključava račun do kraja transakcije: prijava, nova lozinka i suspenzija idu jedna po jedna. */
+// Ne `update`: strani ključevi drugih izmjena (npr. `updated_by`) bi tada čekali ovaj red, pa bi se dvije izmjene blokirale.
 export async function lockAccount(tx: Transaction, userId: number): Promise<Account | undefined> {
   const [account] = await tx
     .select(accountColumns)
     .from(users)
     .where(and(eq(users.id, userId), isNotDeleted(users.deletedAt)))
-    .for("update");
+    .for("no key update");
   return account;
 }
 
