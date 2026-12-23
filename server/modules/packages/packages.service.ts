@@ -9,7 +9,7 @@ import { db, type DbExecutor, type Transaction } from "../../db/client";
 import { isUniqueViolation } from "../../db/dbError";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { packageNotFound, packageSystemLocked } from "../access/accessErrors";
-import { assertStillSystemAdmin, lockPackageForChange } from "../access/accessRules.service";
+import { lockPackageForChange } from "../access/accessRules.service";
 import {
   addPackageActions,
   findPackage,
@@ -57,7 +57,6 @@ export async function getPackage(packageId: number): Promise<PackageDetails> {
 
 export function createPackage(actorId: number, { name, actions }: PackageInput): Promise<CreatedPackage> {
   return changeWithUniqueName(async (tx) => {
-    await assertStillSystemAdmin(tx, actorId);
     const id = await insertPackage(tx, name, actorId);
     await addPackageActions(tx, id, actions);
     await insertAccessAudit(tx, {
@@ -72,7 +71,6 @@ export function createPackage(actorId: number, { name, actions }: PackageInput):
 
 export function updatePackage(actorId: number, packageId: number, { name, actions }: PackageInput): Promise<void> {
   return changeWithUniqueName(async (tx) => {
-    await assertStillSystemAdmin(tx, actorId);
     const locked = await lockPackageForChange(tx, packageId);
     if (locked.systemKey !== null && locked.name !== name) throw packageSystemLocked();
 
@@ -95,7 +93,6 @@ export function updatePackage(actorId: number, packageId: number, { name, action
 
 export function deletePackage(actorId: number, packageId: number): Promise<void> {
   return db.transaction(async (tx) => {
-    await assertStillSystemAdmin(tx, actorId);
     const locked = await lockPackageForChange(tx, packageId);
     if (locked.systemKey !== null) throw packageSystemLocked();
     const actions = await findActions(tx, packageId);

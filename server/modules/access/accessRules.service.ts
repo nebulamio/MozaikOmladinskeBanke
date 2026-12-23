@@ -1,27 +1,13 @@
 import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import type { Transaction } from "../../db/client";
-import {
-  countActiveHolders,
-  hasSystemAdminPackage,
-  lockPackages,
-  lockSystemAdminPackage,
-  type LockedPackage,
-} from "./access.repository";
-import {
-  lastSystemAdmin,
-  ownAccess,
-  ownAccount,
-  packageNotFound,
-  packageSystemLocked,
-  packageUnknown,
-  systemAdminOnly,
-} from "./accessErrors";
+import { lockPackages, type LockedPackage } from "./access.repository";
+import { ownAccess, ownAccount, packageNotFound, packageSystemLocked, packageUnknown } from "./accessErrors";
 
 /*
  * Pravila za izmjene pristupa, jednaka za sve module. Pakete, pristup i stanje računa mijenja samo system admin:
  * te akcije su u katalogu označene s `isSystemAdminOnly`, a rute ih izjavljuju.
- * Redoslijed zaključavanja je uvijek osoba, pa paket „System admin“, pa ostali paketi; stanje „prije“ se čita tek poslije
- * zaključavanja, a upisuje se samo razlika.
+ * Njegov paket daje samo seed, pa ga aplikacija nikome ne može ni dati ni oduzeti.
+ * Redoslijed zaključavanja je uvijek osoba, pa paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika.
  */
 
 /** Prije čitanja i upisa: vlastiti pristup se ne mijenja. */
@@ -29,19 +15,10 @@ export function assertNotOwnAccess(actorId: number, userId: number): void {
   if (actorId === userId) throw ownAccess();
 }
 
-/**
- * Na početku svake izmjene paketa, pristupa i stanja računa. Ruta je pravo provjerila prije transakcije, a u međuvremenu je
- * moglo biti oduzeto; zaključan paket reda ovu izmjenu iza tog oduzimanja.
- */
-export async function assertStillSystemAdmin(tx: Transaction, actorId: number): Promise<void> {
-  await lockSystemAdminPackage(tx);
-  if (!(await hasSystemAdminPackage(tx, actorId))) throw systemAdminOnly();
-}
-
-/** Zaključava pakete koji se dodjeljuju ili oduzimaju, poslije `lockAccount` nad osobom. */
+/** Zaključava pakete koji se dodjeljuju ili oduzimaju, poslije `lockAccount` nad osobom. Sistemski paketi se ne dodjeljuju. */
 export async function lockAssignablePackages(tx: Transaction, packageIds: readonly number[]): Promise<void> {
   const locked = await lockPackages(tx, packageIds);
-  const isAssignable = locked.every(({ systemKey }) => systemKey !== SYSTEM_PACKAGE.USER_ZONE);
+  const isAssignable = locked.every(({ systemKey }) => systemKey === null);
   if (locked.length !== new Set(packageIds).size || !isAssignable) throw packageUnknown();
 }
 
@@ -56,13 +33,4 @@ export async function lockPackageForChange(tx: Transaction, packageId: number): 
 /** Prije suspenzije i aktivacije: vlastiti račun se ne mijenja. */
 export function assertNotOwnAccount(actorId: number, userId: number): void {
   if (actorId === userId) throw ownAccount();
-}
-
-/**
- * Poziva se poslije oduzimanja paketa „System admin“ i poslije suspenzije, u istoj transakciji.
- * Zaključan paket reda istovremene izmjene, pa dva admina ne mogu u isto vrijeme ukloniti jedan drugog.
- */
-export async function assertSystemAdminRemains(tx: Transaction): Promise<void> {
-  const packageId = await lockSystemAdminPackage(tx);
-  if ((await countActiveHolders(tx, packageId)) === 0) throw lastSystemAdmin();
 }

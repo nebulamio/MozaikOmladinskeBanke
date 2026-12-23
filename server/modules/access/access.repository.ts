@@ -68,8 +68,7 @@ export async function ensureSystemPackage(tx: Transaction, systemKey: SystemPack
 }
 
 /**
- * Zaključava paket: ovako se redaju i provjere zadnjeg system admina. Slabije zaključavanje od
- * `update` je namjerno: dodjela paketa već drži red zbog stranog ključa, pa bi dvije dodjele čekale jedna drugu.
+ * Zaključava paket, da dva seeda pokrenuta istovremeno ne naprave dva system admina.
  */
 export async function lockSystemAdminPackage(tx: Transaction): Promise<number> {
   const [found] = await tx
@@ -92,15 +91,6 @@ export async function lockPackages(tx: Transaction, packageIds: readonly number[
     .where(and(inArray(packages.id, [...packageIds]), isNotDeleted(packages.deletedAt)))
     .orderBy(packages.id)
     .for("no key update");
-}
-
-export async function hasSystemAdminPackage(executor: DbExecutor, userId: number): Promise<boolean> {
-  const rows = await executor
-    .select({ id: packages.id })
-    .from(userPackages)
-    .innerJoin(packages, eq(packages.id, userPackages.packageId))
-    .where(and(eq(userPackages.userId, userId), eq(packages.systemKey, SYSTEM_PACKAGE.SYSTEM_ADMIN)));
-  return rows.length > 0;
 }
 
 export async function grantAllActions(tx: Transaction, packageId: number): Promise<void> {
@@ -143,7 +133,7 @@ export async function assignPackage(tx: Transaction, userId: number, packageId: 
   return added.length > 0;
 }
 
-/** Paketi koji se mogu dodijeliti; paket koji imaju svi se ne dodjeljuje. */
+/** Paketi za filtere i kopiranje akcija; bez paketa koji imaju svi. */
 export async function findPackageOptions(executor: DbExecutor) {
   return executor
     .select({ id: packages.id, name: packages.name, systemKey: packages.systemKey })

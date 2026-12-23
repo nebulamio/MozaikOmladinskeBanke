@@ -33,7 +33,7 @@ Stack: React 18 + Vite + TanStack Query + wouter + Tailwind (`client/`), Express
 - Sistem kreće prazan. Seed pravi samo jednog system admina; ostali se registruju i admin im dodjeljuje pristup. Stari sistem se kasnije uvozi skriptom; ono što uvoz treba (npr. `legacy_id`) dodaje se tek tada.
 - **Uloge postoje samo u timu banke:** asistent, koordinator, voditelj, savjetnik (modul Razvoj). Pravilo u kodu smije suziti akciju po ulozi, ali je nikad ne daje.
 - Komisija, OOG, OB admin, referent i slično **nisu uloge**: admin pravi paket (npr. „Referent“) i dodjeljuje ga.
-- **Korisnike, pakete, ekrane, akcije i dodjelu pristupa vidi i mijenja samo system admin** (odluka 23.12.2026): ekrani „Korisnici“, „Paketi“ i „Osobe i ekrani“ se ne mogu dodijeliti nikome drugom, ni kroz paket.
+- **Korisnike, pakete, ekrane, akcije i dodjelu pristupa vidi i mijenja samo system admin** (odluka 23.12.2026): ekrani „Korisnici“, „Paketi“ i „Osobe i ekrani“ se ne mogu dodijeliti nikome drugom, ni kroz paket. System admin je samo jedan i pravi ga isključivo seed; paket „System admin“ se u aplikaciji ne dodjeljuje.
 - Paket = imenovan skup ekrana i akcija, bez banke i godine; izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket za sve.
 - Akcije na grant ekranima nose vrstu: narandžasti, plavi ili obje; vrsta se bira u paketu ili kod osobe.
 - „Promjena statusa“: ko je ima, bira bilo koji status koji tok u tom trenutku nudi.

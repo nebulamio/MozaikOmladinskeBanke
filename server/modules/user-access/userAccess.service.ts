@@ -6,12 +6,7 @@ import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import type { UserAccessInput, UserAccessListQuery } from "@shared/validation/access.schema";
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
-import {
-  assertNotOwnAccess,
-  assertStillSystemAdmin,
-  assertSystemAdminRemains,
-  lockAssignablePackages,
-} from "../access/accessRules.service";
+import { assertNotOwnAccess, lockAssignablePackages } from "../access/accessRules.service";
 import { findPackagesOfUsers } from "../access/people.repository";
 import { lockAccount } from "../auth/user.repository";
 import { userNotFound } from "../users/usersErrors";
@@ -66,7 +61,7 @@ export async function getUserAccess(userId: number): Promise<UserAccessDetails> 
     directActions: inCatalogOrder(directActions),
     assignablePackages: packages
       .map(({ item }) => item)
-      .filter(({ systemKey }) => systemKey !== SYSTEM_PACKAGE.USER_ZONE),
+      .filter(({ systemKey }) => systemKey === null),
   };
 }
 
@@ -78,7 +73,6 @@ export async function updateUserAccess(actorId: number, userId: number, input: U
   assertNotOwnAccess(actorId, userId);
   await db.transaction(async (tx) => {
     if (!(await lockAccount(tx, userId))) throw userNotFound();
-    await assertStillSystemAdmin(tx, actorId);
     const heldPackages = (await findPackagesOfUsers(tx, [userId])).get(userId) ?? [];
     const before = {
       packageIds: heldPackages.map(({ id }) => id),
@@ -94,9 +88,6 @@ export async function updateUserAccess(actorId: number, userId: number, input: U
     await addUserPackages(tx, userId, packageIds.added, actorId);
     await removeUserActions(tx, userId, actions.removed);
     await addUserActions(tx, userId, actions.added, actorId);
-
-    const systemAdmin = heldPackages.find(({ systemKey }) => systemKey === SYSTEM_PACKAGE.SYSTEM_ADMIN);
-    if (systemAdmin && packageIds.removed.includes(systemAdmin.id)) await assertSystemAdminRemains(tx);
 
     await insertAccessAudit(tx, {
       type: ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED,

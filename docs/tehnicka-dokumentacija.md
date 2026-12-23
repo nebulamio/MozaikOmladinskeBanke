@@ -213,10 +213,10 @@ Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli
 - Pakete, pristup osoba i stanje računa mijenja samo system admin.
 - Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
 - Paket „System admin“ se ne mijenja; „Korisničkoj zoni“ se mijenjaju samo akcije.
-- Uvijek ostaje bar jedan aktivan system admin s potvrđenim emailom.
+- System admin je samo jedan i pravi ga isključivo seed. Aplikacija paket „System admin“ ne može ni dodijeliti ni oduzeti, a admin ne može suspendovati sebe.
 - Paket koji neko ima se ne može obrisati.
 
-Pravo system admina se provjerava i u rutama i ponovo u transakciji, da upravo oduzeto pravo ne provuče izmjenu. Zaključava se prvo osoba, pa paket „System admin“, pa ostali paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika. `PUT` nosi cijelo novo stanje: kad dvije osobe istovremeno uređuju isto, važi zadnji upis.
+Zaključava se prvo osoba, pa paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika. `PUT` nosi cijelo novo stanje: kad dvije osobe istovremeno uređuju isto, važi zadnji upis.
 
 Suspenzija odmah briše sesije i kodove te osobe.
 
@@ -292,7 +292,7 @@ Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova,
 
 ## 11. Seed
 
-`npm run db:seed` upisuje akcije i sistemske pakete, 149 blokiranih domena i pravi system admina. Paket „System admin“ mu dodjeljuje samo ako ga nema niko aktivan. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
+`npm run db:seed` upisuje akcije i sistemske pakete, 149 blokiranih domena i pravi system admina s paketom „System admin“, ali samo ako aktivnog system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
 
 ## 12. Lokalizacija
 

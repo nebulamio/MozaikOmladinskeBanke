@@ -56,6 +56,6 @@ export interface UserAccessDetails {
   /** Dodijeljeni paketi s akcijama, da se vidi odakle dolazi koje pravo; uključuje i paket koji imaju svi. */
   packages: (PackageOption & { actions: ActionKey[] })[];
   directActions: ActionKey[];
-  /** Svi paketi koji se dodjeljuju. */
+  /** Svi paketi koji se dodjeljuju; sistemskih među njima nema. */
   assignablePackages: (PackageOption & { actions: ActionKey[] })[];
 }

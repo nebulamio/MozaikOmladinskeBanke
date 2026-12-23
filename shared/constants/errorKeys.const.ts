@@ -22,8 +22,6 @@ export const ErrorKey = {
     FORBIDDEN: "ACCESS_FORBIDDEN",
     /** Niko ne mijenja vlastiti pristup. */
     OWN_ACCESS: "ACCESS_OWN_ACCESS",
-    LAST_SYSTEM_ADMIN: "ACCESS_LAST_SYSTEM_ADMIN",
-    SYSTEM_ADMIN_ONLY: "ACCESS_SYSTEM_ADMIN_ONLY",
   },
   USER: {
     NOT_FOUND: "USER_NOT_FOUND",

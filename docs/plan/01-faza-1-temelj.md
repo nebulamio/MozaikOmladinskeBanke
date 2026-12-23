@@ -40,9 +40,8 @@
 
 **Završni test faze 1:**
 1. Developerka se registruje kao obična osoba i vidi samo svoju zonu.
-2. Admin joj dodijeli paket „System admin“ (drugih ekrana u fazi 1 nema).
-3. Ona admin ekrane vidi odmah, bez ponovne prijave.
-4. Kad joj admin ukloni paket, ekrani nestaju i API vraća 403.
+2. Admin ekrani joj se ne vide, a API vraća 403.
+3. System admin (iz seeda) vidi Korisnike, Pakete i Osobe i ekrane, i može joj dodijeliti paket.
 
 ## 2. Kako se radi, korak po korak
 
@@ -121,11 +120,11 @@ Danas je kod 6 znakova iz UUID-a (slova i brojevi, `auth-routes-extracted.ts:264
 
 ### Korak 3: seed system admina
 
-- Komanda `npm run seed:system-admin` čita `SYSTEM_ADMIN_EMAIL` i `SYSTEM_ADMIN_PASSWORD` iz `.env`.
+- Komanda `npm run db:seed` čita `SYSTEM_ADMIN_EMAIL` i `SYSTEM_ADMIN_PASSWORD` iz `.env`.
 - Napravi osobu i paket „System admin“ sa svim admin akcijama iz kataloga, pa joj dodijeli paket.
 - Idempotentna je: drugo pokretanje samo dopuni paket novim admin akcijama.
 - Pravila:
-  - zadnji system admin se ne može ukloniti;
+  - system admin je samo jedan; aplikacija ga ne može ni dodati ni ukloniti;
   - poslije seeda sve ide kroz aplikaciju, nikad ručni SQL.
 
 ### Korak 4: jezgro prava
@@ -169,7 +168,7 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 **Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
 - Ekrane „Korisnici“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u drugi paket ni dodijeliti osobi.
 - Ni system admin ne mijenja vlastiti pristup.
-- Zadnji system admin se ne može ukloniti. Paket „System admin“ se ne mijenja.
+- System admin je samo jedan i daje ga isključivo seed; paket „System admin“ se u aplikaciji ne dodjeljuje, ne oduzima i ne mijenja.
 - Paket koji neko ima se ne može obrisati.
 
 **Zaštita ruta:**

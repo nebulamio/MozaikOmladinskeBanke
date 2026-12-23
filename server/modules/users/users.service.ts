@@ -5,7 +5,7 @@ import { USER_STATUS, type UserStatus } from "@shared/constants/user.const";
 import type { UserListQuery } from "@shared/validation/access.schema";
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
-import { assertNotOwnAccount, assertStillSystemAdmin, assertSystemAdminRemains } from "../access/accessRules.service";
+import { assertNotOwnAccount } from "../access/accessRules.service";
 import { findPackagesOfUsers } from "../access/people.repository";
 import { deleteUserAuthCodes } from "../auth/authCode.repository";
 import { deleteUserSessions } from "../auth/session.repository";
@@ -49,14 +49,12 @@ export async function setUserStatus(actorId: number, userId: number, status: Use
     const account = await lockAccount(tx, userId);
     if (!account) throw userNotFound();
     assertNotOwnAccount(actorId, userId);
-    await assertStillSystemAdmin(tx, actorId);
     if (account.status === status) return;
 
     await updateUserStatus(tx, userId, { status, updatedBy: actorId });
     if (status === USER_STATUS.SUSPENDED) {
       await deleteUserSessions(tx, userId);
       await deleteUserAuthCodes(tx, userId);
-      await assertSystemAdminRemains(tx);
     }
     await insertAccessAudit(tx, {
       type: AUDIT_TYPE_BY_STATUS[status],

@@ -7,12 +7,6 @@ export const forbidden = () => new AppError("Action not allowed", HTTP_STATUS.FO
 export const ownAccess = () =>
   new AppError("Own access cannot be changed", HTTP_STATUS.FORBIDDEN, ErrorKey.ACCESS.OWN_ACCESS);
 
-export const lastSystemAdmin = () =>
-  new AppError("Last system admin cannot be removed", HTTP_STATUS.CONFLICT, ErrorKey.ACCESS.LAST_SYSTEM_ADMIN);
-
-export const systemAdminOnly = () =>
-  new AppError("Only a system admin may do this", HTTP_STATUS.FORBIDDEN, ErrorKey.ACCESS.SYSTEM_ADMIN_ONLY);
-
 export const ownAccount = () =>
   new AppError("Own account status cannot be changed", HTTP_STATUS.FORBIDDEN, ErrorKey.USER.OWN_ACCOUNT);
 

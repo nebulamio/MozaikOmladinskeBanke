@@ -15,11 +15,15 @@ const systemAdminEnvSchema = z.object({ SYSTEM_ADMIN_EMAIL: email, SYSTEM_ADMIN_
 
 const SYSTEM_ADMIN_NAME = { firstName: "System", lastName: "Admin" } as const;
 
-/** Pravi račun samo ako ne postoji (lozinku postojećeg ne mijenja) i dodjeljuje mu paket „System admin“ ako ga niko nema. */
+/** Ako system admina nema, pravi račun (postojećem ne mijenja lozinku) i daje mu paket „System admin“. */
 export async function seedSystemAdmin(): Promise<boolean> {
   const credentials = parseEnv(systemAdminEnvSchema);
   const passwordHash = await hashPassword(credentials.SYSTEM_ADMIN_PASSWORD);
   return db.transaction(async (tx) => {
+    const packageId = await lockSystemAdminPackage(tx);
+    // System admin je samo jedan: drugi email u `.env` ne pravi ni račun ni još jednog admina.
+    if ((await countActiveHolders(tx, packageId)) > 0) return false;
+
     const existing = await findAccountByEmail(tx, credentials.SYSTEM_ADMIN_EMAIL);
     // Nepotvrđen račun je mogao registrovati bilo ko, pa ne smije postati system admin.
     if (existing?.emailVerifiedAt === null) throw new Error("SYSTEM_ADMIN_EMAIL belongs to an unverified account");
@@ -34,20 +38,16 @@ export async function seedSystemAdmin(): Promise<boolean> {
         termsAcceptedAt: now,
         privacyAcceptedAt: now,
       }));
-    const packageId = await lockSystemAdminPackage(tx);
-    // Samo kad nema nijednog system admina: seed ne smije vratiti paket koji je nekome oduzet.
-    if ((await countActiveHolders(tx, packageId)) === 0) {
-      const heldPackages = (await findPackagesOfUsers(tx, [admin.id])).get(admin.id) ?? [];
-      const before = { packageIds: heldPackages.map(({ id }) => id), actions: await findDirectActions(tx, admin.id) };
-      if (await assignPackage(tx, admin.id, packageId)) {
-        await insertAccessAudit(tx, {
-          type: ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED,
-          actorId: null,
-          userId: admin.id,
-          details: { before, after: { ...before, packageIds: [...before.packageIds, packageId] } },
-        });
-      }
+    const heldPackages = (await findPackagesOfUsers(tx, [admin.id])).get(admin.id) ?? [];
+    const before = { packageIds: heldPackages.map(({ id }) => id), actions: await findDirectActions(tx, admin.id) };
+    if (await assignPackage(tx, admin.id, packageId)) {
+      await insertAccessAudit(tx, {
+        type: ACCESS_AUDIT_TYPE.USER_ACCESS_CHANGED,
+        actorId: null,
+        userId: admin.id,
+        details: { before, after: { ...before, packageIds: [...before.packageIds, packageId] } },
+      });
     }
-    return existing === undefined;
+    return true;
   });
 }
