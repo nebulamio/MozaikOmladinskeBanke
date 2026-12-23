@@ -4,11 +4,40 @@ import { databaseEnvSchema } from "./database-env";
 import { loadEnvFile } from "./load-env-file";
 import { parseEnv } from "./parse-env";
 
-const envSchema = databaseEnvSchema.extend({
-  NODE_ENV: z.enum([NODE_ENVS.DEVELOPMENT, NODE_ENVS.PRODUCTION]),
-  HOST: z.string().min(1),
-  PORT: z.coerce.number().int().positive(),
-});
+const HMAC_SECRET_MIN_LENGTH = 32;
+
+/** Prazna vrijednost u .env je isto što i izostavljena. */
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => value || undefined);
+
+const envSchema = databaseEnvSchema
+  .extend({
+    NODE_ENV: z.enum([NODE_ENVS.DEVELOPMENT, NODE_ENVS.PRODUCTION]),
+    HOST: z.string().min(1),
+    PORT: z.coerce.number().int().positive(),
+    /** Adresa aplikacije u browseru; zahtjev koji mijenja podatke mora doći s nje. */
+    APP_ORIGIN: z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin),
+    /** Broj proxyja ispred servera; pogrešan broj znači pogrešan IP u ograničenju pokušaja. */
+    TRUSTED_PROXY_HOPS: z.string().regex(/^\d+$/).transform(Number),
+    HMAC_SECRET: z.string().min(HMAC_SECRET_MIN_LENGTH),
+    BREVO_API_KEY: optionalText,
+    BREVO_CONTACT_LIST_ID: optionalText
+      .transform((value) => (value === undefined ? undefined : Number(value)))
+      .pipe(z.number().int().positive().optional()),
+    APP_SENDER_EMAIL: optionalText,
+    APP_SENDER_NAME: optionalText,
+  })
+  .superRefine((values, context) => {
+    // Bez Brevo ključa email ide u konzolu, što je dozvoljeno samo u razvoju.
+    const isEmailRequired = values.NODE_ENV === NODE_ENVS.PRODUCTION || values.BREVO_API_KEY !== undefined;
+    if (!isEmailRequired) return;
+    for (const name of ["BREVO_API_KEY", "APP_SENDER_EMAIL", "APP_SENDER_NAME"] as const) {
+      if (values[name] === undefined) context.addIssue({ code: "custom", path: [name], message: "Required" });
+    }
+  });
 
 loadEnvFile();
 

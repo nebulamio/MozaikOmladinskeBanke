@@ -1,3 +1,4 @@
+import type { FieldErrors } from "@shared/api/apiContract";
 import type { ErrorKeyValue } from "@shared/constants/errorKeys.const";
 import type { HttpStatus } from "./httpStatus.const";
 
@@ -10,6 +11,8 @@ export class AppError extends Error {
     message: string,
     readonly status: HttpStatus,
     readonly errorKey: ErrorKeyValue,
+    /** Greške po polju forme, samo uz VALIDATION_FAILED. */
+    readonly fields?: FieldErrors,
   ) {
     super(message);
     this.name = "AppError";

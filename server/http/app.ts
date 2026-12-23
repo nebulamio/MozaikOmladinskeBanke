@@ -1,13 +1,23 @@
-import express, { type Express } from "express";
+import express, { type Express, type RequestHandler } from "express";
 import { API_PREFIX } from "@shared/constants/apiRoutes.const";
+import { env } from "../config/env";
+import { authRoutes } from "../modules/auth/auth.routes";
+import { requireTrustedOrigin } from "./csrf";
 import { apiNotFound, errorHandler } from "./errorHandler";
+import { mountRoutes } from "./route";
 import { securityHeaders } from "./securityHeaders";
 
 export type ClientAttacher = (app: Express) => void | Promise<void>;
 
+/** API odgovori nose podatke osobe, pa ih ni browser ni proxy ne smiju čuvati. */
+const noStore: RequestHandler = (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+};
+
 /**
- * Redoslijed je ugovor: zaglavlja → API rute → API 404 → klijent → handler grešaka.
- * API rute modula se montiraju pod API_PREFIX prije `apiNotFound`.
+ * Redoslijed je ugovor: zaglavlja → provjera porijekla → JSON → API rute → API 404 → klijent → handler grešaka.
+ * Rute modula idu kroz `mountRoutes` prije `apiNotFound`.
  */
 export async function createApp(options: {
   isProduction: boolean;
@@ -15,8 +25,11 @@ export async function createApp(options: {
 }): Promise<Express> {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", env.TRUSTED_PROXY_HOPS);
   app.use(securityHeaders(options.isProduction));
 
+  app.use(API_PREFIX, noStore, requireTrustedOrigin, express.json());
+  mountRoutes(app, authRoutes);
   app.use(API_PREFIX, apiNotFound);
 
   await options.attachClient(app);

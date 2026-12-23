@@ -31,6 +31,6 @@ export type SocialCategory = (typeof SOCIAL_CATEGORY)[keyof typeof SOCIAL_CATEGO
 export const REGISTRATION_MIN_AGE_YEARS = 14;
 export const BIRTH_YEAR_MIN = 1920;
 
-/** Međunarodni oblik (E.164): `+` i 8 do 15 cifara. Lokalni broj FE pretvara u `+387…`. */
+/** Međunarodni oblik (E.164): `+` i 8 do 15 cifara. Lokalni broj zajednička shema pretvara u `+387…`. */
 export const PHONE_PATTERN = /^\+[1-9][0-9]{7,14}$/;
 export const DEFAULT_PHONE_COUNTRY_CODE = "+387";

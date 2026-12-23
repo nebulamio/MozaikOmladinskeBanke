@@ -1,0 +1,69 @@
+import { and, desc, eq, lt, notInArray, sql } from "drizzle-orm";
+import { users, userSessions } from "@shared/schema/index";
+import { SESSION_IDLE_TTL_DAYS } from "@shared/constants/session.const";
+import { db, type DbExecutor } from "../../db/client";
+import { daysInterval, minutesInterval } from "../../db/interval";
+
+/** Apsolutni rok ili neaktivnost; isto pravilo koriste provjera zahtjeva i čišćenje. */
+export const isSessionExpired = sql<boolean>`(${userSessions.expiresAt} <= now()
+  OR ${userSessions.lastSeenAt} <= now() - ${daysInterval(SESSION_IDLE_TTL_DAYS)})`;
+
+export async function insertSession(
+  executor: DbExecutor,
+  session: { userId: number; tokenHash: string; ttlDays: number },
+): Promise<void> {
+  await executor.insert(userSessions).values({
+    userId: session.userId,
+    tokenHash: session.tokenHash,
+    expiresAt: sql`now() + ${daysInterval(session.ttlDays)}`,
+  });
+}
+
+export async function deleteOldestSessions(executor: DbExecutor, userId: number, keep: number): Promise<void> {
+  const newest = executor
+    .select({ id: userSessions.id })
+    .from(userSessions)
+    .where(eq(userSessions.userId, userId))
+    .orderBy(desc(userSessions.createdAt), desc(userSessions.id))
+    .limit(keep);
+  await executor
+    .delete(userSessions)
+    .where(and(eq(userSessions.userId, userId), notInArray(userSessions.id, newest)));
+}
+
+/** Jedan upit po zahtjevu: sesija i stanje osobe. */
+export async function findSessionWithUser(tokenHash: string) {
+  const [row] = await db
+    .select({
+      sessionId: userSessions.id,
+      isExpired: isSessionExpired,
+      status: users.status,
+      deletedAt: users.deletedAt,
+      user: { id: users.id, email: users.email, firstName: users.firstName, lastName: users.lastName },
+    })
+    .from(userSessions)
+    .innerJoin(users, eq(users.id, userSessions.userId))
+    .where(eq(userSessions.tokenHash, tokenHash));
+  return row;
+}
+
+/** Upisuje najviše jednom u `intervalMinutes`, da čitanje ne pravi upis na svaki zahtjev. */
+export async function touchSession(sessionId: number, intervalMinutes: number): Promise<void> {
+  await db
+    .update(userSessions)
+    .set({ lastSeenAt: sql`now()` })
+    .where(
+      and(
+        eq(userSessions.id, sessionId),
+        lt(userSessions.lastSeenAt, sql`now() - ${minutesInterval(intervalMinutes)}`),
+      ),
+    );
+}
+
+export async function deleteSession(executor: DbExecutor, sessionId: number): Promise<void> {
+  await executor.delete(userSessions).where(eq(userSessions.id, sessionId));
+}
+
+export async function deleteUserSessions(executor: DbExecutor, userId: number): Promise<void> {
+  await executor.delete(userSessions).where(eq(userSessions.userId, userId));
+}

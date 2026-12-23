@@ -17,6 +17,9 @@ import { allOneOf, isLowercase, isNotBlank, isOneOf, matchesPattern, textLiteral
 import { auditColumns, deletedByRequiresDeletedAt, isNotDeleted, softDeleteColumns } from "./audit";
 import { timestamptz } from "./timestamps";
 
+/** Server po ovom imenu prepoznaje zauzet email. */
+export const USERS_EMAIL_UNIQUE = "users_email_unique";
+
 /**
  * Ključevi su `integer generated always as identity` (konvencija iz skilla mob-baza):
  * mali, brzi za spajanje i indekse, a baza ih jedina dodjeljuje.
@@ -39,7 +42,7 @@ export const users = pgTable(
   },
   (table) => [
     // Email je jedinstven među neobrisanim računima; obrisan račun ne blokira novu registraciju.
-    uniqueIndex("users_email_unique").on(table.email).where(isNotDeleted(table.deletedAt)),
+    uniqueIndex(USERS_EMAIL_UNIQUE).on(table.email).where(isNotDeleted(table.deletedAt)),
     // Jedinstvenost važi samo ako je email uvijek malim slovima.
     check("users_email_lowercase_check", isLowercase(table.email)),
     check("users_deleted_by_check", deletedByRequiresDeletedAt(table)),

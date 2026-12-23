@@ -1,0 +1,85 @@
+import { and, eq, sql } from "drizzle-orm";
+import { userProfiles, users } from "@shared/schema/index";
+import { isNotDeleted } from "@shared/schema/audit";
+import type { DbExecutor, Transaction } from "../../db/client";
+
+const accountColumns = {
+  id: users.id,
+  email: users.email,
+  firstName: users.firstName,
+  lastName: users.lastName,
+  passwordHash: users.passwordHash,
+  status: users.status,
+  emailVerifiedAt: users.emailVerifiedAt,
+};
+
+/** Podaci računa za prijavu i kodove; `passwordHash` ne smije napustiti server. */
+export type Account = Pick<typeof users.$inferSelect, keyof typeof accountColumns>;
+type NewUser = typeof users.$inferInsert;
+type NewProfile = Omit<typeof userProfiles.$inferInsert, "userId">;
+
+export async function findAccountByEmail(executor: DbExecutor, email: string): Promise<Account | undefined> {
+  const [account] = await executor
+    .select(accountColumns)
+    .from(users)
+    .where(and(eq(users.email, email), isNotDeleted(users.deletedAt)));
+  return account;
+}
+
+/** Zaključava račun do kraja transakcije: prijava, nova lozinka i suspenzija idu jedna po jedna. */
+export async function lockAccount(tx: Transaction, userId: number): Promise<Account | undefined> {
+  const [account] = await tx
+    .select(accountColumns)
+    .from(users)
+    .where(and(eq(users.id, userId), isNotDeleted(users.deletedAt)))
+    .for("update");
+  return account;
+}
+
+export async function insertUser(executor: DbExecutor, user: NewUser): Promise<Account> {
+  const [account] = await executor.insert(users).values(user).returning(accountColumns);
+  if (!account) throw new Error("User insert returned no row");
+  return account;
+}
+
+export async function insertProfile(executor: DbExecutor, userId: number, profile: NewProfile): Promise<void> {
+  await executor.insert(userProfiles).values({ ...profile, userId });
+}
+
+/** Podaci za Brevo; račun bez profila (system admin) nije kontakt. */
+export async function findContact(executor: DbExecutor, userId: number) {
+  const [contact] = await executor
+    .select({
+      email: users.email,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      phone: userProfiles.phone,
+      city: userProfiles.city,
+      birthDate: userProfiles.birthDate,
+      gender: userProfiles.gender,
+    })
+    .from(users)
+    .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
+    .where(eq(users.id, userId));
+  return contact;
+}
+
+/** Osoba je kodom dokazala da je email njen, pa je ona i autor izmjene. */
+export async function markEmailVerified(executor: DbExecutor, userId: number): Promise<void> {
+  await executor
+    .update(users)
+    .set({ emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`, updatedBy: userId })
+    .where(eq(users.id, userId));
+}
+
+export async function updatePassword(executor: DbExecutor, userId: number, passwordHash: string): Promise<void> {
+  await executor.update(users).set({ passwordHash, updatedBy: userId }).where(eq(users.id, userId));
+}
+
+export async function touchLastLogin(executor: DbExecutor, userId: number): Promise<void> {
+  await executor
+    .update(users)
+    // Prijava nije izmjena podataka, pa `updated_at` ostaje isti.
+    .set({ lastLoginAt: sql`now()`, updatedAt: sql`${users.updatedAt}` })
+    .where(eq(users.id, userId));
+}

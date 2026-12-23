@@ -1,6 +1,6 @@
 # Faza 1, korak 2: račun, prijava, sesije i lokalizacija
 
-22.12.2026. Dogovoreno s korisnicom; još nije u kodu.
+22.12.2026. Dogovoreno s korisnicom. Šema, lokalizacija i server su u kodu; ekrani još nisu.
 
 Stari sistem je izvor: šta postoji i šta se čuva. Tabele se ne prepisuju, nego se prave nove. Iz starog se prenosi jedno po jedno, kako korisnica odredi; ostalo se samo bilježi u `mapa-prenosa.md`. Tvrdnje o starom sistemu su iz grane `origin/development` (pregledano 22.12.2026, 59 commita poslije `d8aecbea1`).
 
@@ -15,7 +15,7 @@ Stari sistem je izvor: šta postoji i šta se čuva. Tabele se ne prepisuju, neg
 | Rokovi | apsolutni 30 dana, neaktivnost 7 dana (konstante u `shared/`) |
 | Produženje | `last_seen_at` se upisuje najviše jednom u 5 min; rok neaktivnosti se računa od njega |
 | Prijava | uvijek nova sesija (novi token); preko 10 sesija po osobi briše se najstarija |
-| Odjava | briše se red sesije i kolačić, uz `Clear-Site-Data: "cookies"` |
+| Odjava | briše se red sesije i naš kolačić; bez `Clear-Site-Data`, jer bi obrisao kolačiće cijelog domena i odjavio osobu iz drugih aplikacija na njemu |
 | Gašenje svih | suspenzija i nova lozinka (zaboravljena lozinka) brišu sve sesije osobe |
 | CSRF | `SameSite=Lax`; svaki zahtjev koji mijenja podatke (ne GET) mora imati `Origin` jednak našem i zaglavlje `X-Requested-With` (šalje ga samo naš API klijent); tijelo samo JSON; GET nikad ne mijenja podatke |
 | Svaki zahtjev | jedan upit: sesija po hešu + status osobe; istekla, obrisana ili suspendovana → 401 |
@@ -100,7 +100,7 @@ Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jez
 | Tabela | Kolone | Pravila |
 |---|---|---|
 | `users` | `id`, `email`, `first_name`, `last_name`, `password_hash`, `status`, `email_verified_at`, `terms_accepted_at`, `privacy_accepted_at`, `last_login_at` i audit kolone s brisanjem (vidi „Audit i brisanje“) | `email` je jedinstven među neobrisanim računima i uvijek malim slovima (CHECK); `status` iz konstante (aktivan, suspendovan); ime i prezime odvojeno (staro ih spaja u `name`); jedan checkbox u formi upisuje oba datuma |
-| `user_profiles` | `user_id` (PK, FK), `phone`, `city`, `birth_date`, `gender`, `social_categories` i audit kolone | sve obavezno; ponovljena kategorija se odbija u zod shemi (CHECK to ne može); telefon u međunarodnom obliku `+` i 8 do 15 cifara (CHECK), lokalni broj FE pretvara u `+387…`, strani se prima; grad najviše 100 znakova; `gender` i `social_categories` iz konstanti (CHECK, bar jedna kategorija, „Ništa od navedenog“ samo sama) |
+| `user_profiles` | `user_id` (PK, FK), `phone`, `city`, `birth_date`, `gender`, `social_categories` i audit kolone | sve obavezno; ponovljena kategorija se odbija u zod shemi (CHECK to ne može); telefon u međunarodnom obliku `+` i 8 do 15 cifara (CHECK), lokalni broj zajednička shema pretvara u `+387…`, strani se prima; grad najviše 100 znakova; `gender` i `social_categories` iz konstanti (CHECK, bar jedna kategorija, „Ništa od navedenog“ samo sama) |
 | `auth_codes` | `id`, `user_id`, `purpose`, `code_hash`, `expires_at`, `failed_attempts`, `created_at` | `purpose`: potvrda emaila ili nova lozinka; kod je HMAC s tajnom iz `.env` (6 ili 8 cifara bez tajne se iz heša pogode za sekunde); jedan aktivan kod po osobi i namjeni; novi kod briše stari |
 | `user_sessions` | `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at` | `token_hash` jedinstven; provjera sesije traži i da osoba nije obrisana (`deleted_at`) ni suspendovana |
 | `blocked_email_domains` | `id`, `domain` i audit kolone s brisanjem | početna lista iz starog sistema kroz seed; domen jedinstven među neobrisanim |
@@ -111,7 +111,7 @@ Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jez
 - Lozinke: bcrypt, cost 12 (kao staro, `server/routes/auth-routes-extracted.ts:260`).
 - Pravila lozinke ostaju kao u starom sistemu (`shared/password-policy.ts`): najmanje 8 znakova, veliko i malo slovo, broj i specijalni znak; računaju se i č, ć, ž, š, đ. Lozinka duža od 72 bajta se odbija (bcrypt ostatak odsiječe). Razlog: svi postojeći korisnici imaju lozinku po tim pravilima.
 - **Otvoreno:** NIST SP 800-63B-4 savjetuje bez obaveznih vrsta znakova, ali najmanje 15 znakova kad je lozinka jedina zaštita. Odluka ostaje za kasnije, najranije uz uvoz korisnika iz starog sistema.
-- Nova osoba se upisuje i u Brevo kontakte (kao staro, `auth-routes-extracted.ts:294`).
+- Nova osoba se upisuje i u Brevo kontakte, ali tek kad potvrdi email (staro odmah pri registraciji, `auth-routes-extracted.ts:294`): inače bi neko tuđim emailom prepisao postojeći kontakt.
 
 ### Audit i brisanje (odluka 23.12.2026)
 
@@ -170,7 +170,19 @@ U starom sistemu kod ima 6 cifara, poništava se poslije 20 pogrešnih unosa, a 
 
 Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vrijednost: u bazi ne ostaju lični podaci i dužina ključa je ograničena.
 
-## 6. Izgled ekrana
+## 6. Server (napisano 23.12.2026)
+
+- Rute se prave samo kroz `publicRoute` ili `authenticatedRoute` (`server/http/route.ts`), pa svaka ima izjavljen pristup, koji se provjerava na jednom mjestu (`mountRoutes`). Izjava akcije iz kataloga dodaje se u koraku 4.
+- Pokušaj se broji prije provjere i vraća ako nije bio neuspjeh, pa ni istovremeni zahtjevi ne prelaze granicu.
+- IPv6 se broji po mreži /64, jer korisnik dobija cijelu mrežu.
+- Zaboravljena lozinka i novi kod za potvrdu odgovaraju isto za svaki email; račun se traži poslije odgovora.
+- Potvrda emaila traži kod i lozinku iz registracije (forma je šalje sama): ko registruje tuđi email ne smije zadržati važeću lozinku na potvrđenom računu. Poslije osvježavanja stranice osoba se prvo prijavi, pa upiše kod.
+- Ime se ne piše u email dok email nije potvrđen, jer bi neko kroz njega mogao poslati tuđu poruku.
+- Nova lozinka potvrđuje i email (kod je stigao na njega), poništava sve kodove i ne prijavljuje osobu.
+- Brevo kontakt se šalje samo kad je podešen `BREVO_CONTACT_LIST_ID`. Razlike od starog: ne šalju se `EXT_ID` (brojevi osoba u novom sistemu bi se sudarili sa starima u istom Brevo nalogu), `COUNTRY`, `USER_TYPE`, `SOURCE`, `REGISTRATION_DATE`, `HAS_PHONE` i `PROFILE_STATUS`.
+- Seed (`npm run db:seed`): system admin i 149 blokiranih domena. Paket „System admin“ dolazi s jezgrom prava.
+
+## 7. Izgled ekrana
 
 Ekrani prijave, registracije, potvrde i nove lozinke prate temu prototipa (https://claude.ai/artifact/W4H8upkWHejz8kjD9vqRqp#ekrani-nakon-prijave), a raspored polja prototip registracije (https://claude.ai/artifact/7HaHKyWEjyrkDaaG7UydcF). Iz prototipa:
 - **fontovi:** Inter za tekst, Space Grotesk za naslove;

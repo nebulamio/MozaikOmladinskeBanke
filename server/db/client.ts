@@ -10,6 +10,11 @@ pool.on("error", (error) => console.error("Idle database connection error:", err
 
 export const db = drizzle(pool, { schema });
 
+/** Za funkcije sa zaključavanjem: bez transakcije bi se red otključao odmah poslije upita. */
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+/** Repozitoriji rade i u transakciji i bez nje. */
+export type DbExecutor = typeof db | Transaction;
+
 /** Server ne starta ako baza nije dostupna. */
 export async function assertDatabaseConnection(): Promise<void> {
   await db.execute(sql`select 1`);

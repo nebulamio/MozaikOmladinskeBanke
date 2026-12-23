@@ -325,12 +325,12 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 | Javno | `/profile/:profileSlug` | `client/src/pages/profile/ProfilePage.tsx` | Javni profil |  | nije preneseno | |
 | Javno | `/volunteer-confirm, /confirm-volunteer` | `client/src/pages/confirm-volunteer/ConfirmVolunteerPage.tsx` | Potvrda volontiranja |  | nije preneseno | |
 | Javno | `/epotvrda/:token` | `client/src/pages/EPotvrda/EPotvrdaConfirmation.tsx` | ePotvrda |  | nije preneseno | |
-| Račun | `/register` | `client/src/pages/register.tsx` | Registracija | faza 1 · izmijenjeno | nije preneseno | |
-| Račun | `/auth/verify` | `client/src/pages/auth-verify.tsx` | Potvrda emaila kodom | faza 1 · izmijenjeno | nije preneseno | |
+| Račun | `/register` | `client/src/pages/register.tsx` | Registracija | faza 1 · izmijenjeno | u radu | |
+| Račun | `/auth/verify` | `client/src/pages/auth-verify.tsx` | Potvrda emaila kodom | faza 1 · izmijenjeno | u radu | |
 | Račun | `/onboarding` | `client/src/pages/onboarding.tsx` | Onboarding (3 koraka) | izmijenjeno | nije preneseno | |
-| Račun | `/login` | `client/src/pages/login.tsx` | Prijava | faza 1 | nije preneseno | |
-| Račun | `/forgot-password` | `client/src/pages/forgot-password.tsx` | Zaboravljena lozinka | faza 1 | nije preneseno | |
-| Račun | `/password-reset, /reset-password` | `client/src/pages/PasswordReset.tsx` | Nova lozinka | faza 1 | nije preneseno | |
+| Račun | `/login` | `client/src/pages/login.tsx` | Prijava | faza 1 | u radu | |
+| Račun | `/forgot-password` | `client/src/pages/forgot-password.tsx` | Zaboravljena lozinka | faza 1 | u radu | |
+| Račun | `/password-reset, /reset-password` | `client/src/pages/PasswordReset.tsx` | Nova lozinka | faza 1 | u radu | |
 | Račun | `/admin/login` | `client/src/pages/admin-login.tsx` | Prijava admina |  | nije preneseno | |
 | Račun | `/external/login, /register, /logout` | `client/src/pages/external/` | Vanjska integracija (SSO) |  | nije preneseno | |
 | Admin | `/admin/forms…` | `client/src/pages/admin/forms/` | Forme: lista, nova, uređivanje, odgovori |  | nije preneseno | |

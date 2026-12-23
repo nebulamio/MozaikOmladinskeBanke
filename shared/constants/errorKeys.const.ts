@@ -49,3 +49,9 @@ type ErrorKeyMap = typeof ErrorKey;
 export type ErrorKeyValue = {
   [Group in keyof ErrorKeyMap]: ErrorKeyMap[Group][keyof ErrorKeyMap[Group]];
 }[keyof ErrorKeyMap];
+
+const ERROR_KEY_VALUES: ReadonlySet<string> = new Set(Object.values(ErrorKey).flatMap((group) => Object.values(group)));
+
+export function isErrorKey(value: string): value is ErrorKeyValue {
+  return ERROR_KEY_VALUES.has(value);
+}
