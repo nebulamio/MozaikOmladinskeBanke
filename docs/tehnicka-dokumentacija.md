@@ -2,7 +2,7 @@
 
 Kako aplikacija radi, za developere koji je održavaju i nadograđuju. Opisuje samo ono što je u kodu; razlozi odluka i ono što tek dolazi su u `docs/plan/`. Dokument se dopunjava uz svaki završen dio.
 
-Stanje 23.12.2026: baza, lokalizacija i server za račun su gotovi. Ekrani, prava pristupa i admin dio još nisu.
+Stanje 23.12.2026: gotova je faza 1, tj. račun (registracija, prijava, nova lozinka), prava pristupa, okvir aplikacije i ekrani Korisnici, Paketi i Osobe i ekrani.
 
 ## 1. Pregled
 
@@ -24,6 +24,8 @@ Pokretanje i komande: `README.md`.
 | Folder u `server/` | Uloga |
 |---|---|
 | `modules/auth/` | registracija, potvrda emaila, prijava, sesije, nova lozinka |
+| `modules/access/` | prava pristupa: odluka, pravila za izmjene, spisak prava, dnevnik izmjena |
+| `modules/users/`, `packages/`, `user-access/` | admin ekrani |
 | `http/` | aplikacija, rute, CSRF, kolačić, parsiranje ulaza, handler grešaka |
 | `rate-limit/` | ograničenje pokušaja |
 | `security/` | lozinke i heš s tajnom |
@@ -69,13 +71,20 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `security_events` | neuspjela prijava, blokirana registracija, prijava suspendovanog računa |
 | `activity_log` | registracija, prijava, odjava |
 | `rate_limit_hits` | brojači pokušaja |
+| `access_actions` | ključevi akcija iz kataloga; akcija koje više nema je neaktivna i ne daje pristup |
+| `packages` | paketi; `system_key` imaju samo „Korisnička zona“ i „System admin“ |
+| `package_actions` | akcije paketa |
+| `user_packages` | paketi osobe |
+| `user_actions` | pojedinačne akcije osobe |
+| `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
 
 - Tabele koje ljudi uređuju imaju `created_at`, `created_by`, `updated_at`, `updated_by` (`shared/schema/audit.ts`). `updated_at` postavlja baza, a `updated_by` mora postaviti servis.
 - Prazan `created_by` ili `updated_by` znači da radnju nije napravila prijavljena osoba (registracija ili seed).
 - Prijava upisuje `last_login_at`, ali ne mijenja `updated_at`.
-- Brisanje je `deleted_at` i `deleted_by`; red ostaje. Email i domen su jedinstveni samo među neobrisanim redovima.
+- Brisanje je `deleted_at` i `deleted_by`; red ostaje. Email, domen i naziv paketa su jedinstveni samo među neobrisanim redovima.
+- Dodjele (`package_actions`, `user_packages`, `user_actions`) se brišu stvarno; trag ostaje u `access_audit`, u istoj transakciji.
 
 ### Rokovi konekcija
 
@@ -96,11 +105,25 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
 
-„Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
+| `GET /api/moj-pristup` | prijavljena osoba | 200 osoba, akcije i ekrani |
+| `GET /api/package-options` | pregled bilo kojeg od tri admin ekrana | 200 paketi za izbor |
+| `GET /api/users` | `korisnici.pregled` | 200 lista |
+| `GET /api/users/:id` | `korisnici.pregled` | 200 detalji |
+| `POST /api/users/:id/suspend`, `/activate` | `korisnici.suspenduj` | 204 |
+| `GET /api/packages` | `paketi.pregled` | 200 lista |
+| `GET /api/packages/:id` | `paketi.pregled` | 200 detalji |
+| `POST /api/packages` | `paketi.uredi` | 201 `{ id }` |
+| `PUT /api/packages/:id` | `paketi.uredi` | 204 |
+| `DELETE /api/packages/:id` | `paketi.uredi` | 204 |
+| `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
+| `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
+| `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
+
+Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
 ### Nova ruta
 
-Ruta se pravi kroz `publicRoute` ili `authenticatedRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
+Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRoute` ili `publicRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
 
 ### Redoslijed obrade zahtjeva
 
@@ -109,6 +132,10 @@ Sigurnosna zaglavlja → `Cache-Control: no-store` → provjera porijekla → JS
 ### Zahtjev koji mijenja podatke
 
 Mora imati `Origin` jednak `APP_ORIGIN`, zaglavlje `X-Requested-With: mob` i JSON tijelo. Bez prva dva odgovor je 403.
+
+### Liste
+
+Odgovor je `{ items, total, page, pageSize }`. Zajednički parametri su `page`, `pageSize` (zadano 20, najviše 100) i `q`; modul dodaje svoje filtere (`shared/validation/list.schema.ts`). Datumi u filterima važe po vremenu u Sarajevu (`APP_TIME_ZONE`), oba kraja su uključena.
 
 ### Greške
 
@@ -163,7 +190,60 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 - Lozinka: bcrypt, cost 12; najmanje 8 znakova, veliko i malo slovo, broj i specijalni znak; najviše 72 bajta.
 - Kod se u bazi čuva kao HMAC s `HMAC_SECRET`, vezan za osobu i namjenu. Novi kod poništava stari. Kod za potvrdu propada poslije 5 pogrešnih unosa, a kod za novu lozinku poslije 20.
 
-## 6. Ograničenje pokušaja
+## 6. Prava pristupa
+
+Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Uloga nikad ne daje pristup.
+
+Osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
+
+Pri startu servera se katalog upiše u `access_actions`, napravi dva sistemska paketa ako ih nema, a „System admin“ dobije sve akcije.
+
+### Pravila za izmjene
+
+Sva su u `server/modules/access/accessRules.service.ts` i moduli ih moraju zvati u transakciji izmjene:
+
+- Niko ne mijenja vlastiti pristup, ni kroz paket koji ima. Vlastiti račun se ne suspenduje.
+- Dodjeljuju se i oduzimaju samo akcije koje osoba i sama ima.
+- „System admin“ dodjeljuje, oduzima i suspenduje samo system admin. Akcije tog paketa se ne mijenjaju.
+- Akcije „Korisničke zone“ mijenja samo system admin.
+- Uvijek ostaje bar jedan aktivan system admin s potvrđenim emailom.
+- Paket koji neko ima se ne može obrisati.
+
+Zaključava se prvo osoba, pa paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika. `PUT` nosi cijelo novo stanje: kad dvije osobe istovremeno uređuju isto, važi zadnji upis.
+
+Suspenzija odmah briše sesije i kodove te osobe.
+
+### Klijent
+
+`useMyAccess` čita `/api/moj-pristup`, a ponovo ga čita kad se prozor vrati u fokus i kad server vrati `ACCESS_FORBIDDEN`. `useCan` samo prikazuje ili krije dugmad; odluku uvijek donosi server. `ScreenRoute` bez prava pokazuje „Nemaš pristup“.
+
+### Nova akcija ili ekran
+
+1. Dodaj ključ u `shared/access/catalog.ts`. Ključ se poslije ne preimenuje, jer stoji u bazi.
+2. Dodaj naziv u `client/src/i18n/locales/bs/access.ts` i `en/access.ts`.
+3. Za novi ekran dodaj adresu u `SCREEN_ROUTE` i stranicu u `SCREEN_PAGE` (`client/src/app/`). Meni se pravi sam.
+4. Rute napravi kroz `actionRoute`.
+
+Migracija nije potrebna.
+
+## 7. Klijent
+
+| Folder u `client/src/` | Uloga |
+|---|---|
+| `app/` | adrese, ekrani, okvir s menijem, podešavanje upita |
+| `api/` | jedini ulaz prema serveru i ključevi upita |
+| `components/` | zajedničke komponente bez domene: `ui`, `form`, `list` |
+| `modules/` | ekrani po domeni |
+| `i18n/` | katalozi |
+
+- Adrese stranica su na bosanskom i iste za sve jezike.
+- Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
+- Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
+- 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
+- Boje i mjere su tokeni u `client/src/index.css`.
+- Politika privatnosti i uslovi korištenja su isti kao u starom sistemu i ne mijenjaju se bez odluke Fondacije.
+
+## 8. Ograničenje pokušaja
 
 Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe i poslije restarta i s više instanci.
 
@@ -183,14 +263,14 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 
 **Poznato ograničenje:** ko zna tuđi email može dok napada potrošiti granice i ometati prijavu ili reset te osobe. Pristup računu time ne dobija.
 
-## 7. Emailovi
+## 9. Emailovi
 
 `notify(akcija, podaci)` je jedini ulaz (`server/notifications/notify.ts`). Akcije su `account_verification` i `password_reset_requested`. Šabloni postoje za `bs` i `en`, a šalje se na zadanom jeziku.
 
 - Slanje ide u pozadini. Neuspjelo slanje se upiše u log i ne ponavlja; osoba traži novi kod.
 - Ime se piše samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
 
-## 8. Čišćenje zapisa
+## 10. Čišćenje zapisa
 
 Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova, a zaključavanje u bazi osigurava da istovremeno briše samo jedna instanca.
 
@@ -200,11 +280,11 @@ Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova,
 | `activity_log` | poslije 90 dana |
 | `security_events` | poslije 365 dana |
 
-## 9. Seed
+## 11. Seed
 
-`npm run db:seed` upisuje 149 blokiranih domena i pravi system admina. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
+`npm run db:seed` upisuje akcije i sistemske pakete, 149 blokiranih domena i pravi system admina. Paket „System admin“ mu dodjeljuje samo ako ga nema niko aktivan. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
 
-## 10. Lokalizacija
+## 12. Lokalizacija
 
 Koristi se `react-i18next`. Katalozi su u `client/src/i18n/locales/bs/` i `en/`; `bs` je izvor, a `en` mora imati iste ključeve, inače `tsc` pada. Jezici i zadani jezik su u `shared/constants/locale.const.ts`. Prebacivanja jezika u aplikaciji nema.
 
