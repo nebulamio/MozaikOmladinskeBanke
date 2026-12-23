@@ -84,12 +84,14 @@ UI je na bosanskom, ali arhitektura od početka podržava druge jezike. Postoje 
 | FE tekst | `react-i18next`; nijedan tekst UI-ja nije zakucan u komponenti, sve ide kroz ključ |
 | Katalozi | `client/src/i18n/locales/bs/<modul>.ts` i `en/<modul>.ts`; jedan fajl po modulu (common, auth, errors…); `bs` je izvor, `en` mora imati iste ključeve, inače pada `tsc` |
 | Tipovi | i18next module augmentation (`CustomTypeOptions.resources`), pa je pogrešan ključ greška tipa |
-| Greške | server vraća engleski opis + `ErrorKey`; FE prevodi `ErrorKey` iz kataloga `errors` za trenutni jezik (postojeća mapa `ERROR_MESSAGES` prelazi u katalog) |
+| Greške | server vraća engleski opis + `ErrorKey`; FE prevodi `ErrorKey` iz kataloga `errors` za trenutni jezik |
 | Vrijednosti iz skupa | `shared/` drži samo vrijednosti (npr. spol `female`, `male`, `other`); natpisi su u katalogu |
 | Množina | i18next koristi `Intl.PluralRules`; za `bs` su oblici `one`, `few`, `other` (1, 2, 5; provjereno u Node 22) |
 | Datumi i brojevi | samo kroz helper nad `Intl` s jezikom iz i18n (npr. `22. decembar 2026.`) |
 | Emailovi | šabloni u `notify` imaju verziju po jeziku; šalje se na `DEFAULT_LOCALE` dok osoba nema jezik |
 | `<html lang>` | postavlja se iz trenutnog jezika |
+
+Postavljeno (23.12.2026): `client/src/i18n/` (init, katalozi `errors` za `bs` i `en`, `getErrorMessage`), `LOCALES` u `shared/constants/locale.const.ts`. Katalog `common` i ostali moduli dodaju se s prvim ekranom koji ih koristi; tada `DEFAULT_NAMESPACE` prelazi s `errors` na `common`. Helper za datume i brojeve dodaje se s prvim ekranom koji prikazuje datum ili broj. Poruka o godinama („od {{minAge}} godina“) je gramatički tačna za 5 do 20; ako granica pređe 20, poruka dobija oblike množine. Kad `bs` dobije ključ s množinom, `en` mora imati iste oblike (`_one`, `_few`, `_other`), iako `_few` ne koristi.
 
 Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jezika (staro `users.language` je mijenjalo samo jednu poruku pri prijavi, `server/auth-jwt.ts:827-853`).
 
