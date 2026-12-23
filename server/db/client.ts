@@ -4,7 +4,15 @@ import pg from "pg";
 import * as schema from "@shared/schema/index";
 import { env } from "../config/env";
 
-const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
+/** Bez rokova bi jedan zaključan red zauzeo sve konekcije, pa bi stao cijeli server. */
+const DATABASE_TIMEOUTS_MS = {
+  connectionTimeoutMillis: 5_000,
+  lock_timeout: 3_000,
+  statement_timeout: 15_000,
+  idle_in_transaction_session_timeout: 15_000,
+} as const;
+
+const pool = new pg.Pool({ connectionString: env.DATABASE_URL, ...DATABASE_TIMEOUTS_MS });
 // Bez ovoga prekid neaktivne konekcije (npr. restart Postgresa) ruši proces.
 pool.on("error", (error) => console.error("Idle database connection error:", error.message));
 

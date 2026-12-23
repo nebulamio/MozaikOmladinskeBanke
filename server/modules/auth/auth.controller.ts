@@ -10,8 +10,7 @@ import {
 import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { parseInput } from "../../http/parseInput";
 import { getRequestContext } from "../../http/requestContext";
-import { readSession } from "../../http/route";
-import { clearSessionCookie, setSessionCookie } from "../../http/sessionCookie";
+import { clearSessionCookie, readSessionCookie, setSessionCookie } from "../../http/sessionCookie";
 import { resendVerification, verifyEmail, type SignedIn } from "./emailVerification.service";
 import { login } from "./login.service";
 import { requestPasswordReset, resetPassword } from "./passwordReset.service";
@@ -44,8 +43,8 @@ export async function handleLogin(req: Request, res: Response): Promise<void> {
 
 /** Odjava uspijeva i kad je sesija već istekla: kolačić se uvijek briše. */
 export async function handleLogout(req: Request, res: Response): Promise<void> {
-  const session = await readSession(req);
-  if (session) await endSession(session, getRequestContext(req));
+  const token = readSessionCookie(req);
+  if (token !== undefined) await endSession(token, getRequestContext(req));
   clearSessionCookie(res);
   res.status(HTTP_STATUS.NO_CONTENT).end();
 }

@@ -28,7 +28,7 @@ export function authenticatedRoute(method: HttpMethod, path: string, handle: Aut
   return { access: ROUTE_ACCESS.AUTHENTICATED, method, path, handle };
 }
 
-export async function readSession(req: Request): Promise<AuthenticatedSession | null> {
+async function readSession(req: Request): Promise<AuthenticatedSession | null> {
   const token = readSessionCookie(req);
   return token === undefined ? null : authenticate(token);
 }
