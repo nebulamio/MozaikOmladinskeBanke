@@ -10,6 +10,8 @@ export const ACTION = {
   USER_BANKS_VIEW: "osobe-banke.pregled",
   USER_ACCESS_VIEW: "osobe-ekrani.pregled",
   USER_ACCESS_ASSIGN: "osobe-ekrani.dodijeli",
+  PUBLIC_PAGES_VIEW: "javne-stranice.pregled",
+  PUBLIC_PAGES_EDIT: "javne-stranice.uredi",
 } as const;
 export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 
@@ -18,10 +20,12 @@ export const SCREEN = {
   PACKAGES: "paketi",
   USER_BANKS: "osobe-banke",
   USER_ACCESS: "osobe-ekrani",
+  PUBLIC_PAGES: "javne-stranice",
 } as const;
 export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 
 export const ACCESS_MODULE = {
+  CONTENT: "sadrzaj",
   ADMINISTRATION: "administracija",
 } as const;
 export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE];
@@ -49,6 +53,18 @@ export interface CatalogModule {
 }
 
 export const ACCESS_CATALOG: readonly CatalogModule[] = [
+  {
+    module: ACCESS_MODULE.CONTENT,
+    screens: [
+      {
+        screen: SCREEN.PUBLIC_PAGES,
+        group: null,
+        viewAction: ACTION.PUBLIC_PAGES_VIEW,
+        otherActions: [ACTION.PUBLIC_PAGES_EDIT],
+        isSystemAdminOnly: false,
+      },
+    ],
+  },
   {
     module: ACCESS_MODULE.ADMINISTRATION,
     screens: [

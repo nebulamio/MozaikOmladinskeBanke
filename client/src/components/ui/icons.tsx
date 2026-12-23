@@ -154,3 +154,77 @@ export function MessageIcon({ className }: { className?: string }) {
     </Icon>
   );
 }
+
+export function PageIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4M9 12h6M9 16h6" />
+    </Icon>
+  );
+}
+
+export function RocketIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M9 15 6 12c1-5 5-9 13-9 0 8-4 12-9 13z" />
+      <path d="M6 12H3l3-4h3M12 18v3l4-3v-3M5 16c-1.5 1-2 4-2 5 1 0 4-.5 5-2" />
+      <circle cx="14.5" cy="8.5" r="1.5" />
+    </Icon>
+  );
+}
+
+export function TargetIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </Icon>
+  );
+}
+
+export function IdeaIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M9 18h6M10 21h4" />
+      <path d="M8.5 15a6 6 0 1 1 7 0c-.5.5-.5 1-.5 3H9c0-2 0-2.5-.5-3z" />
+    </Icon>
+  );
+}
+
+export function GrowthIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="m3 17 6-6 4 4 8-8" />
+      <path d="M15 7h6v6" />
+    </Icon>
+  );
+}
+
+export function UserIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </Icon>
+  );
+}
+
+export function BuildingIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="5" y="3" width="14" height="18" rx="1" />
+      <path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5" />
+    </Icon>
+  );
+}
+
+export function GraduationIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M2 9l10-5 10 5-10 5z" />
+      <path d="M6 11.5V16c3 3 9 3 12 0v-4.5M22 9v6" />
+    </Icon>
+  );
+}

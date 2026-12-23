@@ -7,3 +7,4 @@ export { securityEvents } from "./securityEvents.table";
 export { activityLog } from "./activityLog.table";
 export { rateLimitHits } from "./rateLimitHits.table";
 export { accessActions, packages, packageActions, userPackages, userActions, accessAudit } from "./access.table";
+export { pageContents } from "./pageContents.table";

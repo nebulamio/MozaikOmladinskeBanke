@@ -4,6 +4,7 @@ import { env } from "../config/env";
 import { accessRoutes } from "../modules/access/access.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
+import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
 import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
 import { usersRoutes } from "../modules/users/users.routes";
 import { requireTrustedOrigin } from "./csrf";
@@ -33,7 +34,14 @@ export async function createApp(options: {
   app.use(securityHeaders(options.isProduction));
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin, express.json());
-  mountRoutes(app, [...authRoutes, ...accessRoutes, ...usersRoutes, ...packagesRoutes, ...userAccessRoutes]);
+  mountRoutes(app, [
+    ...authRoutes,
+    ...accessRoutes,
+    ...usersRoutes,
+    ...packagesRoutes,
+    ...userAccessRoutes,
+    ...publicPagesRoutes,
+  ]);
   app.use(API_PREFIX, apiNotFound);
 
   await options.attachClient(app);

@@ -54,4 +54,9 @@ export const errors = {
   [ErrorKey.VALIDATION.PACKAGE_NAME_TOO_LONG]: "Naziv paketa je predug. Skrati ga.",
   [ErrorKey.VALIDATION.PACKAGE_UNKNOWN]: "Izabrani paket više ne postoji. Osvježi stranicu.",
   [ErrorKey.VALIDATION.ACTION_UNKNOWN]: "Izabrana akcija više ne postoji. Osvježi stranicu.",
+  [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
+    "Stranicu je u međuvremenu promijenila druga osoba. Kopiraj svoj tekst, odustani, pa uredi novu verziju.",
+  [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Upiši tekst.",
+  [ErrorKey.VALIDATION.TEXT_TOO_LONG]: "Tekst je predug. Skrati ga.",
+  [ErrorKey.VALIDATION.LINK_INVALID]: "Link mora početi sa https:// ili /.",
 } satisfies Record<ErrorKeyValue, string>;

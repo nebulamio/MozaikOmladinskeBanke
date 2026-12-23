@@ -46,9 +46,14 @@ export function AppHeader({ screens, isSystemAdmin }: { screens: readonly Screen
         ) : (
           // Dok se osoba učitava, ne zna se da li je prijavljena.
           isFetched && (
-            <Link href={CLIENT_ROUTE.SIGN_IN} className={BUTTON_STYLE.secondary}>
-              {t("nav.signIn")}
-            </Link>
+            <>
+              <Link href={CLIENT_ROUTE.SIGN_IN} className={`${BUTTON_STYLE.secondary} max-sm:px-2.5`}>
+                {t("nav.signIn")}
+              </Link>
+              <Link href={CLIENT_ROUTE.REGISTER} className={`${BUTTON_STYLE.primary} max-sm:px-2.5`}>
+                {t("nav.register")}
+              </Link>
+            </>
           )
         )}
       </div>

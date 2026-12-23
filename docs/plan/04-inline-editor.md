@@ -1,6 +1,6 @@
 # Inline editor i landing stranica
 
-Prijedlog od 23.12.2026, čeka odluke iz dijela 5. Vlasnica je odredila redoslijed: editor ide prije landing stranice, Poziva i „Naših rezultata“. Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
+23.12.2026. Vlasnica je odredila redoslijed: editor ide prije landing stranice, Poziva i „Naših rezultata“. Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
 
 ## 1. Šta postoji u starom sistemu
 
@@ -31,7 +31,7 @@ Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi ist
 
 | Tabela | Kolone | Pravila |
 |---|---|---|
-| `page_contents` | `id`, `page_key`, `content` (JSON), `version`, audit kolone | jedan red po stranici; `page_key` iz konstante |
+| `page_contents` | `page_key` (primarni ključ), `content` (JSON), `version`, audit kolone | jedan red po stranici; `page_key` iz konstante |
 
 - `content` provjerava zod shema iz `shared/`, ista na serveru i u editoru.
 - `version` sprečava prepisivanje: ako je neko drugi u međuvremenu sačuvao, izmjena se ne upisuje i prikaže se poruka (409).
@@ -39,15 +39,17 @@ Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi ist
 
 ## 4. Prava
 
-Uređivanje je akcija u katalogu (prijedlog: ekran „Javne stranice“, akcije `javne-stranice.pregled` i `javne-stranice.uredi`) i dodjeljuje se kroz paket ili pojedinačno. To je prva akcija koja se može dodijeliti, pa se na njoj provjerava cijelo dodjeljivanje pristupa. Čitanje stranice je javno.
+Uređivanje je akcija u katalogu (ekran „Javne stranice“ u modulu „Sadržaj“, akcije `javne-stranice.pregled` i `javne-stranice.uredi`) i dodjeljuje se kroz paket ili pojedinačno. To je prva akcija koja se može dodijeliti, pa se na njoj provjerava cijelo dodjeljivanje pristupa. Čitanje stranice je javno.
 
-## 5. Treba odlučiti
+## 5. Odluke
 
-1. **Izgled landinga:** isti sadržaj i raspored kao sadašnja `/ob`, ili novi izgled.
+1. **Izgled landinga** (potvrđeno 23.12.2026): isti sadržaj kao sadašnja `/ob`, u stilu prototipa.
 2. **Ko uređuje:** po odluci od 23.12.2026 system admin ima samo sistemske ekrane, pa landing uređuje osoba koja dobije paket.
 3. **Slike:** gdje se čuvaju na serveru zavisi od hostinga; lokalno idu na disk.
 
 ## 6. Koraci
+
+Koraci 1, 2 i 4 su urađeni 23.12.2026. Slijedi korak 3 (blokovi i slike).
 
 | # | Šta | Gotovo kad |
 |---|---|---|

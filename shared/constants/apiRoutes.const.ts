@@ -32,6 +32,10 @@ export const API_ROUTES = {
     OPTIONS: `${API_PREFIX}/package-options`,
     DETAILS: `${API_PREFIX}/packages/:id`,
   },
+  PUBLIC_PAGES: {
+    /** GET je javan; PUT upisuje cijeli novi sadržaj. */
+    CONTENT: `${API_PREFIX}/public-pages/:key/content`,
+  },
 } as const;
 
 /** Popunjava `:id` u putanji. */

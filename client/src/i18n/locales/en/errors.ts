@@ -54,4 +54,9 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.PACKAGE_NAME_TOO_LONG]: "The package name is too long. Shorten it.",
   [ErrorKey.VALIDATION.PACKAGE_UNKNOWN]: "The selected package no longer exists. Refresh the page.",
   [ErrorKey.VALIDATION.ACTION_UNKNOWN]: "The selected action no longer exists. Refresh the page.",
+  [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
+    "Someone else has changed the page in the meantime. Copy your text, cancel, then edit the new version.",
+  [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Enter the text.",
+  [ErrorKey.VALIDATION.TEXT_TOO_LONG]: "The text is too long. Shorten it.",
+  [ErrorKey.VALIDATION.LINK_INVALID]: "The link must start with https:// or /.",
 };

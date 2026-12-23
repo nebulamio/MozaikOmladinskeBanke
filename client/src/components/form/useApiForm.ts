@@ -2,10 +2,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState, type FormEvent } from "react";
 import { useForm, type DefaultValues, type FieldValues, type Path, type Resolver } from "react-hook-form";
 import type { z } from "zod";
-import { ErrorKey, isErrorKey, type ErrorKeyValue } from "@shared/constants/errorKeys.const";
+import { ErrorKey, type ErrorKeyValue } from "@shared/constants/errorKeys.const";
 import { ApiError } from "../../api/apiError";
 import { getApiErrorMessage } from "../../api/getApiErrorMessage";
-import { getErrorMessage } from "../../i18n/errorMessage";
+import { getErrorMessage, getFieldErrorMessage } from "../../i18n/errorMessage";
 
 interface ApiFormOptions<TInput extends FieldValues, TOutput> {
   /** Ista shema iz `shared/` kojom server provjerava zahtjev. */
@@ -63,8 +63,7 @@ export function useApiForm<TInput extends FieldValues, TOutput>(options: ApiForm
   }
 
   function errorOf(name: Path<TInput>): string | undefined {
-    const message = form.getFieldState(name, form.formState).error?.message;
-    return message !== undefined && isErrorKey(message) ? getErrorMessage(message) : undefined;
+    return getFieldErrorMessage(form.getFieldState(name, form.formState).error?.message);
   }
 
   const hasFieldErrors = Object.keys(errors).length > 0;

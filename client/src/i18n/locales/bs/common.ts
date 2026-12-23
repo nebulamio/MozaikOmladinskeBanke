@@ -1,6 +1,7 @@
 export const common = {
   nav: {
     signIn: "Prijava",
+    register: "Registracija",
     menu: "Meni",
     screens: "Ekrani",
     home: "Početna",

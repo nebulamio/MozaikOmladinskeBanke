@@ -27,4 +27,5 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.PACKAGES]: "/paketi",
   [SCREEN.USER_BANKS]: "/osobe-banke",
   [SCREEN.USER_ACCESS]: "/osobe-ekrani",
+  [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
 };

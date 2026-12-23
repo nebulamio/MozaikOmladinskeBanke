@@ -1,6 +1,7 @@
 /** Nazivi iz kataloga prava; ključevi su isti kao u `shared/access/catalog.ts`. */
 export const access = {
   module: {
+    sadrzaj: "Sadržaj",
     administracija: "Administracija",
   },
   group: {
@@ -11,12 +12,14 @@ export const access = {
     paketi: "Paketi",
     "osobe-banke": "Osobe i banke",
     "osobe-ekrani": "Osobe i ekrani",
+    "javne-stranice": "Javne stranice",
   },
   action: {
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
+    "javne-stranice": { pregled: "Pregled", uredi: "Uređivanje" },
   },
   picker: {
     title: "Ekrani i akcije",

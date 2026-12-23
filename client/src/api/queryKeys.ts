@@ -1,3 +1,4 @@
+import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
 
 export const queryKeys = {
@@ -25,5 +26,8 @@ export const queryKeys = {
     lists: ["user-access", "list"],
     list: (query: Partial<UserAccessListQuery>) => ["user-access", "list", query],
     details: (id: number) => ["user-access", "details", id],
+  },
+  publicPages: {
+    content: (key: PublicPageKey) => ["public-pages", "content", key],
   },
 } as const;

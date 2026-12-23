@@ -8,6 +8,7 @@ export const I18N_NAMESPACE = {
   USERS: "users",
   PACKAGES: "packages",
   USER_ACCESS: "userAccess",
+  PUBLIC_PAGES: "publicPages",
 } as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACE)[keyof typeof I18N_NAMESPACE];

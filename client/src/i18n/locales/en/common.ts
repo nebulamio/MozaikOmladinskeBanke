@@ -3,6 +3,7 @@ import type { common as bsCommon } from "../bs/common";
 export const common: typeof bsCommon = {
   nav: {
     signIn: "Sign in",
+    register: "Register",
     menu: "Menu",
     screens: "Screens",
     home: "Home",

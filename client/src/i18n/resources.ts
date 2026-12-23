@@ -5,6 +5,7 @@ import { errors as bsErrors } from "./locales/bs/errors";
 import { legal as bsLegal } from "./locales/bs/legal";
 import { access as bsAccess } from "./locales/bs/access";
 import { packages as bsPackages } from "./locales/bs/packages";
+import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
 import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
 import { users as bsUsers } from "./locales/bs/users";
 import { auth as enAuth } from "./locales/en/auth";
@@ -13,6 +14,7 @@ import { errors as enErrors } from "./locales/en/errors";
 import { legal as enLegal } from "./locales/en/legal";
 import { access as enAccess } from "./locales/en/access";
 import { packages as enPackages } from "./locales/en/packages";
+import { publicPages as enPublicPages } from "./locales/en/publicPages";
 import { userAccess as enUserAccess } from "./locales/en/userAccess";
 import { users as enUsers } from "./locales/en/users";
 import { I18N_NAMESPACE, type I18nNamespace } from "./namespaces";
@@ -27,6 +29,7 @@ const bs = {
   [I18N_NAMESPACE.USERS]: bsUsers,
   [I18N_NAMESPACE.PACKAGES]: bsPackages,
   [I18N_NAMESPACE.USER_ACCESS]: bsUserAccess,
+  [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
 } satisfies Record<I18nNamespace, object>;
 
 /** Oblik izvornog kataloga; iz njega i18next izvodi tipove ključeva. */
@@ -44,5 +47,6 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.USERS]: enUsers,
     [I18N_NAMESPACE.PACKAGES]: enPackages,
     [I18N_NAMESPACE.USER_ACCESS]: enUserAccess,
+    [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
   },
 };

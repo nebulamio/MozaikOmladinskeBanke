@@ -26,6 +26,7 @@ Pokretanje i komande: `README.md`.
 | `modules/auth/` | registracija, potvrda emaila, prijava, sesije, nova lozinka |
 | `modules/access/` | prava pristupa: odluka, pravila za izmjene, spisak prava, dnevnik izmjena |
 | `modules/users/`, `packages/`, `user-access/` | admin ekrani |
+| `modules/public-pages/` | sadržaj javnih stranica |
 | `http/` | aplikacija, rute, CSRF, kolačić, parsiranje ulaza, handler grešaka |
 | `rate-limit/` | ograničenje pokušaja |
 | `security/` | lozinke i heš s tajnom |
@@ -76,6 +77,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `package_actions` | akcije paketa |
 | `user_packages` | paketi osobe |
 | `user_actions` | pojedinačne akcije osobe |
+| `page_contents` | sačuvan sadržaj javne stranice (JSON), jedan red po stranici; `version` raste sa svakim čuvanjem |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -115,6 +117,8 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/packages` | `paketi.uredi` | 201 `{ id }` |
 | `PUT /api/packages/:id` | `paketi.uredi` | 204 |
 | `DELETE /api/packages/:id` | `paketi.uredi` | 204 |
+| `GET /api/public-pages/:key/content` | javno | 200 sadržaj i verzija; `content` je `null` dok stranica nije sačuvana |
+| `PUT /api/public-pages/:key/content` | `javne-stranice.uredi` | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
@@ -202,7 +206,7 @@ Pri startu servera se katalog upiše u `access_actions`, napravi paket „Korisn
 
 System admin se prepoznaje po oznaci `users.is_system_admin`, a ne po paketu. Uvijek ima sve akcije ekrana s `isSystemAdminOnly` (`SYSTEM_ADMIN_ACTION_KEYS`) i samo njih; paketi i pojedinačne akcije na njega ne utiču. Zato ga nema na ekranu „Osobe i ekrani“, a na ekranu „Korisnici“ umjesto paketa ima oznaku „System admin“. `/api/moj-pristup` klijentu šalje `isSystemAdmin`.
 
-„Korisnici“, „Osobe i banke“ (još bez sadržaja), „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. To su za sada svi ekrani, pa akcija koje se mogu dodijeliti još nema; dolaze s novim ekranima. Zato:
+„Korisnici“, „Osobe i banke“ (još bez sadržaja), „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
 
 - vidi ih i koristi samo system admin; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
 - njihove akcije se ne mogu staviti u paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
@@ -256,8 +260,20 @@ Migracija nije potrebna.
 - Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
-- Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
+- Na adresi `/` osoba koja nije prijavljena vidi landing stranicu, a prijavljena Početnu. Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
 - Politika privatnosti i uslovi korištenja su isti kao u starom sistemu i ne mijenjaju se bez odluke Fondacije.
+
+### Uređivanje javnih stranica
+
+Ekran „Javne stranice“ (`/javne-stranice`, modul „Sadržaj“) uređuje landing stranicu na mjestu. Kod je u `client/src/modules/public-pages/`.
+
+- **Sadržaj** je JSON čiji oblik za svaku stranicu propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Tekst je običan tekst, bez HTML-a. Link je adresa u aplikaciji (`/…`) ili `https://`. Novo polje u shemi mora imati `.default(…)`, jer se njom čita i ranije sačuvan sadržaj.
+- **Početni tekst** je u katalogu `publicPages.landing` i važi dok se stranica prvi put ne sačuva.
+- **`EditableText` i `EditableButton`** crtaju tekst ili dugme, a unutar `PageEditor` polje na istom mjestu. Prazan opis se posjetiocu ne prikazuje.
+- **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje kartice pita browser.
+- **Dvije osobe istovremeno:** `PUT` nosi verziju od koje je uređivanje krenulo. Ako je neko drugi u međuvremenu sačuvao, server vraća 409, a osobi ostaje njen tekst na ekranu.
+
+Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, komponenta od `EditableText` i `EditableButton` unutar `EditablePage`. Sadržaj se čuva samo na jednom jeziku.
 
 ## 8. Ograničenje pokušaja
 
