@@ -233,7 +233,7 @@ Ništa se ne uvozi sada, ali šema se pravi tako da kasnije stane jedna skripta:
 
 ## 6. Poslije faze 1: notifikacijski centar (faza 2)
 
-Detaljan plan i prijedlog podjele na 2a i 2b (čeka potvrdu): `03-faza-2-obavijesti.md`.
+Podjela na 2a i 2b (potvrđena 23.12.2026) i detaljan plan: `03-faza-2-obavijesti.md`. Redoslijed svih faza: `00-redoslijed-razvoja.md`.
 
 Dogovoreno 22.12.2026:
 - **Faza 1:** emailovi za potvrdu računa i novu lozinku idu kroz jednu funkciju `notify(akcija, podaci)`. Ključevi akcija su isti kao u starom centru (`account_verification`, `password_reset_requested`), a funkcija za sada samo šalje email preko Brevo.

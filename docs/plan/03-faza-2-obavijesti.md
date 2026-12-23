@@ -1,6 +1,6 @@
 # Faza 2: obavijesti (notifikacijski centar)
 
-23.12.2026. **Prijedlog, čeka potvrdu.** Bez koda dok se ne potvrdi. Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
+23.12.2026. Podjela na 2a i 2b je potvrđena 23.12.2026; prije koda još treba potvrditi ekrane i ključeve akcija (dio 6). Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
 
 ## 1. Šta radi stari centar
 
@@ -29,7 +29,7 @@ Tekstovi su u kodu (`server/notifications/templates/`). Ako slanje ne uspije, to
 
 Zato red za slanje, zvono, postavke obavijesti i primaoci po akcijama danas ne bi imali nijednog korisnika. Ne bismo ih mogli ni provjeriti na stvarnom slučaju.
 
-## 3. Prijedlog: faza 2 u dva dijela
+## 3. Faza 2 u dva dijela
 
 | Dio | Kada | Šta ulazi |
 |---|---|---|
@@ -38,7 +38,7 @@ Zato red za slanje, zvono, postavke obavijesti i primaoci po akcijama danas ne b
 | **Uz svoj modul** | kasnije | podsjetnici o realizaciji uz grantove; ostale akcije svaka uz svoj modul |
 | **Prije puštanja u rad** | uz Brevo listu | Analitika, jer traži pravi Brevo nalog |
 
-Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi. Ovo mijenja dogovor od 22.12. („prenosi se u komplet“), pa traži potvrdu.
+Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi. Ovo zamjenjuje dogovor od 22.12. („prenosi se u komplet“).
 
 ## 4. Dio 2a
 
@@ -105,5 +105,4 @@ Koraci 3 i 4 mogu ići paralelno, dva agenta u odvojenim kopijama. Koraci 1 i 2 
 
 ## 6. Treba potvrditi
 
-1. Podjela na 2a i 2b umjesto cijelog centra odjednom.
-2. Dva ekrana i ključevi akcija iz dijela 4. Ključ akcije se poslije ne preimenuje.
+1. Dva ekrana i ključevi akcija iz dijela 4. Ključ akcije se poslije ne preimenuje.
