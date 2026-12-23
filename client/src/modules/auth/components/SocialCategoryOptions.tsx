@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SOCIAL_CATEGORY, type SocialCategory } from "@shared/constants/user.const";
+import type { GroupControlProps } from "../../../components/form/FieldGroup";
 import { OptionCard } from "../../../components/form/OptionCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 
@@ -16,11 +17,11 @@ function toggleCategory(selected: readonly SocialCategory[], category: SocialCat
 interface SocialCategoryOptionsProps {
   value: readonly SocialCategory[];
   onChange: (categories: SocialCategory[]) => void;
-  isInvalid: boolean;
+  control: GroupControlProps;
 }
 
 export const SocialCategoryOptions = forwardRef<HTMLInputElement, SocialCategoryOptionsProps>(
-  function SocialCategoryOptions({ value, onChange, isInvalid }, ref) {
+  function SocialCategoryOptions({ value, onChange, control }, ref) {
     const { t } = useTranslation(I18N_NAMESPACE.AUTH);
     return (
       <>
@@ -30,7 +31,7 @@ export const SocialCategoryOptions = forwardRef<HTMLInputElement, SocialCategory
             ref={index === 0 ? ref : undefined}
             type="checkbox"
             label={t(`socialCategory.${category}`)}
-            aria-invalid={isInvalid}
+            {...control}
             checked={value.includes(category)}
             onChange={() => onChange(toggleCategory(value, category))}
           />

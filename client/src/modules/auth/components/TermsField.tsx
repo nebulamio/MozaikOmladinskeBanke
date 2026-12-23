@@ -37,7 +37,7 @@ export function TermsField({ register, error }: TermsFieldProps) {
           aria-required="true"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="size-5 flex-none accent-brand-strong aria-invalid:outline-2 aria-invalid:outline-danger"
+          className="size-5 flex-none accent-brand-strong rounded-xs aria-invalid:ring-2 aria-invalid:ring-danger"
           {...register("termsAccepted")}
         />
         <label htmlFor={id} className="min-h-touch min-w-0 flex-1 cursor-pointer content-center pl-3">

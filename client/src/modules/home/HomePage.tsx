@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Redirect } from "wouter";
 import type { CurrentUser } from "@shared/api/authContract";
 import { APP_NAME } from "@shared/constants/app.const";
 import { getApiErrorMessage } from "../../api/getApiErrorMessage";
+import { useSingleMutation } from "../../api/useSingleMutation";
 import { CLIENT_ROUTE } from "../../app/clientRoutes.const";
 import { Alert } from "../../components/ui/Alert";
 import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
@@ -34,15 +34,15 @@ export function HomePage() {
 function SignedInCard({ user }: { user: CurrentUser }) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const setCurrentUser = useSetCurrentUser();
-  const leave = useMutation({ mutationFn: signOut, onSuccess: () => setCurrentUser(null) });
+  const leave = useSingleMutation(signOut, () => setCurrentUser(null));
 
   return (
     <PageCard title={`${user.firstName} ${user.lastName}`} width="form">
-      <Alert tone="error">{leave.isError && getApiErrorMessage(leave.error)}</Alert>
+      <Alert tone="error">{leave.error && getApiErrorMessage(leave.error)}</Alert>
       <button
         type="button"
-        disabled={leave.isPending}
-        onClick={() => leave.mutate()}
+        aria-disabled={leave.isPending}
+        onClick={leave.run}
         className={`${BUTTON_STYLE.outline} w-full`}
       >
         {t("signedIn.signOut")}

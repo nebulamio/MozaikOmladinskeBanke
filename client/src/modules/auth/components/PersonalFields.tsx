@@ -30,7 +30,6 @@ export function PersonalFields({ form, errorOf }: PersonalFieldsProps) {
   const birthDate = useController({ control, name: "birthDate" });
   const gender = register("gender");
   const socialCategories = useController({ control, name: "socialCategories" });
-  const genderError = errorOf("gender");
 
   return (
     <>
@@ -43,25 +42,25 @@ export function PersonalFields({ form, errorOf }: PersonalFieldsProps) {
         {(field) => <TextInput {...field} autoComplete="address-level2" maxLength={CITY_MAX_LENGTH} {...city} />}
       </Field>
       <FieldGroup label={t("field.birthDate")} error={errorOf("birthDate")} className="sm:col-span-2">
-        <BirthDateSelects
-          ref={birthDate.field.ref}
-          onChange={birthDate.field.onChange}
-          isInvalid={birthDate.fieldState.invalid}
-        />
+        {(control) => (
+          <BirthDateSelects ref={birthDate.field.ref} onChange={birthDate.field.onChange} control={control} />
+        )}
       </FieldGroup>
-      <FieldGroup label={t("field.gender")} error={genderError} className="sm:col-span-2">
-        <div className="flex flex-wrap gap-2">
-          {GENDERS.map((value) => (
-            <OptionCard
-              key={value}
-              type="radio"
-              value={value}
-              label={t(`gender.${value}`)}
-              aria-invalid={Boolean(genderError)}
-              {...gender}
-            />
-          ))}
-        </div>
+      <FieldGroup label={t("field.gender")} error={errorOf("gender")} className="sm:col-span-2">
+        {(control) => (
+          <div className="flex flex-wrap gap-2">
+            {GENDERS.map((value) => (
+              <OptionCard
+                key={value}
+                type="radio"
+                value={value}
+                label={t(`gender.${value}`)}
+                {...control}
+                {...gender}
+              />
+            ))}
+          </div>
+        )}
       </FieldGroup>
       <FieldGroup
         label={t("field.socialCategories")}
@@ -69,12 +68,14 @@ export function PersonalFields({ form, errorOf }: PersonalFieldsProps) {
         error={errorOf("socialCategories")}
         className="sm:col-span-2"
       >
-        <SocialCategoryOptions
-          ref={socialCategories.field.ref}
-          value={socialCategories.field.value}
-          onChange={socialCategories.field.onChange}
-          isInvalid={socialCategories.fieldState.invalid}
-        />
+        {(control) => (
+          <SocialCategoryOptions
+            ref={socialCategories.field.ref}
+            value={socialCategories.field.value}
+            onChange={socialCategories.field.onChange}
+            control={control}
+          />
+        )}
       </FieldGroup>
     </>
   );

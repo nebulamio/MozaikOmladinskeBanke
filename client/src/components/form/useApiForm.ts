@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useForm, type DefaultValues, type FieldValues, type Path, type Resolver } from "react-hook-form";
 import type { z } from "zod";
 import { ErrorKey, isErrorKey, type ErrorKeyValue } from "@shared/constants/errorKeys.const";
@@ -37,7 +37,7 @@ export function useApiForm<TInput extends FieldValues, TOutput>(options: ApiForm
     });
   }
 
-  const submit = form.handleSubmit(
+  const sendValues = form.handleSubmit(
     async (values) => {
       setServerMessage(null);
       try {
@@ -48,6 +48,19 @@ export function useApiForm<TInput extends FieldValues, TOutput>(options: ApiForm
     },
     () => setServerMessage(null),
   );
+
+  // Dugme tokom slanja nije `disabled`, da ne izgubi fokus, pa se ponovno slanje zaustavlja ovdje.
+  const isRunning = useRef(false);
+  async function submit(event: FormEvent): Promise<void> {
+    event.preventDefault();
+    if (isRunning.current) return;
+    isRunning.current = true;
+    try {
+      await sendValues(event);
+    } finally {
+      isRunning.current = false;
+    }
+  }
 
   function errorOf(name: Path<TInput>): string | undefined {
     const message = form.getFieldState(name, form.formState).error?.message;

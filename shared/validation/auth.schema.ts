@@ -14,7 +14,8 @@ import { isPasswordStrong, isPasswordTooLong } from "./password";
 import { normalizePhone } from "./phone";
 
 // Jedan izvor pravila za formu na FE i za server. Svaka poruka je ErrorKey.
-// `abort` se ne koristi: greška s njim bi preskočila provjeru jednakih lozinki. Za svako polje važi prva greška.
+// `abort` se ne koristi: greška s njim bi preskočila provjeru jednakih lozinki.
+// Shema zato za jedno polje može vratiti više grešaka; server i forma prikazuju prvu.
 const KEY = ErrorKey.VALIDATION;
 
 /** Nevidljivi znakovi ne smiju proći kao ime, a Postgres odbija NUL u tekstu. */
@@ -127,6 +128,7 @@ export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 
 /** Novi kod za potvrdu i zaboravljena lozinka traže samo email. */
 export const emailOnlySchema = z.object({ email: emailField });
+export type EmailOnlyInput = z.infer<typeof emailOnlySchema>;
 
 export const resetPasswordSchema = z
   .object({

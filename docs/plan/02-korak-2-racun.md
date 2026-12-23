@@ -1,6 +1,6 @@
 # Faza 1, korak 2: račun, prijava, sesije i lokalizacija
 
-22.12.2026. Dogovoreno s korisnicom. Šema, lokalizacija i server su u kodu; ekrani još nisu.
+22.12.2026. Dogovoreno s korisnicom. Šema, lokalizacija, server i ekrani su u kodu.
 
 Stari sistem je izvor: šta postoji i šta se čuva. Tabele se ne prepisuju, nego se prave nove. Iz starog se prenosi jedno po jedno, kako korisnica odredi; ostalo se samo bilježi u `mapa-prenosa.md`. Tvrdnje o starom sistemu su iz grane `origin/development` (pregledano 22.12.2026, 59 commita poslije `d8aecbea1`).
 

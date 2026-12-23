@@ -6,8 +6,9 @@ import { useCurrentUser } from "./useCurrentUser";
 
 /** Ekran samo za osobu koja nije prijavljena; prijavljena ide na početnu. */
 export function GuestRoute({ children }: { children: ReactNode }) {
-  const { data: user, isPending } = useCurrentUser();
-  if (isPending) return <LoadingState />;
+  // Ne `isPending`: poslije neuspjelog čitanja svako novo ga vraća, pa bi se popunjena forma izgubila.
+  const { data: user, isFetched } = useCurrentUser();
+  if (!isFetched) return <LoadingState />;
   if (user) return <Redirect to={CLIENT_ROUTE.HOME} replace />;
   return children;
 }

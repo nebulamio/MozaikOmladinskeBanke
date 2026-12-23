@@ -1,22 +1,24 @@
 import { forwardRef, useImperativeHandle, useRef, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { clearDigit, insertDigits, isFilled, toDigits, type CodeEdit } from "./codeDigits";
+import { clearDigit, groupPositions, insertDigits, isFilled, toDigits, type CodeEdit } from "./codeDigits";
+import type { GroupControlProps } from "./FieldGroup";
 
 interface CodeInputProps {
   length: number;
   value: string;
   onChange: (value: string) => void;
-  isInvalid: boolean;
+  control: GroupControlProps;
 }
 
 /** Jedno polje po cifri; radi kucanje, brisanje, strelice, lijepljenje i ponuda koda s tastature mobitela. */
 export const CodeInput = forwardRef<{ focus: () => void }, CodeInputProps>(function CodeInput(
-  { length, value, onChange, isInvalid },
+  { length, value, onChange, control },
   ref,
 ) {
   const { t } = useTranslation();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const digits = toDigits(value, length);
+  const groups = groupPositions(length);
   // Brzo kucanje stigne prije novog rendera, pa se izmjena računa iz zadnje vrijednosti, a ne iz one s ekrana.
   const latestValue = useRef(value);
   latestValue.current = value;
@@ -74,27 +76,33 @@ export const CodeInput = forwardRef<{ focus: () => void }, CodeInputProps>(funct
     applyEdit(insertDigits(latestValue.current, length, position, event.clipboardData.getData("text")));
   }
 
+  const renderDigit = (position: number) => (
+    <input
+      key={position}
+      ref={(element) => {
+        inputs.current[position] = element;
+      }}
+      type="text"
+      inputMode="numeric"
+      autoComplete={position === 0 ? "one-time-code" : "off"}
+      aria-label={t("code.digit", { position: position + 1, total: length })}
+      aria-required="true"
+      {...control}
+      value={isFilled(digits[position]) ? digits[position] : ""}
+      onChange={(event) => handleChange(event, position)}
+      onKeyDown={(event) => handleKeyDown(event, position)}
+      onPaste={(event) => handlePaste(event, position)}
+      onFocus={(event) => event.target.select()}
+      className="h-13 w-full max-w-12 min-w-digit rounded-field border border-field bg-card text-center text-xl font-bold aria-invalid:border-danger"
+    />
+  );
+
   return (
-    <div className="flex justify-center gap-1 sm:gap-2">
-      {digits.map((digit, position) => (
-        <input
-          key={position}
-          ref={(element) => {
-            inputs.current[position] = element;
-          }}
-          type="text"
-          inputMode="numeric"
-          autoComplete={position === 0 ? "one-time-code" : "off"}
-          aria-label={t("code.digit", { position: position + 1, total: length })}
-          aria-required="true"
-          aria-invalid={isInvalid}
-          value={isFilled(digit) ? digit : ""}
-          onChange={(event) => handleChange(event, position)}
-          onKeyDown={(event) => handleKeyDown(event, position)}
-          onPaste={(event) => handlePaste(event, position)}
-          onFocus={(event) => event.target.select()}
-          className="h-13 w-full max-w-12 min-w-0 rounded-field border border-field bg-white text-center text-xl font-bold aria-invalid:border-danger"
-        />
+    <div className="flex flex-wrap justify-center gap-1 sm:gap-2">
+      {groups.map((positions) => (
+        <div key={positions[0]} className="flex min-w-min flex-1 justify-center gap-1 sm:gap-2">
+          {positions.map(renderDigit)}
+        </div>
       ))}
     </div>
   );

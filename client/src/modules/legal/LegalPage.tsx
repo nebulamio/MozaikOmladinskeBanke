@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { PageCard } from "../../components/ui/PageCard";
 import { LEGAL_BLOCK, type LegalBlock, type LegalText } from "../../i18n/legalDocument";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
+import type { Resources } from "../../i18n/resources";
 
 function Text({ label, text, link }: LegalText) {
   return (
@@ -45,10 +46,12 @@ function Block({ block }: { block: LegalBlock }) {
   }
 }
 
+type LegalDocumentKey = keyof Resources[typeof I18N_NAMESPACE.LEGAL];
+
 /** Pravna stranica; koji dokument se prikazuje bira ruta. */
-export function LegalPage({ document }: { document: "termsOfUse" | "privacyPolicy" }) {
+export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey }) {
   const { t } = useTranslation(I18N_NAMESPACE.LEGAL);
-  const { title, effectiveDate, sections, closing } = t(document, { returnObjects: true });
+  const { title, effectiveDate, sections, closing } = t(documentKey, { returnObjects: true });
 
   return (
     <PageCard title={title} width="page">

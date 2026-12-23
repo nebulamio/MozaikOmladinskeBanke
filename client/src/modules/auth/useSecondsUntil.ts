@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MS_PER_SECOND } from "../../app/time.const";
+import { MS_PER_SECOND } from "@shared/constants/time.const";
 
 function secondsUntil(timestamp: number): number {
   return Math.max(0, Math.ceil((timestamp - Date.now()) / MS_PER_SECOND));
