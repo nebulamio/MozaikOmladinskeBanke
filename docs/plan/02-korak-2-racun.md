@@ -158,13 +158,13 @@ Istekla sesija ili kod se, osim toga, briše i čim se naiđe na njih pri provje
 | Prijava | 30 neuspjelih u 15 min po IP-u; 10 neuspjelih u 15 min po IP-u i emailu; 100 neuspjelih u 15 min po emailu |
 | Registracija | 10 u 15 min po IP-u |
 | Potvrda koda | 30 neuspjelih u 15 min po IP-u; 5 neuspjelih u 15 min po IP-u i emailu; kod se poništava poslije 5 pogrešnih unosa |
-| Novi kod za potvrdu | 10 u 15 min po IP-u; 3 u 15 min po emailu; najranije 60 s poslije prethodnog |
+| Novi kod za potvrdu | 10 u 15 min po IP-u; 3 u 15 min i 10 u 24 sata po emailu; najranije 60 s poslije prethodnog |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; najviše 1 kod u minuti i 5 na sat po osobi |
 | Kod za novu lozinku | 30 u 15 min po IP-u; kod se poništava poslije 20 pogrešnih unosa (staro, `server/security/password-reset-codes.ts:21-24`: s manjim brojem bi neko ko zna tuđi email mogao blokirati tuđi reset) |
 
 ### Kod za novu lozinku ima 8 cifara (odluka 23.12.2026)
 
-U starom sistemu kod ima 6 cifara, poništava se poslije 20 pogrešnih unosa, a novi se može tražiti 5 puta na sat (`server/security/password-reset-codes.ts:17-25`). To je do 100 pokušaja na sat po računu, oko 2.400 na dan od milion mogućih kodova (0,24 % dnevno) za nekoga ko uporno napada jedan račun. S 8 cifara ista granica daje 100 puta manju šansu, bez mogućnosti da napadač blokira tuđi reset. Kod za potvrdu emaila ostaje 6 cifara (`AUTH_CODE_LENGTH`).
+U starom sistemu kod ima 6 cifara, poništava se poslije 20 pogrešnih unosa, a novi se može tražiti 5 puta na sat (`server/security/password-reset-codes.ts:17-25`). To je do 100 pokušaja na sat po računu, oko 2.400 na dan od milion mogućih kodova (0,24 % dnevno) za nekoga ko uporno napada jedan račun. S 8 cifara ista granica daje 100 puta manju šansu. Ko zna tuđi email i dalje ga može ometati: 20 pogrešnih unosa poništava kod, a pet zahtjeva na sat troši granicu za nove kodove (izmjereno 23.12.2026). To ne daje pristup računu, a prestaje kad napad prestane. Kod za potvrdu emaila ostaje 6 cifara (`AUTH_CODE_LENGTH`), uz najviše 10 novih kodova u 24 sata po emailu (odluka 23.12.2026): s 5 pokušaja po kodu to je najviše 55 pokušaja na dan, oko 0,005 % (bez te granice oko 1.900 pokušaja, 0,19 %).
 
 ### Napomena za server
 
@@ -174,12 +174,18 @@ Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vr
 
 - Rute se prave samo kroz `publicRoute` ili `authenticatedRoute` (`server/http/route.ts`), pa svaka ima izjavljen pristup, koji se provjerava na jednom mjestu (`mountRoutes`). Izjava akcije iz kataloga dodaje se u koraku 4.
 - Pokušaj se broji prije provjere i vraća ako nije bio neuspjeh, pa ni istovremeni zahtjevi ne prelaze granicu.
+- Kad granica zaustavi pokušaj, šire granice ga ne broje: jedna osoba koja griješi ne zaključava prijavu svima iza istog IP-a (npr. škola). Neočekivana greška servera ostaje upisana kao pokušaj.
+- Konekcije na bazu imaju rokove (`server/db/client.ts`), da jedan zaključan red ne zaustavi cijeli server.
 - IPv6 se broji po mreži /64, jer korisnik dobija cijelu mrežu.
 - Zaboravljena lozinka i novi kod za potvrdu odgovaraju isto za svaki email; račun se traži poslije odgovora.
 - Potvrda emaila traži kod i lozinku iz registracije (forma je šalje sama): ko registruje tuđi email ne smije zadržati važeću lozinku na potvrđenom računu. Poslije osvježavanja stranice osoba se prvo prijavi, pa upiše kod.
 - Ime se ne piše u email dok email nije potvrđen, jer bi neko kroz njega mogao poslati tuđu poruku.
 - Nova lozinka potvrđuje i email (kod je stigao na njega), poništava sve kodove i ne prijavljuje osobu.
 - Brevo kontakt se šalje samo kad je podešen `BREVO_CONTACT_LIST_ID`. Razlike od starog: ne šalju se `EXT_ID` (brojevi osoba u novom sistemu bi se sudarili sa starima u istom Brevo nalogu), `COUNTRY`, `USER_TYPE`, `SOURCE`, `REGISTRATION_DATE`, `HAS_PHONE` i `PROFILE_STATUS`.
+- **Brevo, kada šta treba (odluka 23.12.2026):**
+  - razvoj: ništa; kod se ispisuje u konzoli servera;
+  - prvo testno okruženje: `BREVO_API_KEY`, `APP_SENDER_EMAIL` i `APP_SENDER_NAME`; `BREVO_CONTACT_LIST_ID` ostaje prazan, da probni računi ne odu među prave kontakte;
+  - puštanje u rad: izabrati listu i upisati `BREVO_CONTACT_LIST_ID` **prije prvih pravih registracija**. Ko potvrdi email dok je lista prazna, ne upisuje se naknadno.
 - Seed (`npm run db:seed`): system admin i 149 blokiranih domena. Paket „System admin“ dolazi s jezgrom prava.
 
 ## 7. Izgled ekrana

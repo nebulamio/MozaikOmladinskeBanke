@@ -16,14 +16,22 @@ function toKey({ rule, subject }: RateLimit): string {
   return `${rule.keyPrefix}:${keyedHash(HASH_PURPOSE.RATE_LIMIT, subject)}`;
 }
 
+async function refund(limits: readonly RateLimit[]): Promise<void> {
+  await Promise.all(limits.map((limit) => decrementHits(toKey(limit))));
+}
+
 /**
- * Broji pokušaj na svakoj granici redom i staje na prvoj prekoračenoj. Zato zaustavljen IP
- * ne može dalje trošiti granicu tuđeg emaila.
+ * Broji pokušaj na svakoj granici redom i staje na prvoj prekoračenoj, a ranijima vraća pokušaj.
+ * Zato zaustavljen IP ne troši granicu tuđeg emaila, a jedna zaustavljena osoba ne troši granicu
+ * IP-a koji dijeli s drugima (npr. škola).
  */
 export async function tryConsume(limits: readonly RateLimit[]): Promise<boolean> {
-  for (const limit of limits) {
+  for (const [index, limit] of limits.entries()) {
     const hits = await incrementHits(toKey(limit), limit.rule.windowMinutes);
-    if (hits > limit.rule.max) return false;
+    if (hits > limit.rule.max) {
+      await refund(limits.slice(0, index));
+      return false;
+    }
   }
   return true;
 }
@@ -35,7 +43,8 @@ export async function consumeOrThrow(limits: readonly RateLimit[]): Promise<void
 
 /**
  * Broji samo neuspjele pokušaje. Pokušaj se upiše prije provjere, pa ni istovremeni zahtjevi
- * ne mogu preći granicu, a vraća se ako ishod nije greška iz `failureKeys`.
+ * ne mogu preći granicu. Vraća se poslije uspjeha i poznate greške koja nije u `failureKeys`;
+ * poslije neočekivane greške ostaje upisan, da kvar ne ukloni ograničenje.
  */
 export async function limitFailures<T>(
   limits: readonly RateLimit[],
@@ -43,14 +52,13 @@ export async function limitFailures<T>(
   attempt: () => Promise<T>,
 ): Promise<T> {
   await consumeOrThrow(limits);
-  const refund = () => Promise.all(limits.map((limit) => decrementHits(toKey(limit))));
   try {
     const result = await attempt();
-    await refund();
+    await refund(limits);
     return result;
   } catch (error) {
-    const isFailure = error instanceof AppError && failureKeys.includes(error.errorKey);
-    if (!isFailure) await refund();
+    const isOtherOutcome = error instanceof AppError && !failureKeys.includes(error.errorKey);
+    if (isOtherOutcome) await refund(limits);
     throw error;
   }
 }

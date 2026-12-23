@@ -16,9 +16,9 @@ import { normalizePhone } from "./phone";
 // Jedan izvor pravila za formu na FE i za server. Svaka poruka je ErrorKey.
 const KEY = ErrorKey.VALIDATION;
 
-/** Kontrolni znakovi se ne vide, a Postgres odbija NUL u tekstu. */
+/** Nevidljivi znakovi ne smiju proći kao ime, a Postgres odbija NUL u tekstu. */
 function cleanText(value: string): string {
-  return value.replace(/\p{Cc}/gu, " ").trim();
+  return value.replace(/\p{Cf}/gu, "").replace(/\p{Cc}/gu, " ").trim();
 }
 
 function requiredText(required: ErrorKeyValue, tooLong: ErrorKeyValue, maxLength: number) {

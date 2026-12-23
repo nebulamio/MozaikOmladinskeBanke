@@ -5,7 +5,6 @@ import {
   MAX_SESSIONS_PER_USER,
   SESSION_ABSOLUTE_TTL_DAYS,
   SESSION_TOKEN_BYTES,
-  SESSION_TOUCH_INTERVAL_MINUTES,
 } from "@shared/constants/session.const";
 import { USER_STATUS } from "@shared/constants/user.const";
 import { insertActivity } from "../../audit-log/activityLog.repository";
@@ -14,6 +13,7 @@ import type { RequestContext } from "../../lib/requestContext";
 import {
   deleteOldestSessions,
   deleteSession,
+  deleteSessionByToken,
   findSessionWithUser,
   insertSession,
   touchSession,
@@ -21,7 +21,6 @@ import {
 import { touchLastLogin } from "./user.repository";
 
 export interface AuthenticatedSession {
-  sessionId: number;
   user: CurrentUser;
 }
 
@@ -49,13 +48,14 @@ export async function authenticate(token: string): Promise<AuthenticatedSession 
   }
   if (found.deletedAt !== null || found.status !== USER_STATUS.ACTIVE) return null;
 
-  await touchSession(found.sessionId, SESSION_TOUCH_INTERVAL_MINUTES);
-  return { sessionId: found.sessionId, user: found.user };
+  if (found.needsTouch) await touchSession(found.sessionId);
+  return { user: found.user };
 }
 
-export async function endSession(session: AuthenticatedSession, context: RequestContext): Promise<void> {
+/** Radi i za suspendovan račun: sesija iz koje se osoba odjavila ne smije ponovo proraditi. */
+export async function endSession(token: string, context: RequestContext): Promise<void> {
   await db.transaction(async (tx) => {
-    await deleteSession(tx, session.sessionId);
-    await insertActivity(tx, { userId: session.user.id, action: ACTIVITY_ACTION.LOGGED_OUT, context });
+    const userId = await deleteSessionByToken(tx, hashToken(token));
+    if (userId !== undefined) await insertActivity(tx, { userId, action: ACTIVITY_ACTION.LOGGED_OUT, context });
   });
 }

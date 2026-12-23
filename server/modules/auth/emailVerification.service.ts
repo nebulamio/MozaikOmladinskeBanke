@@ -26,6 +26,7 @@ export interface SignedIn {
 const resendLimits = (email: string): RateLimit[] => [
   { rule: RATE_LIMIT_RULE.VERIFY_RESEND_COOLDOWN_PER_EMAIL, subject: email },
   { rule: RATE_LIMIT_RULE.VERIFY_RESEND_PER_EMAIL, subject: email },
+  { rule: RATE_LIMIT_RULE.VERIFY_RESEND_PER_EMAIL_DAY, subject: email },
 ];
 
 /**

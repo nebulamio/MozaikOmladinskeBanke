@@ -1,6 +1,6 @@
-import { and, desc, eq, lt, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, notInArray, sql } from "drizzle-orm";
 import { users, userSessions } from "@shared/schema/index";
-import { SESSION_IDLE_TTL_DAYS } from "@shared/constants/session.const";
+import { SESSION_IDLE_TTL_DAYS, SESSION_TOUCH_INTERVAL_MINUTES } from "@shared/constants/session.const";
 import { db, type DbExecutor } from "../../db/client";
 import { daysInterval, minutesInterval } from "../../db/interval";
 
@@ -37,6 +37,7 @@ export async function findSessionWithUser(tokenHash: string) {
     .select({
       sessionId: userSessions.id,
       isExpired: isSessionExpired,
+      needsTouch: sql<boolean>`${userSessions.lastSeenAt} < now() - ${minutesInterval(SESSION_TOUCH_INTERVAL_MINUTES)}`,
       status: users.status,
       deletedAt: users.deletedAt,
       user: { id: users.id, email: users.email, firstName: users.firstName, lastName: users.lastName },
@@ -47,21 +48,24 @@ export async function findSessionWithUser(tokenHash: string) {
   return row;
 }
 
-/** Upisuje najviše jednom u `intervalMinutes`, da čitanje ne pravi upis na svaki zahtjev. */
-export async function touchSession(sessionId: number, intervalMinutes: number): Promise<void> {
+export async function touchSession(sessionId: number): Promise<void> {
   await db
     .update(userSessions)
     .set({ lastSeenAt: sql`now()` })
-    .where(
-      and(
-        eq(userSessions.id, sessionId),
-        lt(userSessions.lastSeenAt, sql`now() - ${minutesInterval(intervalMinutes)}`),
-      ),
-    );
+    .where(eq(userSessions.id, sessionId));
 }
 
 export async function deleteSession(executor: DbExecutor, sessionId: number): Promise<void> {
   await executor.delete(userSessions).where(eq(userSessions.id, sessionId));
+}
+
+/** Vraća vlasnika obrisane sesije, bez obzira na stanje njegovog računa. */
+export async function deleteSessionByToken(executor: DbExecutor, tokenHash: string): Promise<number | undefined> {
+  const [deleted] = await executor
+    .delete(userSessions)
+    .where(eq(userSessions.tokenHash, tokenHash))
+    .returning({ userId: userSessions.userId });
+  return deleted?.userId;
 }
 
 export async function deleteUserSessions(executor: DbExecutor, userId: number): Promise<void> {

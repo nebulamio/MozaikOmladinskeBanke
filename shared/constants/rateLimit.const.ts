@@ -1,7 +1,8 @@
-/** `keyPrefix` je prefiks reda u `rate_limit_hits`; granice su iste kao u starom sistemu. */
+/** `keyPrefix` je prefiks reda u `rate_limit_hits`; granice su iste kao u starom sistemu, osim gdje piše drugačije. */
 export type RateLimitRule = { keyPrefix: string; max: number; windowMinutes: number };
 
 const STANDARD_WINDOW_MINUTES = 15;
+const DAY_MINUTES = 24 * 60;
 
 export const RATE_LIMIT_RULE = {
   LOGIN_FAILED_PER_IP: { keyPrefix: "login_failed_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
@@ -15,6 +16,8 @@ export const RATE_LIMIT_RULE = {
 
   VERIFY_RESEND_PER_IP: { keyPrefix: "verify_resend_ip", max: 10, windowMinutes: STANDARD_WINDOW_MINUTES },
   VERIFY_RESEND_PER_EMAIL: { keyPrefix: "verify_resend_email", max: 3, windowMinutes: STANDARD_WINDOW_MINUTES },
+  /** Nova granica: svaki kod nosi 5 pokušaja, pa broj kodova dnevno ograničava pogađanje šestocifrenog koda. */
+  VERIFY_RESEND_PER_EMAIL_DAY: { keyPrefix: "verify_resend_email_day", max: 10, windowMinutes: DAY_MINUTES },
   /** Najranije minut poslije prethodnog koda; FE po ovome broji sekunde do novog slanja. */
   VERIFY_RESEND_COOLDOWN_PER_EMAIL: { keyPrefix: "verify_resend_cooldown", max: 1, windowMinutes: 1 },
 
