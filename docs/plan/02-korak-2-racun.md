@@ -93,6 +93,8 @@ UI je na bosanskom, ali arhitektura od početka podržava druge jezike. Postoje 
 
 Postavljeno (23.12.2026): `client/src/i18n/` (init, katalozi `errors` za `bs` i `en`, `getErrorMessage`), `LOCALES` u `shared/constants/locale.const.ts`. Katalozi `common` (zadani), `auth` i `legal` došli su s ekranima računa. Helper za datume i brojeve dodaje se s prvim ekranom koji ih prikazuje. Poruka o godinama („od {{minAge}} godina“) je gramatički tačna za 5 do 20; ako granica pređe 20, poruka dobija oblike množine. Kad `bs` dobije ključ s množinom, `en` mora imati iste oblike (`_one`, `_few`, `_other`), iako `_few` ne koristi.
 
+**Adrese stranica** (odluka 23.12.2026): na bosanskom, bez kvačica, jedna adresa za sve jezike (npr. `/prijava`, `/korisnici`, `/paketi`, `/osobe-ekrani`). Stoje samo u `client/src/app/clientRoutes.const.ts`. Stranica koja je u starom sistemu imala englesku adresu ovdje dobija bosansku. Putanje API-ja (`/api/...`) korisnici ne vide i ostaju na engleskom.
+
 Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jezika (staro `users.language` je mijenjalo samo jednu poruku pri prijavi, `server/auth-jwt.ts:827-853`).
 
 ## 4. Tabele
