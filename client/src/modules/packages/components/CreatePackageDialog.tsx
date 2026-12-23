@@ -40,10 +40,7 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
   const source = useMutation({ mutationFn: (load: () => Promise<ActionKey[]>) => load() });
   const { data: access } = useMyAccess();
   const nameActions = useActionNames();
-  const packageForm = usePackageForm("", async (input) => {
-    await createPackage(input);
-    onSaved(input.name);
-  });
+  const packageForm = usePackageForm({ name: "", save: createPackage, onSaved });
 
   const held = access?.actions ?? [];
   const notCopied = source.data?.filter((action) => !held.includes(action)) ?? [];

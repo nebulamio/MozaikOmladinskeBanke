@@ -45,14 +45,14 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map(), editabl
                   return (
                     <label
                       key={action}
-                      className="flex min-h-touch items-center gap-2 has-disabled:cursor-not-allowed has-disabled:text-muted"
+                      className="flex min-h-touch min-w-0 items-center gap-2 has-disabled:cursor-not-allowed has-disabled:text-muted"
                     >
                       <Checkbox
                         checked={sources !== undefined || selected.includes(action)}
                         disabled={sources !== undefined || !canToggle(entry, action)}
                         onChange={(event) => toggle(entry, action, event.target.checked)}
                       />
-                      <span>
+                      <span className="min-w-0 wrap-anywhere">
                         {t(`action.${action}`)}
                         {sources && <span className="block text-hint">{sources.join(", ")}</span>}
                       </span>

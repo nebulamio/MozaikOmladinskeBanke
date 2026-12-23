@@ -48,6 +48,7 @@ export const common: typeof bsCommon = {
     all: "All",
     from: "From",
     to: "To",
+    dateRangeReversed: "The “From” date is after the “To” date.",
     none: "None",
     empty: "No results.",
     total: "Total: {{total}}",

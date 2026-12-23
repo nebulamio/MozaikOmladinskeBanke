@@ -90,6 +90,10 @@ interface DateRangeFilterProps {
 /** Datumi su `YYYY-MM-DD`; oba kraja su uključena. */
 export function DateRangeFilter({ label, from, to, onChange }: DateRangeFilterProps) {
   const { t } = useTranslation();
+  const errorId = useId();
+  // `min` i `max` ograničavaju samo kalendar, ne i upis tastaturom.
+  const isReversed = from !== undefined && to !== undefined && from > to;
+  const errorProps = { "aria-invalid": isReversed, "aria-describedby": isReversed ? errorId : undefined };
   return (
     <fieldset className="min-w-0 sm:col-span-2">
       <legend className="mb-1 font-semibold">{label}</legend>
@@ -97,6 +101,7 @@ export function DateRangeFilter({ label, from, to, onChange }: DateRangeFilterPr
         <input
           type="date"
           aria-label={t("list.from")}
+          {...errorProps}
           max={to}
           value={from ?? ""}
           onChange={(event) => onChange({ from: event.target.value || undefined, to })}
@@ -105,12 +110,18 @@ export function DateRangeFilter({ label, from, to, onChange }: DateRangeFilterPr
         <input
           type="date"
           aria-label={t("list.to")}
+          {...errorProps}
           min={from}
           value={to ?? ""}
           onChange={(event) => onChange({ from, to: event.target.value || undefined })}
           className={INPUT_STYLE}
         />
       </div>
+      {isReversed && (
+        <p id={errorId} className="mt-1 text-hint font-medium text-danger">
+          {t("list.dateRangeReversed")}
+        </p>
+      )}
     </fieldset>
   );
 }

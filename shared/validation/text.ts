@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { ErrorKeyValue } from "../constants/errorKeys.const";
 
-/** Nevidljivi znakovi ne smiju proći kao tekst, a Postgres odbija NUL. */
+/** Nevidljivi znakovi ne smiju proći kao tekst, a Postgres odbija NUL i nepotpune parove znakova (`\p{Cs}`). */
 export function cleanText(value: string): string {
-  return value.replace(/\p{Cf}/gu, "").replace(/\p{Cc}/gu, " ").trim();
+  return value.replace(/[\p{Cf}\p{Cs}]/gu, "").replace(/\p{Cc}/gu, " ").trim();
 }
 
 export function requiredText(required: ErrorKeyValue, tooLong: ErrorKeyValue, maxLength: number) {

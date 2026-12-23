@@ -19,7 +19,7 @@ const AUDIT_TYPE_BY_STATUS: Record<UserStatus, AccessAuditType> = {
 };
 
 export async function listUsers(query: UserListQuery): Promise<ListResponse<UserListItem>> {
-  const { rows, total } = await findUsersPage(query);
+  const { rows, total } = await findUsersPage(db, query);
   const packagesByUser = await findPackagesOfUsers(
     db,
     rows.map(({ id }) => id),
@@ -33,7 +33,7 @@ export async function listUsers(query: UserListQuery): Promise<ListResponse<User
 }
 
 export async function getUserDetails(userId: number): Promise<UserDetails> {
-  const [row, packagesByUser] = await Promise.all([findUserDetails(userId), findPackagesOfUsers(db, [userId])]);
+  const [row, packagesByUser] = await Promise.all([findUserDetails(db, userId), findPackagesOfUsers(db, [userId])]);
   if (!row) throw userNotFound();
   return {
     ...row,

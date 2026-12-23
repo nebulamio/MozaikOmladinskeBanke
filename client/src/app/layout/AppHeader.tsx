@@ -19,8 +19,8 @@ export function AppHeader({ screens }: { screens: readonly ScreenKey[] }) {
     <header className="sticky top-0 z-10 bg-card">
       <div className="flex h-header items-center gap-3 px-4">
         {screens.length > 0 && <MobileMenu screens={screens} />}
-        <Link href={CLIENT_ROUTE.HOME} className="mr-auto flex min-h-touch shrink-0 items-center">
-          <img src={logoUrl} alt={APP_NAME} className="h-10 w-auto" />
+        <Link href={CLIENT_ROUTE.HOME} className="mr-auto flex min-h-touch min-w-0 items-center sm:shrink-0">
+          <img src={logoUrl} alt={APP_NAME} className="h-10 w-auto max-w-full object-contain object-left" />
         </Link>
         {user ? (
           <>

@@ -55,13 +55,18 @@ export const ACTION_KEYS: readonly ActionKey[] = CATALOG_SCREENS.flatMap(({ view
   ...otherActions,
 ]);
 
+/** Samo akcije iz kataloga, njegovim redom i bez ponavljanja. */
+export function inCatalogOrder(actions: readonly ActionKey[]): ActionKey[] {
+  return ACTION_KEYS.filter((action) => actions.includes(action));
+}
+
 /** Dodaje pregled svakog ekrana čija je druga akcija izabrana; vraća bez ponavljanja, redom iz kataloga. */
 export function withViewActions(actions: readonly ActionKey[]): ActionKey[] {
   const selected = new Set(actions);
   for (const { viewAction, otherActions } of CATALOG_SCREENS) {
     if (otherActions.some((action) => selected.has(action))) selected.add(viewAction);
   }
-  return ACTION_KEYS.filter((action) => selected.has(action));
+  return inCatalogOrder([...selected]);
 }
 
 /** Ekrani koje osoba s ovim akcijama vidi. */

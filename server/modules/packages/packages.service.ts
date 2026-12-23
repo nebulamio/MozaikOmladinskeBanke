@@ -1,4 +1,4 @@
-import { ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
+import { inCatalogOrder, type ActionKey } from "@shared/access/catalog";
 import type { CreatedPackage, PackageDetails, PackageListItem } from "@shared/api/accessContract";
 import type { ListResponse } from "@shared/api/listContract";
 import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
@@ -36,8 +36,7 @@ async function createItemMapper(executor: DbExecutor, actorId: number): Promise<
 
 /** Aktivne akcije paketa, redom iz kataloga. */
 async function findActions(executor: DbExecutor, packageId: number): Promise<ActionKey[]> {
-  const actions = await findActionsOfPackages(executor, [packageId]);
-  return ACTION_KEYS.filter((key) => actions.includes(key));
+  return inCatalogOrder(await findActionsOfPackages(executor, [packageId]));
 }
 
 /** O zauzetom nazivu odlučuje unique indeks, pa pravilo važi i kad dva zahtjeva stignu istovremeno. */

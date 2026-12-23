@@ -239,6 +239,9 @@ Migracija nije potrebna.
 - Adrese stranica su na bosanskom i iste za sve jezike.
 - Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
 - Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
+- Svaki poziv servera ide kroz TanStack Query (`useQuery`, `useMutation`), i iz forme, jer se 401, 403 i „ne postoji“ obrađuju na jednom mjestu (`app/queryClient.ts`). Forme računa prije prijave su izuzetak.
+- Kad paket ili osoba više ne postoji, liste se same osvježe.
+- `zodConfig.ts` se uvozi prvi: isključuje `new Function` u zodu, koji CSP u produkciji odbija.
 - 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
 - Boje i mjere su tokeni u `client/src/index.css`.
 - Politika privatnosti i uslovi korištenja su isti kao u starom sistemu i ne mijenjaju se bez odluke Fondacije.

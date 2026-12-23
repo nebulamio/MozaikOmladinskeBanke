@@ -18,10 +18,7 @@ interface EditPackageDialogProps {
 export function EditPackageDialog({ item, onSaved, onClose }: EditPackageDialogProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PACKAGES);
   const { data, error, refetch } = usePackageDetails(item.id);
-  const packageForm = usePackageForm(item.name, async (input) => {
-    await updatePackage(item.id, input);
-    onSaved(input.name);
-  });
+  const packageForm = usePackageForm({ name: item.name, save: (input) => updatePackage(item.id, input), onSaved });
 
   const { reset } = packageForm.form;
   // Prije crtanja, da se izbor ni na tren ne pokaže prazan.

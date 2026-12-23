@@ -4,7 +4,7 @@ import { ACCOUNT_STATE, USER_STATUS, type AccountState, type UserStatus } from "
 import { isNotDeleted } from "@shared/schema/audit";
 import { userProfiles, users } from "@shared/schema/index";
 import type { UserListQuery } from "@shared/validation/access.schema";
-import { db, type Transaction } from "../../db/client";
+import type { DbExecutor, Transaction } from "../../db/client";
 import { holdsPackage, matchesPerson } from "../access/people.repository";
 
 /** Isti izraz za prikaz i filter, da se lista i filter ne mogu razići. */
@@ -28,34 +28,37 @@ function startOfDay(date: string, addDays = 0): SQL {
   return sql`((${date}::date + ${addDays}::integer)::timestamp AT TIME ZONE ${APP_TIME_ZONE})`;
 }
 
-function matchesFilters({ q, state, packageId, registeredFrom, registeredTo }: UserListQuery): SQL | undefined {
+function matchesFilters(
+  executor: DbExecutor,
+  { q, state, packageId, registeredFrom, registeredTo }: UserListQuery,
+): SQL | undefined {
   return and(
     isNotDeleted(users.deletedAt),
     q ? matchesPerson(q) : undefined,
     state && eq(accountState, state),
-    packageId === undefined ? undefined : holdsPackage(db, packageId),
+    packageId === undefined ? undefined : holdsPackage(executor, packageId),
     registeredFrom ? sql`${users.createdAt} >= ${startOfDay(registeredFrom)}` : undefined,
     registeredTo ? sql`${users.createdAt} < ${startOfDay(registeredTo, 1)}` : undefined,
   );
 }
 
-export async function findUsersPage(query: UserListQuery) {
-  const where = matchesFilters(query);
+export async function findUsersPage(executor: DbExecutor, query: UserListQuery) {
+  const where = matchesFilters(executor, query);
   const [rows, total] = await Promise.all([
-    db
+    executor
       .select(listColumns)
       .from(users)
       .where(where)
       .orderBy(desc(users.createdAt), desc(users.id))
       .limit(query.pageSize)
       .offset((query.page - 1) * query.pageSize),
-    db.$count(users, where),
+    executor.$count(users, where),
   ]);
   return { rows, total };
 }
 
-export async function findUserDetails(userId: number) {
-  const [row] = await db
+export async function findUserDetails(executor: DbExecutor, userId: number) {
+  const [row] = await executor
     .select({
       ...listColumns,
       lastLoginAt: users.lastLoginAt,

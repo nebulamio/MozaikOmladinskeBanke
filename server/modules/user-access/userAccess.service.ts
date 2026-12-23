@@ -1,4 +1,4 @@
-import { ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
+import { inCatalogOrder } from "@shared/access/catalog";
 import type { UserAccessDetails, UserAccessListItem } from "@shared/api/accessContract";
 import type { ListResponse } from "@shared/api/listContract";
 import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
@@ -26,8 +26,6 @@ import {
   removeUserActions,
   removeUserPackages,
 } from "./userAccess.repository";
-
-const inCatalogOrder = (actions: readonly ActionKey[]) => ACTION_KEYS.filter((key) => actions.includes(key));
 
 function difference<T>(before: readonly T[], after: readonly T[]): { added: T[]; removed: T[] } {
   return {

@@ -9,17 +9,20 @@ export const queryKeys = {
   },
   users: {
     all: ["users"],
+    lists: ["users", "list"],
     list: (query: Partial<UserListQuery>) => ["users", "list", query],
     details: (id: number) => ["users", "details", id],
   },
   packages: {
     all: ["packages"],
+    lists: ["packages", "list"],
     options: ["packages", "options"],
     list: (query: Partial<PackageListQuery>) => ["packages", "list", query],
     details: (id: number) => ["packages", "details", id],
   },
   userAccess: {
     all: ["user-access"],
+    lists: ["user-access", "list"],
     list: (query: Partial<UserAccessListQuery>) => ["user-access", "list", query],
     details: (id: number) => ["user-access", "details", id],
   },
