@@ -17,6 +17,7 @@ import {
   type BankYearBudget,
   type BankYearDetails,
 } from "@shared/validation/bankYear.schema";
+import { hasImage, htmlToText } from "./htmlToText";
 import type { OldBank, OldBankYear } from "./oldBanks.schema";
 
 /** Vrijednost koja prolazi, ili razlozi zbog kojih red ne može u novu bazu. `notes` su napomene uz uvezen red. */
@@ -103,7 +104,7 @@ export function convertYear(old: OldBankYear): Converted<ConvertedYear> {
   }
   const details = bankYearDetailsSchema.safeParse({
     fundingPackage: old.package,
-    description: old.description,
+    description: old.description === null ? null : htmlToText(old.description),
     oogProtocol: old.protocol_oog,
     oogProtocolDate: old.date_oog,
     fmProtocol: old.protocol_fm,
@@ -130,7 +131,9 @@ export function convertYear(old: OldBankYear): Converted<ConvertedYear> {
   if (!details.success || !budget.success) {
     return { problems: [details, budget].flatMap((result) => (result.success ? [] : describeIssues(result.error))) };
   }
-  return { value: { details: details.data, budget: budget.data }, notes: wrongTotals(old, budget.data) };
+  const notes = wrongTotals(old, budget.data);
+  if (hasImage(old.description ?? "")) notes.push("slika iz opisa nije prenesena");
+  return { value: { details: details.data, budget: budget.data }, notes };
 }
 
 /** Iznosi su decimalni brojevi, pa se porede u feninzima. */

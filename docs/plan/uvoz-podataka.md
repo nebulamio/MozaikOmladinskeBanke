@@ -122,7 +122,7 @@ Stari ID banke ostaje u `banks.legacy_id`, a veza preko njega treba svim kasniji
 |---|---|
 | `youth_bank_id`, `year` | `bank_id`, `year` |
 | `package` | `funding_package` |
-| `description` | `description` (najviše 5000 znakova) |
+| `description` | `description` (najviše 5000 znakova); HTML oznake iz WordPressa se skidaju, ostaje tekst s pasusima |
 | `protocol_oog`, `date_oog` | `oog_protocol`, `oog_protocol_date` |
 | `protocol_fm`, `date_fm` | `fm_protocol`, `fm_protocol_date` |
 | `mayor_name`, `mayor_phone`, `mayor_email` | isto (email najviše 254 znaka) |
