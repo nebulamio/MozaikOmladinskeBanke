@@ -90,7 +90,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 
 **Uklanjanje iz tima** (kartica Tim, panel osobe i grupno) uvijek traži potvrdu: modal navodi osobu, ulogu, banku i godinu i upozorava da osoba gubi sva prava te uloge (odluka 23.12.2026). Ostaju joj svi ekrani i akcije koje ima iz drugih paketa ili pojedinačno, i kad se ista akcija nalazi i u paketu uloge. Akcije s opsegom banke tada važe samo na bankama koje i dalje ima (druga uloga u timu ili `user_banks`).
 
-**Osobe i banke** (system admin): matrica osoba × banka za `user_banks`; uz banku se vidi i kad je osoba ima iz tima.
+**Osobe i banke** (system admin): lista osoba s dodijeljenim bankama i bankama iz tima za godinu, a olovka otvara izbor banaka (`user_banks`) s dugmetom „Izaberi sve banke“; uz banku se vidi uloga ako je osoba ima iz tima. Umjesto matrice s kolonom za svaku banku, jer bi na mobitelu tražila bočni skrol.
 
 Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanje i dolaze s Finansijama. Javna stranica banke dolazi poslije ovog modula.
 
@@ -101,7 +101,7 @@ Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanj
 | 1 (urađeno) | `banks` i `bank_years` s konstantama i migracijom | baza odbija duplu godinu, naziv i OB ID |
 | 2 (urađeno) | akcije u katalogu, API i ekran Banke: lista s filterom statusa, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
 | 3 (urađeno) | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta; filter godine u listi | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
-| 4 (u radu: urađeni `bank_team`, Tim, Ljudi s grupnom dodjelom, broj osoba po paketu uloge) | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
+| 4 (urađeno; helper za opseg dolazi s prvom akcijom koja važi po banci) | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
 | | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |
 | 5 | logotipi | slika se učita i vidi poslije čuvanja |
 | 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa; provjera mapiranja za uvoz (`uvoz-podataka.md`, dio 4) | nema otvorenih nalaza |

@@ -24,9 +24,14 @@ export const API_ROUTES = {
     ACTIVATE: `${API_PREFIX}/users/:id/activate`,
     /** Pristup jedne osobe; GET čita, PUT upisuje cijelo novo stanje. */
     ACCESS: `${API_PREFIX}/users/:id/access`,
+    /** Banke jedne osobe u jednoj godini; GET čita, PUT upisuje cijelo novo stanje. */
+    BANKS: `${API_PREFIX}/users/:id/banks`,
   },
   USER_ACCESS: {
     LIST: `${API_PREFIX}/user-access`,
+  },
+  USER_BANKS: {
+    LIST: `${API_PREFIX}/user-banks`,
   },
   PACKAGES: {
     LIST: `${API_PREFIX}/packages`,

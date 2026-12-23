@@ -31,6 +31,7 @@ function handleError(error: unknown): void {
   } else if (hasErrorKey(error, ErrorKey.USER.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.users.lists });
     void queryClient.invalidateQueries({ queryKey: queryKeys.userAccess.lists });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.userBanks.lists });
     void queryClient.invalidateQueries({ queryKey: queryKeys.bankTeam.peopleLists });
     void queryClient.invalidateQueries({ queryKey: queryKeys.bankTeam.candidates });
   } else if (STALE_BANK_LIST_ERRORS.some((key) => hasErrorKey(error, key))) {

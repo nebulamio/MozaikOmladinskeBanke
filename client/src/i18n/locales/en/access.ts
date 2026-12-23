@@ -20,14 +20,23 @@ export const access: typeof bsAccess = {
     "pravne-stranice": "Legal pages",
   },
   action: {
-    banke: { pregled: "View", kreiraj: "New bank", uredi: "Edit", "dodaj-godinu": "New year", "uredi-godinu": "Edit year" },
-    "banke-ljudi": { pregled: "View", dodijeli: "Add to and remove from a team" },
+    banke: {
+      pregled: "View all banks, their years, budgets and teams",
+      kreiraj: "Add a new bank to the system",
+      uredi: "Change basic bank details (place, OB ID, status, address)",
+      "dodaj-godinu": "Add a new year to an existing bank",
+      "uredi-godinu": "Change the details of one year (protocols, grants, budget)",
+    },
+    "banke-ljudi": {
+      pregled: "View people in bank teams",
+      dodijeli: "Add people to a bank team and remove them from it",
+    },
     korisnici: { pregled: "View", suspenduj: "Suspend and activate" },
     paketi: { pregled: "View", uredi: "Edit" },
-    "osobe-banke": { pregled: "View" },
+    "osobe-banke": { pregled: "View", dodijeli: "Assign banks" },
     "osobe-ekrani": { pregled: "View", dodijeli: "Assign access" },
-    "javne-stranice": { uredi: "Edit" },
-    "pravne-stranice": { uredi: "Edit" },
+    "javne-stranice": { uredi: "Edit the content of public pages" },
+    "pravne-stranice": { uredi: "Edit legal pages (terms, privacy, payment security)" },
   },
   picker: {
     title: "Screens and actions",

@@ -86,6 +86,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_year_grants` | plan grantova za godinu, jedan red po vrsti (narandžasti, plavi): broj, najmanji i najveći iznos; sve može biti prazno |
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
+| `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -135,6 +136,9 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
+| `GET /api/user-banks?year=` | `osobe-banke.pregled` | 200 lista osoba: dodijeljene banke i banke iz tima u toj godini; `q` traži ime i email, a `bank` osobe koje je imaju na bilo koji način |
+| `GET /api/users/:id/banks?year=` | `osobe-banke.pregled` | 200 isto za jednu osobu |
+| `PUT /api/users/:id/banks` | `osobe-banke.dodijeli` | 204; tijelo `year` i `bankIds` je cijelo novo stanje te godine; 404 `BANK_YEAR_NOT_FOUND` |
 | `GET /api/banks` | `banke.pregled` | 200 lista s godinama svake banke; filteri `status` i `year`, a `q` traži mjesto i OB ID bez razlike u kvačicama |
 | `GET /api/banks/:id` | `banke.pregled` | 200 detalji i verzija |
 | `POST /api/banks` | `banke.kreiraj` | 201 `{ id }`; pravi i praznu tekuću godinu; 409 `BANK_PLACE_TAKEN`, `BANK_CODE_TAKEN` |
@@ -150,7 +154,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/team-candidates?year=` | `banke-ljudi.dodijeli` | 200 sve aktivne osobe, i one bez banke, za dodavanje na kartici Tim; `q` traži ime i email |
 | `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
 | `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
-| `GET /api/bank-options?year=` | `banke-ljudi.pregled` | 200 banke koje imaju tu godinu |
+| `GET /api/bank-options?year=` | `banke-ljudi.pregled` ili `osobe-banke.pregled` | 200 banke koje imaju tu godinu |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
@@ -237,7 +241,7 @@ Pri startu servera katalog se upiše u `access_actions` i naprave se sistemski p
 
 System admin se prepoznaje po oznaci `users.is_system_admin`, a ne po paketu. Uvijek ima sve akcije ekrana s `isSystemAdminOnly` (`SYSTEM_ADMIN_ACTION_KEYS`) i samo njih; paketi i pojedinačne akcije na njega ne utiču. Zato ga nema na ekranu „Osobe i ekrani“, a na ekranu „Korisnici“ umjesto paketa ima oznaku „System admin“. `/api/moj-pristup` klijentu šalje `isSystemAdmin`.
 
-„Korisnici“, „Osobe i banke“ (još bez sadržaja), „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
+„Korisnici“, „Osobe i banke“, „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
 
 - vidi ih i koristi samo system admin; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
 - njihove akcije se ne mogu staviti u paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
@@ -316,6 +320,13 @@ Kartica „Tim“ u panelu godine i ekran „Ljudi“ (`/banke-ljudi`) čitaju i
 - **Grupno** (`bulkTeam.service.ts`): osobe se označavaju kroz više stranica liste, a promjena godine briše izbor. U novoj banci osoba dobija ulogu koju već ima te godine. Dodjela koju pravila ne dopuštaju se preskače, a pregled prije čuvanja kaže zašto. Server pravila računa ponovo, nad zaključanim osobama. Svaka dodjela ima svoj zapis u `access_audit`.
 - Prava uloge još ne daju ništa: računaće ih helper za opseg, uz prvu akciju koja važi po banci.
 - Na ekranu „Paketi“ broj osoba uz paket uloge su osobe koje tu ulogu imaju u bilo kojoj banci i godini.
+
+### Osobe i banke
+
+Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje banke bez uloge i piše u `user_banks`. Banke iz tima se vide s ulogom, ali se ovdje ne mijenjaju; ista banka može biti i dodijeljena i iz tima.
+
+- Čuva se cijelo novo stanje jedne godine, a upisuje se samo razlika. „Izaberi sve banke“ uzima banke koje tada imaju tu godinu; banka dodana poslije se dodjeljuje posebno.
+- Red sam ne daje pravo. Na kojim bankama važe akcije osobe računaće helper za opseg, uz prvu akciju koja važi po banci; do tada dodjela ne mijenja šta osoba vidi.
 
 ### Uređivanje javnih stranica
 

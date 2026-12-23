@@ -9,6 +9,7 @@ import { imagesRoutes } from "../modules/images/images.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
 import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
 import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
+import { userBanksRoutes } from "../modules/user-banks/userBanks.routes";
 import { usersRoutes } from "../modules/users/users.routes";
 import { requireTrustedOrigin } from "./csrf";
 import { apiNotFound, errorHandler } from "./errorHandler";
@@ -48,6 +49,7 @@ export async function createApp(options: {
     ...usersRoutes,
     ...packagesRoutes,
     ...userAccessRoutes,
+    ...userBanksRoutes,
     ...banksRoutes,
     ...bankTeamRoutes,
     ...imagesRoutes,

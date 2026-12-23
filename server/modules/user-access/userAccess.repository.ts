@@ -1,6 +1,5 @@
 import { and, count, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { ActionKey } from "@shared/access/catalog";
-import type { CurrentUser } from "@shared/api/authContract";
 import { isNotDeleted } from "@shared/schema/audit";
 import { accessActions, packageActions, packages, userActions, userPackages, users } from "@shared/schema/index";
 import type { UserAccessListQuery } from "@shared/validation/access.schema";
@@ -25,14 +24,6 @@ export async function findPeoplePage(executor: DbExecutor, { page, pageSize, q, 
     executor.$count(users, where),
   ]);
   return { people, total };
-}
-
-export async function findPerson(executor: DbExecutor, userId: number): Promise<CurrentUser | undefined> {
-  const [person] = await executor
-    .select(personColumns)
-    .from(users)
-    .where(and(eq(users.id, userId), canHaveAccess));
-  return person;
 }
 
 /** Broj pojedinačnih akcija za sve osobe s jedne stranice; osobe bez ijedne nema u mapi. */

@@ -17,7 +17,7 @@ import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
 import { useScreenTexts } from "../access/useScreenTexts";
 import { TeamPreview } from "./team/components/TeamPreview";
-import { currentYear, filterYears, YEAR_PART } from "./bankYears";
+import { currentYear, filterYearOptions, YEAR_PART } from "./bankYears";
 import { fetchBanks } from "./banks.api";
 import { BankYearButtons } from "./components/BankYearButtons";
 import { BankDialogs, type OpenBankDialog } from "./components/BankDialogs";
@@ -125,7 +125,7 @@ export function BanksPage() {
         <SelectFilter
           label={t("filter.year")}
           emptyLabel={t("filter.allYears")}
-          options={filterYears().map((year) => ({ value: String(year), label: String(year) }))}
+          options={filterYearOptions()}
           value={filters.year?.toString()}
           onChange={(value) => setFilters({ year: value === undefined ? undefined : Number(value) })}
         />

@@ -60,3 +60,6 @@ export const BUDGET_SOURCE = {
   FM: "fm",
 } as const;
 export type BudgetSource = (typeof BUDGET_SOURCE)[keyof typeof BUDGET_SOURCE];
+
+/** Najviše banaka koje jedna osoba može dobiti za godinu; BiH ima manje općina i gradova. */
+export const USER_BANKS_MAX = 200;

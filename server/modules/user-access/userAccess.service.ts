@@ -7,7 +7,8 @@ import type { UserAccessInput, UserAccessListQuery } from "@shared/validation/ac
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { assertNotOwnAccess, lockAssignablePackages } from "../access/accessRules.service";
-import { findPackagesOfUsers } from "../access/people.repository";
+import { difference } from "../access/difference";
+import { findPackagesOfUsers, findPerson } from "../access/people.repository";
 import { lockAccount } from "../auth/user.repository";
 import { userNotFound } from "../users/usersErrors";
 import {
@@ -17,17 +18,9 @@ import {
   findDirectActions,
   findPackagesWithActions,
   findPeoplePage,
-  findPerson,
   removeUserActions,
   removeUserPackages,
 } from "./userAccess.repository";
-
-function difference<T>(before: readonly T[], after: readonly T[]): { added: T[]; removed: T[] } {
-  return {
-    added: after.filter((item) => !before.includes(item)),
-    removed: before.filter((item) => !after.includes(item)),
-  };
-}
 
 export async function listUserAccess(query: UserAccessListQuery): Promise<ListResponse<UserAccessListItem>> {
   const { people, total } = await findPeoplePage(db, query);

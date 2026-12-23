@@ -2,6 +2,7 @@ import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
+import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
 import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
 
 export const queryKeys = {
@@ -46,6 +47,11 @@ export const queryKeys = {
     lists: ["user-access", "list"],
     list: (query: Partial<UserAccessListQuery>) => ["user-access", "list", query],
     details: (id: number) => ["user-access", "details", id],
+  },
+  userBanks: {
+    lists: ["user-banks", "list"],
+    list: (query: Partial<UserBanksListQuery>) => ["user-banks", "list", query],
+    details: (id: number, year: number) => ["user-banks", "details", id, year],
   },
   publicPages: {
     list: (screen: PageScreenKey) => ["public-pages", "list", screen],

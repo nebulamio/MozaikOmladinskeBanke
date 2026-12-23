@@ -16,6 +16,7 @@ export const ACTION = {
   PACKAGES_VIEW: "paketi.pregled",
   PACKAGES_EDIT: "paketi.uredi",
   USER_BANKS_VIEW: "osobe-banke.pregled",
+  USER_BANKS_ASSIGN: "osobe-banke.dodijeli",
   USER_ACCESS_VIEW: "osobe-ekrani.pregled",
   USER_ACCESS_ASSIGN: "osobe-ekrani.dodijeli",
   PUBLIC_PAGES_EDIT: "javne-stranice.uredi",
@@ -120,7 +121,7 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         screen: SCREEN.USER_BANKS,
         group: SCREEN_GROUP.ROLES_AND_RIGHTS,
         viewAction: ACTION.USER_BANKS_VIEW,
-        otherActions: [],
+        otherActions: [ACTION.USER_BANKS_ASSIGN],
         isSystemAdminOnly: true,
       },
       {

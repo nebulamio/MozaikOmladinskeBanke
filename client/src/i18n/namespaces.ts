@@ -8,6 +8,7 @@ export const I18N_NAMESPACE = {
   USERS: "users",
   PACKAGES: "packages",
   USER_ACCESS: "userAccess",
+  USER_BANKS: "userBanks",
   BANKS: "banks",
   PUBLIC_PAGES: "publicPages",
 } as const;

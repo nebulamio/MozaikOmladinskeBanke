@@ -19,14 +19,23 @@ export const access = {
     "pravne-stranice": "Pravne stranice",
   },
   action: {
-    banke: { pregled: "Pregled", kreiraj: "Nova banka", uredi: "Uređivanje", "dodaj-godinu": "Nova godina", "uredi-godinu": "Uređivanje godine" },
-    "banke-ljudi": { pregled: "Pregled", dodijeli: "Dodavanje u tim i uklanjanje" },
+    banke: {
+      pregled: "Pregled svih banaka, njihovih godina, budžeta i timova",
+      kreiraj: "Dodavanje nove banke u sistem",
+      uredi: "Izmjena osnovnih podataka banke (mjesto, OB ID, status, adresa)",
+      "dodaj-godinu": "Dodavanje nove godine postojećoj banci",
+      "uredi-godinu": "Izmjena podataka jedne godine (protokoli, grantovi, budžet)",
+    },
+    "banke-ljudi": {
+      pregled: "Pregled osoba u timovima banaka",
+      dodijeli: "Dodavanje osoba u tim banke i uklanjanje iz tima",
+    },
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
-    "osobe-banke": { pregled: "Pregled" },
+    "osobe-banke": { pregled: "Pregled", dodijeli: "Dodjela banaka" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
-    "javne-stranice": { uredi: "Uređivanje" },
-    "pravne-stranice": { uredi: "Uređivanje" },
+    "javne-stranice": { uredi: "Uređivanje sadržaja javnih stranica" },
+    "pravne-stranice": { uredi: "Uređivanje pravnih stranica (uslovi, privatnost, sigurnost plaćanja)" },
   },
   picker: {
     title: "Ekrani i akcije",

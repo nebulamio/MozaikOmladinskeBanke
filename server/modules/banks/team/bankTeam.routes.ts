@@ -13,5 +13,10 @@ export const bankTeamRoutes: readonly RouteDefinition[] = [
   actionRoute("post", API_ROUTES.BANK_PEOPLE.BULK_ADD, ACTION.BANK_PEOPLE_ASSIGN, controller.handleBulkAdd),
   actionRoute("post", API_ROUTES.BANK_PEOPLE.BULK_REMOVE, ACTION.BANK_PEOPLE_ASSIGN, controller.handleBulkRemove),
   actionRoute("get", API_ROUTES.BANK_PEOPLE.DETAILS, ACTION.BANK_PEOPLE_VIEW, controller.handlePerson),
-  actionRoute("get", API_ROUTES.BANKS.OPTIONS, ACTION.BANK_PEOPLE_VIEW, controller.handleBankOptions),
+  actionRoute(
+    "get",
+    API_ROUTES.BANKS.OPTIONS,
+    [ACTION.BANK_PEOPLE_VIEW, ACTION.USER_BANKS_VIEW],
+    controller.handleBankOptions,
+  ),
 ];

@@ -85,6 +85,13 @@
       "when": 1798039642426,
       "tag": "20261223152722_stranica_sigurnost_placanja",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798040774683,
+      "tag": "20261223154614_dodjela_banaka",
+      "breakpoints": true
     }
   ]
 }

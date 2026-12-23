@@ -4,6 +4,7 @@ export const ACCESS_AUDIT_TYPE = {
   PACKAGE_UPDATED: "package_updated",
   PACKAGE_DELETED: "package_deleted",
   USER_ACCESS_CHANGED: "user_access_changed",
+  USER_BANKS_CHANGED: "user_banks_changed",
   BANK_TEAM_ADDED: "bank_team_added",
   BANK_TEAM_REMOVED: "bank_team_removed",
   USER_SUSPENDED: "user_suspended",

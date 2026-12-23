@@ -20,7 +20,7 @@ import { ScreenPage } from "../../access/ScreenPage";
 import { useCan } from "../../access/useMyAccess";
 import { useScreenTexts } from "../../access/useScreenTexts";
 import { useCurrentUser } from "../../auth/useCurrentUser";
-import { currentYear, filterYears } from "../bankYears";
+import { currentYear, filterYearOptions } from "../bankYears";
 import { fetchBankPeople } from "./bankTeam.api";
 import { BankPersonDialog } from "./components/BankPersonDialog";
 import { BulkAddDialog } from "./components/BulkAddDialog";
@@ -135,7 +135,7 @@ export function BankPeoplePage() {
         <SearchFilter placeholder={t("people.search")} onChange={(q) => setFilters({ q })} />
         <SelectFilter
           label={t("filter.year")}
-          options={filterYears().map((value) => ({ value: String(value), label: String(value) }))}
+          options={filterYearOptions()}
           value={String(year)}
           onChange={(value) => value !== undefined && changeYear(Number(value))}
         />

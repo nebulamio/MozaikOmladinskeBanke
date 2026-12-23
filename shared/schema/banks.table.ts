@@ -188,3 +188,29 @@ export const bankTeam = pgTable(
     check("bank_team_role_check", isOneOf(table.teamRole, Object.values(TEAM_ROLE))),
   ],
 );
+
+/**
+ * Banke koje je osobi za jednu godinu dodijelio system admin. Red sam ne daje nijedno pravo:
+ * određuje na kojim bankama će važiti akcije koje osoba ima, kad dođe prva akcija s opsegom banke.
+ * Red se briše, a ko je šta i kada mijenjao ostaje u `access_audit`.
+ */
+export const userBanks = pgTable(
+  "user_banks",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    bankId: integer("bank_id").notNull(),
+    year: integer("year").notNull(),
+    createdAt: createdAt(),
+    createdBy: actorColumn("created_by"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.bankId, table.year] }),
+    foreignKey({ columns: [table.bankId, table.year], foreignColumns: [bankYears.bankId, bankYears.year] }).onDelete(
+      "restrict",
+    ),
+    // Filter liste po banci.
+    index("user_banks_bank_id_year_idx").on(table.bankId, table.year),
+  ],
+);

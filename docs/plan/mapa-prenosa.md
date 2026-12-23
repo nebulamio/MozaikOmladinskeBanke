@@ -376,5 +376,5 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 |---|---|---|
 | Osobe i ekrani (pristup po osobi: paketi i pojedinačne akcije) | faza 1 | nije urađeno |
 | Paketi | faza 1 | nije urađeno |
-| Osobe i banke (osoba × banka × godina) | s modulom Banke | nije urađeno |
+| Osobe i banke (osoba × banka × godina) | s modulom Banke | urađeno (23.12.2026) |
 | Seed system admina | faza 1 | nije urađeno |
