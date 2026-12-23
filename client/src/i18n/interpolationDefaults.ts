@@ -1,5 +1,5 @@
 import { AUTH_CODE_TTL_MINUTES } from "@shared/constants/authCode.const";
-import { BANK_FOUNDED_YEAR_MAX, BANK_FOUNDED_YEAR_MIN } from "@shared/constants/bank.const";
+import { BANK_FOUNDED_YEAR_MAX, BANK_FOUNDED_YEAR_MIN, BANK_YEARS_AHEAD } from "@shared/constants/bank.const";
 import { IMAGE_MAX_MEGABYTES } from "@shared/constants/image.const";
 import { PASSWORD_MIN_LENGTH } from "@shared/constants/password.const";
 import { RATE_LIMIT_RULE } from "@shared/constants/rateLimit.const";
@@ -10,6 +10,7 @@ export const INTERPOLATION_DEFAULTS = {
   minAge: REGISTRATION_MIN_AGE_YEARS,
   foundedYearMin: BANK_FOUNDED_YEAR_MIN,
   foundedYearMax: BANK_FOUNDED_YEAR_MAX,
+  bankYearsAhead: BANK_YEARS_AHEAD,
   imageMaxMegabytes: IMAGE_MAX_MEGABYTES,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   codeTtlMinutes: AUTH_CODE_TTL_MINUTES,

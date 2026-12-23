@@ -12,3 +12,12 @@ export const bankCodeTaken = () =>
 
 export const bankVersionConflict = () =>
   new AppError("Bank was changed by someone else", HTTP_STATUS.CONFLICT, ErrorKey.BANK.VERSION_CONFLICT);
+
+export const bankYearNotFound = () =>
+  new AppError("Bank has no such year", HTTP_STATUS.NOT_FOUND, ErrorKey.BANK.YEAR_NOT_FOUND);
+
+export const bankYearNotNext = () =>
+  new AppError("Year is not the next year of the bank", HTTP_STATUS.CONFLICT, ErrorKey.BANK.YEAR_NOT_NEXT);
+
+export const bankYearTooFar = () =>
+  new AppError("Bank year is too far ahead", HTTP_STATUS.CONFLICT, ErrorKey.BANK.YEAR_TOO_FAR);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ErrorKeyValue } from "../constants/errorKeys.const";
+import { ErrorKey, type ErrorKeyValue } from "../constants/errorKeys.const";
 
 /** Boja kako je daje polje za izbor boje u browseru. */
 export const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
@@ -11,6 +11,25 @@ export function cleanCharacters(value: string): string {
 
 export function cleanText(value: string): string {
   return cleanCharacters(value).trim();
+}
+
+/** Kao `cleanText`, ali novi redovi ostaju. */
+export function cleanMultilineText(value: string): string {
+  return value
+    .split(/\r\n?|\n/)
+    .map((line) => cleanCharacters(line).trimEnd())
+    .join("\n")
+    .trim();
+}
+
+/** Prazno polje se čuva kao `null`; shema prima i već pripremljenu vrijednost, jer je klijent šalje takvu. */
+export function optionalText(maxLength: number, clean: (value: string) => string = cleanText) {
+  return z
+    .string()
+    .overwrite(clean)
+    .max(maxLength, { error: ErrorKey.VALIDATION.TEXT_TOO_LONG })
+    .nullable()
+    .transform((value) => value || null);
 }
 
 /** Dužina se mjeri na sređenom tekstu, jer se takav upisuje u bazu. */

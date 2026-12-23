@@ -85,6 +85,12 @@ export async function apiPut(url: string, body: unknown): Promise<void> {
   await sendChange("PUT", url, body);
 }
 
+/** Upis novog stanja kad server vraća podatak, npr. novu verziju. */
+export async function apiPutWithResult<TResponse>(url: string, body: unknown): Promise<TResponse> {
+  const response = await sendChange("PUT", url, body);
+  return (await response.json()) as TResponse;
+}
+
 export async function apiDelete(url: string): Promise<void> {
   await sendChange("DELETE", url);
 }

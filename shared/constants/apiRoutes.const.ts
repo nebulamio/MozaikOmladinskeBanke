@@ -37,6 +37,10 @@ export const API_ROUTES = {
   BANKS: {
     LIST: `${API_PREFIX}/banks`,
     DETAILS: `${API_PREFIX}/banks/:id`,
+    YEARS: `${API_PREFIX}/banks/:id/years`,
+    YEAR: `${API_PREFIX}/banks/:id/years/:year`,
+    YEAR_DETAILS: `${API_PREFIX}/banks/:id/years/:year/details`,
+    YEAR_BUDGET: `${API_PREFIX}/banks/:id/years/:year/budget`,
   },
   IMAGES: {
     UPLOAD: `${API_PREFIX}/images`,

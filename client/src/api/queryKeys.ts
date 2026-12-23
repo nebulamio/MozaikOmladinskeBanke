@@ -27,6 +27,7 @@ export const queryKeys = {
     lists: ["banks", "list"],
     list: (query: Partial<BankListQuery>) => ["banks", "list", query],
     details: (id: number) => ["banks", "details", id],
+    year: (id: number, year: number) => ["banks", "year", id, year],
   },
   userAccess: {
     all: ["user-access"],

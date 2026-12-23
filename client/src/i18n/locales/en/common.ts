@@ -73,6 +73,10 @@ export const common: typeof bsCommon = {
     close: "Close",
     cancel: "Cancel",
     save: "Save",
+    undo: "Undo",
+    leaveTitle: "Unsaved changes",
+    leaveText: "Your changes have not been saved. If you continue, they will be lost.",
+    leaveConfirm: "Discard changes",
   },
   list: {
     from: "From",
@@ -88,6 +92,7 @@ export const common: typeof bsCommon = {
   },
   format: {
     date: "{{day}}/{{month}}/{{year}}",
+    amount: "{{amount}} KM",
   },
   noAccess: {
     title: "No access",

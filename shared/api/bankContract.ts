@@ -1,4 +1,5 @@
 import type { BankStatus, MunicipalityType } from "../constants/bank.const";
+import type { BankYearBudget, BankYearDetails } from "../validation/bankYear.schema";
 
 export interface BankListItem {
   id: number;
@@ -18,4 +19,17 @@ export interface BankDetails extends Omit<BankListItem, "years"> {
 
 export interface CreatedBank {
   id: number;
+}
+
+export interface BankYear {
+  municipalityType: MunicipalityType;
+  /** Zajednička za podatke godine i budžet. */
+  version: number;
+  details: BankYearDetails;
+  budget: BankYearBudget;
+}
+
+/** Verzija poslije čuvanja, da se može nastaviti s uređivanjem. */
+export interface SavedBankYear {
+  version: number;
 }

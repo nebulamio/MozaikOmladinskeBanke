@@ -19,7 +19,7 @@ export const access: typeof bsAccess = {
     "pravne-stranice": "Legal pages",
   },
   action: {
-    banke: { pregled: "View", kreiraj: "New bank", uredi: "Edit" },
+    banke: { pregled: "View", kreiraj: "New bank", uredi: "Edit", "dodaj-godinu": "New year", "uredi-godinu": "Edit year" },
     korisnici: { pregled: "View", suspenduj: "Suspend and activate" },
     paketi: { pregled: "View", uredi: "Edit" },
     "osobe-banke": { pregled: "View" },

@@ -6,26 +6,18 @@ import {
   BANK_FOUNDED_YEAR_MIN,
   BANK_PLACE_MAX_LENGTH,
   BANK_STATUS,
+  BANK_YEAR_MAX,
+  BANK_YEAR_MIN,
   MUNICIPALITY_TYPE,
 } from "../constants/bank.const";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { listQuerySchema, optionalParam } from "./list.schema";
-import { cleanText, requiredText } from "./text";
+import { cleanText, optionalText, requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
 
 /** Isti naziv mora uvijek biti isti zapis, inače jedinstveni indeks propusti duplikat. */
 const singleSpaced = (value: string) => cleanText(value).normalize("NFC").replace(/\s+/g, " ");
-
-/** Prazno polje se čuva kao `null`; shema prima i već pripremljenu vrijednost, jer je klijent šalje takvu. */
-function optionalText(maxLength: number, clean: (value: string) => string = cleanText) {
-  return z
-    .string()
-    .overwrite(clean)
-    .max(maxLength, { error: KEY.TEXT_TOO_LONG })
-    .nullable()
-    .transform((value) => value || null);
-}
 
 /** Forma daje tekst, a API broj. */
 const foundedYear = z.preprocess(
@@ -38,7 +30,10 @@ const foundedYear = z.preprocess(
     .nullable(),
 );
 
-export const bankListQuerySchema = listQuerySchema.extend({ status: optionalParam(z.enum(BANK_STATUS)) });
+export const bankListQuerySchema = listQuerySchema.extend({
+  status: optionalParam(z.enum(BANK_STATUS)),
+  year: optionalParam(z.coerce.number().int().min(BANK_YEAR_MIN).max(BANK_YEAR_MAX)),
+});
 export type BankListQuery = z.infer<typeof bankListQuerySchema>;
 
 export const bankSchema = z.object({
@@ -51,6 +46,8 @@ export const bankSchema = z.object({
 });
 export type BankInput = z.infer<typeof bankSchema>;
 
-/** `version` je ona koju je osoba otvorila. */
-export const bankUpdateSchema = bankSchema.extend({ version: z.int32().min(1) });
+/** Verzija s kojom je forma otvorena; u bazi je `integer`. */
+export const versionSchema = z.int32().min(1);
+
+export const bankUpdateSchema = bankSchema.extend({ version: versionSchema });
 export type BankUpdate = z.infer<typeof bankUpdateSchema>;

@@ -64,6 +64,18 @@ export function Dialog({ title, eyebrow, layout, onClose, children, footer }: Di
         event.preventDefault();
         onClose();
       }}
+      onKeyDown={(event) => {
+        // Chrome poslije više uzastopnih Escape zatvori prozor iako je `cancel` spriječen, pa se Escape hvata ranije.
+        // Spriječen je već ako ga je obradilo polje ili prozor otvoren unutar ovog.
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        onClose();
+      }}
+      onClose={(event) => {
+        // Isto na telefonu, dugmetom Nazad: dok je komponenta tu, prozor mora ostati vidljiv.
+        const element = event.currentTarget;
+        if (event.target === element && element.isConnected && !element.open) element.showModal();
+      }}
       className={`fixed flex-col text-ink open:flex backdrop:bg-ink/40 ${LAYOUT_STYLE[layout]}`}
     >
       <div className={`flex items-start justify-between gap-3 ${HEAD_STYLE[layout]}`}>
