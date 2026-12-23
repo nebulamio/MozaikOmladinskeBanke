@@ -14,6 +14,7 @@ import { isPasswordStrong, isPasswordTooLong } from "./password";
 import { normalizePhone } from "./phone";
 
 // Jedan izvor pravila za formu na FE i za server. Svaka poruka je ErrorKey.
+// `abort` se ne koristi: greška s njim bi preskočila provjeru jednakih lozinki. Za svako polje važi prva greška.
 const KEY = ErrorKey.VALIDATION;
 
 /** Nevidljivi znakovi ne smiju proći kao ime, a Postgres odbija NUL u tekstu. */
@@ -34,8 +35,8 @@ const emailField = z
 
 const newPasswordField = z
   .string({ error: KEY.PASSWORD_REQUIRED })
-  .min(1, { error: KEY.PASSWORD_REQUIRED, abort: true })
-  .refine((password) => !isPasswordTooLong(password), { error: KEY.PASSWORD_TOO_LONG, abort: true })
+  .min(1, { error: KEY.PASSWORD_REQUIRED })
+  .refine((password) => !isPasswordTooLong(password), { error: KEY.PASSWORD_TOO_LONG })
   .refine(isPasswordStrong, { error: KEY.PASSWORD_TOO_WEAK });
 
 const passwordConfirmationField = z
@@ -45,7 +46,7 @@ const passwordConfirmationField = z
 const phoneField = z
   .string({ error: KEY.PHONE_REQUIRED })
   .overwrite(normalizePhone)
-  .min(1, { error: KEY.PHONE_REQUIRED, abort: true })
+  .min(1, { error: KEY.PHONE_REQUIRED })
   .regex(PHONE_PATTERN, { error: KEY.PHONE_INVALID });
 
 const birthDateField = z
@@ -53,8 +54,8 @@ const birthDateField = z
   .min(1, { error: KEY.BIRTH_DATE_REQUIRED })
   .pipe(
     z.iso
-      .date({ error: KEY.BIRTH_DATE_INVALID, abort: true })
-      .refine(isBirthDateInRange, { error: KEY.BIRTH_DATE_INVALID, abort: true })
+      .date({ error: KEY.BIRTH_DATE_INVALID })
+      .refine(isBirthDateInRange, { error: KEY.BIRTH_DATE_INVALID })
       .refine((value) => isOldEnough(value), { error: KEY.AGE_BELOW_MINIMUM }),
   );
 
