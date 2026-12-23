@@ -18,6 +18,30 @@
 
 Akcija ima 48: 38 može ići i u zvono, 10 samo na email.
 
+## 1a. Odluke 23.12.2026: tekst i akcije
+
+1. **Tekst emaila dolazi iz šablona u centru, ne iz koda.** Kratki tekstovi koje novi sistem danas ima u kodu (`server/notifications/templates/`) se zamjenjuju.
+2. **Tekst se prenosi tačno kako piše u starom šablonu**: naslov, tijelo s HTML-om, tekst zvona, naziv šablona. Ništa se ne skraćuje, ne prepravlja i ne prebacuje s „vi“ na „ti“. Izuzetak su samo mjesta gdje stari tekst u novom sistemu nije tačan ili nije siguran (tabela ispod). Mijenja ga poslije samo osoba s pravom, u editoru.
+3. **Izvor teksta su trenutni šabloni iz stare baze** (`notification_templates`, aktivni), jer ih je admin mogao mijenjati poslije seeda. Izvoz ide SQL upitom, kao kod banaka. Seed (`scripts/seed-notification-templates.ts`: 71 šablon za 38 akcija) služi samo za poređenje i dok izvoza nema.
+4. **Ko dodaje ekran ili akciju u katalog prava, u istom koraku dodaje i akcije tog modula u centar** (kontrolna lista u dijelu 7). Modul nije završen dok njegove obavijesti ne rade.
+
+Da tekst može ostati isti, isto ostaje i ono na šta se oslanja:
+- ključevi akcija i varijable (`{{recipientName}}`, `{{verificationCode}}`…) iz `shared/constants/notification-center/actions.const.ts`;
+- HTML koji editor dozvoljava: oznake `p, br, div, span, strong, b, em, i, u, s, strike, a, ul, ol, li, font` i atributi `href, target, rel, style, color, size, align` (`server/services/notificationTemplates.service.ts:37-38`);
+- okvir emaila (zaglavlje, dugme, tri podnožja) s početnim vrijednostima iz `emailSettings.const.ts`; ime pošiljaoca dolazi iz `APP_SENDER_NAME`, kao u starom.
+
+**Odstupanja od starog teksta (odluka 23.12.2026).** Stari tekst se mijenja samo tamo gdje u novom sistemu više nije tačan ili nije siguran; sve ostalo ostaje znak po znak, pa i obraćanje s „vi“ i izgled. Svako odstupanje se upisuje ovdje, a tekst se dalje mijenja u centru.
+
+| Šablon | Staro | Početni tekst u novom | Zašto |
+|---|---|---|---|
+| Potvrda emaila | „Zdravo {{recipientName}}!“ | „Zdravo!“ | ime se ne piše dok email nije potvrđen (`02-korak-2-racun.md`, dio 6): ko registruje tuđu adresu, kroz ime bi poslao svoju poruku |
+| Potvrda emaila | „Nakon verifikacije email adrese, vodit ćemo vas kroz kratki onboarding proces da personalizujemo vaše iskustvo.“ | rečenica se izostavlja | onboarding je dio registracije; poslije potvrde osoba je odmah prijavljena |
+| Kod za novu lozinku | „3. Unesite ovaj 6-cifren kod“ | „3. Unesite ovaj 8-cifren kod“ | kod za novu lozinku ima 8 cifara |
+| Kod za novu lozinku | „2. Kliknite "Zaboravio sam lozinku"“ | „2. Kliknite "Zaboravljena lozinka?"“ | tako se link zove na ekranu prijave |
+| Kod za novu lozinku | „Zdravo {{recipientName}},“ | isto; za račun s nepotvrđenim emailom ime je prazno, pa piše „Zdravo,“ | isti razlog kao u prvom redu |
+
+Naslovi („Potvrdite vašu email adresu - …“, „Kod za resetovanje lozinke - …“), rok od 15 minuta, potpis i boje ostaju kao u starom. Isto pravilo važi za šablone ostalih modula: odstupa se samo kad stari tekst opisuje nešto čega u novom nema, i to se upisuje u ovu tabelu.
+
 ## 2. Šta novi sistem danas stvarno šalje
 
 Dva emaila: kod za potvrdu računa i kod za novu lozinku. Oba:
@@ -25,7 +49,7 @@ Dva emaila: kod za potvrdu računa i kod za novu lozinku. Oba:
 - imaju samo jednog primaoca, osobu na koju se odnose;
 - nemaju zvono ni u starom sistemu.
 
-Tekstovi su u kodu (`server/notifications/templates/`). Ako slanje ne uspije, to piše samo u konzoli servera.
+Tekstovi su u kodu (`server/notifications/templates/`) i nisu isti kao stari; zamjenjuju se po dijelu 1a. Ako slanje ne uspije, to piše samo u konzoli servera.
 
 Zato red za slanje, zvono, postavke obavijesti i primaoci po akcijama danas ne bi imali nijednog korisnika. Ne bismo ih mogli ni provjeriti na stvarnom slučaju.
 
@@ -33,7 +57,7 @@ Zato red za slanje, zvono, postavke obavijesti i primaoci po akcijama danas ne b
 
 | Dio | Kada | Šta ulazi |
 |---|---|---|
-| **2a** | odmah poslije faze 1 | Šabloni (uređivanje teksta dva emaila) i Dnevnik slanja |
+| **2a** | odmah poslije faze 1 | Šabloni s tekstom iz starog sistema (dva emaila o računu), okvir emaila s početnim izgledom, Dnevnik slanja |
 | **2b** | s prvim modulom koji šalje obavijest o radu u aplikaciji | događaji u transakciji, red s ponavljanjem, primaoci po akcijama, zvono i stranica Obavijesti, postavke osobe, novi šabloni i statusi, Izgled emaila |
 | **Uz svoj modul** | kasnije | podsjetnici o realizaciji uz grantove; ostale akcije svaka uz svoj modul |
 | **Prije puštanja u rad** | uz Brevo listu | Analitika, jer traži pravi Brevo nalog |
@@ -60,7 +84,7 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 2. Server učita šablon, upiše red u dnevnik s maskiranim kodom i pošalje pravi email.
 3. Ishod (poslano ili greška) upisuje se u isti red. Red koji ostane „šalje se“ poslije pada servera prelazi u „neuspjelo“.
 
-**Email o računu mora uvijek otići.** U starom sistemu registracija prestane slati kod ako za akciju nema aktivnog šablona; server to samo upiše kao upozorenje. U novom početni tekst stoji u kodu, a start servera dopunjava šablon koji nedostaje, kao što već radi s katalogom akcija. Šablon za račun se može mijenjati, ali ne i ugasiti.
+**Email o računu mora uvijek otići.** U starom sistemu registracija prestane slati kod ako za akciju nema aktivnog šablona; server to samo upiše kao upozorenje. U novom je početni tekst (prepisan iz starog šablona, dio 1a) u kodu kao rezerva, a start servera dopunjava šablon koji nedostaje, kao što već radi s katalogom akcija. Šablon za račun se može mijenjati, ali ne i ugasiti.
 
 ### Ekrani
 
@@ -76,8 +100,9 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 **Šabloni:** lista s pretragom, uređivanje naslova i teksta, pregled emaila s primjerom, „Vrati početni tekst“.
 - Podaci koje upisuje sistem (ime, kod, rok) su zaključana polja u tekstu, kao u novom ekranu finansija u starom sistemu. Tako se ne može napraviti polomljena varijabla.
 - Kod je obavezan: šablon bez njega se ne može sačuvati.
-- Uređuje se bosanski tekst. Engleski ostaje iz koda dok ne dođe prebacivanje jezika.
-- Server čisti HTML i dozvoljava samo osnovno oblikovanje.
+- Uređuje se bosanski tekst. Stari sistem nema engleske šablone; engleski ostaje iz koda dok ne dođe prebacivanje jezika.
+- Server čisti HTML istim spiskom oznaka i atributa kao stari (dio 1a), da stari tekst prođe neizmijenjen.
+- „Vrati početni tekst“ vraća tekst prenesen iz starog sistema.
 - Ako je neko drugi u međuvremenu sačuvao isti šablon, izmjena se ne prepisuje, nego se prikaže poruka (409).
 
 **Dnevnik:** lista s filterima akcija, ishod i datum od–do, pretraga po emailu i imenu, pregled poslanog emaila s maskiranim kodom i greška slanja.
@@ -86,8 +111,9 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 
 | # | Šta | Gotovo kad |
 |---|---|---|
-| 1 | konstante, šema, migracija, početni tekstovi iz koda | server na praznoj bazi sam upiše oba šablona |
-| 2 | slanje iz baze i upis u dnevnik | registracija šalje isti email kao danas, a u dnevniku nema koda |
+| 0 | izvoz šablona i izgleda emaila iz stare baze (SQL upit, fajl izvan projekta); poređenje sa seedom | zna se koji se šabloni razlikuju od seeda; za račun postoji tačan tekst |
+| 1 | konstante (akcije, varijable), šema, migracija; početni tekst dva šablona prepisan iz starog, znak po znak, uz odstupanja iz dijela 1a; okvir emaila | server na praznoj bazi sam upiše oba šablona; skripta potvrdi da se naslov i tijelo od starih razlikuju samo u zapisanim odstupanjima |
+| 2 | slanje iz baze i upis u dnevnik | registracija šalje email sa starim tekstom i okvirom, a u dnevniku nema koda |
 | 3 | API i ekran Šabloni obavijesti | izmijenjen tekst vidi se u sljedećem emailu |
 | 4 | API i ekran Dnevnik slanja | neuspjelo slanje vidi se s razlogom |
 | 5 | recenzenti, Fable provjera, tehnička dokumentacija | nema otvorenih nalaza |
@@ -103,6 +129,51 @@ Koraci 3 i 4 mogu ići paralelno, dva agenta u odvojenim kopijama. Koraci 1 i 2 
 - Zvono koristi kolačić sesije pri spajanju (`02-korak-2-racun.md`, dio 2). Isti kanal može javiti i promjenu prava, što je tamo otvoreno pitanje.
 - Uređivanje tekstova za finansije (grana `feature/finance-notifications`) u novom ne treba poseban ekran, ali traži pravo ograničeno na određene akcije. To se rješava kad dođu Finansije.
 
-## 6. Treba potvrditi
+## 6. Koraci dijela 2b
+
+Počinje s prvim modulom koji šalje obavijest o radu u aplikaciji. Redoslijed:
+
+| # | Šta | Gotovo kad |
+|---|---|---|
+| 1 | Šablon dobija naziv, primaoce, statuse okidače, link i stanje (u izradi, aktivan, arhiviran); više šablona po akciji | dva šablona iste akcije s različitim statusom šalju različit tekst |
+| 2 | Događaj u istoj transakciji kao izmjena; obrada poslije nje i svake minute | poništena izmjena ne šalje ništa; pad servera ne gubi događaj |
+| 3 | Red za email s ponovnim pokušajima (1, 5, 30 i 120 min); „Pošalji ponovo“ u dnevniku | neuspjelo slanje se samo ponovi; kod se nikad ne ponavlja |
+| 4 | Primaoci: iz događaja (autor, tim, pozvana osoba, donator) i osobe s akcijom na banci i godini | obavijest dobije samo osoba koja ima akciju na toj banci |
+| 5 | Zvono, stranica Obavijesti, WebSocket | nova obavijest stigne bez osvježavanja; pročitano se pamti |
+| 6 | Postavke obavijesti osobe | isključena vrsta ne stiže; emailovi o računu se ne mogu isključiti |
+| 7 | Ekran Izgled emaila (boje, tekst dugmeta, tri podnožja) | izmjena se vidi u sljedećem emailu |
+| 8 | Uvoz svih starih šablona (tekst neizmijenjen; primaoci se prevode iz uloga u akcije) | broj i tekst šablona jednaki izvozu; razlike u izvještaju |
+| 9 | Recenzenti, 390 px, tehnička dokumentacija, mapa prenosa | nema otvorenih nalaza |
+
+Analitika (Brevo) ostaje za pred puštanje u rad.
+
+## 7. Akcije centra po modulima
+
+Uz modul dolaze njegove akcije. Kontrolna lista za svaki modul koji dodaje ekran ili akciju u katalog prava:
+
+1. Pronaći u starom `events.ts` sve obavijesti koje taj dio šalje.
+2. Dodati ključ akcije (isti kao stari), njene varijable, linkove i dozvoljene primaoce u konstante centra.
+3. Prenijeti šablone te akcije iz izvoza, tekst neizmijenjen; skripta poredi sa starim.
+4. Primaoce po staroj ulozi zamijeniti akcijom iz kataloga prava (npr. „osobe s akcijom X na banci“).
+5. Pozvati događaj u istoj transakciji kao izmjenu.
+6. Proba: system admin dodijeli akciju testnoj osobi, koja dobije email i zvono; bez akcije ne dobije ništa.
+7. Upisati red u `mapa-prenosa.md`.
+
+| Modul | Akcije starog centra (48) | Šablona u seedu |
+|---|---|---|
+| Račun (2a) | `account_verification`, `password_reset_requested` | 2 |
+| Korisnici (kad dođe adminov reset lozinke) | `password_reset_by_admin` | 1 |
+| Prijave | `orange_status_change`, `blue_status_change`, `comment`, `blue_comment`, `team_invitation`, `blue_registration_status_change` | 11 |
+| Razvoj: mentorstvo | `orange_`/`blue_mentorship_request`, `_accepted` | 4 |
+| Finansije: zahtjevi i ugovori | `orange_`/`blue_payment_request_status_change`, `orange_`/`blue_contract_status_change`, `document_text_changed` | 32 |
+| Finansije: promjene projekta | `date_change_created`/`_approved`/`_rejected`, `orange_`/`blue_rebalance_created`/`_approved`/`_rejected` | 9 |
+| Izvještaji | `orange_`/`blue_report_submitted`/`_approved`/`_rejected` | 6 |
+| Kampanje i donacije | `donation_confirmation_request`, `epotvrda_confirmation_request`, `crowdfunding_campaign_success`/`_failure`, `crowdfunding_report_approved`, `crowdfunding_refund_completed` | 6 |
+| Podsjetnici o realizaciji | `orange_`/`blue_realization_monthly`, `_realization_ending`, `_obligations_reminder` | 0 |
+| Podrška | `support_ticket_created`, `_assigned`, `_status_change` | 0 |
+
+Akcije bez šablona u seedu (10) imaju šablone samo u staroj bazi, ako ih je admin napravio; to pokazuje izvoz iz koraka 0.
+
+## 8. Treba potvrditi
 
 1. Dva ekrana i ključevi akcija iz dijela 4. Ključ akcije se poslije ne preimenuje.
