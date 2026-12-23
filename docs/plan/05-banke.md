@@ -1,0 +1,113 @@
+# Modul Banke
+
+Prijedlog od 23.12.2026; odluke i otvoreno pitanje su u dijelu 7. Tvrdnje o starom sistemu su iz `origin/development` na `82c0051f8`; fajlovi ovog modula se od `5c416e3e0` nisu mijenjali. Putanje su relativne na stari repo.
+
+## 1. Kako banke rade u starom sistemu
+
+Ekran `/ob/admin` › Banke (`client/src/components/ob/admin/youth-banks/`, server `server/routes/obBanks.routes.ts`):
+
+| Dio | Šta radi |
+|---|---|
+| Lista | pretraga po nazivu i OB ID-u, filter statusa i godine, stranice; godina je uvijek izabrana |
+| Nova banka | mjesto (naziv je uvijek „Omladinska banka <mjesto>“), OB ID, prefiks (Grad, Opština, Općina), status, godina osnivanja, adresa, slug; odmah se pravi i tekuća godina |
+| Olovka | ista polja; naziv, OB ID i slug ne smije imati druga banka |
+| Dodaj godinu | uvijek najnovija + 1, najviše 5 godina unaprijed; prepisuje podatke, budžet i grantove iz najnovije, bez tima |
+| Podaci godine | paket, opis, 2 loga, protokoli i datumi (OOG i FM), načelnik ili gradonačelnica, predstavnik općine, broj grantova, najmanji i najveći iznos za obje vrste |
+| Budžet | 6 iznosa: program, projekti i biznisi, po izvoru OOG i FM; uz njih samo za čitanje uplate, potrošnja i donos |
+| Tim | dodavanje i uklanjanje osobe s pozicijom i ulogom; upisuje se odmah i daje permisije |
+| Zaključi godinu | samo Finance admin; traži neutrošen OOG iznos, koji se prenosi ili ne prenosi |
+
+Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dodjelu, ali samo za osobe koje su te godine već u nekoj banci.
+
+**Pravila tima** (`server/services/obAdmin.service.ts`): osoba je u banci najviše jednom po godini; u jednoj godini ima samo jednu ulogu; savjetnik, koordinator, asistent i predstavnik OOG su u jednoj banci, a voditelj i komisija mogu biti u više.
+
+**Ko od toga zavisi:** pozivi (banke, budžet, broj i iznosi grantova), forme prijave (najmanji i najveći iznos), finansije i uplate, analitika, pregled za općinu i javna stranica banke. Zato Banke idu prije njih.
+
+## 2. Slabosti i šta mijenjamo
+
+| Staro | Novo |
+|---|---|
+| Status je slobodan tekst: „u pripremi“, „u_pripremi“ i „active“ stoje zajedno, pa dio upita traži samo „aktivna“ | Jedan skup vrijednosti iz konstante, CHECK u bazi |
+| Ista godina banke može postojati dvaput; kod uzima najstariji red | Primarni ključ (banka, godina) |
+| Jedinstven naziv i OB ID provjerava samo kod | Jedinstveni indeksi u bazi |
+| Permisija iz tima je vezana za slug banke i nema godinu; savjetnik dobija globalnu | Pristup je red osoba × banka × godina, po ID-u banke. Promjena sluga ne dira prava |
+| Dodjela i permisija su dva zapisa koja se usklađuju posebnim pravilima | Samo red u timu; prava uloge se čitaju iz njenog paketa, bez drugog zapisa |
+| Provjere uloge u timu idu prije transakcije, pa ih dva istovremena zahtjeva mogu zaobići | Servis provjerava uz zaključan red osobe; šta čuva i sama baza piše u dijelu 3 |
+| 6 zbirova budžeta čuva se uz iznose | Zbir se računa u upitu |
+| Logo općine ima tri kolone; javna stranica prvo gleda `logo_municipality`, a admin mijenja `logo_oog`, pa se promjena možda ne vidi | Jedan logo općine po godini |
+| Ime predstavnika općine stoji u koloni `rep_position` | Kolona s tačnim imenom |
+| Nova godina tiho prepisuje i kolone koje forma ne pokazuje (vaučeri, memorandum, kontakt osoba) | Prepisuje se samo ono što osoba vidi |
+| Prazan iznos plavog granta znači 1.000–6.000 KM iz koda, pa bi promjena koda promijenila i stare godine | Iznos se upisuje u godinu; forma ga ponudi popunjenog |
+| Zaključana godina i dalje prima izmjene plana budžeta | Zaključana godina se ne mijenja (uz Finansije) |
+| Zadnji koji sačuva prepiše tuđe izmjene | `version`, kao kod javnih stranica |
+| Lista uvijek traži godinu, pa se banka bez te godine ne vidi | Filter godine ima i „Sve godine“ |
+| Osoba bez ijedne banke te godine ne može se dodati kroz Ljude | „Osobe i banke“ dodjeljuje bilo koju aktivnu osobu |
+
+**Ne prenosi se:** vaučeri, memorandum, `contact_person`, WordPress kolone, statistika u godini (volonteri, korisnici, doprinosi) i galerija. Današnji ekran Banke ih ne prikazuje. Ako ih zatreba javna stranica ili izvještaj, dodaju se s tim modulom.
+
+## 3. Baza
+
+| Tabela | Kolone | Pravila |
+|---|---|---|
+| `banks` | `id`, `place`, `municipality_type`, `code` (OB ID), `status` (aktivna, neaktivna, u pripremi), `founded_year`, `address`, `version`, audit | jedinstveno bez razlike u velikim slovima: `code` i `place`, a `place` i bez razlike u kvačicama (`translate(lower(place), 'čćšžđ', 'ccszd')`) |
+| `bank_years` | `bank_id`, `year`, `funding_package` (P+, P++), `description`, `oog_protocol`, `oog_protocol_date`, `fm_protocol`, `fm_protocol_date`, `mayor_name`, `mayor_phone`, `mayor_email`, `representative_name`, `version`, audit; u koraku 5 `logo_bank` i `logo_municipality` | PK (`bank_id`, `year`); `bank_id` → `banks`, RESTRICT |
+| `bank_year_grants` | `bank_id`, `year`, `grant_type`, `planned_count`, `min_amount`, `max_amount`, audit | PK (banka, godina, vrsta); sve obavezno i ≥ 0; najmanji ≤ najveći; → `bank_years`, CASCADE |
+| `bank_year_budgets` | `bank_id`, `year`, `category`, `source`, `amount`, audit | PK (banka, godina, kategorija, izvor); iznos obavezan i ≥ 0, neunesen je 0; → `bank_years`, CASCADE |
+| `bank_team` | `user_id`, `bank_id`, `year`, `team_role` (obavezna), ko i kada je dodijelio | PK (osoba, banka, godina); → `bank_years`, RESTRICT; jedinstveno (osoba, godina) za asistenta, koordinatora i savjetnika; indeks (banka, godina) |
+| `user_banks` | `user_id`, `bank_id`, `year`, ko i kada je dodijelio | PK (osoba, banka, godina); → `bank_years`, RESTRICT; indeks (banka, godina) |
+
+- Iznosi su `numeric(14,2)`. Vrijednosti iz konstanti i rasponi godina imaju CHECK.
+- `version` je na `banks` i `bank_years`; čuvanje grantova ili budžeta provjerava i povećava verziju godine.
+- `slug` se odgađa: dolazi s javnom stranicom banke, jer ga prije toga ništa ne koristi.
+- Ista osoba može za istu banku i godinu biti u obje tabele. Pristup je unija; kad izgubi ulogu, gubi paket uloge, a dodjela system admina ostaje.
+- Vrsta granta, kategorija i izvor su redovi, pa nova vrijednost ne traži novu kolonu.
+- Dvije tabele, jer dodjele imaju različito značenje i upisuju ih različite osobe: `bank_team` osoba s akcijom na ekranu Ljudi, `user_banks` samo system admin. Tako uređivanje tima ne može obrisati ono što je dodijelio admin, ni obrnuto.
+- **Prava na banci i godini** = akcije paketa uloge iz `bank_team` (samo za tu banku i godinu) + akcije ručno dodijeljenih paketa i pojedinačne akcije (na bankama iz obje tabele). Računa ih jedan helper; niko ne čita tabele direktno.
+- Baza čuva pravilo jedne banke za tri uloge, a time i da osoba nema dvije od te tri. Kombinaciju voditelja s drugom ulogom provjerava servis uz zaključan red osobe.
+- Promjena uloge je brisanje i novi upis u istoj transakciji. Trag dodjela i uklanjanja ostaje u `access_audit`; za to dolaze dvije nove vrste zapisa (tim i dodjela banke).
+- Dodavanje godine je jedna transakcija uz zaključan red banke; verzija kreće od 1, a audit nosi osobu koja dodaje godinu.
+- Slobodno polje „Pozicija“ se ne prenosi: uloga govori isto.
+
+## 4. Prava
+
+| Ekran | Akcije | Ko |
+|---|---|---|
+| Banke (novi modul „Omladinske banke“) | `banke.pregled`, `banke.kreiraj`, `banke.uredi`, `banke.dodaj-godinu`, `banke.uredi-godinu` | kroz paket ili pojedinačno |
+| Ljudi (isti modul) | `banke-ljudi.pregled`, `banke-ljudi.dodijeli` (važi i za karticu Tim na ekranu Banke) | kroz paket ili pojedinačno |
+| Osobe i banke (postoji kao prazan ekran) | `osobe-banke.pregled`, nova `osobe-banke.dodijeli` | samo system admin |
+
+- **Odluka 23.12.2026:** system admin ima samo ekrane koje već ima. Sve radnje na bankama i u kasnijim modulima su akcije koje system admin dodijeli osobi, pa ih radi ona. Zato i tim banke uređuje osoba s akcijom `banke-ljudi.dodijeli`.
+- **Uloge (odluka 23.12.2026):** pored system admina postoje samo asistent, koordinator, voditelj i savjetnik, i svaka ima svoj sistemski paket. Paketi već postoje (`TEAM_ROLE`, `SYSTEM_PACKAGE`); akcije im bira system admin. Ko dodijeli ulogu na banci, time osobi daje i paket te uloge za tu banku i godinu, pa se svaka dodjela upisuje u `access_audit`.
+- Dodjelu bez uloge pravi system admin u „Osobe i banke“.
+- **Paket uloge prima samo akcije s opsegom banke.** Katalog ih označava; ostale (npr. `banke.uredi`, `javne-stranice.uredi`) nisu ponuđene u paketu uloge i server ih odbija, jer bi važile za sve banke. Oznaka dolazi s prvom takvom akcijom.
+- Niko ne mijenja vlastitu dodjelu.
+- Ekran Banke je registar: ko ima akciju, vidi sve banke. Opseg osoba × banka × godina počinje važiti na ekranima odbora (prijave, bodovanje, finansije banke).
+- System admin po pravilu nema ekran Banke; banke unosi osoba s paketom.
+
+## 5. Ekrani
+
+**Banke:** lista kao danas (pretraga, status, godina), nova banka, olovka, dodaj godinu i panel godine s karticama Podaci godine, Budžet (samo plan) i Tim (dodaj i ukloni člana uz akciju ekrana Ljudi, inače pregled).
+
+**Ljudi:** zasebna stavka u meniju (odluka 23.12.2026, bez prekidača na ekranu Banke). Lista osoba s ulogom i bankama za godinu; filteri godina, banka (i bez banke) i uloga; panel osobe i grupna dodjela s pregledom prije čuvanja. Čita i piše isti `bank_team` kao kartica Tim.
+
+**Osobe i banke** (system admin): matrica osoba × banka za `user_banks`; uz banku se vidi i kad je osoba ima iz tima.
+
+Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanje i dolaze s Finansijama. Javna stranica banke dolazi poslije ovog modula.
+
+## 6. Koraci
+
+| # | Šta | Gotovo kad |
+|---|---|---|
+| 1 | `banks` i `bank_years` sa šemama, konstantama i akcijama ekrana Banke | baza odbija duplu godinu, naziv i OB ID |
+| 2 | API i ekran Banke: lista, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
+| 3 | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
+| 4 | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
+| | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |
+| 5 | logotipi | slika se učita i vidi poslije čuvanja |
+| 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa i mapiranje za uvoz | nema otvorenih nalaza |
+
+## 7. Odluke
+
+1. **Nova godina (23.12.2026):** prepisuju se podaci, grantovi i plan budžeta; protokoli i tim se unose ponovo. Po potrebi se mijenja uz modul Razvoj.
+
+**Otvoreno:** osobe kojima trebaju sve banke (npr. referent). Prijedlog: „Sve banke“ u „Osobe i banke“ upisuje sve banke izabrane godine; banka dodana poslije se dodjeljuje posebno.

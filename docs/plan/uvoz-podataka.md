@@ -61,7 +61,7 @@ U starom `individual_profiles` telefon, grad, godina rođenja, spol i grupe mogu
 - Računi bez prijave od 1.1.2026: da li postaju obrisani i šta ostaje uz njihove stare prijave, ugovore i isplate. Prijedlog: obrisani i anonimni, kao i računi obrisani u starom sistemu, da zapisi i iznosi ostanu povezani.
 - Osobe koje koriste sistem, a `last_login_at` to ne pokazuje: kolona se upisuje samo pri prijavi lozinkom, dok se sesija od 30 dana produžava bez upisa. Prijedlog: računa se i osoba s važećom sesijom (`refresh_tokens`).
 - Koje skladište fajlova: bira se zajedno sa serverom.
-- Koji paket dobija koja stara uloga i permisija: admin, kad paketi budu napravljeni.
+- Koji paket dobija koja stara uloga i permisija: admin, kad paketi budu napravljeni. Asistent, koordinator, voditelj i savjetnik se ne mapiraju: idu u tim banke i paket dobijaju kroz ulogu.
 - Koliko osoba ima koji problem: broji se na kopiji stare baze, prije pisanja skripte, samo za osobe koje gledamo.
 
 ## 3. Mapiranje tabela
@@ -72,7 +72,7 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 |---|---|---|---|---|
 | Račun | `users` | `users` | podjela imena, email malim slovima, izbor hasha (`password_hash` ili `wordpress_password_hash`) | pravila potvrđena (dio 2) |
 | Račun | `individual_profiles` | `user_profiles` | telefon u oblik `+387…`, `lnob_categories` → `social_categories` | pravila potvrđena (dio 2) |
-| Prava | `user_permissions` | `user_packages` | admin bira paket za svaku staru ulogu i permisiju | mapiranje nije napravljeno |
+| Prava | `user_permissions` | `user_packages` | admin bira paket za svaku staru ulogu i permisiju, osim 4 uloge tima | mapiranje nije napravljeno |
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |
 | Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing: stari blokovi u JSON nove sheme, samo tekst i linkovi; ostale stranice (pozivi, članci, rezultati, pravne) mapira njihov modul | djelimično (samo landing) |
 | Banke | `ob_committee_assignments` | određuje modul Banke | osoba × banka × godina i uloga u timu (`position`) | čeka modul |

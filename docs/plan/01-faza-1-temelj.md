@@ -11,8 +11,9 @@
    - Šema se od početka pravi tako da uvoz bude moguć (dio 4).
    - U fazi 1 se ništa ne uvozi.
 3. **Uloge postoje samo u timu banke:** asistent, koordinator, voditelj i savjetnik.
-   - Koriste ih samo Razvoj i pravila u kodu koja sužavaju već dodijeljenu akciju.
-   - Uloga nikad ne daje pristup.
+   - Pored system admina to su jedine uloge (odluka 23.12.2026).
+   - Svaka ima svoj sistemski paket. Osoba ga dobija dodjelom uloge na banci i važi samo za tu banku i godinu.
+   - Pravilo u kodu smije suziti akciju po ulozi, a pristup daje samo paket.
 4. **Nema uloga komisija, OOG, OB admin, referent i sličnih.**
    - Umjesto njih admin napravi paket (npr. „Referent“) i dodijeli ga osobi.
 5. **Pristup = osoba × banka × godina + osoba × ekran × akcija.**
@@ -147,7 +148,7 @@ Na startu servera sync upisuje katalog u `access_actions`, da bi baza imala stra
 | Tabela | Šta drži |
 |---|---|
 | `access_actions` | ključ, aktivna (modul i ekran su u katalogu, nazivi u prevodima) |
-| `packages` | naziv (jedinstven), `system_key` („Korisničku zonu“ pravi aplikacija) |
+| `packages` | naziv (jedinstven), `system_key` („Korisničku zonu“ i 4 paketa uloga pravi aplikacija) |
 | `package_actions` | paket, akcija |
 | `user_packages` | osoba, paket |
 | `user_actions` | pojedinačne akcije osobe |
@@ -166,7 +167,7 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 - Prava se čitaju iz baze na svaki zahtjev, bez keša, pa promjena važi odmah.
 
 **Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
-- Ekrane „Korisnici“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u paket ni dodijeliti osobi.
+- Ekrane „Korisnici“, „Osobe i banke“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u paket ni dodijeliti osobi.
 - Ni system admin ne mijenja vlastiti pristup.
 - System admin je samo jedan i daje ga isključivo seed. Izvan je paketa i dodjele: uvijek ima tačno sistemske ekrane, i to mu se ne može ni oduzeti ni proširiti (odluka 23.12.2026).
 - Paket koji neko ima se ne može obrisati.

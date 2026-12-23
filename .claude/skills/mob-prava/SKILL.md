@@ -1,6 +1,6 @@
 ---
 name: mob-prava
-description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, pojedinačne akcije, osoba × banka × godina, vrsta granta (narandžasti/plavi), 4 uloge tima koje samo sužavaju, can() i /moj-pristup. Koristi kad dodaješ ekran, akciju, rutu, provjeru pristupa ili admin ekran za prava.
+description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, pojedinačne akcije, osoba × banka × godina, vrsta granta (narandžasti/plavi), 4 uloge tima i njihovi paketi, can() i /moj-pristup. Koristi kad dodaješ ekran, akciju, rutu, provjeru pristupa ili admin ekran za prava.
 ---
 
 # Prava
@@ -9,10 +9,10 @@ description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, poj
 
 - **Pristup = osoba × banka × godina + osoba × ekran × akcija.** Ništa drugo ne daje pristup.
 - **Katalog** (`shared/access/catalog.ts`): modul → ekran → akcije. Ključ akcije je stabilan (`korisnici.pregled`) i nikad se ne preimenuje; akcija koja nestane označava se neaktivnom. Akcija na grant ekranu ima dozvoljene vrste (`orange`, `blue`).
-- **Paket:** imenovan skup akcija s vrstama granta, bez banke i godine. Izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket.
-- **Samo system admin:** ekran s `isSystemAdminOnly: true` u katalogu („Korisnici“, „Paketi“, „Osobe i ekrani“) ne može u paket ni pojedinačno osobi. Sheme, forme i upiti koriste `GRANTABLE_*` / `isGrantableAction`. Admin se prepoznaje po `users.is_system_admin` (samo seed) i uvijek ima tačno `SYSTEM_ADMIN_ACTION_KEYS`; paketi na njega ne utiču.
+- **Paket:** imenovan skup akcija s vrstama granta, bez banke i godine. Izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket. Sistemski paketi se ne preimenuju, ne brišu i ne dodjeljuju ručno.
+- **Samo system admin:** ekran s `isSystemAdminOnly: true` u katalogu („Korisnici“, „Osobe i banke“, „Paketi“, „Osobe i ekrani“) ne može u paket ni pojedinačno osobi. Sheme, forme i upiti koriste `GRANTABLE_*` / `isGrantableAction`. Admin se prepoznaje po `users.is_system_admin` (samo seed) i uvijek ima tačno `SYSTEM_ADMIN_ACTION_KEYS`; paketi na njega ne utiču.
 - **Pojedinačne akcije** idu preko paketa; efektivni pristup je unija.
-- **Uloge tima banke** (asistent, koordinator, voditelj, savjetnik) postoje za Razvoj. Pravilo u kodu smije **suziti** već dodijeljenu akciju po ulozi, nikad je dati.
+- **Uloge tima banke** (asistent, koordinator, voditelj, savjetnik; `TEAM_ROLE`) su jedine uloge pored system admina. Svaka ima svoj sistemski paket istog ključa. Osoba ga dobija dodjelom uloge na banci (dolazi s modulom Banke) i važi samo za tu banku i godinu. Pravilo u kodu smije **suziti** akciju po ulozi, a pristup daje isključivo paket.
 - Komisija, OOG, OB admin, referent… **nisu uloge**; to su paketi.
 - „Promjena statusa“ dozvoljava bilo koji status koji tok trenutno nudi; tok i uslovi stanja (npr. 2 ocjene) gledaju prijavu, ne osobu.
 
@@ -35,6 +35,6 @@ description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, poj
 ## Provjera prije završetka
 
 - [ ] akcija postoji u katalogu i izjavljena je na ruti
-- [ ] nema provjere uloge koja daje pristup
+- [ ] nema provjere uloge koja daje pristup (uloga daje samo svoj paket)
 - [ ] opseg banka/godina/vrsta u SQL-u
 - [ ] FE skriva iz `/moj-pristup`, ne iz vlastite logike

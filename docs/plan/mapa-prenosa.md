@@ -32,7 +32,7 @@ Kolona **Plan** kaže u kojoj je fazi planirano; prazno znači da još nije plan
 
 | Staro | Novo |
 |---|---|
-| Uloge u banci: asistent, koordinator, voditelj, savjetnik, komisija, OOG, menadžer, član odbora | Samo 4 uloge tima (asistent, koordinator, voditelj, savjetnik), za Razvoj; uloga samo sužava, nikad ne daje pristup |
+| Uloge u banci: asistent, koordinator, voditelj, savjetnik, komisija, OOG, menadžer, član odbora | Samo 4 uloge tima (asistent, koordinator, voditelj, savjetnik); svaka ima svoj paket koji važi za tu banku i godinu |
 | Komisija, OOG, OB admin, finansijski admin, admin sadržaja, „OB referent“ | Nisu uloge: admin pravi pakete i dodjeljuje ih osobama |
 | MODERATOR, Menadžer, Član odbora | Ukinuto |
 | `users.role` i ~7 načina provjere prava | Katalog ekrana i akcija, paketi, `can()`, izjava akcije na svakoj ruti |

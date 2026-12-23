@@ -96,7 +96,7 @@ Koraci 3 i 4 mogu ići paralelno, dva agenta u odvojenim kopijama. Koraci 1 i 2 
 
 ## 5. Dio 2b: odluke koje već važe
 
-- Primaoci su osobe koje imaju akciju na banci za tu godinu, ne uloge. Zato 2b traži modul Banke (`user_banks`) ako obavijest ide timu ili odboru banke.
+- Primaoci su osobe koje imaju akciju na banci za tu godinu, ne uloge. Zato 2b traži modul Banke (`bank_team` i `user_banks`, kroz zajednički helper) ako obavijest ide timu ili odboru banke.
 - Uz to ostaju primaoci iz samog događaja: autor, tim, pozvana osoba, donator.
 - Događaj se upisuje u istoj transakciji kao izmjena, pa obavijest ne može otići za nešto što nije sačuvano.
 - Ključevi akcija ostaju isti kao u starom centru, da šabloni mogu doći s uvozom. Stare šablone treba pri uvozu prevesti: primaoci su stare uloge, a HTML ima više oblikovanja nego što novi editor dozvoljava.

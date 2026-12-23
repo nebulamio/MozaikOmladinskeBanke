@@ -17,7 +17,7 @@ Stack: React 18 + Vite + TanStack Query + wouter + Tailwind (`client/`), Express
 
 1. **Ništa hardkodirano.** Statusi, vrste, granice, ključevi, rute, poruke i ponovljene vrijednosti su konstante ili enumi u `shared/`. Nikad `=== "draft"`, nikad magični broj. → skill `mob-arhitektura`
 2. **Greške:** server vraća `ErrorKey` (engleski ključ), FE prikazuje bosansku poruku iz jedne mape. Nikad bosanski tekst u API odgovoru. → skill `mob-error-key`
-3. **Prava:** pristup daju samo osoba × banka × godina i osoba × ekran × akcija (paketi + pojedinačne akcije). Uloga nikad ne daje pristup. Svaka ruta izjavljuje akciju; ruta bez izjave ruši start. → skill `mob-prava`
+3. **Prava:** pristup daju samo osoba × banka × godina i osoba × ekran × akcija (paketi + pojedinačne akcije). Uloga u timu banke daje samo svoj paket, i to samo za tu banku i godinu; provjera u kodu gleda akciju, nikad ulogu. Svaka ruta izjavljuje akciju; ruta bez izjave ruši start. → skill `mob-prava`
 4. **Validacija i opseg na serveru**, FE ponavlja ista pravila iz istih shema i konstanti. → skill `mob-validacija`
 5. **Liste:** paginacija, filteri i pretraga uvijek u SQL-u; svaka tabela ima pretragu; filteri su padajući izbori; kolona s datumom ima filter od–do.
 6. **API:** jedan oblik odgovora, liste i grešaka. → skill `mob-api`
@@ -31,7 +31,7 @@ Stack: React 18 + Vite + TanStack Query + wouter + Tailwind (`client/`), Express
 ## Odluke o domeni (22.12.2026)
 
 - Sistem kreće prazan. Seed pravi samo jednog system admina; ostali se registruju i admin im dodjeljuje pristup. Stari sistem se kasnije uvozi skriptom; ono što uvoz treba (npr. `legacy_id`) dodaje se tek tada.
-- **Uloge postoje samo u timu banke:** asistent, koordinator, voditelj, savjetnik (modul Razvoj). Pravilo u kodu smije suziti akciju po ulozi, ali je nikad ne daje.
+- **Pored system admina postoje samo 4 uloge, u timu banke:** asistent, koordinator, voditelj, savjetnik (odluka 23.12.2026). Svaka ima svoj sistemski paket istog ključa (`TEAM_ROLE` → `SYSTEM_PACKAGE`): akcije u njemu bira system admin, a paket se dobija dodjelom uloge na banci, ne ručno. Pravilo u kodu smije suziti akciju po ulozi.
 - Komisija, OOG, OB admin, referent i slično **nisu uloge**: admin pravi paket (npr. „Referent“) i dodjeljuje ga.
 - **Korisnike, pakete, ekrane, akcije i dodjelu pristupa vidi i mijenja samo system admin** (odluka 23.12.2026): ekrani „Korisnici“, „Osobe i banke“, „Paketi“ i „Osobe i ekrani“ se ne mogu dodijeliti nikome drugom, ni kroz paket. System admin je samo jedan i pravi ga isključivo seed. Prepoznaje se po oznaci na računu (`users.is_system_admin`), izvan je paketa i dodjele i uvijek ima tačno te ekrane; niko mu ih ne može oduzeti niti mu dati druge. Za sve ostale pristup ide kroz pakete, ekrane i banke.
 - Paket = imenovan skup ekrana i akcija, bez banke i godine; izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket za sve osim system admina.

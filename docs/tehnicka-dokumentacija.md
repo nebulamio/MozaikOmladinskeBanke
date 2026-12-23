@@ -73,7 +73,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `activity_log` | registracija, prijava, odjava |
 | `rate_limit_hits` | brojači pokušaja |
 | `access_actions` | ključevi akcija iz kataloga; akcija koje više nema je neaktivna i ne daje pristup |
-| `packages` | paketi; `system_key` ima samo „Korisnička zona“ |
+| `packages` | paketi; `system_key` imaju „Korisnička zona“ i 4 paketa uloga |
 | `package_actions` | akcije paketa |
 | `user_packages` | paketi osobe |
 | `user_actions` | pojedinačne akcije osobe |
@@ -196,11 +196,13 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 
 ## 6. Prava pristupa
 
-Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Uloga nikad ne daje pristup.
+Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Kod provjerava akciju, nikad ulogu.
+
+Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Dodjela uloge na banci dolazi s modulom Banke; do tada ove pakete niko nema.
 
 System admin je izvan ovoga (ispod). Svaka druga osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
 
-Pri startu servera se katalog upiše u `access_actions`, napravi paket „Korisnička zona“ ako ga nema.
+Pri startu servera katalog se upiše u `access_actions` i naprave se sistemski paketi koji nedostaju („Korisnička zona“ i 4 paketa uloga).
 
 ### System admin i njegovi ekrani
 
@@ -214,11 +216,11 @@ System admin se prepoznaje po oznaci `users.is_system_admin`, a ne po paketu. Uv
 
 ### Pravila za izmjene
 
-Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli ih moraju zvati u transakciji izmjene. Naziv „Korisničke zone“ i brisanje paketa koji neko ima provjerava `packages.service.ts`.
+Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli ih moraju zvati u transakciji izmjene. Naziv sistemskog paketa i brisanje paketa koji neko ima provjerava `packages.service.ts`.
 
 - Pakete, pristup osoba i stanje računa mijenja samo system admin.
 - Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
-- „Korisničkoj zoni“ se mijenjaju samo akcije.
+- Sistemskim paketima se mijenjaju samo akcije.
 - System admin je samo jedan i pravi ga isključivo seed. Aplikacija oznaku ne može ni dati ni oduzeti, a admin ne može suspendovati sebe.
 - Paket koji neko ima se ne može obrisati.
 
