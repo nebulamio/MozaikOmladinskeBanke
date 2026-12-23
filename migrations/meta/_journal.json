@@ -8,6 +8,13 @@
       "when": 1798014235017,
       "tag": "20261223082355_korak_2_racun",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798017562167,
+      "tag": "20261223091922_prava",
+      "breakpoints": true
     }
   ]
 }

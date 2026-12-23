@@ -9,7 +9,7 @@ import { users } from "./users.table";
  * a indeks na ovim kolonama ne treba: nijedan upit ne traži po njima.
  * Prazno = radnja nije došla od prijavljene osobe (samostalna registracija ili seed).
  */
-function actorColumn(name: string) {
+export function actorColumn(name: string) {
   return integer(name).references((): AnyPgColumn => users.id, { onDelete: "restrict" });
 }
 

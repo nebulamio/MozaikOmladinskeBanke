@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AUTH_CODE_LENGTH, AUTH_CODE_PURPOSE, type AuthCodePurpose } from "../constants/authCode.const";
-import { ErrorKey, type ErrorKeyValue } from "../constants/errorKeys.const";
+import { ErrorKey } from "../constants/errorKeys.const";
 import {
   CITY_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
@@ -12,19 +12,11 @@ import {
 import { isBirthDateInRange, isOldEnough } from "./birthDate";
 import { isPasswordStrong, isPasswordTooLong } from "./password";
 import { normalizePhone } from "./phone";
+import { requiredText } from "./text";
 
 // Jedan izvor pravila za formu na FE i za server. Svaka poruka je ErrorKey.
 // `abort` se ne koristi: greška s njim bi preskočila provjeru jednakih lozinki. Za svako polje važi prva greška.
 const KEY = ErrorKey.VALIDATION;
-
-/** Nevidljivi znakovi ne smiju proći kao ime, a Postgres odbija NUL u tekstu. */
-function cleanText(value: string): string {
-  return value.replace(/\p{Cf}/gu, "").replace(/\p{Cc}/gu, " ").trim();
-}
-
-function requiredText(required: ErrorKeyValue, tooLong: ErrorKeyValue, maxLength: number) {
-  return z.string({ error: required }).overwrite(cleanText).min(1, { error: required }).max(maxLength, { error: tooLong });
-}
 
 const emailField = z
   .string({ error: KEY.EMAIL_REQUIRED })

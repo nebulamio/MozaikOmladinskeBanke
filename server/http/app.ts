@@ -1,7 +1,11 @@
 import express, { type Express, type RequestHandler } from "express";
 import { API_PREFIX } from "@shared/constants/apiRoutes.const";
 import { env } from "../config/env";
+import { accessRoutes } from "../modules/access/access.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
+import { packagesRoutes } from "../modules/packages/packages.routes";
+import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
+import { usersRoutes } from "../modules/users/users.routes";
 import { requireTrustedOrigin } from "./csrf";
 import { apiNotFound, errorHandler } from "./errorHandler";
 import { mountRoutes } from "./route";
@@ -29,7 +33,7 @@ export async function createApp(options: {
   app.use(securityHeaders(options.isProduction));
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin, express.json());
-  mountRoutes(app, authRoutes);
+  mountRoutes(app, [...authRoutes, ...accessRoutes, ...usersRoutes, ...packagesRoutes, ...userAccessRoutes]);
   app.use(API_PREFIX, apiNotFound);
 
   await options.attachClient(app);

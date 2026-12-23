@@ -1,0 +1,70 @@
+/**
+ * Katalog ekrana i akcija: jedini izvor za server, klijent i bazu.
+ * Ključ akcije se nikad ne preimenuje (stoji u bazi); natpisi su u katalozima prevoda.
+ */
+export const ACTION = {
+  USERS_VIEW: "korisnici.pregled",
+  USERS_SUSPEND: "korisnici.suspenduj",
+  PACKAGES_VIEW: "paketi.pregled",
+  PACKAGES_EDIT: "paketi.uredi",
+  USER_ACCESS_VIEW: "osobe-ekrani.pregled",
+  USER_ACCESS_ASSIGN: "osobe-ekrani.dodijeli",
+} as const;
+export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
+
+export const SCREEN = {
+  USERS: "korisnici",
+  PACKAGES: "paketi",
+  USER_ACCESS: "osobe-ekrani",
+} as const;
+export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
+
+export const ACCESS_MODULE = {
+  ADMINISTRATION: "administracija",
+} as const;
+export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE];
+
+export interface CatalogScreen {
+  screen: ScreenKey;
+  /** Bez pregleda ekran se ne vidi, pa ga svaka druga akcija istog ekrana povlači sa sobom. */
+  viewAction: ActionKey;
+  otherActions: readonly ActionKey[];
+}
+
+export interface CatalogModule {
+  module: AccessModuleKey;
+  screens: readonly CatalogScreen[];
+}
+
+export const ACCESS_CATALOG: readonly CatalogModule[] = [
+  {
+    module: ACCESS_MODULE.ADMINISTRATION,
+    screens: [
+      { screen: SCREEN.USERS, viewAction: ACTION.USERS_VIEW, otherActions: [ACTION.USERS_SUSPEND] },
+      { screen: SCREEN.PACKAGES, viewAction: ACTION.PACKAGES_VIEW, otherActions: [ACTION.PACKAGES_EDIT] },
+      { screen: SCREEN.USER_ACCESS, viewAction: ACTION.USER_ACCESS_VIEW, otherActions: [ACTION.USER_ACCESS_ASSIGN] },
+    ],
+  },
+];
+
+const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
+
+/** Redoslijed kao u katalogu. */
+export const ACTION_KEYS: readonly ActionKey[] = CATALOG_SCREENS.flatMap(({ viewAction, otherActions }) => [
+  viewAction,
+  ...otherActions,
+]);
+
+/** Dodaje pregled svakog ekrana čija je druga akcija izabrana; vraća bez ponavljanja, redom iz kataloga. */
+export function withViewActions(actions: readonly ActionKey[]): ActionKey[] {
+  const selected = new Set(actions);
+  for (const { viewAction, otherActions } of CATALOG_SCREENS) {
+    if (otherActions.some((action) => selected.has(action))) selected.add(viewAction);
+  }
+  return ACTION_KEYS.filter((action) => selected.has(action));
+}
+
+/** Ekrani koje osoba s ovim akcijama vidi. */
+export function visibleScreens(actions: readonly ActionKey[]): ScreenKey[] {
+  return CATALOG_SCREENS.filter(({ viewAction }) => actions.includes(viewAction)).map(({ screen }) => screen);
+}

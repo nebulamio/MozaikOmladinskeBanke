@@ -4,6 +4,14 @@ export const USER_STATUS = {
 } as const;
 export type UserStatus = (typeof USER_STATUS)[keyof typeof USER_STATUS];
 
+/** Stanje računa kako ga vidi admin: nepotvrđen email je zasebno stanje, a suspenzija ima prednost. */
+export const ACCOUNT_STATE = {
+  ACTIVE: "active",
+  SUSPENDED: "suspended",
+  UNVERIFIED: "unverified",
+} as const;
+export type AccountState = (typeof ACCOUNT_STATE)[keyof typeof ACCOUNT_STATE];
+
 export const USER_NAME_MAX_LENGTH = 50;
 /** Najveća dužina email adrese po RFC 5321. */
 export const EMAIL_MAX_LENGTH = 254;

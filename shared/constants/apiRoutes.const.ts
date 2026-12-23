@@ -14,4 +14,27 @@ export const API_ROUTES = {
     FORGOT_PASSWORD: `${AUTH_PREFIX}/password/forgot`,
     RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
   },
+  MY_ACCESS: `${API_PREFIX}/moj-pristup`,
+  USERS: {
+    LIST: `${API_PREFIX}/users`,
+    DETAILS: `${API_PREFIX}/users/:id`,
+    SUSPEND: `${API_PREFIX}/users/:id/suspend`,
+    ACTIVATE: `${API_PREFIX}/users/:id/activate`,
+    /** Pristup jedne osobe; GET čita, PUT upisuje cijelo novo stanje. */
+    ACCESS: `${API_PREFIX}/users/:id/access`,
+  },
+  USER_ACCESS: {
+    LIST: `${API_PREFIX}/user-access`,
+  },
+  PACKAGES: {
+    LIST: `${API_PREFIX}/packages`,
+    /** Kratka lista za padajuće izbore. */
+    OPTIONS: `${API_PREFIX}/package-options`,
+    DETAILS: `${API_PREFIX}/packages/:id`,
+  },
 } as const;
+
+/** Popunjava `:id` u putanji. */
+export function withId(route: string, id: number): string {
+  return route.replace(":id", String(id));
+}
