@@ -44,6 +44,7 @@ export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 export const ACCESS_MODULE = {
   YOUTH_BANKS: "omladinske-banke",
   CONTENT: "sadrzaj",
+  NOTIFICATIONS: "notifikacijski-centar",
   ADMINISTRATION: "administracija",
 } as const;
 export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE];
@@ -51,7 +52,6 @@ export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE]
 /** Podmeni unutar modula. */
 export const SCREEN_GROUP = {
   ROLES_AND_RIGHTS: "uloge-prava",
-  NOTIFICATIONS: "obavijesti",
 } as const;
 export type ScreenGroupKey = (typeof SCREEN_GROUP)[keyof typeof SCREEN_GROUP];
 
@@ -114,6 +114,25 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
     ],
   },
   {
+    module: ACCESS_MODULE.NOTIFICATIONS,
+    screens: [
+      {
+        screen: SCREEN.NOTIFICATION_TEMPLATES,
+        group: null,
+        viewAction: ACTION.NOTIFICATION_TEMPLATES_VIEW,
+        otherActions: [ACTION.NOTIFICATION_TEMPLATES_EDIT],
+        isSystemAdminOnly: false,
+      },
+      {
+        screen: SCREEN.NOTIFICATION_LOG,
+        group: null,
+        viewAction: ACTION.NOTIFICATION_LOG_VIEW,
+        otherActions: [],
+        isSystemAdminOnly: false,
+      },
+    ],
+  },
+  {
     module: ACCESS_MODULE.ADMINISTRATION,
     screens: [
       {
@@ -142,21 +161,6 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         group: SCREEN_GROUP.ROLES_AND_RIGHTS,
         viewAction: ACTION.PACKAGES_VIEW,
         otherActions: [ACTION.PACKAGES_EDIT],
-        isSystemAdminOnly: true,
-      },
-      {
-        screen: SCREEN.NOTIFICATION_TEMPLATES,
-        group: SCREEN_GROUP.NOTIFICATIONS,
-        viewAction: ACTION.NOTIFICATION_TEMPLATES_VIEW,
-        otherActions: [ACTION.NOTIFICATION_TEMPLATES_EDIT],
-        isSystemAdminOnly: true,
-      },
-      {
-        // Dnevnik sadrži email adrese.
-        screen: SCREEN.NOTIFICATION_LOG,
-        group: SCREEN_GROUP.NOTIFICATIONS,
-        viewAction: ACTION.NOTIFICATION_LOG_VIEW,
-        otherActions: [],
         isSystemAdminOnly: true,
       },
     ],

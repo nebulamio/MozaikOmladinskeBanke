@@ -401,7 +401,7 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 
 - Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
 - Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
-- Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ su samo za system admina (`client/src/modules/notifications/`). Email se prikazuje u `iframe` bez skripti.
+- Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ (`client/src/modules/notifications/`) su modul „Notifikacijski centar“. Dodjeljuje ih system admin, kroz paket ili pojedinačno; sam ih nema. Email se prikazuje u `iframe` bez skripti.
 - Tekst šablona mora sadržavati kod, naslov ga ne smije sadržavati, a dozvoljene su samo varijable te akcije (`shared/validation/notification.schema.ts`, ista shema na serveru i u formi). Server iz teksta briše skripte, slike i sve što nije u `TEMPLATE_HTML_TAGS` i `TEMPLATE_HTML_ATTRIBUTES`. Link mora biti puna adresa (`emailLinkSchema`), a varijabla smije stajati samo u tekstu, ne u linku.
 - Ime platforme je u šablonima varijabla `{{platformName}}`: slanje upisuje `APP_SENDER_NAME`, pa promjena (uz ponovni start servera) važi i za uređene šablone.
 - „Vrati početni tekst“ samo popuni formu; upisuje se tek na „Sačuvaj“.

@@ -4,11 +4,11 @@ export const access: typeof bsAccess = {
   module: {
     "omladinske-banke": "Youth banks",
     sadrzaj: "Content",
+    "notifikacijski-centar": "Notification centre",
     administracija: "Administration",
   },
   group: {
     "uloge-prava": "Roles and rights",
-    obavijesti: "Notification centre",
   },
   screen: {
     banke: "Banks",
@@ -38,8 +38,8 @@ export const access: typeof bsAccess = {
     paketi: { pregled: "View", uredi: "Edit" },
     "osobe-banke": { pregled: "View", dodijeli: "Assign banks" },
     "osobe-ekrani": { pregled: "View", dodijeli: "Assign access" },
-    "sabloni-obavijesti": { pregled: "View email templates", uredi: "Change the subject and text of templates" },
-    "dnevnik-slanja": { pregled: "View sent and failed emails" },
+    "sabloni-obavijesti": { pregled: "View email templates", uredi: "Change the subject and text of emails the system sends" },
+    "dnevnik-slanja": { pregled: "View sent and failed emails, with recipient names and addresses" },
     "javne-stranice": { uredi: "Edit the content of public pages" },
     "pravne-stranice": { uredi: "Edit legal pages (terms, privacy, payment security)" },
   },

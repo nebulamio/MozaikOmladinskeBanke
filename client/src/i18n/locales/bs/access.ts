@@ -3,11 +3,11 @@ export const access = {
   module: {
     "omladinske-banke": "Omladinske banke",
     sadrzaj: "Sadržaj",
+    "notifikacijski-centar": "Notifikacijski centar",
     administracija: "Administracija",
   },
   group: {
     "uloge-prava": "Uloge i prava",
-    obavijesti: "Notifikacijski centar",
   },
   screen: {
     banke: "Banke",
@@ -37,8 +37,8 @@ export const access = {
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled", dodijeli: "Dodjela banaka" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
-    "sabloni-obavijesti": { pregled: "Pregled šablona emailova", uredi: "Izmjena naslova i teksta šablona" },
-    "dnevnik-slanja": { pregled: "Pregled poslanih i neuspjelih emailova" },
+    "sabloni-obavijesti": { pregled: "Pregled šablona emailova", uredi: "Izmjena naslova i teksta emailova koje sistem šalje" },
+    "dnevnik-slanja": { pregled: "Pregled poslanih i neuspjelih emailova, s imenima i adresama primalaca" },
     "javne-stranice": { uredi: "Uređivanje sadržaja javnih stranica" },
     "pravne-stranice": { uredi: "Uređivanje pravnih stranica (uslovi, privatnost, sigurnost plaćanja)" },
   },

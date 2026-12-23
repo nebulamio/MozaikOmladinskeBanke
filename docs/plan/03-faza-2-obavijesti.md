@@ -95,7 +95,7 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 | Dnevnik slanja | `/dnevnik-slanja` | `dnevnik-slanja.pregled` |
 
 - Dva su ekrana umjesto jednog s tabovima, jer dnevnik sadrži email adrese.
-- **Otvoreno, odlučuje vlasnica prije početka:** ko vidi ove ekrane. Dok ne odluči, vidi ih samo system admin, kao i ostale sistemske ekrane.
+- **Odluka vlasnice 23.12.2026:** ovo su obični ekrani, modul „Notifikacijski centar“. System admin ih može dodijeliti bilo kojoj osobi, a sam ih nema.
 - „Pošalji ponovo“ dolazi u 2b. Kod se ne može ponoviti, jer je u bazi samo maskiran.
 
 **Šabloni:** lista s pretragom, uređivanje naslova i teksta, pregled emaila s primjerom, „Vrati početni tekst“.
