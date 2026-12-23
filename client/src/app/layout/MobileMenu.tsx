@@ -9,11 +9,12 @@ import { ScreenNav } from "./ScreenNav";
 
 interface MobileMenuProps {
   screens: readonly ScreenKey[];
+  isSystemAdmin: boolean;
   /** Osoba koja nije prijavljena vidi samo javne stranice. */
   isSignedIn: boolean;
 }
 
-export function MobileMenu({ screens, isSignedIn }: MobileMenuProps) {
+export function MobileMenu({ screens, isSystemAdmin, isSignedIn }: MobileMenuProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -32,7 +33,7 @@ export function MobileMenu({ screens, isSignedIn }: MobileMenuProps) {
       {isOpen && (
         <Dialog title={t("nav.menu")} layout="drawer" onClose={close}>
           <PublicLinks className={isSignedIn ? "mb-3 border-b border-sidebar-line pb-3" : ""} onNavigate={close} />
-          {isSignedIn && <ScreenNav screens={screens} onNavigate={close} />}
+          {isSignedIn && <ScreenNav screens={screens} isSystemAdmin={isSystemAdmin} onNavigate={close} />}
         </Dialog>
       )}
     </>

@@ -188,7 +188,7 @@ Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vr
   - razvoj: ništa; kod se ispisuje u konzoli servera;
   - prvo testno okruženje: `BREVO_API_KEY`, `APP_SENDER_EMAIL` i `APP_SENDER_NAME`; `BREVO_CONTACT_LIST_ID` ostaje prazan, da probni računi ne odu među prave kontakte;
   - puštanje u rad: izabrati listu i upisati `BREVO_CONTACT_LIST_ID` **prije prvih pravih registracija**. Ko potvrdi email dok je lista prazna, ne upisuje se naknadno.
-- Seed (`npm run db:seed`): system admin i 149 blokiranih domena. Paket „System admin“ dolazi s jezgrom prava.
+- Seed (`npm run db:seed`): system admin i 149 blokiranih domena. Oznaka system admina dolazi s jezgrom prava.
 
 ## 7. Izgled ekrana
 

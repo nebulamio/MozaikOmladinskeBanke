@@ -3,7 +3,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { PackageListItem } from "@shared/api/accessContract";
-import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import type { PackageListQuery } from "@shared/validation/access.schema";
 import { queryKeys } from "../../api/queryKeys";
 import type { Column } from "../../components/list/DataTable";
@@ -54,11 +53,10 @@ export function PackagesPage() {
       key: "operations",
       header: t("list.operations"),
       isActions: true,
-      cell: (item) => (
+      cell: (item) => canEdit && (
         <PackageRowButtons
           item={item}
-          canEdit={canEdit && item.systemKey !== SYSTEM_PACKAGE.SYSTEM_ADMIN}
-          onView={() => openDialog({ kind: "view", item })}
+          canDelete={item.systemKey === null}
           onEdit={() => openDialog({ kind: "edit", item })}
           onDelete={() => openDialog({ kind: "delete", item })}
         />

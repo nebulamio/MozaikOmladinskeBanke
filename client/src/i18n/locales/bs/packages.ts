@@ -9,13 +9,11 @@ export const packages = {
   search: "Traži po nazivu",
   button: {
     create: "Novi paket",
-    view: "Pregledaj paket {{name}}",
     edit: "Uredi paket {{name}}",
     delete: "Obriši paket {{name}}",
   },
   dialog: {
     create: "Novi paket",
-    view: "Paket {{name}}",
     edit: "Uređivanje paketa {{name}}",
   },
   form: {
@@ -29,7 +27,6 @@ export const packages = {
     person: "Kopiraj pristup osobe",
     personChoice: "Osoba",
     personFound: "Nađeno: {{total}}, u izboru: {{shown}}",
-    notCopied: "Nije kopirano, jer pripada samo system adminu: {{actions}}",
   },
   delete: {
     title: "Brisanje paketa",

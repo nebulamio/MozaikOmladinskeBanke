@@ -1,0 +1,58 @@
+# Inline editor i landing stranica
+
+Prijedlog od 23.12.2026, čeka odluke iz dijela 5. Vlasnica je odredila redoslijed: editor ide prije landing stranice, Poziva i „Naših rezultata“. Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
+
+## 1. Šta postoji u starom sistemu
+
+| Dio | Kako radi | Gdje |
+|---|---|---|
+| Tekst na stranici | klik na tekst, polje izgleda isto kao tekst | `client/src/components/ob/sections/edit/OBInlineText.tsx` |
+| Blokovi | „Dodaj blok“, 19 vrsta (Embed je isključen) | `client/src/components/editor/` (83 fajla) |
+| Uređivanje stranice | nacrt, čuvanje, odustajanje, upozorenje na nesačuvano | `client/src/hooks/usePageContentEditing.ts`, a za `/ob` posebna, slična kopija |
+| Čuvanje | jedan JSON po stranici u `page_content_blocks`; server čisti HTML i linkove | `server/services/page-content.service.ts` |
+
+Isti editor blokova koriste landing (`/ob`), stranice iz Buildera, „Naši rezultati“, članci, pozivi, podrška projektima i pravne stranice.
+
+Slabosti koje ne prenosimo:
+- čuva se samo datum zadnje izmjene, ne i ko je mijenjao;
+- zadnji koji sačuva prepiše tuđe izmjene bez upozorenja;
+- dvije kopije iste logike uređivanja.
+
+## 2. Šta pravimo prvo
+
+1. **Zajednički editor:** uređivanje teksta na mjestu, blokovi, nacrt, Sačuvaj, Odustani i upozorenje na nesačuvane izmjene.
+2. **Landing na `/`:** vidi je samo ko nije prijavljen, s dugmadi „Prijava“ i „Registracija“ gore desno. Prijavljena osoba na istoj adresi vidi svoju Početnu.
+
+Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi isti editor.
+
+**Blokovi u prvom koraku:** naslov, podnaslov, tekst, slika, YouTube, dugme, kartice, statistike, koraci, česta pitanja. Ostali dolaze sa stranicom koja ih koristi: kviz i forma s Builderom, članci s „Našim rezultatima“, uslovi s Pozivima.
+
+## 3. Baza
+
+| Tabela | Kolone | Pravila |
+|---|---|---|
+| `page_contents` | `id`, `page_key`, `content` (JSON), `version`, audit kolone | jedan red po stranici; `page_key` iz konstante |
+
+- `content` provjerava zod shema iz `shared/`, ista na serveru i u editoru.
+- `version` sprečava prepisivanje: ako je neko drugi u međuvremenu sačuvao, izmjena se ne upisuje i prikaže se poruka (409).
+- Početni tekst landinga stoji u kodu i vrijedi dok se stranica prvi put ne sačuva.
+
+## 4. Prava
+
+Uređivanje je akcija u katalogu (prijedlog: ekran „Javne stranice“, akcije `javne-stranice.pregled` i `javne-stranice.uredi`) i dodjeljuje se kroz paket ili pojedinačno. To je prva akcija koja se može dodijeliti, pa se na njoj provjerava cijelo dodjeljivanje pristupa. Čitanje stranice je javno.
+
+## 5. Treba odlučiti
+
+1. **Izgled landinga:** isti sadržaj i raspored kao sadašnja `/ob`, ili novi izgled.
+2. **Ko uređuje:** po odluci od 23.12.2026 system admin ima samo sistemske ekrane, pa landing uređuje osoba koja dobije paket.
+3. **Slike:** gdje se čuvaju na serveru zavisi od hostinga; lokalno idu na disk.
+
+## 6. Koraci
+
+| # | Šta | Gotovo kad |
+|---|---|---|
+| 1 | shema sadržaja, tabela, migracija, API | sadržaj se čita javno, a čuva samo s akcijom |
+| 2 | editor: tekst na mjestu, nacrt, čuvanje | izmjena se vidi odmah poslije čuvanja |
+| 3 | blokovi iz dijela 2 i učitavanje slika | svaki blok se doda, uredi, pomjeri i obriše na desktopu i na 390 px |
+| 4 | landing na `/` | gost vidi landing, prijavljena osoba Početnu |
+| 5 | recenzenti i tehnička dokumentacija | nema otvorenih nalaza |

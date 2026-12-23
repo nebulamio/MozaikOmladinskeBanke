@@ -67,7 +67,7 @@ export async function getUserAccess(userId: number): Promise<UserAccessDetails> 
 
 /**
  * Upisuje cijelo novo stanje pristupa kao razliku od trenutnog. Trenutno stanje čine samo neobrisani
- * paketi i aktivne akcije, pa stare dodjele koje osoba ne vidi ostaju netaknute.
+ * paketi i akcije koje se mogu dodijeliti, pa stare dodjele koje osoba ne vidi ostaju netaknute.
  */
 export async function updateUserAccess(actorId: number, userId: number, input: UserAccessInput): Promise<void> {
   assertNotOwnAccess(actorId, userId);

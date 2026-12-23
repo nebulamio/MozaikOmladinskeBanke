@@ -20,6 +20,7 @@ const listColumns = {
   firstName: users.firstName,
   lastName: users.lastName,
   state: accountState,
+  isSystemAdmin: users.isSystemAdmin,
   createdAt: users.createdAt,
 };
 

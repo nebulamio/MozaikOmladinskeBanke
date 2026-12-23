@@ -39,7 +39,7 @@ export interface CatalogScreen {
   /** Bez pregleda ekran se ne vidi, pa ga svaka druga akcija istog ekrana povlači sa sobom. */
   viewAction: ActionKey;
   otherActions: readonly ActionKey[];
-  /** Ekran i akcije ima samo paket „System admin“; ne mogu se staviti u drugi paket ni dodijeliti osobi. */
+  /** Ekran i akcije ima samo system admin; ne mogu se staviti u paket ni dodijeliti osobi. */
   isSystemAdminOnly: boolean;
 }
 
@@ -104,6 +104,11 @@ export const GRANTABLE_ACTION_KEYS: readonly ActionKey[] = actionsOf(
   GRANTABLE_CATALOG.flatMap(({ screens }) => screens),
 );
 
+/** Sve što system admin ima, uvijek i bez dodjele. */
+export const SYSTEM_ADMIN_ACTION_KEYS: readonly ActionKey[] = actionsOf(
+  CATALOG_SCREENS.filter(({ isSystemAdminOnly }) => isSystemAdminOnly),
+);
+
 /** Samo akcije iz kataloga, njegovim redom i bez ponavljanja. */
 export function inCatalogOrder(actions: readonly ActionKey[]): ActionKey[] {
   return ACTION_KEYS.filter((action) => actions.includes(action));
@@ -116,11 +121,6 @@ export function withViewActions(actions: readonly ActionKey[]): ActionKey[] {
     if (otherActions.some((action) => selected.has(action))) selected.add(viewAction);
   }
   return inCatalogOrder([...selected]);
-}
-
-/** Ima li među ekranima neki koji pripada samo system adminu. */
-export function hasSystemAdminScreen(screens: readonly ScreenKey[]): boolean {
-  return CATALOG_SCREENS.some(({ screen, isSystemAdminOnly }) => isSystemAdminOnly && screens.includes(screen));
 }
 
 /** Ekrani koje osoba s ovim akcijama vidi. */

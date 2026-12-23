@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
-import { hasSystemAdminScreen, type ScreenKey } from "@shared/access/catalog";
+import type { ScreenKey } from "@shared/access/catalog";
 import { APP_NAME } from "@shared/constants/app.const";
 import logoUrl from "../../assets/ob-logo-full.png";
 import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
@@ -13,13 +13,13 @@ import { PublicLinks } from "./PublicLinks";
 import { UserMenu } from "./UserMenu";
 
 /** Isti header prije i poslije prijave; visina mora ostati `header`, jer se paneli otvaraju ispod nje. */
-export function AppHeader({ screens }: { screens: readonly ScreenKey[] }) {
+export function AppHeader({ screens, isSystemAdmin }: { screens: readonly ScreenKey[]; isSystemAdmin: boolean }) {
   const { t } = useTranslation();
   const { data: user, isFetched } = useCurrentUser();
 
   return (
     <header className="sticky top-0 z-10 flex h-header items-center gap-1.5 bg-card/95 px-3 backdrop-blur-sm sm:gap-2 sm:px-4">
-      <MobileMenu screens={screens} isSignedIn={Boolean(user)} />
+      <MobileMenu screens={screens} isSystemAdmin={isSystemAdmin} isSignedIn={Boolean(user)} />
       <Link href={CLIENT_ROUTE.HOME} className="flex min-h-touch min-w-0 items-center lg:shrink-0">
         <img src={logoUrl} alt={APP_NAME} className="h-10 w-auto max-w-full object-contain object-left" />
       </Link>
@@ -41,7 +41,7 @@ export function AppHeader({ screens }: { screens: readonly ScreenKey[] }) {
               allLabel={t("nav.allMessages")}
               allPath={CLIENT_ROUTE.MESSAGES}
             />
-            <UserMenu user={user} isSystemAdmin={hasSystemAdminScreen(screens)} />
+            <UserMenu user={user} isSystemAdmin={isSystemAdmin} />
           </>
         ) : (
           // Dok se osoba učitava, ne zna se da li je prijavljena.

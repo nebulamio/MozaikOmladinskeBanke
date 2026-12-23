@@ -11,11 +11,11 @@ import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { EyeIcon } from "../../components/ui/icons";
 import { formatDate } from "../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
-import { PackageTags } from "../access/PackageTags";
 import { PersonCell } from "../access/PersonCell";
 import { ScreenPage } from "../access/ScreenPage";
 import { useScreenTexts } from "../access/useScreenTexts";
 import { AccountStateTag } from "./AccountStateTag";
+import { UserAccessTags } from "./UserAccessTags";
 import { UserDetailsDialog } from "./UserDetailsDialog";
 import { UserFilters, type UserListFilters } from "./UserFilters";
 import { fullName } from "../access/fullName";
@@ -36,7 +36,7 @@ export function UsersPage() {
     { key: "person", header: t("field.person"), cell: (user) => <PersonCell person={user} /> },
     { key: "id", header: t("field.id"), cell: ({ id }) => id },
     { key: "state", header: t("field.state"), cell: ({ state }) => <AccountStateTag state={state} /> },
-    { key: "packages", header: t("field.packages"), cell: ({ packages }) => <PackageTags packages={packages} /> },
+    { key: "packages", header: t("field.packages"), cell: (user) => <UserAccessTags user={user} /> },
     { key: "createdAt", header: t("field.createdAt"), cell: ({ createdAt }) => formatDate(createdAt) },
     {
       key: "actions",

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { UserDetails } from "@shared/api/accessContract";
 import { formatDate } from "../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
-import { PackageTags } from "../access/PackageTags";
 import { AccountStateTag } from "./AccountStateTag";
+import { UserAccessTags } from "./UserAccessTags";
 
 function Detail({ label, isWide = false, children }: { label: string; isWide?: boolean; children: ReactNode }) {
   return (
@@ -17,7 +17,7 @@ function Detail({ label, isWide = false, children }: { label: string; isWide?: b
 
 export function UserDetailsList({ details }: { details: UserDetails }) {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
-  const { email, state, packages, createdAt, lastLoginAt, profile } = details;
+  const { email, state, createdAt, lastLoginAt, profile } = details;
 
   return (
     <dl className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
@@ -36,7 +36,7 @@ export function UserDetailsList({ details }: { details: UserDetails }) {
         </>
       )}
       <Detail label={t("field.packages")} isWide>
-        <PackageTags packages={packages} />
+        <UserAccessTags user={details} />
       </Detail>
     </dl>
   );

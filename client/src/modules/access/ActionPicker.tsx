@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import {
-  ACCESS_CATALOG,
   GRANTABLE_CATALOG,
   actionsOf,
   withViewActions,
@@ -14,35 +13,33 @@ import { ActionChip, LockTile } from "./ActionChip";
 
 interface ActionPickerProps {
   selected: readonly ActionKey[];
-  /** Bez ovoga je samo pregled, s cijelim katalogom; za izbor se nude samo akcije koje se mogu dodijeliti. */
-  onChange?: (actions: ActionKey[]) => void;
+  onChange: (actions: ActionKey[]) => void;
   /** Akcije koje su uključene i ne mogu se isključiti, s nazivima paketa iz kojih dolaze. */
   lockedBy?: ReadonlyMap<ActionKey, readonly string[]>;
 }
 
-/** Izbor akcija po modulu i ekranu. Pregled se uključuje sam uz drugu akciju, a njegovo gašenje gasi cijeli ekran. */
+/** Izbor akcija koje se mogu dodijeliti, po modulu i ekranu. Pregled se uključuje sam uz drugu akciju, a njegovo gašenje gasi cijeli ekran. */
 export function ActionPicker({ selected, onChange, lockedBy }: ActionPickerProps) {
   const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
 
   function toggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey, isOn: boolean): void {
-    if (isOn) return onChange?.(withViewActions([...selected, action]));
+    if (isOn) return onChange(withViewActions([...selected, action]));
     const kept = selected.filter((key) => key !== action);
     // Pregled koji daje paket ovdje se ne vidi kao pojedinačan, pa ne smije ostati upisan bez druge akcije.
     const hasOther = otherActions.some((key) => kept.includes(key));
     const dropsScreen = action === viewAction || (!hasOther && lockedBy?.has(viewAction));
-    onChange?.(dropsScreen ? kept.filter((key) => key !== viewAction && !otherActions.includes(key)) : kept);
+    onChange(dropsScreen ? kept.filter((key) => key !== viewAction && !otherActions.includes(key)) : kept);
   }
 
-  const catalog = onChange ? GRANTABLE_CATALOG : ACCESS_CATALOG;
   const isActionOn = (action: ActionKey) => selected.includes(action) || lockedBy?.has(action);
 
   return (
     <section>
       <SectionTitle>{t("picker.title")}</SectionTitle>
-      {catalog.length === 0 && <p className="text-muted">{t("picker.empty")}</p>}
-      {catalog.length > 0 && lockedBy && <Legend />}
+      {GRANTABLE_CATALOG.length === 0 && <p className="text-muted">{t("picker.empty")}</p>}
+      {GRANTABLE_CATALOG.length > 0 && lockedBy && <Legend />}
       <div className="space-y-3">
-        {catalog.map(({ module, screens }) => (
+        {GRANTABLE_CATALOG.map(({ module, screens }) => (
           <details key={module} open className="group rounded-panel border border-divider">
             <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-panel px-4 font-heading font-bold [&::-webkit-details-marker]:hidden">
               <ChevronIcon className="size-4 transition-transform group-open:rotate-90" />
@@ -62,7 +59,7 @@ export function ActionPicker({ selected, onChange, lockedBy }: ActionPickerProps
                         label={t(`action.${action}`)}
                         isOn={selected.includes(action)}
                         packageNames={lockedBy?.get(action)}
-                        onToggle={onChange && ((isOn) => toggle(entry, action, isOn))}
+                        onToggle={(isOn) => toggle(entry, action, isOn)}
                       />
                     ))}
                   </div>

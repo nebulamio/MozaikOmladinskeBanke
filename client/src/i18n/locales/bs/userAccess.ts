@@ -11,11 +11,9 @@ export const userAccess = {
     allPackages: "Svi paketi",
   },
   button: {
-    view: "Pregledaj pristup: {{name}}",
     edit: "Uredi pristup: {{name}}",
   },
   dialog: {
-    view: "Pristup: {{name}}",
     edit: "Uređivanje pristupa: {{name}}",
   },
   package: {

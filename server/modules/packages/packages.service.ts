@@ -29,7 +29,7 @@ function toItem(row: PackageRow): PackageListItem {
   return { ...row, userCount: row.systemKey === SYSTEM_PACKAGE.USER_ZONE ? null : row.userCount };
 }
 
-/** Aktivne akcije paketa, redom iz kataloga. */
+/** Akcije paketa koje se mogu dodijeliti, redom iz kataloga. */
 async function findActions(executor: DbExecutor, packageId: number): Promise<ActionKey[]> {
   return inCatalogOrder(await findPackageActions(executor, packageId));
 }

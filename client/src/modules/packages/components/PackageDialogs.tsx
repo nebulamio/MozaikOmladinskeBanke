@@ -7,9 +7,8 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { deletePackage } from "../packages.api";
 import { CreatePackageDialog } from "./CreatePackageDialog";
 import { EditPackageDialog } from "./EditPackageDialog";
-import { ViewPackageDialog } from "./ViewPackageDialog";
 
-export type OpenPackageDialog = { kind: "create" } | { kind: "view" | "edit" | "delete"; item: PackageListItem };
+export type OpenPackageDialog = { kind: "create" } | { kind: "edit" | "delete"; item: PackageListItem };
 
 export interface PackageDone {
   message: string;
@@ -41,8 +40,6 @@ export function PackageDialogs({ open, onClose, onDone }: PackageDialogsProps) {
           onClose={onClose}
         />
       );
-    case "view":
-      return <ViewPackageDialog item={open.item} onClose={onClose} />;
     case "edit":
       return (
         <EditPackageDialog

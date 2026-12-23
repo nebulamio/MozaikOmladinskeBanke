@@ -5,7 +5,7 @@ import { ChevronIcon } from "../../components/ui/icons";
 import { ScreenNav } from "./ScreenNav";
 
 /** Meni na širokom ekranu; skupljen pokazuje samo ikone. */
-export function Sidebar({ screens }: { screens: readonly ScreenKey[] }) {
+export function Sidebar({ screens, isSystemAdmin }: { screens: readonly ScreenKey[]; isSystemAdmin: boolean }) {
   const { t } = useTranslation();
   const [isMini, setIsMini] = useState(false);
 
@@ -14,7 +14,7 @@ export function Sidebar({ screens }: { screens: readonly ScreenKey[] }) {
       className={`sticky top-header hidden h-[calc(100dvh-var(--spacing-header))] shrink-0 flex-col self-start border-r border-sidebar-line bg-sidebar [&_:focus-visible]:outline-sidebar-ink text-sidebar-ink lg:flex ${isMini ? "w-sidebar-mini" : "w-sidebar"}`}
     >
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
-        <ScreenNav screens={screens} isMini={isMini} onExpand={() => setIsMini(false)} />
+        <ScreenNav screens={screens} isSystemAdmin={isSystemAdmin} isMini={isMini} onExpand={() => setIsMini(false)} />
       </div>
       <button
         type="button"

@@ -11,6 +11,7 @@ Potvrđeno 23.12.2026. Prije svakog modula zavisnosti se provjeravaju u starom k
 | **4** | **Finansije:** isplate, budžet, zahtjevi, obrasci | **Izvještaji, analitika, Protokol, Sigurnost, Podrška** |
 | **5. Zajedno** | uvoz podataka iz starog sistema | Brevo lista, testiranje, puštanje u rad |
 
+- **Prije javnih stranica ide inline editor** (odluka 23.12.2026): editor, pa landing, pa Pozivi i „Naši rezultati“ (`04-inline-editor.md`).
 - Podjela počinje kad je faza 1 u `main`. Etapa 2 počinje kad je gotov modul Banke, jer se na opseg banke i godine oslanjaju prijave, bodovanje i finansije.
 - Obavijesti 2a ne zavise od Banaka (`03-faza-2-obavijesti.md`).
 - Ako niz developera A kasni, B prvo preuzima ugovore i kampanje.

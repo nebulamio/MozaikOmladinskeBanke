@@ -63,7 +63,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 
 | Tabela | Šta čuva |
 |---|---|
-| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave |
+| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave; `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
@@ -72,7 +72,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `activity_log` | registracija, prijava, odjava |
 | `rate_limit_hits` | brojači pokušaja |
 | `access_actions` | ključevi akcija iz kataloga; akcija koje više nema je neaktivna i ne daje pristup |
-| `packages` | paketi; `system_key` imaju samo „Korisnička zona“ i „System admin“ |
+| `packages` | paketi; `system_key` ima samo „Korisnička zona“ |
 | `package_actions` | akcije paketa |
 | `user_packages` | paketi osobe |
 | `user_actions` | pojedinačne akcije osobe |
@@ -194,17 +194,19 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 
 Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Uloga nikad ne daje pristup.
 
-Osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
+System admin je izvan ovoga (ispod). Svaka druga osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
 
-Pri startu servera se katalog upiše u `access_actions`, napravi dva sistemska paketa ako ih nema, a „System admin“ dobije sve akcije.
+Pri startu servera se katalog upiše u `access_actions`, napravi paket „Korisnička zona“ ako ga nema.
 
-### Ekrani koje ima samo system admin
+### System admin i njegovi ekrani
+
+System admin se prepoznaje po oznaci `users.is_system_admin`, a ne po paketu. Uvijek ima sve akcije ekrana s `isSystemAdminOnly` (`SYSTEM_ADMIN_ACTION_KEYS`) i samo njih; paketi i pojedinačne akcije na njega ne utiču. Zato ga nema na ekranu „Osobe i ekrani“, a na ekranu „Korisnici“ umjesto paketa ima oznaku „System admin“. `/api/moj-pristup` klijentu šalje `isSystemAdmin`.
 
 „Korisnici“, „Osobe i banke“ (još bez sadržaja), „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. To su za sada svi ekrani, pa akcija koje se mogu dodijeliti još nema; dolaze s novim ekranima. Zato:
 
-- vidi ih i koristi samo osoba s paketom „System admin“; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
-- njihove akcije se ne mogu staviti u drugi paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
-- `findEffectiveActions` ih priznaje jedino iz paketa „System admin“, i kad bi u bazi stajale negdje drugo.
+- vidi ih i koristi samo system admin; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
+- njihove akcije se ne mogu staviti u paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
+- kad bi u bazi ipak stajale u nečijem paketu, ne bi važile: upiti čitaju samo akcije koje prolaze `isGrantableAction`.
 
 ### Pravila za izmjene
 
@@ -212,8 +214,8 @@ Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli
 
 - Pakete, pristup osoba i stanje računa mijenja samo system admin.
 - Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
-- Paket „System admin“ se ne mijenja; „Korisničkoj zoni“ se mijenjaju samo akcije.
-- System admin je samo jedan i pravi ga isključivo seed. Aplikacija paket „System admin“ ne može ni dodijeliti ni oduzeti, a admin ne može suspendovati sebe.
+- „Korisničkoj zoni“ se mijenjaju samo akcije.
+- System admin je samo jedan i pravi ga isključivo seed. Aplikacija oznaku ne može ni dati ni oduzeti, a admin ne može suspendovati sebe.
 - Paket koji neko ima se ne može obrisati.
 
 Zaključava se prvo osoba, pa paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika. `PUT` nosi cijelo novo stanje: kad dvije osobe istovremeno uređuju isto, važi zadnji upis.
@@ -296,7 +298,7 @@ Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova,
 
 ## 11. Seed
 
-`npm run db:seed` upisuje akcije i sistemske pakete, 149 blokiranih domena i pravi system admina s paketom „System admin“, ali samo ako aktivnog system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
+`npm run db:seed` upisuje akcije i paket „Korisnička zona“, 149 blokiranih domena i pravi račun s oznakom system admina, ali samo ako system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
 
 ## 12. Lokalizacija
 

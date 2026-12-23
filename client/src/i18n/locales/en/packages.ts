@@ -11,13 +11,11 @@ export const packages: typeof bs = {
   search: "Search by name",
   button: {
     create: "New package",
-    view: "View package {{name}}",
     edit: "Edit package {{name}}",
     delete: "Delete package {{name}}",
   },
   dialog: {
     create: "New package",
-    view: "Package {{name}}",
     edit: "Edit package {{name}}",
   },
   form: {
@@ -31,7 +29,6 @@ export const packages: typeof bs = {
     person: "Copy a person's access",
     personChoice: "Person",
     personFound: "Found: {{total}}, listed: {{shown}}",
-    notCopied: "Not copied, because only a system admin can have it: {{actions}}",
   },
   delete: {
     title: "Delete package",

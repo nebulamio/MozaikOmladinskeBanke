@@ -1,16 +1,18 @@
 import { and, eq, exists, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import { ACTION_KEYS, GRANTABLE_ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
-import { USER_STATUS } from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
-import { accessActions, packageActions, packages, userActions, userPackages, users } from "@shared/schema/index";
+import { accessActions, packageActions, packages, userActions, userPackages } from "@shared/schema/index";
 import type { DbExecutor, Transaction } from "../../db/client";
 
 /**
- * Unija akcija iz paketa osobe, paketa koji imaju svi i pojedinačnih akcija.
- * Akcije koje ima samo system admin važe jedino iz njegovog paketa, ma šta stajalo u drugim redovima.
+ * Samo ovakve akcije vrijede kod dodjele: u katalogu su i smiju se dodijeliti.
+ * Akcije system admina zato ne važe ni kad bi stajale u nečijem paketu, a ekrani ih ne prikazuju ni ne kopiraju.
  */
-export async function findEffectiveActions(executor: DbExecutor, userId: number): Promise<ActionKey[]> {
+export const isGrantableAction = and(accessActions.isActive, inArray(accessActions.key, [...GRANTABLE_ACTION_KEYS]));
+
+/** Unija akcija iz paketa osobe, paketa koji imaju svi i pojedinačnih akcija. */
+export async function findGrantedActions(executor: DbExecutor, userId: number): Promise<ActionKey[]> {
   const isAssigned = exists(
     executor
       .select({ one: sql`1` })
@@ -23,29 +25,28 @@ export async function findEffectiveActions(executor: DbExecutor, userId: number)
     .innerJoin(packages, eq(packages.id, packageActions.packageId))
     .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
     .where(
-      and(
-        accessActions.isActive,
-        isNotDeleted(packages.deletedAt),
-        or(eq(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE), isAssigned),
-        or(
-          eq(packages.systemKey, SYSTEM_PACKAGE.SYSTEM_ADMIN),
-          inArray(packageActions.actionKey, [...GRANTABLE_ACTION_KEYS]),
-        ),
-      ),
+      and(isGrantableAction, isNotDeleted(packages.deletedAt), or(eq(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE), isAssigned)),
     );
   const direct = executor
     .select({ key: userActions.actionKey })
     .from(userActions)
     .innerJoin(accessActions, eq(accessActions.key, userActions.actionKey))
-    .where(
-      and(
-        accessActions.isActive,
-        eq(userActions.userId, userId),
-        inArray(userActions.actionKey, [...GRANTABLE_ACTION_KEYS]),
-      ),
-    );
+    .where(and(isGrantableAction, eq(userActions.userId, userId)));
   const rows = await fromPackages.union(direct);
   return rows.map(({ key }) => key);
+}
+
+/** Skida sve dodjele osobe i vraća šta je imala. */
+export async function removeAllGrants(tx: Transaction, userId: number): Promise<{ packageIds: number[]; actions: ActionKey[] }> {
+  const removedPackages = await tx
+    .delete(userPackages)
+    .where(eq(userPackages.userId, userId))
+    .returning({ id: userPackages.packageId });
+  const removedActions = await tx
+    .delete(userActions)
+    .where(eq(userActions.userId, userId))
+    .returning({ key: userActions.actionKey });
+  return { packageIds: removedPackages.map(({ id }) => id), actions: removedActions.map(({ key }) => key) };
 }
 
 /** Akcije iz koda upisuje u bazu; one kojih više nema označi neaktivnim. */
@@ -67,19 +68,6 @@ export async function ensureSystemPackage(tx: Transaction, systemKey: SystemPack
     .onConflictDoNothing({ target: packages.systemKey });
 }
 
-/**
- * Zaključava paket, da dva seeda pokrenuta istovremeno ne naprave dva system admina.
- */
-export async function lockSystemAdminPackage(tx: Transaction): Promise<number> {
-  const [found] = await tx
-    .select({ id: packages.id })
-    .from(packages)
-    .where(eq(packages.systemKey, SYSTEM_PACKAGE.SYSTEM_ADMIN))
-    .for("no key update");
-  if (!found) throw new Error("System admin package is missing");
-  return found.id;
-}
-
 export type LockedPackage = Pick<typeof packages.$inferSelect, "id" | "name" | "systemKey">;
 
 /** Zaključava neobrisane pakete, uvijek istim redom, da se dvije izmjene ne blokiraju međusobno. */
@@ -93,51 +81,11 @@ export async function lockPackages(tx: Transaction, packageIds: readonly number[
     .for("no key update");
 }
 
-export async function grantAllActions(tx: Transaction, packageId: number): Promise<void> {
-  await tx
-    .insert(packageActions)
-    .values(ACTION_KEYS.map((actionKey) => ({ packageId, actionKey })))
-    .onConflictDoNothing();
-}
-
-/** Osobe s paketom koje se stvarno mogu prijaviti. */
-export async function countActiveHolders(tx: Transaction, packageId: number): Promise<number> {
-  return tx.$count(
-    userPackages,
-    and(
-      eq(userPackages.packageId, packageId),
-      exists(
-        tx
-          .select({ one: sql`1` })
-          .from(users)
-          .where(
-            and(
-              eq(users.id, userPackages.userId),
-              eq(users.status, USER_STATUS.ACTIVE),
-              isNull(users.deletedAt),
-              sql`${users.emailVerifiedAt} IS NOT NULL`,
-            ),
-          ),
-      ),
-    ),
-  );
-}
-
-/** Vraća `false` ako osoba paket već ima. */
-export async function assignPackage(tx: Transaction, userId: number, packageId: number): Promise<boolean> {
-  const added = await tx
-    .insert(userPackages)
-    .values({ userId, packageId })
-    .onConflictDoNothing()
-    .returning({ userId: userPackages.userId });
-  return added.length > 0;
-}
-
 /** Paketi za filtere i kopiranje akcija; bez paketa koji imaju svi. */
 export async function findPackageOptions(executor: DbExecutor) {
   return executor
     .select({ id: packages.id, name: packages.name, systemKey: packages.systemKey })
     .from(packages)
-    .where(and(isNotDeleted(packages.deletedAt), sql`${packages.systemKey} IS DISTINCT FROM ${SYSTEM_PACKAGE.USER_ZONE}`))
+    .where(and(isNotDeleted(packages.deletedAt), isNull(packages.systemKey)))
     .orderBy(packages.name);
 }

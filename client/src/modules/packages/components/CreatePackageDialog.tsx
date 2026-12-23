@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { GRANTABLE_ACTION_KEYS, withViewActions, type ActionKey } from "@shared/access/catalog";
+import { withViewActions, type ActionKey } from "@shared/access/catalog";
 import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { Alert } from "../../../components/ui/Alert";
@@ -11,7 +11,6 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { usePackageOptions } from "../../access/usePackageOptions";
 import { fetchUserAccess } from "../../user-access/userAccess.api";
 import { createPackage, fetchPackage } from "../packages.api";
-import { useActionNames } from "../useActionNames";
 import { usePackageForm } from "../usePackageForm";
 import { PackageFormDialog } from "./PackageFormDialog";
 import { PersonSource } from "./PersonSource";
@@ -29,7 +28,7 @@ async function fetchAllActions(userId: number): Promise<ActionKey[]> {
   return withViewActions([...directActions, ...packages.flatMap(({ actions }) => actions)]);
 }
 
-/** Prazan paket, kopija postojećeg ili pristupa osobe; akcije koje ima samo system admin se ne kopiraju. */
+/** Prazan paket, kopija postojećeg ili pristupa osobe. */
 export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PACKAGES);
   const sourceSelectId = useId();
@@ -37,21 +36,14 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
   const options = usePackageOptions();
   const [personId, setPersonId] = useState<number>();
   const source = useMutation({ mutationFn: (load: () => Promise<ActionKey[]>) => load() });
-  const nameActions = useActionNames();
   const packageForm = usePackageForm({ name: "", save: createPackage, onSaved });
-
-  const notCopied = source.data?.filter((action) => !GRANTABLE_ACTION_KEYS.includes(action)) ?? [];
 
   function copyFrom(load: (() => Promise<ActionKey[]>) | null): void {
     packageForm.form.setValue("actions", []);
     if (!load) return source.reset();
     // Ove funkcije se zovu samo za zadnji izbor, pa ga raniji, sporiji odgovor ne može pregaziti.
     source.mutate(load, {
-      onSuccess: (actions) =>
-        packageForm.form.setValue(
-          "actions",
-          actions.filter((action) => GRANTABLE_ACTION_KEYS.includes(action)),
-        ),
+      onSuccess: (actions) => packageForm.form.setValue("actions", actions),
       onError: clearSources,
     });
   }
@@ -106,9 +98,6 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
         {/* Poruka ima svoj razmak ispod, a razmak između dijelova forme već daje mreža. */}
         <div className="has-[p]:-mb-4 has-[p]:pt-3">
           <Alert tone="error">{sourceError && getApiErrorMessage(sourceError)}</Alert>
-          <Alert tone="info">
-            {notCopied.length > 0 && t("form.notCopied", { actions: nameActions(notCopied) })}
-          </Alert>
         </div>
       </section>
     </PackageFormDialog>

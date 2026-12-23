@@ -73,6 +73,19 @@ export async function markEmailVerified(executor: DbExecutor, userId: number): P
     .where(eq(users.id, userId));
 }
 
+/** System admin može biti samo jedan; istovremen drugi upis odbija jedinstveni indeks. */
+export async function hasSystemAdmin(executor: DbExecutor): Promise<boolean> {
+  return (await executor.$count(users, eq(users.isSystemAdmin, true))) > 0;
+}
+
+export async function isSystemAdmin(executor: DbExecutor, userId: number): Promise<boolean> {
+  return (await executor.$count(users, and(eq(users.id, userId), eq(users.isSystemAdmin, true)))) > 0;
+}
+
+export async function markSystemAdmin(tx: Transaction, userId: number): Promise<void> {
+  await tx.update(users).set({ isSystemAdmin: true }).where(eq(users.id, userId));
+}
+
 export async function updatePassword(executor: DbExecutor, userId: number, passwordHash: string): Promise<void> {
   await executor.update(users).set({ passwordHash, updatedBy: userId }).where(eq(users.id, userId));
 }

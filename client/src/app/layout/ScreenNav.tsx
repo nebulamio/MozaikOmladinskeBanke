@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
-import { ACCESS_CATALOG, hasSystemAdminScreen, type ScreenKey } from "@shared/access/catalog";
+import { ACCESS_CATALOG, type ScreenKey } from "@shared/access/catalog";
 import { CalendarIcon, HomeIcon, ShieldIcon } from "../../components/ui/icons";
 import { CLIENT_ROUTE } from "../clientRoutes.const";
 import { NavModule } from "./NavModule";
@@ -15,6 +15,7 @@ const PAGES = [
 
 interface ScreenNavProps {
   screens: readonly ScreenKey[];
+  isSystemAdmin: boolean;
   /** Samo ikone; klik na modul tada širi meni. */
   isMini?: boolean;
   onExpand?: () => void;
@@ -22,7 +23,7 @@ interface ScreenNavProps {
 }
 
 /** Početna, Kalendar i dozvoljeni ekrani po modulima iz kataloga. */
-export function ScreenNav({ screens, isMini = false, onExpand, onNavigate }: ScreenNavProps) {
+export function ScreenNav({ screens, isSystemAdmin, isMini = false, onExpand, onNavigate }: ScreenNavProps) {
   const { t } = useTranslation();
   const [location] = useLocation();
   const modules = ACCESS_CATALOG.map(({ module, screens: all }) => ({
@@ -32,7 +33,7 @@ export function ScreenNav({ screens, isMini = false, onExpand, onNavigate }: Scr
 
   return (
     <>
-      {hasSystemAdminScreen(screens) && <SystemAdminCard isMini={isMini} />}
+      {isSystemAdmin && <SystemAdminCard isMini={isMini} />}
       <nav aria-label={t("nav.screens")} className="space-y-1">
         {PAGES.map(({ path, label, icon, isAccent }) => (
           <Link

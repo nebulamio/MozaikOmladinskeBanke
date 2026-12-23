@@ -6,6 +6,7 @@ import type { CurrentUser } from "./authContract";
 /** Jedini izvor za sidebar i dugmad na klijentu. */
 export interface MyAccess {
   user: CurrentUser;
+  isSystemAdmin: boolean;
   actions: ActionKey[];
   screens: ScreenKey[];
 }
@@ -19,6 +20,7 @@ export interface PackageOption {
 // Korisnici
 export interface UserListItem extends CurrentUser {
   state: AccountState;
+  isSystemAdmin: boolean;
   /** Dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
   packages: PackageOption[];
   createdAt: string;

@@ -121,8 +121,8 @@ Danas je kod 6 znakova iz UUID-a (slova i brojevi, `auth-routes-extracted.ts:264
 ### Korak 3: seed system admina
 
 - Komanda `npm run db:seed` čita `SYSTEM_ADMIN_EMAIL` i `SYSTEM_ADMIN_PASSWORD` iz `.env`.
-- Napravi osobu i paket „System admin“ sa svim admin akcijama iz kataloga, pa joj dodijeli paket.
-- Idempotentna je: drugo pokretanje samo dopuni paket novim admin akcijama.
+- Napravi osobu i upiše joj oznaku system admina (`users.is_system_admin`). Prvobitni paket „System admin“ je ukinut 23.12.2026.
+- Idempotentna je: ako system admin postoji, drugo pokretanje ga ne mijenja.
 - Pravila:
   - system admin je samo jedan; aplikacija ga ne može ni dodati ni ukloniti;
   - poslije seeda sve ide kroz aplikaciju, nikad ručni SQL.
@@ -147,7 +147,7 @@ Na startu servera sync upisuje katalog u `access_actions`, da bi baza imala stra
 | Tabela | Šta drži |
 |---|---|
 | `access_actions` | ključ, aktivna (modul i ekran su u katalogu, nazivi u prevodima) |
-| `packages` | naziv (jedinstven), `system_key` („Korisnička zona“ i „System admin“ pravi aplikacija) |
+| `packages` | naziv (jedinstven), `system_key` („Korisničku zonu“ pravi aplikacija) |
 | `package_actions` | paket, akcija |
 | `user_packages` | osoba, paket |
 | `user_actions` | pojedinačne akcije osobe |
@@ -166,9 +166,9 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 - Prava se čitaju iz baze na svaki zahtjev, bez keša, pa promjena važi odmah.
 
 **Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
-- Ekrane „Korisnici“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u drugi paket ni dodijeliti osobi.
+- Ekrane „Korisnici“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u paket ni dodijeliti osobi.
 - Ni system admin ne mijenja vlastiti pristup.
-- System admin je samo jedan i daje ga isključivo seed; paket „System admin“ se u aplikaciji ne dodjeljuje, ne oduzima i ne mijenja.
+- System admin je samo jedan i daje ga isključivo seed. Izvan je paketa i dodjele: uvijek ima tačno sistemske ekrane, i to mu se ne može ni oduzeti ni proširiti (odluka 23.12.2026).
 - Paket koji neko ima se ne može obrisati.
 
 **Zaštita ruta:**

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, index, integer, pgTable, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, pgTable, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import {
   BIRTH_YEAR_MIN,
   CITY_MAX_LENGTH,
@@ -37,6 +37,8 @@ export const users = pgTable(
     termsAcceptedAt: timestamptz("terms_accepted_at").notNull(),
     privacyAcceptedAt: timestamptz("privacy_accepted_at").notNull(),
     lastLoginAt: timestamptz("last_login_at"),
+    /** Upisuje je samo seed. Ta osoba ima ekrane system admina; paketi i pojedinačne akcije na nju ne utiču. */
+    isSystemAdmin: boolean("is_system_admin").notNull().default(false),
     ...auditColumns(),
     ...softDeleteColumns(),
   },
@@ -45,6 +47,12 @@ export const users = pgTable(
     uniqueIndex(USERS_EMAIL_UNIQUE).on(table.email).where(isNotDeleted(table.deletedAt)),
     // Lista korisnika: najnoviji prvo i filter po datumu registracije.
     index("users_created_at_id_idx").on(table.createdAt, table.id).where(isNotDeleted(table.deletedAt)),
+    // System admin je samo jedan i uvijek se može prijaviti.
+    uniqueIndex("users_system_admin_unique").on(table.isSystemAdmin).where(sql`${table.isSystemAdmin}`),
+    check(
+      "users_system_admin_active_check",
+      sql`NOT ${table.isSystemAdmin} OR (${table.status} = ${textLiteral(USER_STATUS.ACTIVE)} AND ${table.emailVerifiedAt} IS NOT NULL AND ${table.deletedAt} IS NULL)`,
+    ),
     // Jedinstvenost važi samo ako je email uvijek malim slovima.
     check("users_email_lowercase_check", isLowercase(table.email)),
     check("users_deleted_by_check", deletedByRequiresDeletedAt(table)),

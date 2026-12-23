@@ -1,12 +1,11 @@
-import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import type { Transaction } from "../../db/client";
 import { lockPackages, type LockedPackage } from "./access.repository";
-import { ownAccess, ownAccount, packageNotFound, packageSystemLocked, packageUnknown } from "./accessErrors";
+import { ownAccess, ownAccount, packageNotFound, packageUnknown } from "./accessErrors";
 
 /*
  * Pravila za izmjene pristupa, jednaka za sve module. Pakete, pristup i stanje računa mijenja samo system admin:
  * te akcije su u katalogu označene s `isSystemAdminOnly`, a rute ih izjavljuju.
- * Njegov paket daje samo seed, pa ga aplikacija nikome ne može ni dati ni oduzeti.
+ * On nije dio dodjele: prepoznaje se po `users.is_system_admin`, a tu oznaku upisuje samo seed.
  * Redoslijed zaključavanja je uvijek osoba, pa paketi; stanje „prije“ se čita tek poslije zaključavanja, a upisuje se samo razlika.
  */
 
@@ -22,11 +21,10 @@ export async function lockAssignablePackages(tx: Transaction, packageIds: readon
   if (locked.length !== new Set(packageIds).size || !isAssignable) throw packageUnknown();
 }
 
-/** Zaključava paket za izmjenu ili brisanje; poslije toga modul čita njegove akcije. „System admin“ se ne mijenja. */
+/** Zaključava paket za izmjenu ili brisanje; poslije toga modul čita njegove akcije. */
 export async function lockPackageForChange(tx: Transaction, packageId: number): Promise<LockedPackage> {
   const [found] = await lockPackages(tx, [packageId]);
   if (!found) throw packageNotFound();
-  if (found.systemKey === SYSTEM_PACKAGE.SYSTEM_ADMIN) throw packageSystemLocked();
   return found;
 }
 

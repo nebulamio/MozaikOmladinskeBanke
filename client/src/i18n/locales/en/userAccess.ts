@@ -13,11 +13,9 @@ export const userAccess: typeof bs = {
     allPackages: "All packages",
   },
   button: {
-    view: "View access: {{name}}",
     edit: "Edit access: {{name}}",
   },
   dialog: {
-    view: "Access: {{name}}",
     edit: "Edit access: {{name}}",
   },
   package: {

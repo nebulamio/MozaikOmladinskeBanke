@@ -15,6 +15,13 @@
       "when": 1798017713256,
       "tag": "20261223092153_prava",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798030856436,
+      "tag": "20261223130056_system_admin_oznaka",
+      "breakpoints": true
     }
   ]
 }

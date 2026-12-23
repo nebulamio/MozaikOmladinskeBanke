@@ -8,8 +8,7 @@ interface ActionChipProps {
   isOn: boolean;
   /** Paketi koji daju akciju; tada je uključena i ovdje se ne mijenja. */
   packageNames?: readonly string[];
-  /** Bez ovoga je samo pregled. */
-  onToggle?: (isOn: boolean) => void;
+  onToggle: (isOn: boolean) => void;
 }
 
 const CHIP_STYLE =
@@ -35,9 +34,9 @@ export function ActionChip({ label, isOn, packageNames, onToggle }: ActionChipPr
   }
   return (
     <label
-      className={`${CHIP_STYLE} border-divider bg-card has-checked:border-brand has-checked:bg-surface ${onToggle ? "cursor-pointer" : "has-not-checked:text-muted"}`}
+      className={`${CHIP_STYLE} cursor-pointer border-divider bg-card has-checked:border-brand has-checked:bg-surface`}
     >
-      <Checkbox checked={isOn} disabled={!onToggle} onChange={(event) => onToggle?.(event.target.checked)} />
+      <Checkbox checked={isOn} onChange={(event) => onToggle(event.target.checked)} />
       <span className="min-w-0 wrap-anywhere">{label}</span>
     </label>
   );

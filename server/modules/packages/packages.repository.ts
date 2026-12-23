@@ -6,6 +6,7 @@ import { accessActions, packageActions, packages, userPackages, users } from "@s
 import type { PackageListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { containsText } from "../../db/search";
+import { isGrantableAction } from "../access/access.repository";
 
 /** Neobrisane osobe kojima je paket dodijeljen; `packageId` je broj ili kolona vanjskog upita. */
 function countHolders(executor: DbExecutor, packageId: number | typeof packages.id) {
@@ -18,15 +19,15 @@ function countHolders(executor: DbExecutor, packageId: number | typeof packages.
   return executor.$count(userPackages, and(eq(userPackages.packageId, packageId), isExistingUser));
 }
 
-/** Akcija koje više nema u katalogu ne daje pristup, pa se i ne broji. */
-function countActiveActions(executor: DbExecutor) {
-  const isActive = exists(
+/** Akcija koja ne može dati pristup se ni ne broji. */
+function countGrantableActions(executor: DbExecutor) {
+  const isGrantable = exists(
     executor
       .select({ one: sql`1` })
       .from(accessActions)
-      .where(and(eq(accessActions.key, packageActions.actionKey), accessActions.isActive)),
+      .where(and(eq(accessActions.key, packageActions.actionKey), isGrantableAction)),
   );
-  return executor.$count(packageActions, and(eq(packageActions.packageId, packages.id), isActive));
+  return executor.$count(packageActions, and(eq(packageActions.packageId, packages.id), isGrantable));
 }
 
 /** Red iz baze; paketu koji imaju svi servis sklanja broj osoba. */
@@ -38,7 +39,7 @@ function selectListItems(executor: DbExecutor) {
       id: packages.id,
       name: packages.name,
       systemKey: packages.systemKey,
-      actionCount: countActiveActions(executor),
+      actionCount: countGrantableActions(executor),
       userCount: countHolders(executor, packages.id),
     })
     .from(packages);
@@ -74,7 +75,7 @@ export async function findPackageActions(executor: DbExecutor, packageId: number
     .select({ key: packageActions.actionKey })
     .from(packageActions)
     .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
-    .where(and(accessActions.isActive, eq(packageActions.packageId, packageId)));
+    .where(and(isGrantableAction, eq(packageActions.packageId, packageId)));
   return rows.map(({ key }) => key);
 }
 
