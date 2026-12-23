@@ -1,9 +1,12 @@
 /** Jedan katalog po modulu; novi modul dodaje svoj ključ ovdje i fajl u svakom jeziku. */
 export const I18N_NAMESPACE = {
+  COMMON: "common",
   ERRORS: "errors",
+  AUTH: "auth",
+  LEGAL: "legal",
 } as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACE)[keyof typeof I18N_NAMESPACE];
 
-/** Katalog za ključeve bez prefiksa. Prelazi na `common` kad taj katalog dođe. */
-export const DEFAULT_NAMESPACE = I18N_NAMESPACE.ERRORS;
+/** Katalog za ključeve bez prefiksa. */
+export const DEFAULT_NAMESPACE = I18N_NAMESPACE.COMMON;

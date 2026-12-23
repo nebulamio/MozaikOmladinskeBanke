@@ -1,1 +1,47 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+
+/* Tema iz docs/plan/02-korak-2-racun.md, dio 7. Komponente koriste samo ove tokene, nikad boju direktno. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-heading: "Space Grotesk Variable", "Inter Variable", sans-serif;
+
+  --color-brand: #2782b8;
+  /* Tekst na bijeloj i bijeli tekst na dugmetu: #2782b8 ima kontrast 4,2:1, ispod WCAG AA (4,5:1). */
+  --color-brand-strong: #1d6491;
+  --color-brand-deep: #174f73;
+  --color-accent: #fcb432;
+  --color-surface: #eef4fa;
+  --color-line: #cfe3f1;
+  /* Okvir polja za unos: najmanje 3:1 prema bijeloj (WCAG 1.4.11). */
+  --color-field: #7d94a6;
+  --color-ink: #1c1917;
+  --color-muted: #55636f;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+  --color-success: #15803d;
+  --color-success-soft: #effaf3;
+
+  --radius-field: 10px;
+  --radius-card: 10px;
+  --spacing-header: 60px;
+  --spacing-touch: 44px;
+  --container-form: 440px;
+  --container-page: 760px;
+}
+
+@layer base {
+  /* Polje koje dobije fokus ne smije ostati ispod headera. */
+  html {
+    scroll-padding-top: calc(var(--spacing-header) + 1.5rem);
+  }
+
+  body {
+    @apply bg-surface font-sans text-sm text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
