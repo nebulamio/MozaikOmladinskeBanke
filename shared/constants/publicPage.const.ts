@@ -3,6 +3,7 @@ export const PUBLIC_PAGE = {
   LANDING: "landing",
   TERMS_OF_USE: "terms-of-use",
   PRIVACY_POLICY: "privacy-policy",
+  PAYMENT_SECURITY: "payment-security",
 } as const;
 export type PublicPageKey = (typeof PUBLIC_PAGE)[keyof typeof PUBLIC_PAGE];
 

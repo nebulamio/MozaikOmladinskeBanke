@@ -13,6 +13,7 @@ export const CLIENT_ROUTE = {
   NEW_PASSWORD: "/nova-lozinka",
   TERMS_OF_USE: "/uslovi-koristenja",
   PRIVACY_POLICY: "/politika-privatnosti",
+  PAYMENT_SECURITY: "/sigurnost-placanja",
   YOUTH_BANKS: "/omladinske-banke",
   CALLS: "/pozivi",
   SUPPORT_PROJECTS: "/podrzi-projekte",
@@ -43,6 +44,7 @@ export const PUBLIC_PAGE_ROUTE: Record<PublicPageKey, { view: string; edit: stri
   [PUBLIC_PAGE.LANDING]: { view: CLIENT_ROUTE.LANDING, edit: `${SCREEN_ROUTE[SCREEN.PUBLIC_PAGES]}/landing` },
   [PUBLIC_PAGE.TERMS_OF_USE]: { view: CLIENT_ROUTE.TERMS_OF_USE, edit: CLIENT_ROUTE.TERMS_OF_USE },
   [PUBLIC_PAGE.PRIVACY_POLICY]: { view: CLIENT_ROUTE.PRIVACY_POLICY, edit: CLIENT_ROUTE.PRIVACY_POLICY },
+  [PUBLIC_PAGE.PAYMENT_SECURITY]: { view: CLIENT_ROUTE.PAYMENT_SECURITY, edit: CLIENT_ROUTE.PAYMENT_SECURITY },
 };
 
 const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
@@ -53,6 +55,7 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   CLIENT_ROUTE.RESULTS,
   CLIENT_ROUTE.TERMS_OF_USE,
   CLIENT_ROUTE.PRIVACY_POLICY,
+  CLIENT_ROUTE.PAYMENT_SECURITY,
 ]);
 
 /** Javna stranica: prijavljena osoba je vidi kao posjetilac, bez menija aplikacije. */

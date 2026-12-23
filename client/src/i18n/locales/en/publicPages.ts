@@ -8,6 +8,7 @@ export const publicPages: typeof bsPublicPages = {
     landing: "Landing (home page for visitors)",
     "terms-of-use": "Terms of use",
     "privacy-policy": "Privacy policy",
+    "payment-security": "Payment security",
   },
   list: {
     name: "Page",

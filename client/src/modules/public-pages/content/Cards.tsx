@@ -10,7 +10,7 @@ import { SettingColor } from "../editor/SettingColor";
 import { SettingSelect } from "../editor/SettingSelect";
 import { useIsEditing, usePageValue } from "../editor/PageContentContext";
 import { createCard } from "./createCard";
-import { useHeadingTag } from "./HeadingLevel";
+import { useContentHeadingTag } from "./HeadingLevel";
 import { PANEL_STYLE, tintStyle } from "./contentStyles";
 
 interface CardsProps {
@@ -37,7 +37,7 @@ function Card({ name, index, isNumbered }: { name: string; index: number; isNumb
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
   const { icon, iconShape, iconColor, iconPosition } = usePageValue<PageCard>(name);
-  const titleTag = useHeadingTag();
+  const titleTag = useContentHeadingTag();
   const number = index + 1;
   const isInline = iconPosition === ICON_POSITION.INLINE;
   const isCentered = iconPosition === ICON_POSITION.TOP_CENTER;

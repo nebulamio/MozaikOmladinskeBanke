@@ -294,7 +294,7 @@ Migracija nije potrebna.
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
-- Početni tekst politike privatnosti i uslova korištenja je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
 ### Banke
 
@@ -328,7 +328,8 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `http://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
-- **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal` (`legalToBlocks` ga pretvara u blokove). Važi dok se stranica prvi put ne sačuva.
+- **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
+- **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
 - **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.
 - **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje taba pita browser. „Sačuvaj“ čeka dok se slika šalje.

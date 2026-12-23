@@ -5,7 +5,7 @@ import type { BlockData } from "@shared/validation/pageBlock.schema";
 import { CheckIcon, ChevronIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { Cards } from "../content/Cards";
-import { HeadingSection, useHeadingTag } from "../content/HeadingLevel";
+import { HeadingSection, useContentHeadingTag } from "../content/HeadingLevel";
 import { ALIGN_STYLE, PANEL_STYLE } from "../content/contentStyles";
 import { Stats } from "../content/Stats";
 import { EditableList } from "../editor/EditableList";
@@ -15,7 +15,7 @@ import type { BlockViewProps } from "./blockViews";
 
 function BlockTitle({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
-  const tag = useHeadingTag();
+  const tag = useContentHeadingTag();
   return (
     <EditableText
       name={`${name}.title`}
@@ -92,7 +92,7 @@ export function StepsBlock({ name }: BlockViewProps) {
 
 function Step({ name, number }: BlockViewProps & { number: number }) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
-  const titleTag = useHeadingTag();
+  const titleTag = useContentHeadingTag();
   return (
     <div className="flex gap-3">
       <span

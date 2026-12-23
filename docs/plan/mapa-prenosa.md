@@ -339,7 +339,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Javno | `/crowdfunding/:id?` | `client/src/pages/crowdfunding/Crowdfunding.tsx` | Donacije |  | nije preneseno | |
 | Javno | `/ob/crowdfunding/success, /cancel` | `client/src/pages/PaymentSuccessPage.tsx`, `client/src/pages/PaymentCancelPage.tsx` | Ishod plaćanja donacije (Monri) |  | nije preneseno | |
 | Javno | `/donation-confirm/:token` | `client/src/pages/donation-confirm.tsx` | Potvrda donacije |  | nije preneseno | |
-| Javno | `/sigurnost-placanja` | `client/src/pages/sigurnost-placanja.tsx` | Sigurnost plaćanja |  | nije preneseno | |
+| Javno | `/sigurnost-placanja` | `client/src/pages/sigurnost-placanja.tsx` | Sigurnost plaćanja | faza 1 | preneseno (23.12.2026; isti tekst, kartice i logotipi banke; fajlovi stranice nisu mijenjani do `82c0051f8`) | `client/src/modules/legal/`, `client/src/i18n/locales/bs/paymentSecurity.ts` |
 | Javno | `/nasi-rezultati, /nasi-rezultati/:slug` | `client/src/pages/nasi-rezultati/NasiRezultatiPage.tsx`, `client/src/pages/nasi-rezultati/ArticleDetailPage.tsx` | Rezultati i članci |  | nije preneseno | |
 | Javno | `/mob/:pageSlug` | `client/src/pages/dynamic-page/DynamicPage.tsx` | Stranice iz Buildera |  | nije preneseno | |
 | Javno | `/privacy-policy, /terms-of-service` | `client/src/pages/privacy-policy.tsx`, `client/src/pages/terms-of-service.tsx` | Politika privatnosti, Uslovi korištenja | faza 1 | nije preneseno | |

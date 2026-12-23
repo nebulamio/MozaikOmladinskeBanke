@@ -1,5 +1,5 @@
 import { BLOCK_SPACING, BLOCK_TYPE, TEXT_ALIGN, type TextAlign } from "@shared/constants/pageBlock.const";
-import type { PageBlock } from "@shared/validation/pageBlock.schema";
+import type { PageBlock, PageCard } from "@shared/validation/pageBlock.schema";
 import type { BlockPageContent } from "@shared/validation/pageContent.schema";
 import type { RichTextInline, RichTextNode } from "@shared/validation/richText.schema";
 import { LEGAL_BLOCK, type LegalBlock, type LegalDocument, type LegalText } from "../../i18n/legalDocument";
@@ -34,29 +34,47 @@ function toNode(block: LegalBlock): RichTextNode {
   }
 }
 
-const toTextBlock = (id: string, content: RichTextNode[], align: TextAlign = TEXT_ALIGN.LEFT): PageBlock => ({
+export const toTitleBlock = (id: string, text: string): PageBlock => ({
+  ...LOOK,
+  id,
+  type: BLOCK_TYPE.HEADING,
+  data: { text, align: TEXT_ALIGN.LEFT },
+});
+
+export const toSubheadingBlock = (id: string, text: string): PageBlock => ({
+  ...LOOK,
+  id,
+  type: BLOCK_TYPE.SUBHEADING,
+  data: { text, align: TEXT_ALIGN.LEFT },
+});
+
+export const toTextBlock = (id: string, blocks: LegalBlock[], align: TextAlign = TEXT_ALIGN.LEFT): PageBlock => ({
   ...LOOK,
   id,
   type: BLOCK_TYPE.TEXT,
-  data: { body: { type: "doc", content }, align },
+  data: { body: { type: "doc", content: blocks.map(toNode) }, align },
 });
+
+export const toCardsBlock = (id: string, items: PageCard[]): PageBlock => ({
+  ...LOOK,
+  id,
+  type: BLOCK_TYPE.CARDS,
+  data: { title: "", items },
+});
+
+export const paragraph = (text: string): LegalBlock => ({ kind: LEGAL_BLOCK.PARAGRAPH, content: { text } });
 
 /** Pravni tekst iz kataloga kao blokovi stranice; važi dok ga neko u editoru ne izmijeni. */
 export function legalToBlocks({ title, effectiveDate, sections, closing }: LegalDocument): BlockPageContent {
   return {
     blocks: [
-      { ...LOOK, id: "title", type: BLOCK_TYPE.HEADING, data: { text: title, align: TEXT_ALIGN.LEFT } },
-      toTextBlock("effective-date", [toParagraph({ text: effectiveDate })]),
+      toTitleBlock("title", title),
+      toTextBlock("effective-date", [paragraph(effectiveDate)]),
       ...sections.flatMap(({ heading, blocks }, index): PageBlock[] => [
-        {
-          ...LOOK,
-          id: `section-${index + 1}`,
-          type: BLOCK_TYPE.SUBHEADING,
-          data: { text: heading, align: TEXT_ALIGN.LEFT },
-        },
-        toTextBlock(`section-${index + 1}-text`, blocks.map(toNode)),
+        toSubheadingBlock(`section-${index + 1}`, heading),
+        toTextBlock(`section-${index + 1}-text`, blocks),
       ]),
-      ...(closing ? [toTextBlock("closing", [toParagraph({ text: closing })], TEXT_ALIGN.CENTER)] : []),
+      ...(closing ? [toTextBlock("closing", [paragraph(closing)], TEXT_ALIGN.CENTER)] : []),
     ],
   };
 }

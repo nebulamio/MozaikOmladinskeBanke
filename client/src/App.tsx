@@ -23,6 +23,7 @@ import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
 import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
+import { LEGAL_PAGE_KEYS } from "./modules/legal/legalPages.const";
 import { LandingEditPage } from "./modules/public-pages/landing/LandingEditPage";
 import { LandingPage } from "./modules/public-pages/landing/LandingPage";
 
@@ -53,12 +54,11 @@ export function App() {
               <Route path={CLIENT_ROUTE.VERIFY_EMAIL}>{guestOnly(VerifyEmailPage)}</Route>
               <Route path={CLIENT_ROUTE.FORGOT_PASSWORD}>{guestOnly(ForgotPasswordPage)}</Route>
               <Route path={CLIENT_ROUTE.NEW_PASSWORD}>{guestOnly(NewPasswordPage)}</Route>
-              <Route path={CLIENT_ROUTE.TERMS_OF_USE}>
-                <LegalPage pageKey={PUBLIC_PAGE.TERMS_OF_USE} />
-              </Route>
-              <Route path={CLIENT_ROUTE.PRIVACY_POLICY}>
-                <LegalPage pageKey={PUBLIC_PAGE.PRIVACY_POLICY} />
-              </Route>
+              {LEGAL_PAGE_KEYS.map((page) => (
+                <Route key={page} path={PUBLIC_PAGE_ROUTE[page].view}>
+                  <LegalPage pageKey={page} />
+                </Route>
+              ))}
               {Object.values(SCREEN).map((screen) => {
                 const { path, Page } = SCREEN_PAGE[screen];
                 return (

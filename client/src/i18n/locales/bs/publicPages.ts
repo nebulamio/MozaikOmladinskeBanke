@@ -63,6 +63,7 @@ export const publicPages = {
     landing: "Landing (početna za posjetioce)",
     "terms-of-use": "Uslovi korištenja",
     "privacy-policy": "Politika privatnosti",
+    "payment-security": "Sigurnost plaćanja",
   },
   list: {
     name: "Stranica",
