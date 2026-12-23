@@ -16,6 +16,10 @@ export function nextYear(years: readonly number[]): number {
   return newest === null ? currentYear() : newest + 1;
 }
 
+/** Dijelovi panela jedne godine. */
+export const YEAR_PART = { DETAILS: "details", BUDGET: "budget", TEAM: "team" } as const;
+export type YearPart = (typeof YEAR_PART)[keyof typeof YEAR_PART];
+
 /** Od najnovije. */
 export const filterYears = () =>
   Array.from({ length: lastAllowedYear() - FIRST_FILTER_YEAR + 1 }, (_, index) => lastAllowedYear() - index);

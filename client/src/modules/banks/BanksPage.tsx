@@ -16,7 +16,8 @@ import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
 import { useScreenTexts } from "../access/useScreenTexts";
-import { filterYears } from "./bankYears";
+import { TeamPreview } from "./team/components/TeamPreview";
+import { currentYear, filterYears, YEAR_PART } from "./bankYears";
 import { fetchBanks } from "./banks.api";
 import { BankYearButtons } from "./components/BankYearButtons";
 import { BankDialogs, type OpenBankDialog } from "./components/BankDialogs";
@@ -38,6 +39,9 @@ export function BanksPage() {
     queryFn: () => fetchBanks(query),
     placeholderData: keepPreviousData,
   });
+
+  /** Bez filtera po godini server vraća tim tekuće godine. */
+  const teamYear = filters.year ?? currentYear();
 
   function openDialog(next: OpenBankDialog): void {
     setMessage(null);
@@ -67,6 +71,17 @@ export function BanksPage() {
           years={bank.years}
           onOpen={(year) => openDialog({ kind: "year", bank, year })}
           onAdd={canAddYear ? () => openDialog({ kind: "newYear", bank }) : undefined}
+        />
+      ),
+    },
+    {
+      key: "team",
+      header: t("team.members", { year: teamYear }),
+      cell: (bank) => (
+        <TeamPreview
+          bank={bank}
+          year={teamYear}
+          onOpen={() => openDialog({ kind: "year", bank, year: teamYear, part: YEAR_PART.TEAM })}
         />
       ),
     },

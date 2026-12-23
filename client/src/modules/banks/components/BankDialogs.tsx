@@ -10,6 +10,7 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
 import { useScreenTexts } from "../../access/useScreenTexts";
 import { createBank, updateBank } from "../banks.api";
+import type { YearPart } from "../bankYears";
 import { useBankDetails } from "../useBankDetails";
 import { useBankForm } from "../useBankForm";
 import { BankDetailsList } from "./BankDetailsList";
@@ -20,7 +21,7 @@ import { NewYearDialog } from "./NewYearDialog";
 export type OpenBankDialog =
   | { kind: "create" }
   | { kind: "edit" | "view" | "newYear"; bank: BankListItem }
-  | { kind: "year"; bank: BankListItem; year: number; message?: string };
+  | { kind: "year"; bank: BankListItem; year: number; part?: YearPart; message?: string };
 
 interface BankDialogsProps {
   open: OpenBankDialog;
@@ -61,11 +62,12 @@ export function BankDialogs({ open, onOpen, onClose, onDone }: BankDialogsProps)
     );
   }
   if (open.kind === "year") {
-    const { bank, year, message } = open;
+    const { bank, year, part, message } = open;
     return (
       <BankYearDialog
         bank={bank}
         year={year}
+        initialPart={part}
         initialMessage={message}
         onOpenYear={(next) => onOpen({ kind: "year", bank, year: next })}
         onAddYear={canAddYear ? () => onOpen({ kind: "newYear", bank }) : undefined}

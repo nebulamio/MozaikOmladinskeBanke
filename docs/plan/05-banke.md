@@ -40,7 +40,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 | Zaključana godina i dalje prima izmjene plana budžeta | Zaključana godina se ne mijenja (uz Finansije) |
 | Zadnji koji sačuva prepiše tuđe izmjene | `version`, kao kod javnih stranica |
 | Lista uvijek traži godinu, pa se banka bez te godine ne vidi | Filter godine ima i „Sve godine“ |
-| Osoba bez ijedne banke te godine ne može se dodati kroz Ljude | „Osobe i banke“ dodjeljuje bilo koju aktivnu osobu |
+| Osoba bez ijedne banke te godine ne može se dodati kroz Ljude | Ljudi pokazuju sve aktivne osobe, i one bez banke |
 
 **Ne prenosi se:** vaučeri, memorandum, `contact_person`, WordPress kolone, statistika u godini (volonteri, korisnici, doprinosi) i galerija. Današnji ekran Banke ih ne prikazuje. Ako ih zatreba javna stranica ili izvještaj, dodaju se s tim modulom.
 
@@ -63,7 +63,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 - Dvije tabele, jer dodjele imaju različito značenje i upisuju ih različite osobe: `bank_team` osoba s akcijom na ekranu Ljudi, `user_banks` samo system admin. Tako uređivanje tima ne može obrisati ono što je dodijelio admin, ni obrnuto.
 - **Prava na banci i godini** = akcije paketa uloge iz `bank_team` (samo za tu banku i godinu) + akcije ručno dodijeljenih paketa i pojedinačne akcije (na bankama iz obje tabele). Računa ih jedan helper; niko ne čita tabele direktno.
 - Baza čuva pravilo jedne banke za tri uloge, a time i da osoba nema dvije od te tri. Kombinaciju voditelja s drugom ulogom provjerava servis uz zaključan red osobe.
-- Promjena uloge je brisanje i novi upis u istoj transakciji. Trag dodjela i uklanjanja ostaje u `access_audit`; za to dolaze dvije nove vrste zapisa (tim i dodjela banke).
+- Promjena uloge je uklanjanje iz tima i novo dodavanje. Trag dodjela i uklanjanja ostaje u `access_audit`; za to dolaze dvije nove vrste zapisa (tim i dodjela banke).
 - Dodavanje godine je jedna transakcija uz zaključan red banke; verzija kreće od 1, a audit nosi osobu koja dodaje godinu.
 - Slobodno polje „Pozicija“ se ne prenosi: uloga govori isto.
 
@@ -102,7 +102,7 @@ Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanj
 | 1 (urađeno) | `banks` i `bank_years` s konstantama i migracijom | baza odbija duplu godinu, naziv i OB ID |
 | 2 (urađeno) | akcije u katalogu, API i ekran Banke: lista s filterom statusa, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
 | 3 (urađeno) | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta; filter godine u listi | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
-| 4 | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
+| 4 (u radu: urađeni `bank_team`, Tim, lista Ljudi i panel osobe, broj osoba po paketu uloge) | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
 | | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |
 | 5 | logotipi | slika se učita i vidi poslije čuvanja |
 | 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa; provjera mapiranja za uvoz (`uvoz-podataka.md`, dio 4) | nema otvorenih nalaza |

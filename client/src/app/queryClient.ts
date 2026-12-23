@@ -8,6 +8,15 @@ const MAX_NETWORK_RETRIES = 2;
 /** Lista banaka na ekranu više nije tačna: banke ili godine nema, ili je godinu dodala druga osoba. */
 const STALE_BANK_LIST_ERRORS = [ErrorKey.BANK.NOT_FOUND, ErrorKey.BANK.YEAR_NOT_FOUND, ErrorKey.BANK.YEAR_NOT_NEXT];
 
+/** Tim je u međuvremenu promijenila druga osoba. Ove greške vraćaju samo izmjene, pa čitanje ne može ući u krug. */
+const STALE_TEAM_ERRORS = [
+  ErrorKey.BANK_TEAM.ALREADY_MEMBER,
+  ErrorKey.BANK_TEAM.MEMBER_NOT_FOUND,
+  ErrorKey.BANK_TEAM.ROLE_CONFLICT,
+  ErrorKey.BANK_TEAM.ONE_BANK_ROLE,
+  ErrorKey.BANK_TEAM.PERSON_NOT_ACTIVE,
+];
+
 /**
  * Istekla sesija vraća osobu na prijavu, a oduzeto pravo ponovo učitava spisak prava.
  * Kad stavke više nema, osvježavaju se samo liste: osvježavanje njenih detalja bi istu grešku ponavljalo bez kraja.
@@ -22,8 +31,11 @@ function handleError(error: unknown): void {
   } else if (hasErrorKey(error, ErrorKey.USER.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.users.lists });
     void queryClient.invalidateQueries({ queryKey: queryKeys.userAccess.lists });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bankTeam.peopleLists });
   } else if (STALE_BANK_LIST_ERRORS.some((key) => hasErrorKey(error, key))) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.banks.lists });
+  } else if (STALE_TEAM_ERRORS.some((key) => hasErrorKey(error, key))) {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bankTeam.all });
   }
 }
 

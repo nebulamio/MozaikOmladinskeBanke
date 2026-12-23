@@ -85,6 +85,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_years` | podaci banke za jednu godinu (paket, opis, protokoli, načelnik ili načelnica, predstavnik ili predstavnica općine); jedan red po banci i godini. Banka s godinama se ne može obrisati |
 | `bank_year_grants` | plan grantova za godinu, jedan red po vrsti (narandžasti, plavi): broj, najmanji i najveći iznos; sve može biti prazno |
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
+| `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -141,6 +142,12 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/banks/:id/years` | `banke.dodaj-godinu` | 204; 409 `BANK_YEAR_NOT_NEXT`, `BANK_YEAR_TOO_FAR` |
 | `GET /api/banks/:id/years/:year` | `banke.pregled` | 200 podaci godine, budžet i verzija; 404 `BANK_YEAR_NOT_FOUND` |
 | `PUT /api/banks/:id/years/:year/details`, `/budget` | `banke.uredi-godinu` | 200 `{ version }`; 409 `BANK_VERSION_CONFLICT` |
+| `GET /api/banks/:id/years/:year/team` | `banke.pregled` | 200 tim s ulogama |
+| `POST /api/banks/:id/years/:year/team` | `banke-ljudi.dodijeli` | 204; 409 `BANK_TEAM_ALREADY_MEMBER`, `BANK_TEAM_ROLE_CONFLICT`, `BANK_TEAM_ONE_BANK_ROLE`, `BANK_TEAM_PERSON_NOT_ACTIVE`; 403 `ACCESS_OWN_ACCESS` |
+| `DELETE /api/banks/:id/years/:year/team/:userId` | `banke-ljudi.dodijeli` | 204; 404 `BANK_TEAM_MEMBER_NOT_FOUND`; 403 `ACCESS_OWN_ACCESS` |
+| `GET /api/bank-people` | `banke-ljudi.pregled` | 200 lista osoba s bankama u godini `year` (obavezna); filteri `bank` (ID ili `none`) i `teamRole`, a `q` traži ime i email |
+| `GET /api/bank-people/:id?year=` | `banke-ljudi.pregled` | 200 osoba i njene banke u toj godini |
+| `GET /api/bank-options?year=` | `banke-ljudi.pregled` | 200 banke koje imaju tu godinu |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
@@ -294,6 +301,16 @@ Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka
 - **Nova godina** je uvijek najnovija + 1, najviše 5 godina iza tekuće. Forma se otvori s podacima najnovije godine (i protokolima), a godina se upisuje tek na „Sačuvaj“; plan budžeta tada prepisuje server, uz zaključan red banke.
 - **Nijedno polje** godine ni budžeta nije obavezno. Prazan ili nulti iznos plavog granta znači 1.000 odnosno 6.000 KM (`blueGrantLimits`), a prazan narandžasti znači da granice nema.
 - **Iznosi** se unose sa zarezom ili tačkom za decimale; „1.500“ se odbija, jer nije jasno šta znači.
+
+### Tim banke i Ljudi
+
+Kartica „Tim“ u panelu godine i ekran „Ljudi“ (`/banke-ljudi`) čitaju i pišu istu tabelu `bank_team`. Izmjene traže `banke-ljudi.dodijeli`; bez nje je kartica Tim samo pregled.
+
+- **Pravila** (`server/modules/banks/team/bankTeam.service.ts`): osoba u jednoj godini ima jednu ulogu; u više banaka može biti samo voditelj ili voditeljica; dodaje se samo aktivan račun s potvrđenim emailom; niko ne mijenja vlastitu dodjelu; system admin ne može biti u timu. Provjerava se uz zaključan red osobe.
+- Ekran „Ljudi“ nudi samo aktivne banke koje imaju izabranu godinu. Na kartici Tim status banke nije uslov, kao ni u starom sistemu.
+- Izmjena se upisuje odmah. Uklanjanje traži potvrdu, jer osoba gubi prava uloge za tu banku i godinu.
+- Prava uloge još ne daju ništa: računaće ih helper za opseg, uz prvu akciju koja važi po banci.
+- Na ekranu „Paketi“ broj osoba uz paket uloge su osobe koje tu ulogu imaju u bilo kojoj banci i godini.
 
 ### Uređivanje javnih stranica
 

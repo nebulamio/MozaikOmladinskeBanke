@@ -1,11 +1,21 @@
-import { and, eq, exists, inArray, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, not, sql, type SQL } from "drizzle-orm";
 import type { PackageOption } from "@shared/api/accessContract";
 import { isNotDeleted } from "@shared/schema/audit";
 import { packages, userPackages, users } from "@shared/schema/index";
 import type { DbExecutor } from "../../db/client";
 import { containsText } from "../../db/search";
 
-/** Upiti koje dijele liste osoba (Korisnici, Osobe i ekrani). */
+/** Upiti koje dijele liste osoba (Korisnici, Osobe i ekrani, Ljudi). */
+
+export const personColumns = {
+  id: users.id,
+  email: users.email,
+  firstName: users.firstName,
+  lastName: users.lastName,
+};
+
+/** System adminu se ništa ne dodjeljuje, pa ga u dodjeli pristupa i banaka nema. */
+export const canHaveAccess = and(isNotDeleted(users.deletedAt), not(users.isSystemAdmin));
 
 export function matchesPerson(text: string): SQL {
   return containsText(sql`${users.firstName} || ' ' || ${users.lastName} || ' ' || ${users.email}`, text);

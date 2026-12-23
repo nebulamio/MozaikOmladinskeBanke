@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, not, sql, type SQL } from "drizzle-orm";
+import { and, count, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { ActionKey } from "@shared/access/catalog";
 import type { CurrentUser } from "@shared/api/authContract";
 import { isNotDeleted } from "@shared/schema/audit";
@@ -6,17 +6,7 @@ import { accessActions, packageActions, packages, userActions, userPackages, use
 import type { UserAccessListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { isGrantableAction } from "../access/access.repository";
-import { holdsPackage, matchesPerson } from "../access/people.repository";
-
-const personColumns = {
-  id: users.id,
-  email: users.email,
-  firstName: users.firstName,
-  lastName: users.lastName,
-};
-
-/** System adminu se ništa ne dodjeljuje, pa ga ovdje nema. */
-const canHaveAccess = and(isNotDeleted(users.deletedAt), not(users.isSystemAdmin));
+import { canHaveAccess, holdsPackage, matchesPerson, personColumns } from "../access/people.repository";
 
 export async function findPeoplePage(executor: DbExecutor, { page, pageSize, q, packageId }: UserAccessListQuery) {
   const where: SQL | undefined = and(

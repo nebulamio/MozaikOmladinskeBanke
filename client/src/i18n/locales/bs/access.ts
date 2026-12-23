@@ -10,6 +10,7 @@ export const access = {
   },
   screen: {
     banke: "Banke",
+    "banke-ljudi": "Ljudi",
     korisnici: "Korisnici",
     paketi: "Paketi",
     "osobe-banke": "Osobe i banke",
@@ -19,6 +20,7 @@ export const access = {
   },
   action: {
     banke: { pregled: "Pregled", kreiraj: "Nova banka", uredi: "Uređivanje", "dodaj-godinu": "Nova godina", "uredi-godinu": "Uređivanje godine" },
+    "banke-ljudi": { pregled: "Pregled", dodijeli: "Dodavanje u tim i uklanjanje" },
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled" },

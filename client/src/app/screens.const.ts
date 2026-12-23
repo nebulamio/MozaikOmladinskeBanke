@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
+import { BankPeoplePage } from "../modules/banks/team/BankPeoplePage";
 import { BanksPage } from "../modules/banks/BanksPage";
 import { PackagesPage } from "../modules/packages/PackagesPage";
 import { LegalPagesPage, PublicPagesPage } from "../modules/public-pages/PublicPagesPage";
@@ -11,6 +12,7 @@ import { SCREEN_ROUTE } from "./clientRoutes.const";
 /** Svaki ekran iz kataloga ima adresu i stranicu; meni i rute se prave odavde. */
 export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType }> = {
   [SCREEN.BANKS]: { path: SCREEN_ROUTE[SCREEN.BANKS], Page: BanksPage },
+  [SCREEN.BANK_PEOPLE]: { path: SCREEN_ROUTE[SCREEN.BANK_PEOPLE], Page: BankPeoplePage },
   [SCREEN.USERS]: { path: SCREEN_ROUTE[SCREEN.USERS], Page: UsersPage },
   [SCREEN.PACKAGES]: { path: SCREEN_ROUTE[SCREEN.PACKAGES], Page: PackagesPage },
   [SCREEN.USER_BANKS]: { path: SCREEN_ROUTE[SCREEN.USER_BANKS], Page: UserBanksPage },

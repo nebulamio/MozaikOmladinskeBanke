@@ -2,7 +2,7 @@ import { and, eq, exists, inArray, sql, type SQL } from "drizzle-orm";
 import type { ActionKey } from "@shared/access/catalog";
 import type { PackageListItem } from "@shared/api/accessContract";
 import { isNotDeleted } from "@shared/schema/audit";
-import { accessActions, packageActions, packages, userPackages, users } from "@shared/schema/index";
+import { accessActions, bankTeam, packageActions, packages, userPackages, users } from "@shared/schema/index";
 import type { PackageListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { containsText } from "../../db/search";
@@ -18,6 +18,13 @@ function countHolders(executor: DbExecutor, packageId: number | typeof packages.
   );
   return executor.$count(userPackages, and(eq(userPackages.packageId, packageId), isExistingUser));
 }
+
+/** Paket uloge nema `user_packages`: imaju ga osobe s tom ulogom u timu bilo koje banke i godine. */
+const countTeamHolders = sql<number>`(
+  SELECT count(DISTINCT ${bankTeam.userId})::integer
+  FROM ${bankTeam} JOIN ${users} ON ${users.id} = ${bankTeam.userId} AND ${isNotDeleted(users.deletedAt)}
+  WHERE ${bankTeam.teamRole} = ${packages.systemKey}
+)`;
 
 /** Akcija koja ne može dati pristup se ni ne broji. */
 function countGrantableActions(executor: DbExecutor) {
@@ -40,7 +47,7 @@ function selectListItems(executor: DbExecutor) {
       name: packages.name,
       systemKey: packages.systemKey,
       actionCount: countGrantableActions(executor),
-      userCount: countHolders(executor, packages.id),
+      userCount: sql<number>`${countHolders(executor, packages.id)} + ${countTeamHolders}`.mapWith(Number),
     })
     .from(packages);
 }

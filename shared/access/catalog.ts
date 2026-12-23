@@ -8,6 +8,9 @@ export const ACTION = {
   BANKS_EDIT: "banke.uredi",
   BANKS_ADD_YEAR: "banke.dodaj-godinu",
   BANKS_EDIT_YEAR: "banke.uredi-godinu",
+  BANK_PEOPLE_VIEW: "banke-ljudi.pregled",
+  /** Važi i za karticu Tim na ekranu Banke. */
+  BANK_PEOPLE_ASSIGN: "banke-ljudi.dodijeli",
   USERS_VIEW: "korisnici.pregled",
   USERS_SUSPEND: "korisnici.suspenduj",
   PACKAGES_VIEW: "paketi.pregled",
@@ -22,6 +25,7 @@ export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 
 export const SCREEN = {
   BANKS: "banke",
+  BANK_PEOPLE: "banke-ljudi",
   USERS: "korisnici",
   PACKAGES: "paketi",
   USER_BANKS: "osobe-banke",
@@ -72,6 +76,13 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         group: null,
         viewAction: ACTION.BANKS_VIEW,
         otherActions: [ACTION.BANKS_CREATE, ACTION.BANKS_EDIT, ACTION.BANKS_ADD_YEAR, ACTION.BANKS_EDIT_YEAR],
+        isSystemAdminOnly: false,
+      },
+      {
+        screen: SCREEN.BANK_PEOPLE,
+        group: null,
+        viewAction: ACTION.BANK_PEOPLE_VIEW,
+        otherActions: [ACTION.BANK_PEOPLE_ASSIGN],
         isSystemAdminOnly: false,
       },
     ],

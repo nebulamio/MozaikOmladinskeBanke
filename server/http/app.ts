@@ -3,6 +3,7 @@ import { API_PREFIX, API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { env } from "../config/env";
 import { accessRoutes } from "../modules/access/access.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
+import { bankTeamRoutes } from "../modules/banks/team/bankTeam.routes";
 import { banksRoutes } from "../modules/banks/banks.routes";
 import { imagesRoutes } from "../modules/images/images.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
@@ -48,6 +49,7 @@ export async function createApp(options: {
     ...packagesRoutes,
     ...userAccessRoutes,
     ...banksRoutes,
+    ...bankTeamRoutes,
     ...imagesRoutes,
     ...publicPagesRoutes,
   ]);

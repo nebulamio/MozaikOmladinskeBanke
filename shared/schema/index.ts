@@ -9,4 +9,4 @@ export { rateLimitHits } from "./rateLimitHits.table";
 export { accessActions, packages, packageActions, userPackages, userActions, accessAudit } from "./access.table";
 export { pageContents } from "./pageContents.table";
 export { images } from "./images.table";
-export { banks, bankYears, bankYearGrants, bankYearBudgets } from "./banks.table";
+export { banks, bankYears, bankYearGrants, bankYearBudgets, bankTeam } from "./banks.table";

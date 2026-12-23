@@ -6,7 +6,7 @@ import type { BankYearBudgetUpdate, BankYearCreate, BankYearDetailsUpdate } from
 import { apiGet, apiPost, apiPostAction, apiPut, apiPutWithResult } from "../../api/apiClient";
 
 const detailsUrl = (id: number) => withId(API_ROUTES.BANKS.DETAILS, id);
-const yearUrl = (route: string, { id, year }: BankYearRef) => withId(route, id).replace(":year", String(year));
+export const bankYearUrl = (route: string, { id, year }: BankYearRef) => withId(route, id).replace(":year", String(year));
 
 export interface BankYearRef {
   id: number;
@@ -19,9 +19,9 @@ export const fetchBank = (id: number) => apiGet<BankDetails>(detailsUrl(id));
 export const createBank = (input: BankInput) => apiPost<CreatedBank>(API_ROUTES.BANKS.LIST, input);
 export const updateBank = (id: number, input: BankUpdate) => apiPut(detailsUrl(id), input);
 
-export const fetchBankYear = (ref: BankYearRef) => apiGet<BankYear>(yearUrl(API_ROUTES.BANKS.YEAR, ref));
+export const fetchBankYear = (ref: BankYearRef) => apiGet<BankYear>(bankYearUrl(API_ROUTES.BANKS.YEAR, ref));
 export const addBankYear = (id: number, input: BankYearCreate) => apiPostAction(withId(API_ROUTES.BANKS.YEARS, id), input);
 export const updateBankYearDetails = (ref: BankYearRef, input: BankYearDetailsUpdate) =>
-  apiPutWithResult<SavedBankYear>(yearUrl(API_ROUTES.BANKS.YEAR_DETAILS, ref), input);
+  apiPutWithResult<SavedBankYear>(bankYearUrl(API_ROUTES.BANKS.YEAR_DETAILS, ref), input);
 export const updateBankYearBudget = (ref: BankYearRef, input: BankYearBudgetUpdate) =>
-  apiPutWithResult<SavedBankYear>(yearUrl(API_ROUTES.BANKS.YEAR_BUDGET, ref), input);
+  apiPutWithResult<SavedBankYear>(bankYearUrl(API_ROUTES.BANKS.YEAR_BUDGET, ref), input);

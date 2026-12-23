@@ -2,7 +2,7 @@ import { and, eq, exists, inArray, isNull, notInArray, or, sql } from "drizzle-o
 import { ACTION_KEYS, GRANTABLE_ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
 import { isNotDeleted } from "@shared/schema/audit";
-import { accessActions, packageActions, packages, userActions, userPackages } from "@shared/schema/index";
+import { accessActions, bankTeam, packageActions, packages, userActions, userPackages } from "@shared/schema/index";
 import type { DbExecutor, Transaction } from "../../db/client";
 
 /**
@@ -37,7 +37,7 @@ export async function findGrantedActions(executor: DbExecutor, userId: number): 
 }
 
 /** Skida sve dodjele osobe i vraća šta je imala. */
-export async function removeAllGrants(tx: Transaction, userId: number): Promise<{ packageIds: number[]; actions: ActionKey[] }> {
+export async function removeAllGrants(tx: Transaction, userId: number) {
   const removedPackages = await tx
     .delete(userPackages)
     .where(eq(userPackages.userId, userId))
@@ -46,7 +46,11 @@ export async function removeAllGrants(tx: Transaction, userId: number): Promise<
     .delete(userActions)
     .where(eq(userActions.userId, userId))
     .returning({ key: userActions.actionKey });
-  return { packageIds: removedPackages.map(({ id }) => id), actions: removedActions.map(({ key }) => key) };
+  const bankTeams = await tx
+    .delete(bankTeam)
+    .where(eq(bankTeam.userId, userId))
+    .returning({ bankId: bankTeam.bankId, year: bankTeam.year, teamRole: bankTeam.teamRole });
+  return { packageIds: removedPackages.map(({ id }) => id), actions: removedActions.map(({ key }) => key), bankTeams };
 }
 
 /** Akcije iz koda upisuje u bazu; one kojih više nema označi neaktivnim. */

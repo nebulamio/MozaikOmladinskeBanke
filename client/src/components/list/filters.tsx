@@ -1,10 +1,9 @@
-import { useEffect, useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SEARCH_MAX_LENGTH } from "@shared/constants/list.const";
 import { INPUT_STYLE } from "../form/inputStyles";
+import { useDelayedText } from "../form/useDelayedText";
 import { SearchIcon } from "../ui/icons";
-
-const SEARCH_DELAY_MS = 300;
 
 const FILTER_STYLE = `${INPUT_STYLE} md:min-h-control`;
 
@@ -30,15 +29,8 @@ interface SearchFilterProps {
   onChange: (text: string | undefined) => void;
 }
 
-/** Javlja upisani tekst tek kad kucanje stane, da se ne šalje zahtjev za svako slovo. */
 export function SearchFilter({ placeholder, onChange }: SearchFilterProps) {
-  const timer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  function schedule(text: string): void {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => onChange(text.trim() || undefined), SEARCH_DELAY_MS);
-  }
+  const schedule = useDelayedText((text) => onChange(text || undefined));
 
   return (
     <div className="relative w-full sm:w-64">
@@ -57,8 +49,8 @@ export function SearchFilter({ placeholder, onChange }: SearchFilterProps) {
 
 interface SelectFilterProps {
   label: string;
-  /** Natpis kad ništa nije izabrano, npr. „Svi paketi“; na ekranu zamjenjuje naziv filtera. */
-  emptyLabel: string;
+  /** Natpis kad ništa nije izabrano, npr. „Svi paketi“; na ekranu zamjenjuje naziv filtera. Izostavljen kad je izbor obavezan. */
+  emptyLabel?: string;
   options: readonly { value: string; label: string }[];
   value: string | undefined;
   onChange: (value: string | undefined) => void;
@@ -73,7 +65,7 @@ export function SelectFilter({ label, emptyLabel, options, value, onChange }: Se
         onChange={(event) => onChange(event.target.value || undefined)}
         className={FILTER_STYLE}
       >
-        <option value="">{emptyLabel}</option>
+        {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

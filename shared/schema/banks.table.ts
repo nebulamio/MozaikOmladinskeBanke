@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, foreignKey, integer, numeric, pgTable, primaryKey, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, index, integer, numeric, pgTable, primaryKey, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import {
   BANK_ADDRESS_MAX_LENGTH,
   BANK_AMOUNT_MAX,
@@ -28,8 +28,11 @@ import {
   type MunicipalityType,
 } from "../constants/bank.const";
 import { EMAIL_MAX_LENGTH } from "../constants/user.const";
-import { auditColumns } from "./audit";
+import { ONE_BANK_TEAM_ROLES, TEAM_ROLE, type TeamRole } from "../constants/teamRole.const";
+import { actorColumn, auditColumns } from "./audit";
 import { foldedText, isBetween, isNotBlank, isOneOf, isUppercase, textLiteral } from "./sqlConstraint";
+import { createdAt } from "./timestamps";
+import { users } from "./users.table";
 
 /** Server po ovim imenima prepoznaje zauzet naziv i zauzet OB ID. */
 export const BANKS_PLACE_UNIQUE = "banks_place_unique";
@@ -153,5 +156,35 @@ export const bankYearBudgets = pgTable(
     check("bank_year_budgets_category_check", isOneOf(table.category, Object.values(BUDGET_CATEGORY))),
     check("bank_year_budgets_source_check", isOneOf(table.source, Object.values(BUDGET_SOURCE))),
     check("bank_year_budgets_amount_check", isBetween(table.amount, 0, BANK_AMOUNT_MAX)),
+  ],
+);
+
+/**
+ * Tim banke u jednoj godini. Uloga osobi daje svoj paket, i to samo za tu banku i godinu.
+ * Red se briše, a ko je koga i kada dodao ili uklonio ostaje u `access_audit`.
+ */
+export const bankTeam = pgTable(
+  "bank_team",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    bankId: integer("bank_id").notNull(),
+    year: integer("year").notNull(),
+    teamRole: text("team_role").$type<TeamRole>().notNull(),
+    createdAt: createdAt(),
+    createdBy: actorColumn("created_by"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.bankId, table.year] }),
+    foreignKey({ columns: [table.bankId, table.year], foreignColumns: [bankYears.bankId, bankYears.year] }).onDelete(
+      "restrict",
+    ),
+    uniqueIndex("bank_team_one_bank_unique")
+      .on(table.userId, table.year)
+      .where(isOneOf(table.teamRole, ONE_BANK_TEAM_ROLES)),
+    // Tim jedne banke i filter liste po banci.
+    index("bank_team_bank_id_year_idx").on(table.bankId, table.year),
+    check("bank_team_role_check", isOneOf(table.teamRole, Object.values(TEAM_ROLE))),
   ],
 );

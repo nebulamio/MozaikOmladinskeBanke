@@ -17,7 +17,7 @@ const summaryColumns = {
 export async function findBanks(
   executor: DbExecutor,
   { page, pageSize, q, status, year }: BankListQuery,
-): Promise<{ items: Omit<BankListItem, "years">[]; total: number }> {
+): Promise<{ items: Omit<BankListItem, "years" | "team">[]; total: number }> {
   const where: SQL | undefined = and(
     q === undefined ? undefined : or(containsFoldedText(banks.place, q), containsFoldedText(banks.code, q)),
     status === undefined ? undefined : eq(banks.status, status),

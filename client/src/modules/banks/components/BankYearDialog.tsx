@@ -12,8 +12,10 @@ import { useLeaveGuard } from "../../../components/ui/useLeaveGuard";
 import { formatAmount } from "../../../i18n/formatAmount";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
+import { YearTeamTab } from "../team/components/YearTeamTab";
+import { useBankTeam } from "../team/useBankTeam";
 import type { BankYearRef } from "../banks.api";
-import { yearState } from "../bankYears";
+import { YEAR_PART, yearState, type YearPart } from "../bankYears";
 import { useBankYear } from "../useBankYear";
 import { useSaveBankYear } from "../useBankYearForms";
 import { BankYearButtons } from "./BankYearButtons";
@@ -22,15 +24,13 @@ import { YearBudgetTab } from "./YearBudgetTab";
 import { YearDetailsTab } from "./YearDetailsTab";
 import { YearDetailsView } from "./YearDetailsView";
 
-const YEAR_PART = { DETAILS: "details", BUDGET: "budget" } as const;
-type YearPart = (typeof YEAR_PART)[keyof typeof YEAR_PART];
-
 const PART_STYLE =
   "min-h-touch border-b-3 border-transparent px-3 font-semibold text-muted hover:text-ink aria-pressed:border-brand-strong aria-pressed:text-brand-strong md:min-h-control";
 
 interface BankYearDialogProps {
   bank: BankListItem;
   year: number;
+  initialPart?: YearPart;
   /** Npr. da je godina upravo dodana. */
   initialMessage?: string;
   onOpenYear: (year: number) => void;
@@ -39,18 +39,21 @@ interface BankYearDialogProps {
 }
 
 /** Panel jedne godine banke; poslije čuvanja ostaje otvoren. */
-export function BankYearDialog({ bank, year, initialMessage, onOpenYear, onAddYear, onClose }: BankYearDialogProps) {
+export function BankYearDialog(props: BankYearDialogProps) {
+  const { bank, year, initialPart = YEAR_PART.DETAILS, initialMessage, onOpenYear, onAddYear, onClose } = props;
   const { t } = useTranslation(I18N_NAMESPACE.BANKS);
-  const [part, setPart] = useState<YearPart>(YEAR_PART.DETAILS);
+  const [part, setPart] = useState<YearPart>(initialPart);
   const [message, setMessage] = useState<string | null>(initialMessage ?? null);
   const [isSaving, setIsSaving] = useState(false);
   const { setHasChanges, leave, question } = useLeaveGuard();
   const ref: BankYearRef = { id: bank.id, year };
   const { data, error, refetch } = useBankYear(ref);
+  const { data: team } = useBankTeam(ref);
   const bankName = t("name", { place: bank.place });
 
   async function save(send: () => Promise<void>, done: string): Promise<void> {
     setIsSaving(true);
+    setMessage(null);
     try {
       await send();
       setMessage(done);
@@ -106,11 +109,14 @@ export function BankYearDialog({ bank, year, initialMessage, onOpenYear, onAddYe
               className={PART_STYLE}
             >
               {t(`year.${item}`)}
+              {item === YEAR_PART.TEAM && team && ` (${team.length})`}
             </button>
           ))}
         </div>
         <Alert tone="success">{message}</Alert>
-        {data ? (
+        {part === YEAR_PART.TEAM ? (
+          <YearTeamTab key={year} bank={bank} year={year} onSave={save} onRemoved={setMessage} />
+        ) : data ? (
           <YearContent key={year} yearRef={ref} data={data} part={part} onDirtyChange={trackChanges} onSave={save} />
         ) : error ? (
           <LoadError error={error} onRetry={() => void refetch()} />
@@ -126,7 +132,7 @@ export function BankYearDialog({ bank, year, initialMessage, onOpenYear, onAddYe
 interface YearContentProps {
   yearRef: BankYearRef;
   data: BankYear;
-  part: YearPart;
+  part: Exclude<YearPart, typeof YEAR_PART.TEAM>;
   onDirtyChange: (hasChanges: boolean) => void;
   /** Šalje izmjene i poslije uspjeha prikazuje poruku. */
   onSave: (send: () => Promise<void>, done: string) => Promise<void>;

@@ -177,11 +177,11 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Banke | Uredi podatke banke i javnu stranicu | Podaci banke rade; javna stranica nije prenesena | u radu | `client/src/modules/banks/`, `server/modules/banks/` |
 | Banke | Dodaj i otvori godinu |  | preneseno | `client/src/modules/banks/`, `server/modules/banks/` |
 | Banke | Plan budžeta i podaci godine | Logotipi u koraku 5; uplate i potrošnja s Finansijama | u radu | `client/src/modules/banks/`, `server/modules/banks/` |
-| Banke | Dodaj člana tima | Korisnik, pozicija, uloga | nije preneseno | |
-| Banke | Ukloni člana tima |  | nije preneseno | |
+| Banke | Dodaj člana tima | Bez pozicije: uloga govori isto; uloga se bira, nema unaprijed izabrane | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
+| Banke | Ukloni člana tima | Uz potvrdu da osoba gubi prava uloge | preneseno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | Banke | Zaključi godinu | Global admin ne vidi dugme | nije preneseno | |
-| Ljudi | Pregled |  | nije preneseno | |
-| Ljudi | Dodijeli ili ukloni iz banke | Pojedinačno | nije preneseno | |
+| Ljudi | Pregled | Vide se i aktivne osobe bez banke; filter „Bez banke“ | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
+| Ljudi | Dodijeli ili ukloni iz banke | Pojedinačno; svaka izmjena se upisuje odmah, a u starom sve zajedno na „Sačuvaj“ | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | Ljudi | Grupna dodjela i uklanjanje |  | nije preneseno | |
 | Kampanje | Pregled |  | nije preneseno | |
 | Kampanje | Transakcije |  | nije preneseno | |

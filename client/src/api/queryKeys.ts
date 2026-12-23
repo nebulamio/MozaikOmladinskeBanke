@@ -1,6 +1,7 @@
 import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
+import type { BankPeopleListQuery } from "@shared/validation/bankTeam.schema";
 import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
 
 export const queryKeys = {
@@ -28,6 +29,15 @@ export const queryKeys = {
     list: (query: Partial<BankListQuery>) => ["banks", "list", query],
     details: (id: number) => ["banks", "details", id],
     year: (id: number, year: number) => ["banks", "year", id, year],
+  },
+  /** Tim i Ljudi čitaju iste dodjele, pa se poslije izmjene osvježavaju zajedno. */
+  bankTeam: {
+    all: ["bank-team"],
+    team: (bankId: number, year: number) => ["bank-team", "team", bankId, year],
+    peopleLists: ["bank-team", "people"],
+    people: (query: Partial<BankPeopleListQuery>) => ["bank-team", "people", query],
+    person: (id: number, year: number) => ["bank-team", "person", id, year],
+    bankOptions: (year: number) => ["bank-team", "bank-options", year],
   },
   userAccess: {
     all: ["user-access"],

@@ -4,8 +4,10 @@ import { BANKS_CODE_UNIQUE, BANKS_PLACE_UNIQUE } from "@shared/schema/banks.tabl
 import type { BankInput, BankListQuery, BankUpdate } from "@shared/validation/bank.schema";
 import { db } from "../../db/client";
 import { isUniqueViolation } from "../../db/dbError";
+import { findTeamsOfBanks } from "./team/bankTeam.repository";
 import { bankCodeTaken, bankNotFound, bankPlaceTaken, bankVersionConflict } from "./banksErrors";
 import {
+  currentYearSql,
   findBank,
   findBanks,
   findYearsOfBanks,
@@ -27,9 +29,13 @@ async function withUniqueErrors<T>(change: Promise<T>): Promise<T> {
 
 export async function listBanks(query: BankListQuery): Promise<ListResponse<BankListItem>> {
   const { items, total } = await findBanks(db, query);
-  const yearsByBank = await findYearsOfBanks(db, items.map(({ id }) => id));
+  const bankIds = items.map(({ id }) => id);
+  const [yearsByBank, teamByBank] = await Promise.all([
+    findYearsOfBanks(db, bankIds),
+    findTeamsOfBanks(db, bankIds, query.year ?? currentYearSql),
+  ]);
   return {
-    items: items.map((bank) => ({ ...bank, years: yearsByBank.get(bank.id) ?? [] })),
+    items: items.map((bank) => ({ ...bank, years: yearsByBank.get(bank.id) ?? [], team: teamByBank.get(bank.id) ?? [] })),
     total,
     page: query.page,
     pageSize: query.pageSize,

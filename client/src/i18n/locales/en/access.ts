@@ -11,6 +11,7 @@ export const access: typeof bsAccess = {
   },
   screen: {
     banke: "Banks",
+    "banke-ljudi": "People",
     korisnici: "Users",
     paketi: "Packages",
     "osobe-banke": "People and banks",
@@ -20,6 +21,7 @@ export const access: typeof bsAccess = {
   },
   action: {
     banke: { pregled: "View", kreiraj: "New bank", uredi: "Edit", "dodaj-godinu": "New year", "uredi-godinu": "Edit year" },
+    "banke-ljudi": { pregled: "View", dodijeli: "Add to and remove from a team" },
     korisnici: { pregled: "View", suspenduj: "Suspend and activate" },
     paketi: { pregled: "View", uredi: "Edit" },
     "osobe-banke": { pregled: "View" },

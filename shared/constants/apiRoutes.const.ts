@@ -41,6 +41,15 @@ export const API_ROUTES = {
     YEAR: `${API_PREFIX}/banks/:id/years/:year`,
     YEAR_DETAILS: `${API_PREFIX}/banks/:id/years/:year/details`,
     YEAR_BUDGET: `${API_PREFIX}/banks/:id/years/:year/budget`,
+    /** GET čita tim, POST dodaje osobu. */
+    YEAR_TEAM: `${API_PREFIX}/banks/:id/years/:year/team`,
+    YEAR_TEAM_MEMBER: `${API_PREFIX}/banks/:id/years/:year/team/:userId`,
+    /** Banke koje imaju izabranu godinu, za padajuće izbore. */
+    OPTIONS: `${API_PREFIX}/bank-options`,
+  },
+  BANK_PEOPLE: {
+    LIST: `${API_PREFIX}/bank-people`,
+    DETAILS: `${API_PREFIX}/bank-people/:id`,
   },
   IMAGES: {
     UPLOAD: `${API_PREFIX}/images`,
