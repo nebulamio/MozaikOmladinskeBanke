@@ -43,6 +43,13 @@
       "when": 1798035054930,
       "tag": "20261223141054_slike",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798035120105,
+      "tag": "20261223141200_banke",
+      "breakpoints": true
     }
   ]
 }

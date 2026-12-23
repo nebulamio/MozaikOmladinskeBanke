@@ -49,7 +49,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 
 | Tabela | Kolone | Pravila |
 |---|---|---|
-| `banks` | `id`, `place`, `municipality_type`, `code` (OB ID), `status` (aktivna, neaktivna, u pripremi), `founded_year`, `address`, `version`, audit | jedinstveno bez razlike u velikim slovima: `code` i `place`, a `place` i bez razlike u kvačicama (`translate(lower(place), 'čćšžđ', 'ccszd')`) |
+| `banks` | `id`, `place`, `municipality_type`, `code` (OB ID, neobavezan kao u starom), `status` (aktivna, neaktivna, u pripremi), `founded_year`, `address`, `version`, audit | jedinstveno bez razlike u velikim slovima: `code` i `place`, a `place` i bez razlike u kvačicama (`translate(lower(place), 'čćšžđ', 'ccszd')`) |
 | `bank_years` | `bank_id`, `year`, `funding_package` (P+, P++), `description`, `oog_protocol`, `oog_protocol_date`, `fm_protocol`, `fm_protocol_date`, `mayor_name`, `mayor_phone`, `mayor_email`, `representative_name`, `version`, audit; u koraku 5 `logo_bank` i `logo_municipality` | PK (`bank_id`, `year`); `bank_id` → `banks`, RESTRICT |
 | `bank_year_grants` | `bank_id`, `year`, `grant_type`, `planned_count`, `min_amount`, `max_amount`, audit | PK (banka, godina, vrsta); sve obavezno i ≥ 0; najmanji ≤ najveći; → `bank_years`, CASCADE |
 | `bank_year_budgets` | `bank_id`, `year`, `category`, `source`, `amount`, audit | PK (banka, godina, kategorija, izvor); iznos obavezan i ≥ 0, neunesen je 0; → `bank_years`, CASCADE |
@@ -100,8 +100,8 @@ Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanj
 
 | # | Šta | Gotovo kad |
 |---|---|---|
-| 1 | `banks` i `bank_years` sa šemama, konstantama i akcijama ekrana Banke | baza odbija duplu godinu, naziv i OB ID |
-| 2 | API i ekran Banke: lista, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
+| 1 | `banks` i `bank_years` s konstantama i migracijom | baza odbija duplu godinu, naziv i OB ID |
+| 2 | akcije u katalogu, API i ekran Banke: lista, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
 | 3 | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
 | 4 | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
 | | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |

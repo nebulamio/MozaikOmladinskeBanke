@@ -35,6 +35,20 @@ export function isLowercase(column: AnyColumn): SQL {
   return sql`${column} = lower(${column})`;
 }
 
+export function isUppercase(column: AnyColumn): SQL {
+  return sql`${column} = upper(${column})`;
+}
+
+/** Granice su uključene. */
+export function isBetween(column: AnyColumn, min: number, max: number): SQL {
+  return sql`${column} BETWEEN ${sql.raw(String(min))} AND ${sql.raw(String(max))}`;
+}
+
+/** Tekst bez razlike u velikim slovima i kvačicama, za jedinstvene indekse (`unaccent` u indeksu nije dozvoljen). */
+export function foldedText(column: AnyColumn): SQL {
+  return sql`translate(lower(${column}), 'čćšžđ', 'ccszd')`;
+}
+
 /**
  * Postgres regex (ARE) razumije isti zapis kao JS samo za jednostavne obrasce (`^`, `$`, `[..]`, `{m,n}`).
  * Zastavice (`i`, `u`) i `\p{..}` se ne prenose, pa se takav obrazac odbija odmah.

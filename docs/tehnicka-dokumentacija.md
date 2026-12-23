@@ -80,6 +80,8 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `user_actions` | pojedinačne akcije osobe |
 | `page_contents` | sačuvan sadržaj javne stranice (JSON), jedan red po stranici; `version` raste sa svakim čuvanjem |
 | `images` | učitane slike javnih stranica; fajl je u skladištu pod istim id-jem |
+| `banks` | omladinske banke: mjesto, vrsta (grad, opština, općina), OB ID, status, godina osnivanja, adresa; mjesto je jedinstveno bez razlike u kvačicama i velikim slovima, a OB ID nije obavezan |
+| `bank_years` | podaci banke za jednu godinu (paket, opis, protokoli, načelnik ili načelnica, predstavnik ili predstavnica općine); jedan red po banci i godini. Banka s godinama se ne može obrisati |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
