@@ -87,6 +87,9 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
+| `notification_templates` | šabloni obavijesti, jedan po akciji |
+| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda |
+| `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -370,10 +373,17 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 
 ## 9. Emailovi
 
-`notify(akcija, podaci)` je jedini ulaz (`server/notifications/notify.ts`). Akcije su `account_verification` i `password_reset_requested`. Šabloni postoje za `bs` i `en`, a šalje se na zadanom jeziku.
+`notify(akcija, { recipient, values })` je jedini ulaz (`server/notifications/notify.ts`). Akcije su `account_verification` i `password_reset_requested`, s istim ključevima kao u starom sistemu (`shared/constants/notification.const.ts`).
 
-- Slanje ide u pozadini. Neuspjelo slanje se upiše u log i ne ponavlja; osoba traži novi kod.
-- Ime se piše samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
+1. Učita tekst šablona iz baze. Ako šablona nema, uzme početni tekst iz koda (`server/notifications/templates/`), pa email o računu ide i tada.
+2. Upiše red u `notification_emails` s maskiranim kodom, pa pošalje pravi email.
+3. U isti red upiše ishod. Red koji ostane `sending` duže od 10 minuta (pad servera) satni posao prebaci u `failed`.
+
+- Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
+- Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
+- Slanje ide u pozadini i ne ponavlja se; osoba traži novi kod.
+- Ime i prezime se pišu samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
+- Bez `BREVO_API_KEY` (samo u razvoju) email ide u konzolu, a u dnevniku piše `sent` bez oznake iz Breva.
 
 ## 10. Čišćenje zapisa
 
@@ -384,6 +394,7 @@ Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova,
 | sesije, kodovi, brojači | kad isteknu |
 | `activity_log` | poslije 90 dana |
 | `security_events` | poslije 365 dana |
+| `notification_emails` | poslije 183 dana |
 
 ## 11. Seed
 

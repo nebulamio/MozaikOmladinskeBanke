@@ -10,3 +10,4 @@ export { accessActions, packages, packageActions, userPackages, userActions, acc
 export { pageContents } from "./pageContents.table";
 export { images } from "./images.table";
 export { banks, bankYears, bankYearGrants, bankYearBudgets, bankTeam, userBanks } from "./banks.table";
+export { notificationTemplates, notificationTemplateTexts, notificationEmails } from "./notifications.table";

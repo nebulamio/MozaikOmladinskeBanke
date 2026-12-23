@@ -1,14 +1,22 @@
-import { AUTH_CODE_PURPOSE, AUTH_CODE_TTL_MINUTES, type AuthCodePurpose } from "@shared/constants/authCode.const";
+import { AUTH_CODE_PURPOSE, type AuthCodePurpose } from "@shared/constants/authCode.const";
+import { NOTIFICATION_ACTION, NOTIFICATION_VARIABLE } from "@shared/constants/notification.const";
 import { db } from "../../db/client";
 import { runInBackground } from "../../lib/background";
-import { NOTIFICATION_ACTION, type NotificationAction } from "../../notifications/notificationAction.const";
-import { notify } from "../../notifications/notify";
+import { notify, type Recipient } from "../../notifications/notify";
 import { issueAuthCode } from "./authCode.service";
 import type { Account } from "./user.repository";
 
-const ACTION_BY_PURPOSE: Record<AuthCodePurpose, NotificationAction> = {
-  [AUTH_CODE_PURPOSE.EMAIL_VERIFICATION]: NOTIFICATION_ACTION.ACCOUNT_VERIFICATION,
-  [AUTH_CODE_PURPOSE.PASSWORD_RESET]: NOTIFICATION_ACTION.PASSWORD_RESET_REQUESTED,
+const SEND_BY_PURPOSE: Record<AuthCodePurpose, (recipient: Recipient, name: string, code: string) => Promise<void>> = {
+  [AUTH_CODE_PURPOSE.EMAIL_VERIFICATION]: (recipient, name, code) =>
+    notify(NOTIFICATION_ACTION.ACCOUNT_VERIFICATION, {
+      recipient,
+      values: { [NOTIFICATION_VARIABLE.RECIPIENT_NAME]: name, [NOTIFICATION_VARIABLE.VERIFICATION_CODE]: code },
+    }),
+  [AUTH_CODE_PURPOSE.PASSWORD_RESET]: (recipient, name, code) =>
+    notify(NOTIFICATION_ACTION.PASSWORD_RESET_REQUESTED, {
+      recipient,
+      values: { [NOTIFICATION_VARIABLE.RECIPIENT_NAME]: name, [NOTIFICATION_VARIABLE.RESET_CODE]: code },
+    }),
 };
 
 /** Pravi novi kod (stari prestaje važiti) i šalje ga na email računa. */
@@ -17,12 +25,9 @@ export async function sendAuthCode(
   purpose: AuthCodePurpose,
 ): Promise<void> {
   const code = await issueAuthCode(db, { userId: account.id, purpose });
-  await notify(ACTION_BY_PURPOSE[purpose], {
-    to: account.email,
-    firstName: account.emailVerifiedAt === null ? null : account.firstName,
-    code,
-    ttlMinutes: AUTH_CODE_TTL_MINUTES,
-  });
+  // Dok email nije potvrđen, ime je mogao upisati bilo ko, pa bi email nosio tuđu poruku.
+  const recipientName = account.emailVerifiedAt === null ? "" : `${account.firstName} ${account.lastName}`;
+  await SEND_BY_PURPOSE[purpose]({ userId: account.id, email: account.email }, recipientName, code);
 }
 
 export function sendVerificationCodeInBackground(account: Account): void {

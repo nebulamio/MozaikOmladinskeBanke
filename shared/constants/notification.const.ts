@@ -1,0 +1,45 @@
+/** Ključevi su isti kao u starom notifikacijskom centru i nikad se ne preimenuju (stoje u bazi). */
+export const NOTIFICATION_ACTION = {
+  ACCOUNT_VERIFICATION: "account_verification",
+  PASSWORD_RESET_REQUESTED: "password_reset_requested",
+} as const;
+export type NotificationAction = (typeof NOTIFICATION_ACTION)[keyof typeof NOTIFICATION_ACTION];
+
+/** Podaci koje sistem upisuje u tekst šablona kao `{{ključ}}`. */
+export const NOTIFICATION_VARIABLE = {
+  RECIPIENT_NAME: "recipientName",
+  VERIFICATION_CODE: "verificationCode",
+  RESET_CODE: "resetCode",
+} as const;
+export type NotificationVariable = (typeof NOTIFICATION_VARIABLE)[keyof typeof NOTIFICATION_VARIABLE];
+
+/** Varijable koje šablon akcije može koristiti; ko šalje obavijest, mora dati sve. */
+export const NOTIFICATION_ACTION_VARIABLES = {
+  [NOTIFICATION_ACTION.ACCOUNT_VERIFICATION]: [
+    NOTIFICATION_VARIABLE.RECIPIENT_NAME,
+    NOTIFICATION_VARIABLE.VERIFICATION_CODE,
+  ],
+  [NOTIFICATION_ACTION.PASSWORD_RESET_REQUESTED]: [
+    NOTIFICATION_VARIABLE.RECIPIENT_NAME,
+    NOTIFICATION_VARIABLE.RESET_CODE,
+  ],
+} as const satisfies Record<NotificationAction, readonly NotificationVariable[]>;
+export type ActionVariable<Action extends NotificationAction> = (typeof NOTIFICATION_ACTION_VARIABLES)[Action][number];
+
+/** S ovim vrijednostima se može preuzeti račun, pa se u dnevnik upisuju samo maskirane. */
+export const SECRET_NOTIFICATION_VARIABLES: readonly NotificationVariable[] = [
+  NOTIFICATION_VARIABLE.VERIFICATION_CODE,
+  NOTIFICATION_VARIABLE.RESET_CODE,
+];
+export const NOTIFICATION_SECRET_MASK = "••••••";
+
+export const NOTIFICATION_EMAIL_STATUS = {
+  SENDING: "sending",
+  SENT: "sent",
+  FAILED: "failed",
+} as const;
+export type NotificationEmailStatus = (typeof NOTIFICATION_EMAIL_STATUS)[keyof typeof NOTIFICATION_EMAIL_STATUS];
+
+export const NOTIFICATION_SUBJECT_MAX_LENGTH = 255;
+/** Dnevnik slanja se čuva 6 mjeseci, kao u starom sistemu. */
+export const NOTIFICATION_EMAIL_RETENTION_DAYS = 183;

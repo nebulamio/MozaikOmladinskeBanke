@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { postToBrevo } from "../../brevo/brevoClient";
 import { env } from "../../config/env";
 
@@ -9,21 +10,29 @@ export interface Email {
   preview: string;
 }
 
-type EmailSender = (email: Email) => Promise<void>;
+/** Vraća oznaku poruke kod pošiljaoca; `null` kad je nema. */
+type EmailSender = (email: Email) => Promise<string | null>;
+
+const brevoResponseSchema = z.object({ messageId: z.string() });
 
 function createEmailSender(): EmailSender {
   const { BREVO_API_KEY: apiKey, APP_SENDER_EMAIL: senderEmail, APP_SENDER_NAME: senderName } = env;
   // Env shema u produkciji traži ključ, pa konzola radi samo u razvoju.
   if (apiKey === undefined) {
-    return async ({ to, preview }) => console.log(`[email not sent, BREVO_API_KEY is empty] to ${to}: ${preview}`);
+    return async ({ to, preview }) => {
+      console.log(`[email not sent, BREVO_API_KEY is empty] to ${to}: ${preview}`);
+      return null;
+    };
   }
-  return ({ to, subject, html }) =>
-    postToBrevo(apiKey, "/smtp/email", {
+  return async ({ to, subject, html }) => {
+    const response = await postToBrevo(apiKey, "/smtp/email", {
       sender: { email: senderEmail, name: senderName },
       to: [{ email: to }],
       subject,
       htmlContent: html,
     });
+    return brevoResponseSchema.safeParse(response).data?.messageId ?? null;
+  };
 }
 
 export const sendEmail = createEmailSender();
