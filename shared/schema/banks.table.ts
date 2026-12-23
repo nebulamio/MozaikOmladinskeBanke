@@ -50,12 +50,15 @@ export const banks = pgTable(
     address: varchar("address", { length: BANK_ADDRESS_MAX_LENGTH }),
     /** Raste sa svakim čuvanjem; po njoj server odbija izmjenu nastalu na starim podacima. */
     version: integer("version").notNull().default(1),
+    /** ID banke u starom sistemu; prazno za banke napravljene ovdje. Po njemu ponovni uvoz prepozna banku. */
+    legacyId: integer("legacy_id"),
     ...auditColumns(),
   },
   (table) => [
     // „Čapljina“ i „capljina“ su ista banka.
     uniqueIndex(BANKS_PLACE_UNIQUE).on(foldedText(table.place)),
     uniqueIndex(BANKS_CODE_UNIQUE).on(table.code),
+    uniqueIndex("banks_legacy_id_unique").on(table.legacyId),
     check("banks_place_not_blank_check", isNotBlank(table.place)),
     check("banks_code_not_blank_check", isNotBlank(table.code)),
     // Jedinstvenost važi samo ako je OB ID uvijek velikim slovima.

@@ -1,6 +1,6 @@
 # Uvoz podataka iz starog sistema
 
-Uvoz je etapa 5 (`00-redoslijed-razvoja.md`), poslije svih modula. Do tada se ovdje samo bilježe odluke i mapiranje tabela; kod, kolone i skripta za uvoz ne prave se ranije.
+Uvoz je etapa 5 (`00-redoslijed-razvoja.md`), poslije svih modula. Do tada se ovdje samo bilježe odluke i mapiranje tabela; kod, kolone i skripta za uvoz ne prave se ranije. Izuzetak su banke: njihova skripta je napravljena 23.12.2026 na zahtjev korisnice, da se radi sa stvarnim bankama (dio 4).
 
 Staro stanje je provjereno u kodu na `development`, commit `5c416e3e0` (23.12.2026), a banke (dio 4) na `82c0051f8`. Osim iznosa narandžastih grantova (dio 4), stvarni podaci u staroj bazi nisu pregledani, pa se ne zna koliko redova pogađa koji problem.
 
@@ -85,9 +85,22 @@ Uloga se u starom čuva i u `users.role` i `users.secondary_role`, pa mapiranje 
 
 Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabele za banke, godine, grantove i budžet postoje, i mapiranje je s njima provjereno. Logotipi i tim dolaze u koracima 4 i 5 plana, pa se njihov dio tada provjerava ponovo. Od stvarnih podataka provjereni su samo narandžasti iznosi i raspon godina (2024–2026); ostalo nije pregledano.
 
+### Kako se pokreće
+
+Skripta `server/import/banks/` prenosi banke, godine, grantove i budžet. Radi samo na lokalnoj bazi, a staru bazu nikad ne otvara.
+
+1. Na staroj bazi pokrenuti upit `server/import/banks/export.sql` (samo čita). Rezultat je jedno polje s JSON-om; sačuvati ga u fajl **izvan projekta**, npr. `~/mob-uvoz/banke.json`, jer sadrži imena, telefone i emailove.
+2. Proba, bez upisa: `npm run import:banks -- ~/mob-uvoz/banke.json`
+3. Upis: `npm run import:banks -- ~/mob-uvoz/banke.json --upisi`
+
+- Izvještaj se ispiše i sačuva pored fajla (`izvjestaj-banke.txt`): brojevi, šta nije uvezeno i zašto, šta treba provjeriti i kako je svaki naziv prenesen.
+- Red koji ne prolazi pravila ne uvozi se. Ispravi se u starom sistemu, pa se izvoz i uvoz ponove.
+- Ponovni uvoz dodaje samo ono čega nema (banka po `banks.legacy_id`, godina po banci i godini). Izmjene napravljene u novom sistemu ne dira, pa ni kasnije izmjene iz starog ne stižu do već uvezenih redova; razlike po godini navodi izvještaj.
+- Izvještaj navodi i sve uvezene nazive, da se nađe red koji nije prava banka ili ima status u nazivu; skripta ga ne odbija, samo upozori kad naziv ne počinje s „Omladinska banka“ ili mjesto ima zagradu, broj ili crticu s razmacima.
+
 **Redoslijed:** `banks` → `bank_years` → grantovi i budžet → logotipi → tim i dodjele (poslije osoba).
 
-Skripta čuva spisak: stari ID banke i `slug` → novi ID. Treba svim kasnijim modulima, jer stare permisije pokazuju na banku slugom (`slug` ili `slug:godina`), a neki stari redovi ID-em. `slug` se prenosi kad nova tabela dobije tu kolonu (javna stranica banke), da stare adrese ostanu iste.
+Stari ID banke ostaje u `banks.legacy_id`, a veza preko njega treba svim kasnijim modulima, jer stare permisije pokazuju na banku slugom (`slug` ili `slug:godina`), a neki stari redovi ID-em. `slug` zato još nije u izvozu; dodaje se kad nova tabela dobije tu kolonu (javna stranica banke) ili kad ga zatreba uvoz permisija, da stare adrese ostanu iste.
 
 ### `youth_banks` → `banks`
 

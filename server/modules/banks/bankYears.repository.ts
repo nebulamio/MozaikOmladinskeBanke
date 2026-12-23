@@ -132,7 +132,7 @@ export async function insertBankYear(
   tx: Transaction,
   key: BankYearKey,
   details: BankYearDetails,
-  actorId: number,
+  actorId: number | null,
 ): Promise<void> {
   await tx.insert(bankYears).values({ ...key, ...yearColumns(details), createdBy: actorId, updatedBy: actorId });
   await saveGrants(tx, key, details, actorId);
@@ -159,7 +159,7 @@ export async function saveGrants(
   tx: Transaction,
   key: BankYearKey,
   details: BankYearDetails,
-  actorId: number,
+  actorId: number | null,
 ): Promise<void> {
   const rows = Object.values(GRANT_TYPE).map((grantType) => {
     const fields = GRANT_FIELDS[grantType];
@@ -194,7 +194,7 @@ export async function saveBudget(
   tx: Transaction,
   key: BankYearKey,
   budget: BankYearBudget,
-  actorId: number,
+  actorId: number | null,
 ): Promise<void> {
   const rows = BUDGET_ITEMS.map(({ source, category, field }) => ({
     ...key,

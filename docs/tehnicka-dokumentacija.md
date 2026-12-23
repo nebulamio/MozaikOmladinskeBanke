@@ -35,6 +35,7 @@ Pokretanje i komande: `README.md`.
 | `audit-log/` | dnevnik aktivnosti i sigurnosni događaji |
 | `jobs/` | čišćenje zapisa |
 | `seed/` | početni podaci |
+| `import/` | uvoz iz starog sistema; za sada banke (`docs/plan/uvoz-podataka.md`, dio 4) |
 | `config/`, `db/`, `errors/`, `lib/` | podešavanja, baza, greške, poslovi u pozadini |
 
 ## 2. Podešavanja (`.env`)
@@ -80,7 +81,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `user_actions` | pojedinačne akcije osobe |
 | `page_contents` | sačuvan sadržaj javne stranice (JSON), jedan red po stranici; `version` raste sa svakim čuvanjem |
 | `images` | učitane slike javnih stranica; fajl je u skladištu pod istim id-jem |
-| `banks` | omladinske banke: mjesto, vrsta (grad, opština, općina), OB ID, status, godina osnivanja, adresa; mjesto je jedinstveno bez razlike u kvačicama i velikim slovima, a OB ID nije obavezan |
+| `banks` | omladinske banke: mjesto, vrsta (grad, opština, općina), OB ID, status, godina osnivanja, adresa; mjesto je jedinstveno bez razlike u kvačicama i velikim slovima, a OB ID nije obavezan. `legacy_id` je ID banke iz starog sistema i postoji samo kod uvezenih |
 | `bank_years` | podaci banke za jednu godinu (paket, opis, protokoli, načelnik ili načelnica, predstavnik ili predstavnica općine); jedan red po banci i godini. Banka s godinama se ne može obrisati |
 | `bank_year_grants` | plan grantova za godinu, jedan red po vrsti (narandžasti, plavi): broj, najmanji i najveći iznos; sve može biti prazno |
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
@@ -89,7 +90,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 ### Ko je i kada mijenjao
 
 - Tabele koje ljudi uređuju imaju `created_at`, `created_by`, `updated_at`, `updated_by` (`shared/schema/audit.ts`). `updated_at` postavlja baza, a `updated_by` mora postaviti servis.
-- Prazan `created_by` ili `updated_by` znači da radnju nije napravila prijavljena osoba (registracija ili seed).
+- Prazan `created_by` ili `updated_by` znači da radnju nije napravila prijavljena osoba (registracija, seed ili uvoz iz starog sistema).
 - Prijava upisuje `last_login_at`, ali ne mijenja `updated_at`.
 - Brisanje je `deleted_at` i `deleted_by`; red ostaje. Email, domen i naziv paketa su jedinstveni samo među neobrisanim redovima.
 - Dodjele (`package_actions`, `user_packages`, `user_actions`) se brišu stvarno; trag ostaje u `access_audit`, u istoj transakciji.

@@ -13,7 +13,8 @@
     "check": "tsc -p tsconfig.json && tsc -p client && tsc -p shared",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx server/seed/index.ts"
+    "db:seed": "tsx server/seed/index.ts",
+    "import:banks": "tsx server/import/banks/run.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
