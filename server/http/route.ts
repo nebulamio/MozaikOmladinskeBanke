@@ -45,9 +45,14 @@ export function actionRoute(
   return { access: ROUTE_ACCESS.ACTION, method, path, anyOf, handle };
 }
 
-async function requireSession(req: Request): Promise<AuthenticatedSession> {
+/** Za javnu rutu koja prijavljenu osobu prepoznaje, a posjetioca ne odbija; `null` i kad je sesija istekla. */
+export async function findSession(req: Request): Promise<AuthenticatedSession | null> {
   const token = readSessionCookie(req);
-  const session = token === undefined ? null : await authenticate(token);
+  return token === undefined ? null : authenticate(token);
+}
+
+async function requireSession(req: Request): Promise<AuthenticatedSession> {
+  const session = await findSession(req);
   if (!session) throw notAuthenticated();
   return session;
 }

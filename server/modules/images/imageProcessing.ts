@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { describeError } from "../../errors/describeError";
 import { imageNotSupported } from "./imageErrors";
 
-/** Veća slika od ovoga se na stranici ne vidi bolje, a sporije se učitava. */
+/** Veća slika od ovoga se na stranici ne vidi bolje, a sporije se učitava; pozivalac smije tražiti drugu granicu. */
 const MAX_SIDE_PIXELS = 1920;
 const WEBP_QUALITY = 82;
 /** U ovoj vrsti se čuva svaka slika. */
@@ -17,11 +17,14 @@ sharp.unblock({
 });
 
 /** Slika se uvijek ponovo kodira: nestaju lokacija i drugi skriveni podaci, i sve što nije slika. */
-export async function processImage(input: Buffer): Promise<{ content: Buffer; width: number; height: number }> {
+export async function processImage(
+  input: Buffer,
+  maxSidePixels: number = MAX_SIDE_PIXELS,
+): Promise<{ content: Buffer; width: number; height: number }> {
   try {
     const { data, info } = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
-      .resize({ width: MAX_SIDE_PIXELS, height: MAX_SIDE_PIXELS, fit: "inside", withoutEnlargement: true })
+      .resize({ width: maxSidePixels, height: maxSidePixels, fit: "inside", withoutEnlargement: true })
       .webp({ quality: WEBP_QUALITY })
       .toBuffer({ resolveWithObject: true });
     return { content: data, width: info.width, height: info.height };

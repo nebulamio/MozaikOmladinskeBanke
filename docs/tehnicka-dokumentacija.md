@@ -351,6 +351,18 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 
 Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, adrese u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
 
+### Pomoć i poruke podršci
+
+Stranica „Pomoć“ (`/pomoc`) je javna; link je u meniju računa. Ima teme s čestim pitanjima i obrazac „Kontaktiraj nas“, a izabrani dio je u adresi iza `#` (`/pomoc#kontakt` otvara obrazac). Kod je u `client/src/modules/help/` i `server/modules/support/`.
+
+- **Pitanja** su u katalogu `help`, a koje pitanje pripada kojoj temi piše u `HELP_TOPIC_ARTICLES` (`help.const.ts`). Odgovor opisuje ono što aplikacija stvarno radi, pa pitanje ulazi tek s modulom o kojem govori. Tekst se ne uređuje u aplikaciji.
+- **Poruka** ide na `POST /api/support-tickets` kao forma s fajlovima, koju čita `server/http/multipartForm.ts` (ugrađeni parser Nodea, cijela forma u memoriji, najviše 16 MB). Šalje je i posjetilac. Prijavljenoj osobi server upisuje email računa i njen id; email iz forme važi samo za posjetioca. Osoba čija je prijava istekla šalje kao posjetilac.
+- **Polja:** email, kategorija (bez izbora: Općenito), naslov od 5 do 200 i poruka od 10 do 5000 znakova. Shema je `shared/validation/support.schema.ts`, granice u `shared/constants/support.const.ts`.
+- **Slike:** najviše 3, JPG, PNG ili WebP, do 5 MB svaka. Server ih provjeri po sadržaju i ponovo kodira u WebP do 2560 px. U skladištu stoje pod ključem `support-<id>`, pa ih javna ruta za slike ne može vratiti; ruta za njihovo čitanje još ne postoji. Ako upis poruke ne uspije, već sačuvane slike se brišu.
+- **Skriveno polje** (`SUPPORT_FORM_FIELD.HONEYPOT`): kad je popunjeno, poruka se ne upisuje, a odgovor je isti kao za uspjeh.
+- **Tabele:** `support_tickets` i `support_ticket_attachments`. Poruka se poslije slanja ne mijenja; status, dodjela i napomene dolaze s ekranom „Podrška“.
+- **Email se ne šalje** ni pošiljaocu ni timu podrške, i poruke se u aplikaciji još ne mogu pregledati.
+
 ## 8. Ograničenje pokušaja
 
 Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe i poslije restarta i s više instanci.
@@ -363,8 +375,9 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Novi kod za potvrdu | 10 u 15 min po IP-u; po emailu 1 u minuti, 3 u 15 min i 10 u 24 sata |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; po osobi 1 kod u minuti i 5 na sat |
 | Postavljanje nove lozinke | 30 u 15 min po IP-u |
+| Poruka podršci | 5 u 15 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
 
-- Pokušaj se broji prije provjere. Gdje se broje samo neuspjeli (prijava, potvrda koda), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
+- Pokušaj se broji prije provjere; kod poruke podršci i prije čitanja forme, pa se broji i poruka koja ne prođe provjeru. Gdje se broje samo neuspjeli (prijava, potvrda koda), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
 - Kad jedna granica zaustavi pokušaj, šire ga ne broje. Osoba koja griješi ne zaključava prijavu drugima iza istog IP-a.
 - Ključ brojača nosi heš IP-a ili emaila. IPv6 se broji po mreži /64.
 - Prekoračenje vraća 429. Granica po osobi kod zaboravljene lozinke se ne javlja: odgovor je isti, a email se ne šalje.

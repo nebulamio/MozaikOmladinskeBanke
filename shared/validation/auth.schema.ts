@@ -19,7 +19,7 @@ import { requiredText } from "./text";
 // Shema zato za jedno polje može vratiti više grešaka; server i forma prikazuju prvu.
 const KEY = ErrorKey.VALIDATION;
 
-const emailField = z
+export const emailField = z
   .string({ error: KEY.EMAIL_REQUIRED })
   .trim()
   .toLowerCase()

@@ -19,6 +19,7 @@ import { SignInPage } from "./modules/auth/pages/SignInPage";
 import { VerifyEmailPage } from "./modules/auth/pages/VerifyEmailPage";
 import { SignedInRoute } from "./modules/auth/SignedInRoute";
 import { PendingVerificationProvider } from "./modules/auth/PendingVerificationContext";
+import { HelpPage } from "./modules/help/HelpPage";
 import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
 import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
@@ -59,6 +60,7 @@ export function App() {
                   <LegalPage pageKey={page} />
                 </Route>
               ))}
+              <Route path={CLIENT_ROUTE.HELP} component={HelpPage} />
               {Object.values(SCREEN).map((screen) => {
                 const { path, Page } = SCREEN_PAGE[screen];
                 return (

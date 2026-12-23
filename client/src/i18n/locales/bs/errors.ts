@@ -96,5 +96,12 @@ export const errors = {
   [ErrorKey.VALIDATION.ITEM_REQUIRED]: "Dodaj bar jednu stavku.",
   [ErrorKey.VALIDATION.TOO_MANY_ITEMS]: "Dodano je previše. Obriši nešto.",
   [ErrorKey.COMMON.PAYLOAD_TOO_LARGE]: "Sadržaj je prevelik. Skrati tekst ili obriši neki blok.",
+  [ErrorKey.VALIDATION.SUPPORT_CATEGORY_UNKNOWN]: "Izaberi kategoriju s liste.",
+  [ErrorKey.VALIDATION.SUPPORT_SUBJECT_TOO_SHORT]: "Naslov mora imati najmanje {{supportSubjectMin}} znakova.",
+  [ErrorKey.VALIDATION.SUPPORT_SUBJECT_TOO_LONG]: "Naslov može imati najviše {{supportSubjectMax}} znakova.",
+  [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_SHORT]: "Poruka mora imati najmanje {{supportMessageMin}} znakova.",
+  [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_LONG]: "Poruka može imati najviše {{supportMessageMax}} znakova.",
+  [ErrorKey.SUPPORT.ATTACHMENT_TOO_LARGE]: "Slika je veća od {{supportAttachmentMaxMegabytes}} MB. Izaberi manju.",
+  [ErrorKey.SUPPORT.TOO_MANY_ATTACHMENTS]: "Uz poruku idu najviše {{supportAttachmentMaxCount}} slike. Izaberi manje slika.",
   [ErrorKey.PUBLIC_PAGE.CONTENT_UNREADABLE]: "Sačuvan sadržaj stranice se ne može otvoriti. Obrati se administraciji.",
 } satisfies Record<ErrorKeyValue, string>;

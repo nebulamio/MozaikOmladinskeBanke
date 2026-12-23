@@ -74,6 +74,10 @@ export const API_ROUTES = {
     /** Sadržaj od kojeg uređivanje kreće, i sa sakrivenim blokovima. */
     DRAFT: `${API_PREFIX}/public-pages/:key/draft`,
   },
+  SUPPORT: {
+    /** Poruka iz obrasca „Kontaktiraj nas“; šalje je i posjetilac. */
+    TICKETS: `${API_PREFIX}/support-tickets`,
+  },
 } as const;
 
 /** Popunjava `:id` u putanji. */

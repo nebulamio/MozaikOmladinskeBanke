@@ -24,6 +24,7 @@ export const common: typeof bsCommon = {
     profile: "My profile",
     settings: "Settings",
     guide: "Guide",
+    help: "Help",
     allNotifications: "All notifications",
     allMessages: "All messages",
     waiting: "Waiting for me",

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "../config/env";
 
@@ -19,4 +19,9 @@ export async function readStoredFile(key: string): Promise<Buffer | null> {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
     throw error;
   }
+}
+
+/** Uspijeva i kad fajla nema. */
+export async function deleteStoredFile(key: string): Promise<void> {
+  await rm(path.join(DIRECTORY, key), { force: true });
 }

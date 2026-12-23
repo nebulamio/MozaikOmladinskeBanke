@@ -22,6 +22,7 @@ export const common = {
     profile: "Moj profil",
     settings: "Postavke",
     guide: "Uputstvo",
+    help: "Pomoć",
     allNotifications: "Sva obavještenja",
     allMessages: "Sve poruke",
     waiting: "Šta čeka mene",

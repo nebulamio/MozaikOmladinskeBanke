@@ -96,5 +96,12 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.ITEM_REQUIRED]: "Add at least one item.",
   [ErrorKey.VALIDATION.TOO_MANY_ITEMS]: "Too many added. Delete some.",
   [ErrorKey.COMMON.PAYLOAD_TOO_LARGE]: "The content is too large. Shorten the text or delete a block.",
+  [ErrorKey.VALIDATION.SUPPORT_CATEGORY_UNKNOWN]: "Choose a category from the list.",
+  [ErrorKey.VALIDATION.SUPPORT_SUBJECT_TOO_SHORT]: "The subject must have at least {{supportSubjectMin}} characters.",
+  [ErrorKey.VALIDATION.SUPPORT_SUBJECT_TOO_LONG]: "The subject can have at most {{supportSubjectMax}} characters.",
+  [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_SHORT]: "The message must have at least {{supportMessageMin}} characters.",
+  [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_LONG]: "The message can have at most {{supportMessageMax}} characters.",
+  [ErrorKey.SUPPORT.ATTACHMENT_TOO_LARGE]: "The image is larger than {{supportAttachmentMaxMegabytes}} MB. Choose a smaller one.",
+  [ErrorKey.SUPPORT.TOO_MANY_ATTACHMENTS]: "A message can have at most {{supportAttachmentMaxCount}} images. Choose fewer.",
   [ErrorKey.PUBLIC_PAGE.CONTENT_UNREADABLE]: "The saved page content can't be opened. Contact the administrators.",
 };

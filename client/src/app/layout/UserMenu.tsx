@@ -11,6 +11,7 @@ const LINKS = [
   { path: CLIENT_ROUTE.PROFILE, label: "nav.profile" },
   { path: CLIENT_ROUTE.SETTINGS, label: "nav.settings" },
   { path: CLIENT_ROUTE.GUIDE, label: "nav.guide" },
+  { path: CLIENT_ROUTE.HELP, label: "nav.help" },
 ] as const;
 
 /** Prijavljena osoba: ime, uloga, lične stranice i odjava. */

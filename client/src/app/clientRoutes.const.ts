@@ -24,6 +24,8 @@ export const CLIENT_ROUTE = {
   PROFILE: "/moj-profil",
   SETTINGS: "/postavke",
   GUIDE: "/uputstvo",
+  /** Otvorena i bez prijave: pomoć traži i osoba koja se ne može prijaviti. */
+  HELP: "/pomoc",
 } as const;
 
 /** Adrese ekrana iz kataloga prava. */
@@ -56,6 +58,7 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   CLIENT_ROUTE.TERMS_OF_USE,
   CLIENT_ROUTE.PRIVACY_POLICY,
   CLIENT_ROUTE.PAYMENT_SECURITY,
+  CLIENT_ROUTE.HELP,
 ]);
 
 /** Javna stranica: prijavljena osoba je vidi kao posjetilac, bez menija aplikacije. */

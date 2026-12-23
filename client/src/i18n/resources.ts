@@ -2,6 +2,7 @@ import { LOCALES, type Locale } from "@shared/constants/locale.const";
 import { auth as bsAuth } from "./locales/bs/auth";
 import { common as bsCommon } from "./locales/bs/common";
 import { errors as bsErrors } from "./locales/bs/errors";
+import { help as bsHelp } from "./locales/bs/help";
 import { legal as bsLegal } from "./locales/bs/legal";
 import { access as bsAccess } from "./locales/bs/access";
 import { banks as bsBanks } from "./locales/bs/banks";
@@ -13,6 +14,7 @@ import { users as bsUsers } from "./locales/bs/users";
 import { auth as enAuth } from "./locales/en/auth";
 import { common as enCommon } from "./locales/en/common";
 import { errors as enErrors } from "./locales/en/errors";
+import { help as enHelp } from "./locales/en/help";
 import { legal as enLegal } from "./locales/en/legal";
 import { access as enAccess } from "./locales/en/access";
 import { banks as enBanks } from "./locales/en/banks";
@@ -36,6 +38,7 @@ const bs = {
   [I18N_NAMESPACE.USER_BANKS]: bsUserBanks,
   [I18N_NAMESPACE.BANKS]: bsBanks,
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
+  [I18N_NAMESPACE.HELP]: bsHelp,
 } satisfies Record<I18nNamespace, object>;
 
 /** Oblik izvornog kataloga; iz njega i18next izvodi tipove ključeva. */
@@ -56,5 +59,6 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.USER_BANKS]: enUserBanks,
     [I18N_NAMESPACE.BANKS]: enBanks,
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
+    [I18N_NAMESPACE.HELP]: enHelp,
   },
 };

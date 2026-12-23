@@ -32,12 +32,24 @@ export function optionalText(maxLength: number, clean: (value: string) => string
     .transform((value) => value || null);
 }
 
+interface TextBounds {
+  min: number;
+  max: number;
+  tooShort: ErrorKeyValue;
+  tooLong: ErrorKeyValue;
+  clean?: (value: string) => string;
+}
+
 /** Dužina se mjeri na sređenom tekstu, jer se takav upisuje u bazu. */
+export function boundedText({ min, max, tooShort, tooLong, clean = cleanText }: TextBounds) {
+  return z.string({ error: tooShort }).overwrite(clean).min(min, { error: tooShort }).max(max, { error: tooLong });
+}
+
 export function requiredText(
   required: ErrorKeyValue,
   tooLong: ErrorKeyValue,
   maxLength: number,
   clean: (value: string) => string = cleanText,
 ) {
-  return z.string({ error: required }).overwrite(clean).min(1, { error: required }).max(maxLength, { error: tooLong });
+  return boundedText({ min: 1, max: maxLength, tooShort: required, tooLong, clean });
 }

@@ -75,6 +75,11 @@ export async function apiUpload<TResponse>(url: string, file: File): Promise<TRe
   return (await response.json()) as TResponse;
 }
 
+/** Forma s fajlovima (204); vrstu sadržaja i granicu dijelova upisuje browser. */
+export async function apiPostForm(url: string, form: FormData): Promise<void> {
+  await send(url, { method: "POST", headers: { [CSRF_HEADER.name]: CSRF_HEADER.value }, body: form });
+}
+
 /** Radnja bez sadržaja u odgovoru (204). */
 export async function apiPostAction(url: string, body: unknown = {}): Promise<void> {
   await sendChange("POST", url, body);

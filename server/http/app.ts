@@ -8,6 +8,7 @@ import { banksRoutes } from "../modules/banks/banks.routes";
 import { imagesRoutes } from "../modules/images/images.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
 import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
+import { supportRoutes } from "../modules/support/support.routes";
 import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
 import { userBanksRoutes } from "../modules/user-banks/userBanks.routes";
 import { usersRoutes } from "../modules/users/users.routes";
@@ -54,6 +55,7 @@ export async function createApp(options: {
     ...bankTeamRoutes,
     ...imagesRoutes,
     ...publicPagesRoutes,
+    ...supportRoutes,
   ]);
   app.use(API_PREFIX, apiNotFound);
 
