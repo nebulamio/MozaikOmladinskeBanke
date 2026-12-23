@@ -46,7 +46,7 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         screen: SCREEN.USERS,
         viewAction: ACTION.USERS_VIEW,
         otherActions: [ACTION.USERS_SUSPEND],
-        isSystemAdminOnly: false,
+        isSystemAdminOnly: true,
       },
       {
         screen: SCREEN.PACKAGES,

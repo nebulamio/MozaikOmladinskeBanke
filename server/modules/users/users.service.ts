@@ -5,7 +5,7 @@ import { USER_STATUS, type UserStatus } from "@shared/constants/user.const";
 import type { UserListQuery } from "@shared/validation/access.schema";
 import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
-import { assertMayChangeAccountStatus, assertSystemAdminRemains } from "../access/accessRules.service";
+import { assertNotOwnAccount, assertStillSystemAdmin, assertSystemAdminRemains } from "../access/accessRules.service";
 import { findPackagesOfUsers } from "../access/people.repository";
 import { deleteUserAuthCodes } from "../auth/authCode.repository";
 import { deleteUserSessions } from "../auth/session.repository";
@@ -48,7 +48,8 @@ export async function setUserStatus(actorId: number, userId: number, status: Use
   await db.transaction(async (tx) => {
     const account = await lockAccount(tx, userId);
     if (!account) throw userNotFound();
-    await assertMayChangeAccountStatus(tx, actorId, userId);
+    assertNotOwnAccount(actorId, userId);
+    await assertStillSystemAdmin(tx, actorId);
     if (account.status === status) return;
 
     await updateUserStatus(tx, userId, { status, updatedBy: actorId });

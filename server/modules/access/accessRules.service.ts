@@ -18,7 +18,7 @@ import {
 } from "./accessErrors";
 
 /*
- * Pravila za izmjene pristupa, jednaka za sve module. Pakete i pristup osoba mijenja samo system admin:
+ * Pravila za izmjene pristupa, jednaka za sve module. Pakete, pristup i stanje računa mijenja samo system admin:
  * te akcije su u katalogu označene s `isSystemAdminOnly`, a rute ih izjavljuju.
  * Redoslijed zaključavanja je uvijek osoba, pa paket „System admin“, pa ostali paketi; stanje „prije“ se čita tek poslije
  * zaključavanja, a upisuje se samo razlika.
@@ -30,7 +30,7 @@ export function assertNotOwnAccess(actorId: number, userId: number): void {
 }
 
 /**
- * Na početku svake izmjene paketa i pristupa. Ruta je pravo provjerila prije transakcije, a u međuvremenu je
+ * Na početku svake izmjene paketa, pristupa i stanja računa. Ruta je pravo provjerila prije transakcije, a u međuvremenu je
  * moglo biti oduzeto; zaključan paket reda ovu izmjenu iza tog oduzimanja.
  */
 export async function assertStillSystemAdmin(tx: Transaction, actorId: number): Promise<void> {
@@ -53,10 +53,9 @@ export async function lockPackageForChange(tx: Transaction, packageId: number): 
   return found;
 }
 
-/** Suspenzija i aktivacija, poslije `lockAccount` nad osobom: ni vlastiti račun ni system admin preko slabijeg prava. */
-export async function assertMayChangeAccountStatus(tx: Transaction, actorId: number, userId: number): Promise<void> {
+/** Prije suspenzije i aktivacije: vlastiti račun se ne mijenja. */
+export function assertNotOwnAccount(actorId: number, userId: number): void {
   if (actorId === userId) throw ownAccount();
-  if ((await hasSystemAdminPackage(tx, userId)) && !(await hasSystemAdminPackage(tx, actorId))) throw systemAdminOnly();
 }
 
 /**

@@ -10,7 +10,7 @@ description: Model pristupa novog MOB-a — katalog ekrana i akcija, paketi, poj
 - **Pristup = osoba × banka × godina + osoba × ekran × akcija.** Ništa drugo ne daje pristup.
 - **Katalog** (`shared/access/catalog.ts`): modul → ekran → akcije. Ključ akcije je stabilan (`korisnici.pregled`) i nikad se ne preimenuje; akcija koja nestane označava se neaktivnom. Akcija na grant ekranu ima dozvoljene vrste (`orange`, `blue`).
 - **Paket:** imenovan skup akcija s vrstama granta, bez banke i godine. Izmjena paketa važi odmah za sve koji ga imaju. „Korisnička zona“ je automatski paket.
-- **Samo system admin:** ekran s `isSystemAdminOnly: true` u katalogu („Paketi“, „Osobe i ekrani“) ne može u drugi paket ni pojedinačno osobi. Sheme i forme koriste `GRANTABLE_*`.
+- **Samo system admin:** ekran s `isSystemAdminOnly: true` u katalogu („Korisnici“, „Paketi“, „Osobe i ekrani“) ne može u drugi paket ni pojedinačno osobi. Sheme i forme koriste `GRANTABLE_*`.
 - **Pojedinačne akcije** idu preko paketa; efektivni pristup je unija.
 - **Uloge tima banke** (asistent, koordinator, voditelj, savjetnik) postoje za Razvoj. Pravilo u kodu smije **suziti** već dodijeljenu akciju po ulozi, nikad je dati.
 - Komisija, OOG, OB admin, referent… **nisu uloge**; to su paketi.

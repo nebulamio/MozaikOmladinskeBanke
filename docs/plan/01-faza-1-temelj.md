@@ -40,9 +40,9 @@
 
 **Završni test faze 1:**
 1. Developerka se registruje kao obična osoba i vidi samo svoju zonu.
-2. Admin joj dodijeli paket s ekranom Korisnici.
-3. Ona taj ekran vidi odmah, bez ponovne prijave.
-4. Kad joj admin ukloni paket, ekran nestaje i API vraća 403.
+2. Admin joj dodijeli paket „System admin“ (drugih ekrana u fazi 1 nema).
+3. Ona admin ekrane vidi odmah, bez ponovne prijave.
+4. Kad joj admin ukloni paket, ekrani nestaju i API vraća 403.
 
 ## 2. Kako se radi, korak po korak
 
@@ -167,9 +167,9 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 - Prava se čitaju iz baze na svaki zahtjev, bez keša, pa promjena važi odmah.
 
 **Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
-- Ekrane „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u drugi paket ni dodijeliti osobi.
+- Ekrane „Korisnici“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u drugi paket ni dodijeliti osobi.
 - Ni system admin ne mijenja vlastiti pristup.
-- System admina suspenduje samo drugi system admin; zadnji se ne može ukloniti. Paket „System admin“ se ne mijenja.
+- Zadnji system admin se ne može ukloniti. Paket „System admin“ se ne mijenja.
 - Paket koji neko ima se ne može obrisati.
 
 **Zaštita ruta:**

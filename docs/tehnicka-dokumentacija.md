@@ -200,7 +200,7 @@ Pri startu servera se katalog upiše u `access_actions`, napravi dva sistemska p
 
 ### Ekrani koje ima samo system admin
 
-„Paketi“ i „Osobe i ekrani“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
+„Korisnici“, „Paketi“ i „Osobe i ekrani“ u katalogu imaju `isSystemAdminOnly: true`. To su za sada svi ekrani, pa akcija koje se mogu dodijeliti još nema; dolaze s novim ekranima. Zato:
 
 - vidi ih i koristi samo osoba s paketom „System admin“; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
 - njihove akcije se ne mogu staviti u drugi paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
@@ -210,9 +210,8 @@ Pri startu servera se katalog upiše u `access_actions`, napravi dva sistemska p
 
 Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli ih moraju zvati u transakciji izmjene. Naziv „Korisničke zone“ i brisanje paketa koji neko ima provjerava `packages.service.ts`.
 
-- Pakete i pristup osoba mijenja samo system admin.
+- Pakete, pristup osoba i stanje računa mijenja samo system admin.
 - Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
-- System admina suspenduje i aktivira samo drugi system admin.
 - Paket „System admin“ se ne mijenja; „Korisničkoj zoni“ se mijenjaju samo akcije.
 - Uvijek ostaje bar jedan aktivan system admin s potvrđenim emailom.
 - Paket koji neko ima se ne može obrisati.
