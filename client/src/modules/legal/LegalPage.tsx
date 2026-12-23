@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
+import { EMPTY_PAGE_SEO } from "@shared/validation/pageSeo.schema";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { BlockZone, type BlockZoneInset } from "../public-pages/blocks/BlockZone";
 import { BlockPageTitle } from "../public-pages/content/BlockPageTitle";
@@ -17,7 +18,7 @@ const INSET: Partial<Record<LegalPageKey, BlockZoneInset>> = {
 /** Pravna stranica; svi je čitaju, a osoba s pravom je na istoj adresi i uređuje. */
 export function LegalPage({ pageKey }: { pageKey: LegalPageKey }) {
   const { t } = useTranslation([I18N_NAMESPACE.LEGAL, I18N_NAMESPACE.PUBLIC_PAGES]);
-  const defaultContent = useMemo(() => t(pageKey, { returnObjects: true }), [t, pageKey]);
+  const defaultContent = useMemo(() => ({ ...t(pageKey, { returnObjects: true }), seo: EMPTY_PAGE_SEO }), [t, pageKey]);
 
   return (
     <div className="mx-auto w-full max-w-page">

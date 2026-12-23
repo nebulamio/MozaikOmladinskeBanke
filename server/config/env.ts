@@ -23,6 +23,8 @@ const envSchema = databaseEnvSchema
     APP_ORIGIN: z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin),
     /** Broj proxyja ispred servera; pogrešan broj znači pogrešan IP u ograničenju pokušaja. */
     TRUSTED_PROXY_HOPS: z.string().regex(/^\d+$/).transform(Number),
+    /** Samo na pravoj adresi: bez ovoga pretraživači ne smiju upisati nijednu stranicu, da test ne završi na Googleu. */
+    ALLOW_SEARCH_INDEXING: optionalText.pipe(z.stringbool().optional()),
     HMAC_SECRET: z.string().min(HMAC_SECRET_MIN_LENGTH),
     BREVO_API_KEY: optionalText,
     BREVO_CONTACT_LIST_ID: optionalText

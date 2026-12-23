@@ -1,4 +1,5 @@
 import { CONTENT_ICON } from "@shared/constants/pageBlock.const";
+import { PUBLIC_PAGE_TEXTS } from "@shared/i18n/publicPageTexts";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { createCard } from "../../../modules/public-pages/content/createCard";
 import type { publicPages as bsPublicPages } from "../bs/publicPages";
@@ -6,10 +7,7 @@ import type { publicPages as bsPublicPages } from "../bs/publicPages";
 export const publicPages: typeof bsPublicPages = {
   page: {
     landing: "Landing (home page for visitors)",
-    "terms-of-use": "Terms of use",
-    "privacy-policy": "Privacy policy",
-    "payment-security": "Payment security",
-    results: "Our results",
+    ...PUBLIC_PAGE_TEXTS.en.name,
   },
   underConstruction: "Page under construction.",
   list: {
@@ -250,6 +248,19 @@ export const publicPages: typeof bsPublicPages = {
       "trash-2": "Bin",
     },
   },
+  seo: {
+    title: "SEO details",
+    search: "Search engines",
+    searchTitle: "Title in search engines",
+    searchDescription: "Description in search engines",
+    social: "Social networks",
+    socialTitle: "Title on social networks",
+    socialDescription: "Description on social networks",
+    image: "Image on social networks",
+    removeImage: "Remove image",
+    imageRemoved: "The image has been removed.",
+    leaveText: "If you cancel, your changes to the SEO details will be lost.",
+  },
   editor: {
     title: "Editing the page",
     edit: "Edit page",
@@ -301,8 +312,7 @@ export const publicPages: typeof bsPublicPages = {
   landing: {
     hero: {
       title: "Develop future skills by contributing to your community or building an innovative business",
-      subtitle:
-        "Whether you lead a project or grow your own business, your work and results will be visible and your skills verified",
+      subtitle: PUBLIC_PAGE_TEXTS.en.landingSubtitle,
       button: { label: "Start your skills journey", link: CLIENT_ROUTE.SIGN_IN },
       statsTitle: "Mozaik Youth Banks in numbers:",
       stats: [

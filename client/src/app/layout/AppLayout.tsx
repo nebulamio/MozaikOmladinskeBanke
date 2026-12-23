@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useCurrentUser } from "../../modules/auth/useCurrentUser";
 import { useMyAccess } from "../../modules/access/useMyAccess";
 import { isPublicRoute } from "../clientRoutes.const";
+import { useServerCanonical } from "../useServerCanonical";
 import { AppHeader } from "./AppHeader";
 import { Sidebar } from "./Sidebar";
 import { useReturnPath } from "./useReturnPath";
@@ -17,6 +18,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const screens = user && access ? access.screens : [];
   const isInMySpace = Boolean(user) && !isPublicRoute(location);
   const returnPath = useReturnPath(isInMySpace);
+
+  useServerCanonical(location);
 
   useEffect(() => {
     window.scrollTo(0, 0);

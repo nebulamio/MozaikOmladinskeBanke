@@ -2,8 +2,8 @@ import { pagesOf, type PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PageContentResponse, PageContentUpdate, PageDraftResponse, PublicPageListItem } from "@shared/api/publicPageContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { UNSAVED_PAGE_VERSION, type PublicPageKey } from "@shared/constants/publicPage.const";
-import { collectImageIds, withoutHiddenBlocks } from "@shared/validation/pageBlock.schema";
-import { PAGE_CONTENT_SCHEMA } from "@shared/validation/pageContent.schema";
+import { withoutHiddenBlocks } from "@shared/validation/pageBlock.schema";
+import { collectPageImageIds, PAGE_CONTENT_SCHEMA } from "@shared/validation/pageContent.schema";
 import { db } from "../../db/client";
 import { AppError } from "../../errors/AppError";
 import { HTTP_STATUS } from "../../errors/httpStatus.const";
@@ -53,7 +53,7 @@ export async function savePageContent(
   pageKey: PublicPageKey,
   { content, version }: PageContentUpdate,
 ): Promise<void> {
-  await requireImages(collectImageIds(content));
+  await requireImages(collectPageImageIds(content));
   const isSaved =
     version === UNSAVED_PAGE_VERSION
       ? await insertPageContent(db, pageKey, content, actorId)

@@ -1,6 +1,6 @@
 import { BLOCK_SPACING, BLOCK_TYPE, TEXT_ALIGN, type TextAlign } from "@shared/constants/pageBlock.const";
 import type { PageBlock, PageCard } from "@shared/validation/pageBlock.schema";
-import type { BlockPageContent } from "@shared/validation/pageContent.schema";
+import type { BlockPageContent, InitialContent } from "@shared/validation/pageContent.schema";
 import type { RichTextInline, RichTextNode } from "@shared/validation/richText.schema";
 import { LEGAL_BLOCK, type LegalBlock, type LegalDocument, type LegalText } from "../../i18n/legalDocument";
 
@@ -65,7 +65,7 @@ export const toCardsBlock = (id: string, items: PageCard[]): PageBlock => ({
 export const paragraph = (text: string): LegalBlock => ({ kind: LEGAL_BLOCK.PARAGRAPH, content: { text } });
 
 /** Pravni tekst iz kataloga kao blokovi stranice; važi dok ga neko u editoru ne izmijeni. */
-export function legalToBlocks({ title, effectiveDate, sections, closing }: LegalDocument): BlockPageContent {
+export function legalToBlocks({ title, effectiveDate, sections, closing }: LegalDocument): InitialContent<BlockPageContent> {
   return {
     blocks: [
       toTitleBlock("title", title),

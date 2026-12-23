@@ -48,6 +48,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `HOST`, `PORT` | da | gdje server sluša |
 | `DATABASE_URL` | da | Postgres baza |
 | `APP_ORIGIN` | da | adresa aplikacije u browseru; zahtjev koji mijenja podatke mora doći s nje |
+| `ALLOW_SEARCH_INDEXING` | ne | `true` samo na pravoj adresi: pretraživači smiju upisati javne stranice. Prazno = nijednu |
 | `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
 | `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
@@ -349,14 +350,26 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
-- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Članaka, SEO podataka i dijeljenja još nema.
+- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Članaka i dugmeta „Podijeli“ još nema.
 - **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
 - **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.
 - **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje taba pita browser. „Sačuvaj“ čeka dok se slika šalje.
 - **Dvije osobe istovremeno:** `PUT` nosi verziju od koje je uređivanje krenulo. Ako je neko drugi u međuvremenu sačuvao, server vraća 409, a osobi ostaje njen tekst na ekranu.
 
-Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, adrese u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
+Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, javna adresa u `PUBLIC_PAGE_PATH`, naziv u `PUBLIC_PAGE_TEXTS`, adresa za uređivanje u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
+
+### SEO javnih stranica
+
+Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisuje server u `index.html` prije slanja, svakom posjetiocu isto (`server/http/clientPage.ts`, `server/modules/public-pages/head/`). Društvene mreže ne pokreću JavaScript, pa ih klijent ne može dopisati. Build zato šablon stranice stavlja u `dist/index.html`, izvan javnih fajlova.
+
+- **Uređivanje:** dugme „SEO podaci“ u traci uređivanja, s istim pravom kao stranica. Podaci su polje `seo` u sadržaju stranice (`shared/validation/pageSeo.schema.ts`) i čuvaju se s njom. Nijedno polje nije obavezno.
+- **Prazna polja:** naslov je prvi vidljivi blok „Naslov“, pa naziv stranice; landing nosi naziv platforme, a opis mu je podnaslov. Ostale stranice bez opisa nemaju oznaku opisa. Podaci za društvene mreže preuzimaju one za pretraživače, a bez slike se prikazuje znak platforme.
+- **Pretraživači:** javne stranice se smiju upisati samo kad je `ALLOW_SEARCH_INDEXING=true` u `.env`. Bez toga, i uvijek za ostale adrese, stoji `noindex, nofollow`. Na pravom serveru se mora uključiti, a na testnom ostaje prazno.
+- **Adrese** u oznakama se prave od `APP_ORIGIN`.
+- Landing nosi i podatke o organizaciji i sajtu (JSON-LD).
+- Kad baza ne odgovara, stranica se šalje s početnim naslovom i opisom.
+- Naslov kartice browsera klijent računa istom funkcijom (`shared/pages/pageTitle.ts`). `canonical` se briše pri prelasku na drugi ekran (`useServerCanonical`).
 
 ### Pomoć i poruke podršci
 

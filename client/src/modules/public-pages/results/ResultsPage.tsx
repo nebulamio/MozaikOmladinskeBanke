@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
 import type { PageBlock } from "@shared/validation/pageBlock.schema";
 import type { BlockPageContent } from "@shared/validation/pageContent.schema";
+import { EMPTY_PAGE_SEO } from "@shared/validation/pageSeo.schema";
 import { PageTitle } from "../../../components/ui/PageTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { BlockZone } from "../blocks/BlockZone";
@@ -12,7 +13,7 @@ import { EditablePage } from "../editor/EditablePage";
 import { useIsEditing, usePageValue } from "../editor/PageContentContext";
 
 /** Stranica kreće prazna; sadržaj dodaje osoba s pravom uređivanja. */
-const DEFAULT_CONTENT: BlockPageContent = { blocks: [] };
+const DEFAULT_CONTENT: BlockPageContent = { seo: EMPTY_PAGE_SEO, blocks: [] };
 
 /** Poruka posjetiocu dok stranica nema nijedan vidljiv blok. */
 function UnderConstruction() {
@@ -35,11 +36,12 @@ export function ResultsPage() {
   return (
     <div className="mx-auto w-full max-w-screen">
       <EditablePage pageKey={PUBLIC_PAGE.RESULTS} defaultContent={DEFAULT_CONTENT}>
-        <BlockPageTitle fallback={t(`page.${PUBLIC_PAGE.RESULTS}`)} />
         <PageTitleSection>
           <BlockZone name="blocks" />
         </PageTitleSection>
         <UnderConstruction />
+        {/* Zadnji, jer i naslov u `UnderConstruction` upisuje karticu browsera. */}
+        <BlockPageTitle fallback={t(`page.${PUBLIC_PAGE.RESULTS}`)} />
       </EditablePage>
     </div>
   );

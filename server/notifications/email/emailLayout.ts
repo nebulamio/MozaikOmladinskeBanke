@@ -1,6 +1,6 @@
 import type { Locale } from "@shared/constants/locale.const";
 import { LOCALES } from "@shared/constants/locale.const";
-import { escapeHtml } from "./escapeHtml";
+import { escapeHtml } from "../../lib/escapeHtml";
 
 /** Početni izgled emaila iz starog sistema (`emailSettings.const.ts`). */
 const HEADER_COLOR = "#f97316";

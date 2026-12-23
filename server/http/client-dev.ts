@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Express } from "express";
 import { CLIENT_FALLBACK_PATH, isClientRoute } from "./clientFallback";
+import { sendClientPage } from "./clientPage";
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, "..", "..");
 const INDEX_HTML = path.join(PROJECT_ROOT, "client", "index.html");
@@ -22,7 +23,7 @@ export async function attachDevClient(app: Express): Promise<void> {
     try {
       const template = await readFile(INDEX_HTML, "utf-8");
       const html = await vite.transformIndexHtml(req.originalUrl, template);
-      res.type("html").send(html);
+      await sendClientPage(res, html, req.path);
     } catch (error) {
       if (error instanceof Error) vite.ssrFixStacktrace(error);
       next(error);

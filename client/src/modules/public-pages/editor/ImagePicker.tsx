@@ -62,7 +62,7 @@ export function ImagePicker({ name }: { name: string }) {
         />
       </label>
       <p role="status" className="sr-only">
-        {upload.isPending ? t("image.uploading") : upload.isSuccess ? t("image.uploaded") : ""}
+        {upload.isPending ? t("image.uploading") : upload.isSuccess && image ? t("image.uploaded") : ""}
       </p>
       <FieldErrorBox id={errorId} message={message} isLive />
     </div>
