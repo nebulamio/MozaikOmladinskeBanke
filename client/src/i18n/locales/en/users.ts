@@ -4,6 +4,7 @@ import type { users as bs } from "../bs/users";
 export const users: typeof bs = {
   field: {
     person: "Person",
+    id: "ID",
     state: "Account state",
     packages: "Packages",
     createdAt: "Registration date",

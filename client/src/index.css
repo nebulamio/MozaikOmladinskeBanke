@@ -70,6 +70,14 @@
   background-image: linear-gradient(135deg, #5aa6d6, var(--color-brand));
 }
 
+@utility bg-tile-accent {
+  background-image: radial-gradient(circle at 100% 0, #fdd07a 45%, transparent 46%), linear-gradient(#ffffff, #f3f5f9);
+}
+
+@utility bg-side-head {
+  background-image: radial-gradient(circle at 100% -40%, rgb(252 180 50 / 0.55), transparent 55%), linear-gradient(120deg, #fff4e4, var(--color-canvas));
+}
+
 @utility bg-tile {
   background-image: radial-gradient(circle at 100% 0, #8cc4e6 45%, transparent 46%), linear-gradient(#ffffff, #f3f5f9);
 }

@@ -200,7 +200,7 @@ Pri startu servera se katalog upiše u `access_actions`, napravi dva sistemska p
 
 ### Ekrani koje ima samo system admin
 
-„Korisnici“, „Paketi“ i „Osobe i ekrani“ u katalogu imaju `isSystemAdminOnly: true`. To su za sada svi ekrani, pa akcija koje se mogu dodijeliti još nema; dolaze s novim ekranima. Zato:
+„Korisnici“, „Osobe i banke“ (još bez sadržaja), „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. To su za sada svi ekrani, pa akcija koje se mogu dodijeliti još nema; dolaze s novim ekranima. Zato:
 
 - vidi ih i koristi samo osoba s paketom „System admin“; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
 - njihove akcije se ne mogu staviti u drugi paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
@@ -253,6 +253,7 @@ Migracija nije potrebna.
 - Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
 - Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
+- Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
 - Politika privatnosti i uslovi korištenja su isti kao u starom sistemu i ne mijenjaju se bez odluke Fondacije.
 

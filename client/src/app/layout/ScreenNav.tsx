@@ -1,11 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
 import { ACCESS_CATALOG, hasSystemAdminScreen, type ScreenKey } from "@shared/access/catalog";
-import { HomeIcon, ShieldIcon } from "../../components/ui/icons";
+import { CalendarIcon, HomeIcon, ShieldIcon } from "../../components/ui/icons";
 import { CLIENT_ROUTE } from "../clientRoutes.const";
 import { NavModule } from "./NavModule";
 import { NAV_ROW_STYLE } from "./navStyles";
 import { NavTile } from "./NavTile";
+
+/** Stranice koje ima svaka prijavljena osoba. */
+const PAGES = [
+  { path: CLIENT_ROUTE.HOME, label: "nav.home", icon: HomeIcon, isAccent: false },
+  { path: CLIENT_ROUTE.CALENDAR, label: "nav.calendar", icon: CalendarIcon, isAccent: true },
+] as const;
 
 interface ScreenNavProps {
   screens: readonly ScreenKey[];
@@ -15,7 +21,7 @@ interface ScreenNavProps {
   onNavigate?: () => void;
 }
 
-/** Početna i dozvoljeni ekrani po modulima iz kataloga. */
+/** Početna, Kalendar i dozvoljeni ekrani po modulima iz kataloga. */
 export function ScreenNav({ screens, isMini = false, onExpand, onNavigate }: ScreenNavProps) {
   const { t } = useTranslation();
   const [location] = useLocation();
@@ -26,18 +32,21 @@ export function ScreenNav({ screens, isMini = false, onExpand, onNavigate }: Scr
 
   return (
     <>
-      {!isMini && hasSystemAdminScreen(screens) && <SystemAdminCard />}
+      {hasSystemAdminScreen(screens) && <SystemAdminCard isMini={isMini} />}
       <nav aria-label={t("nav.screens")} className="space-y-1">
-        <Link
-          href={CLIENT_ROUTE.HOME}
-          onClick={onNavigate}
-          aria-label={isMini ? t("nav.home") : undefined}
-          aria-current={location === CLIENT_ROUTE.HOME ? "page" : undefined}
-          className={NAV_ROW_STYLE}
-        >
-          <NavTile icon={HomeIcon} />
-          {!isMini && t("nav.home")}
-        </Link>
+        {PAGES.map(({ path, label, icon, isAccent }) => (
+          <Link
+            key={path}
+            href={path}
+            onClick={onNavigate}
+            aria-label={isMini ? t(label) : undefined}
+            aria-current={location === path ? "page" : undefined}
+            className={NAV_ROW_STYLE}
+          >
+            <NavTile icon={icon} isAccent={isAccent} />
+            {!isMini && t(label)}
+          </Link>
+        ))}
         {modules.map(({ module, visible }) => (
           <NavModule
             key={module}
@@ -53,16 +62,17 @@ export function ScreenNav({ screens, isMini = false, onExpand, onNavigate }: Scr
   );
 }
 
-function SystemAdminCard() {
+function SystemAdminCard({ isMini }: { isMini: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-3 flex items-center gap-2.5 rounded-panel border border-card/80 bg-context p-3 shadow-raised">
+    <div className={`mb-3 flex items-center gap-2.5 rounded-panel border border-card/80 bg-context shadow-raised ${isMini ? "justify-center p-2" : "p-3"}`}>
       <span className="grid size-9 shrink-0 place-items-center rounded-field bg-tile-solid text-on-brand">
         <ShieldIcon className="size-4.5" />
       </span>
-      <div className="min-w-0">
+      <div className={isMini ? "sr-only" : "min-w-0"}>
         <p className="text-xs font-semibold tracking-wider text-muted uppercase">{t("nav.mainRole")}</p>
         <p className="font-heading font-bold text-ink">{t("nav.systemAdmin")}</p>
+        <p className="text-xs text-muted">{t("nav.global")}</p>
       </div>
     </div>
   );

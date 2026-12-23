@@ -9,11 +9,13 @@ export const access = {
   screen: {
     korisnici: "Korisnici",
     paketi: "Paketi",
+    "osobe-banke": "Osobe i banke",
     "osobe-ekrani": "Osobe i ekrani",
   },
   action: {
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
+    "osobe-banke": { pregled: "Pregled" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
   },
   picker: {

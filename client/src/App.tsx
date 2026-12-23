@@ -1,9 +1,11 @@
 import type { ComponentType } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Route, Switch } from "wouter";
 import { SCREEN } from "@shared/access/catalog";
 import { CLIENT_ROUTE } from "./app/clientRoutes.const";
 import { AppLayout } from "./app/layout/AppLayout";
+import { PLACEHOLDER_PAGES } from "./app/placeholderPages.const";
 import { queryClient } from "./app/queryClient";
 import { SCREEN_PAGE } from "./app/screens.const";
 import { AnnouncerProvider } from "./components/ui/Announcer";
@@ -14,9 +16,11 @@ import { NewPasswordPage } from "./modules/auth/pages/NewPasswordPage";
 import { RegisterPage } from "./modules/auth/pages/RegisterPage";
 import { SignInPage } from "./modules/auth/pages/SignInPage";
 import { VerifyEmailPage } from "./modules/auth/pages/VerifyEmailPage";
+import { SignedInRoute } from "./modules/auth/SignedInRoute";
 import { PendingVerificationProvider } from "./modules/auth/PendingVerificationContext";
 import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
+import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
 
 function guestOnly(Page: ComponentType) {
@@ -28,6 +32,7 @@ function guestOnly(Page: ComponentType) {
 }
 
 export function App() {
+  const { t } = useTranslation();
   return (
     <QueryClientProvider client={queryClient}>
       <PendingVerificationProvider>
@@ -53,6 +58,14 @@ export function App() {
                     <ScreenRoute screen={screen}>
                       <Page />
                     </ScreenRoute>
+                  </Route>
+                );
+              })}
+              {PLACEHOLDER_PAGES.map(({ path, label, isPublic }) => {
+                const page = <PlaceholderPage title={t(label)} />;
+                return (
+                  <Route key={path} path={path}>
+                    {isPublic ? page : <SignedInRoute>{page}</SignedInRoute>}
                   </Route>
                 );
               })}

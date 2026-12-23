@@ -18,7 +18,7 @@ interface DataTableProps<TRow> {
 }
 
 const CELL_STYLE = {
-  title: "flex min-h-touch items-center pb-1.5 max-md:pr-24 md:table-cell md:min-w-56",
+  title: "flex min-h-touch items-center pb-1.5 max-md:pr-24 md:table-cell md:min-w-48 xl:min-w-56",
   value: "flex items-center justify-between gap-4 py-1 md:table-cell",
   actions: "absolute top-2.5 right-1.5 md:static md:table-cell md:w-px md:text-right md:whitespace-nowrap",
 } as const;
@@ -39,7 +39,7 @@ export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTablePro
                 key={key}
                 role="columnheader"
                 scope="col"
-                className="px-2.5 py-2.5 text-xs xl:px-3.5 font-semibold tracking-wider text-muted uppercase xl:whitespace-nowrap"
+                className="px-2 py-2.5 text-xs xl:px-3.5 font-semibold tracking-wider text-muted uppercase xl:whitespace-nowrap"
               >
                 {isActions ? <span className="sr-only">{header}</span> : header}
               </th>
@@ -56,7 +56,7 @@ export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTablePro
               {columns.map(({ key, header, cell, isActions }, index) => {
                 const kind = isActions ? "actions" : index === 0 ? "title" : "value";
                 return (
-                  <td key={key} role="cell" className={`md:px-2.5 md:py-2.5 xl:px-3.5 md:align-middle ${CELL_STYLE[kind]}`}>
+                  <td key={key} role="cell" className={`md:px-2 md:py-2.5 xl:px-3.5 md:align-middle ${CELL_STYLE[kind]}`}>
                     {kind === "value" && (
                       <span aria-hidden="true" className="shrink-0 text-muted md:hidden">
                         {header}

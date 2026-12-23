@@ -201,7 +201,7 @@ Ekrani prijave, registracije, potvrde i nove lozinke prate temu prototipa (https
 Ove vrijednosti postaju Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po komponentama.
 
 **Ekrani poslije prijave (23.12.2026)** prate isti prototip, paleta „Postojeće“: plavi bočni meni s modulima i podmenijem, zaglavlje ekrana, kartica s filterima i listom, paneli s desne strane, Početna s brojevima. Razlike:
-- zvono, poruke, Kalendar, „Šta čeka mene“, javne stranice i „Osobe i banke“ dolaze tek s modulom koji im daje sadržaj;
+- zvono, poruke, Kalendar, „Šta čeka mene“, četiri javne stranice, Moj profil, Postavke, Uputstvo i „Osobe i banke“ imaju svoje mjesto, ali su privremeno prazni; sadržaj dobijaju sa svojim modulom. Izmišljeni brojevi i poruke iz prototipa se ne prikazuju;
 - žuta na glavnom dugmetu je samo u uglu, a avatari su tamniji, da bijeli tekst ima kontrast 4,5:1;
 - system admin je samo jedan (kasnija odluka), a ne „najmanje dva“ kao u prototipu.
 

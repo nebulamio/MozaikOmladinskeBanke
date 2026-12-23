@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
 import { PackagesPage } from "../modules/packages/PackagesPage";
 import { UserAccessPage } from "../modules/user-access/UserAccessPage";
+import { UserBanksPage } from "../modules/user-banks/UserBanksPage";
 import { UsersPage } from "../modules/users/UsersPage";
 import { SCREEN_ROUTE } from "./clientRoutes.const";
 
@@ -9,5 +10,6 @@ import { SCREEN_ROUTE } from "./clientRoutes.const";
 export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType }> = {
   [SCREEN.USERS]: { path: SCREEN_ROUTE[SCREEN.USERS], Page: UsersPage },
   [SCREEN.PACKAGES]: { path: SCREEN_ROUTE[SCREEN.PACKAGES], Page: PackagesPage },
+  [SCREEN.USER_BANKS]: { path: SCREEN_ROUTE[SCREEN.USER_BANKS], Page: UserBanksPage },
   [SCREEN.USER_ACCESS]: { path: SCREEN_ROUTE[SCREEN.USER_ACCESS], Page: UserAccessPage },
 };

@@ -7,6 +7,7 @@ export const ACTION = {
   USERS_SUSPEND: "korisnici.suspenduj",
   PACKAGES_VIEW: "paketi.pregled",
   PACKAGES_EDIT: "paketi.uredi",
+  USER_BANKS_VIEW: "osobe-banke.pregled",
   USER_ACCESS_VIEW: "osobe-ekrani.pregled",
   USER_ACCESS_ASSIGN: "osobe-ekrani.dodijeli",
 } as const;
@@ -15,6 +16,7 @@ export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 export const SCREEN = {
   USERS: "korisnici",
   PACKAGES: "paketi",
+  USER_BANKS: "osobe-banke",
   USER_ACCESS: "osobe-ekrani",
 } as const;
 export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
@@ -55,6 +57,13 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         group: null,
         viewAction: ACTION.USERS_VIEW,
         otherActions: [ACTION.USERS_SUSPEND],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.USER_BANKS,
+        group: SCREEN_GROUP.ROLES_AND_RIGHTS,
+        viewAction: ACTION.USER_BANKS_VIEW,
+        otherActions: [],
         isSystemAdminOnly: true,
       },
       {

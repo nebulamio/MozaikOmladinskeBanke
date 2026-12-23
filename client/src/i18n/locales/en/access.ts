@@ -10,11 +10,13 @@ export const access: typeof bsAccess = {
   screen: {
     korisnici: "Users",
     paketi: "Packages",
+    "osobe-banke": "People and banks",
     "osobe-ekrani": "People and screens",
   },
   action: {
     korisnici: { pregled: "View", suspenduj: "Suspend and activate" },
     paketi: { pregled: "View", uredi: "Edit" },
+    "osobe-banke": { pregled: "View" },
     "osobe-ekrani": { pregled: "View", dodijeli: "Assign access" },
   },
   picker: {

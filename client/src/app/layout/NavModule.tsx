@@ -1,16 +1,19 @@
 import { useId, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
-import { ACCESS_MODULE, SCREEN_GROUP, type AccessModuleKey, type CatalogScreen } from "@shared/access/catalog";
+import { ACCESS_MODULE, SCREEN_GROUP, type AccessModuleKey, type CatalogScreen, type ScreenGroupKey } from "@shared/access/catalog";
 import { ChevronIcon, ShieldIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { SCREEN_ROUTE } from "../clientRoutes.const";
-import { NAV_ROW_STYLE } from "./navStyles";
+import { NAV_ROW_RAISED_STYLE, NAV_ROW_STYLE } from "./navStyles";
 import { NavTile } from "./NavTile";
 
 const MODULE_ICON: Record<AccessModuleKey, ComponentType<{ className?: string }>> = {
   [ACCESS_MODULE.ADMINISTRATION]: ShieldIcon,
 };
+
+const SUB_ROW_STYLE =
+  "flex min-h-touch items-center rounded-field px-3 transition-colors hover:bg-card/40 lg:min-h-control";
 
 const SCREEN_GROUPS = Object.values(SCREEN_GROUP);
 
@@ -25,8 +28,10 @@ interface NavModuleProps {
 /** Modul s ekranima: prvo ekrani direktno u modulu, pa podmeniji. */
 export function NavModule({ module, screens, isMini, onExpand, onNavigate }: NavModuleProps) {
   const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
+  const [location] = useLocation();
   const listId = useId();
   const [isOpen, setIsOpen] = useState(true);
+  const isCurrent = screens.some(({ screen }) => location === SCREEN_ROUTE[screen]);
   const isListShown = isOpen && !isMini;
   const inGroup = (group: CatalogScreen["group"]) => screens.filter((screen) => screen.group === group);
   const groups = SCREEN_GROUPS.map((group) => ({ group, items: inGroup(group) })).filter(({ items }) => items.length > 0);
@@ -44,7 +49,7 @@ export function NavModule({ module, screens, isMini, onExpand, onNavigate }: Nav
         aria-expanded={isListShown}
         aria-controls={isListShown ? listId : undefined}
         onClick={toggle}
-        className={NAV_ROW_STYLE}
+        className={`${NAV_ROW_STYLE} ${isCurrent ? NAV_ROW_RAISED_STYLE : ""}`}
       >
         <NavTile icon={MODULE_ICON[module]} />
         {!isMini && (
@@ -61,8 +66,8 @@ export function NavModule({ module, screens, isMini, onExpand, onNavigate }: Nav
           ))}
           {groups.map(({ group, items }) => (
             <li key={group}>
-              <p className="px-3 pt-2 pb-1 font-semibold">{t(`group.${group}`)}</p>
-              <ul className="ml-3 border-l-2 border-sidebar-line pl-2">
+              <GroupLink group={group} items={items} onNavigate={onNavigate} />
+              <ul className="ml-3 border-l-2 border-sidebar-line pl-3">
                 {items.map(({ screen }) => (
                   <ScreenLink key={screen} screen={screen} onNavigate={onNavigate} />
                 ))}
@@ -75,6 +80,29 @@ export function NavModule({ module, screens, isMini, onExpand, onNavigate }: Nav
   );
 }
 
+interface GroupLinkProps extends Pick<NavModuleProps, "onNavigate"> {
+  group: ScreenGroupKey;
+  items: readonly CatalogScreen[];
+}
+
+/** Naziv podmenija vodi na njegov prvi ekran. */
+function GroupLink({ group, items, onNavigate }: GroupLinkProps) {
+  const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
+  const [location] = useLocation();
+  const [first] = items;
+  if (!first) return null;
+  const isCurrent = items.some(({ screen }) => location === SCREEN_ROUTE[screen]);
+  return (
+    <Link
+      href={SCREEN_ROUTE[first.screen]}
+      onClick={onNavigate}
+      className={`${SUB_ROW_STYLE} ${isCurrent ? "font-semibold" : ""}`}
+    >
+      {t(`group.${group}`)}
+    </Link>
+  );
+}
+
 function ScreenLink({ screen, onNavigate }: Pick<CatalogScreen, "screen"> & Pick<NavModuleProps, "onNavigate">) {
   const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
   const [location] = useLocation();
@@ -84,7 +112,7 @@ function ScreenLink({ screen, onNavigate }: Pick<CatalogScreen, "screen"> & Pick
         href={SCREEN_ROUTE[screen]}
         onClick={onNavigate}
         aria-current={location === SCREEN_ROUTE[screen] ? "page" : undefined}
-        className="flex min-h-touch items-center rounded-field px-3 transition-colors hover:bg-card/40 lg:min-h-control aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:shadow-raised"
+        className={`${SUB_ROW_STYLE} relative aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:shadow-raised aria-[current=page]:before:absolute aria-[current=page]:before:-left-[18px] aria-[current=page]:before:size-2.5 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-brand`}
       >
         {t(`screen.${screen}`)}
       </Link>

@@ -4,9 +4,16 @@ import type { ScreenKey } from "@shared/access/catalog";
 import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { Dialog } from "../../components/ui/Dialog";
 import { MenuIcon } from "../../components/ui/icons";
+import { PublicLinks } from "./PublicLinks";
 import { ScreenNav } from "./ScreenNav";
 
-export function MobileMenu({ screens }: { screens: readonly ScreenKey[] }) {
+interface MobileMenuProps {
+  screens: readonly ScreenKey[];
+  /** Osoba koja nije prijavljena vidi samo javne stranice. */
+  isSignedIn: boolean;
+}
+
+export function MobileMenu({ screens, isSignedIn }: MobileMenuProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -24,7 +31,8 @@ export function MobileMenu({ screens }: { screens: readonly ScreenKey[] }) {
       </button>
       {isOpen && (
         <Dialog title={t("nav.menu")} layout="drawer" onClose={close}>
-          <ScreenNav screens={screens} onNavigate={close} />
+          <PublicLinks className={isSignedIn ? "mb-3 border-b border-sidebar-line pb-3" : ""} onNavigate={close} />
+          {isSignedIn && <ScreenNav screens={screens} onNavigate={close} />}
         </Dialog>
       )}
     </>

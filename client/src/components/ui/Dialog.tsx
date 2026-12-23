@@ -11,6 +11,8 @@ const LAYOUT_STYLE = {
     "m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-form rounded-panel border border-divider bg-card",
   /** Pregled i uređivanje: s desne strane, a na uskom ekranu preko cijele širine. */
   panel: `${BELOW_HEADER} right-0 left-auto m-0 w-full max-w-none bg-card shadow-side lg:w-[70%] motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
+  /** Uska traka s desne strane, npr. „Šta čeka mene“. */
+  side: `${BELOW_HEADER} right-0 left-auto m-0 w-90 max-w-[94vw] bg-canvas shadow-side motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
   /** Meni na uskom ekranu. */
   drawer: `${BELOW_HEADER} right-auto left-0 m-0 w-sidebar max-w-[85vw] bg-sidebar [&_:focus-visible]:outline-sidebar-ink motion-safe:transition-transform motion-safe:duration-200 starting:open:-translate-x-full`,
 } as const;
@@ -18,6 +20,7 @@ const LAYOUT_STYLE = {
 const HEAD_STYLE = {
   center: "border-b border-divider p-4",
   panel: "border-b border-divider bg-panel-head p-4",
+  side: "bg-side-head p-4",
   drawer: "px-4 pt-3",
 } as const satisfies Record<keyof typeof LAYOUT_STYLE, string>;
 

@@ -1,63 +1,62 @@
-import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
 import type { CurrentUser } from "@shared/api/authContract";
 import { Avatar } from "../../components/ui/Avatar";
 import { fullName } from "../../modules/access/fullName";
 import { SignOutButton } from "../../modules/auth/components/SignOutButton";
+import { CLIENT_ROUTE } from "../clientRoutes.const";
+import { HeaderPopover } from "./HeaderPopover";
 
-/** Prijavljena osoba: ime, email i odjava. */
-export function UserMenu({ user }: { user: CurrentUser }) {
+const LINKS = [
+  { path: CLIENT_ROUTE.PROFILE, label: "nav.profile" },
+  { path: CLIENT_ROUTE.SETTINGS, label: "nav.settings" },
+  { path: CLIENT_ROUTE.GUIDE, label: "nav.guide" },
+] as const;
+
+/** Prijavljena osoba: ime, uloga, lične stranice i odjava. */
+export function UserMenu({ user, isSystemAdmin }: { user: CurrentUser; isSystemAdmin: boolean }) {
   const { t } = useTranslation();
-  const panelId = useId();
-  const [isOpen, setIsOpen] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   const name = fullName(user);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    function closeOutside({ target }: Event): void {
-      if (target instanceof Node && !container.current?.contains(target)) setIsOpen(false);
-    }
-    function closeOnEscape(event: KeyboardEvent): void {
-      if (event.key !== "Escape") return;
-      setIsOpen(false);
-      button.current?.focus();
-    }
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("focusin", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("focusin", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isOpen]);
-
   return (
-    <div ref={container} className="relative shrink-0">
-      <button
-        ref={button}
-        type="button"
-        aria-label={t("nav.account", { name })}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex min-h-touch items-center gap-2 rounded-full bg-soft p-0.5 transition-colors hover:bg-divider sm:pr-4"
-      >
-        <Avatar firstName={user.firstName} lastName={user.lastName} isSelf />
-        <span className="hidden max-w-48 truncate font-semibold sm:block">{name}</span>
-      </button>
-      {/* Ostaje u DOM-u i zatvoren, da se odjava koja traje ne prekine i ne pošalje ponovo. */}
-      <div
-        id={panelId}
-        hidden={!isOpen}
-        className="absolute top-full right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-panel border border-divider bg-card p-4 shadow-raised"
-      >
-        <p className="font-semibold wrap-anywhere">{name}</p>
-        <p className="mb-4 wrap-anywhere text-muted">{user.email}</p>
-        <SignOutButton />
-      </div>
-    </div>
+    <HeaderPopover
+      label={t("nav.account", { name })}
+      buttonClassName="flex min-h-touch items-center gap-2 rounded-full bg-soft p-0.5 text-left transition-colors hover:bg-divider sm:pr-4"
+      trigger={
+        <>
+          <Avatar firstName={user.firstName} lastName={user.lastName} isSelf />
+          <span className="hidden max-w-48 min-w-0 leading-tight sm:block">
+            <span className="block truncate font-semibold">{name}</span>
+            {isSystemAdmin && <span className="block text-xs text-muted">{t("nav.global")}</span>}
+          </span>
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          <div className="border-b border-soft px-4 py-3">
+            <p className="font-semibold wrap-anywhere">{name}</p>
+            <p className="text-hint wrap-anywhere text-muted">{user.email}</p>
+            {isSystemAdmin && (
+              <p className="text-hint text-muted">
+                {t("nav.mainRole")}: {t("nav.systemAdmin")} · {t("nav.global")}
+              </p>
+            )}
+          </div>
+          <ul className="py-1">
+            {LINKS.map(({ path, label }) => (
+              <li key={path}>
+                <Link href={path} onClick={close} className="flex min-h-touch items-center px-4 hover:bg-row">
+                  {t(label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="border-t border-soft">
+            <SignOutButton />
+          </div>
+        </>
+      )}
+    </HeaderPopover>
   );
 }

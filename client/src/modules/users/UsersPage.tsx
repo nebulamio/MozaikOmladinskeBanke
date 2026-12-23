@@ -34,6 +34,7 @@ export function UsersPage() {
 
   const columns: readonly Column<UserListItem>[] = [
     { key: "person", header: t("field.person"), cell: (user) => <PersonCell person={user} /> },
+    { key: "id", header: t("field.id"), cell: ({ id }) => id },
     { key: "state", header: t("field.state"), cell: ({ state }) => <AccountStateTag state={state} /> },
     { key: "packages", header: t("field.packages"), cell: ({ packages }) => <PackageTags packages={packages} /> },
     { key: "createdAt", header: t("field.createdAt"), cell: ({ createdAt }) => formatDate(createdAt) },

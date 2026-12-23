@@ -3,6 +3,7 @@ import { ACCOUNT_STATE, GENDER, type AccountState, type Gender } from "@shared/c
 export const users = {
   field: {
     person: "Osoba",
+    id: "ID",
     state: "Stanje računa",
     packages: "Paketi",
     createdAt: "Datum registracije",
