@@ -1,0 +1,26 @@
+/** `keyPrefix` je prefiks reda u `rate_limit_hits`; granice su iste kao u starom sistemu. */
+export type RateLimitRule = { keyPrefix: string; max: number; windowMinutes: number };
+
+const STANDARD_WINDOW_MINUTES = 15;
+
+export const RATE_LIMIT_RULE = {
+  LOGIN_FAILED_PER_IP: { keyPrefix: "login_failed_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
+  LOGIN_FAILED_PER_IP_EMAIL: { keyPrefix: "login_failed_ip_email", max: 10, windowMinutes: STANDARD_WINDOW_MINUTES },
+  LOGIN_FAILED_PER_EMAIL: { keyPrefix: "login_failed_email", max: 100, windowMinutes: STANDARD_WINDOW_MINUTES },
+
+  REGISTER_PER_IP: { keyPrefix: "register_ip", max: 10, windowMinutes: STANDARD_WINDOW_MINUTES },
+
+  VERIFY_FAILED_PER_IP: { keyPrefix: "verify_failed_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
+  VERIFY_FAILED_PER_IP_EMAIL: { keyPrefix: "verify_failed_ip_email", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },
+
+  VERIFY_RESEND_PER_IP: { keyPrefix: "verify_resend_ip", max: 10, windowMinutes: STANDARD_WINDOW_MINUTES },
+  VERIFY_RESEND_PER_EMAIL: { keyPrefix: "verify_resend_email", max: 3, windowMinutes: STANDARD_WINDOW_MINUTES },
+  /** Najranije minut poslije prethodnog koda; FE po ovome broji sekunde do novog slanja. */
+  VERIFY_RESEND_COOLDOWN_PER_EMAIL: { keyPrefix: "verify_resend_cooldown", max: 1, windowMinutes: 1 },
+
+  PASSWORD_FORGOT_PER_IP: { keyPrefix: "password_forgot_ip", max: 10, windowMinutes: STANDARD_WINDOW_MINUTES },
+  PASSWORD_FORGOT_PER_USER_MINUTE: { keyPrefix: "password_forgot_user_minute", max: 1, windowMinutes: 1 },
+  PASSWORD_FORGOT_PER_USER_HOUR: { keyPrefix: "password_forgot_user_hour", max: 5, windowMinutes: 60 },
+
+  PASSWORD_RESET_PER_IP: { keyPrefix: "password_reset_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
+} as const satisfies Record<string, RateLimitRule>;

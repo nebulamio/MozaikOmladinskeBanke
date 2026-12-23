@@ -7,9 +7,11 @@ Pravila rada: `CLAUDE.md`. Plan: `docs/plan/`.
 Treba: Node 22.12+, Postgres 16 na `localhost`.
 
 1. `npm install`
-2. Napravi svoju lokalnu bazu: `createdb mozaik_mob`
+2. Napravi svoju lokalnu bazu s bosanskim pravilima za slova (bez toga pretraga i sortiranje ne rade za č, ć, š, ž, đ):
+   `createdb --template=template0 --encoding=UTF8 --locale-provider=icu --icu-locale=bs mozaik_mob`
 3. Kopiraj `.env.example` u `.env` i popuni (`NODE_ENV=development`).
-4. `npm run dev` → aplikacija na `PORT` iz `.env`.
+4. `npm run db:migrate` → tabele u tvojoj bazi.
+5. `npm run dev` → aplikacija na `PORT` iz `.env`.
 
 ## Komande
 

@@ -1,2 +1,8 @@
-// Drizzle šema: tabele se dodaju po koracima plana (prve u koraku 2).
-export {};
+// Drizzle šema: tabele se dodaju po koracima plana.
+export { users, userProfiles } from "./users.table";
+export { authCodes } from "./authCodes.table";
+export { userSessions } from "./userSessions.table";
+export { blockedEmailDomains } from "./blockedEmailDomains.table";
+export { securityEvents } from "./securityEvents.table";
+export { activityLog } from "./activityLog.table";
+export { rateLimitHits } from "./rateLimitHits.table";

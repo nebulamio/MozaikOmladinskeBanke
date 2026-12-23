@@ -97,17 +97,57 @@ Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jez
 
 | Tabela | Kolone | Pravila |
 |---|---|---|
-| `users` | `id`, `email`, `first_name`, `last_name`, `password_hash`, `status`, `email_verified_at`, `terms_accepted_at`, `privacy_accepted_at`, `last_login_at`, `created_at`, `updated_at` | `email` je jedinstven i uvijek malim slovima (CHECK); `status` iz konstante (aktivan, suspendovan); ime i prezime odvojeno (staro ih spaja u `name`); jedan checkbox u formi upisuje oba datuma |
-| `user_profiles` | `user_id` (PK, FK), `phone`, `city`, `birth_date`, `gender`, `social_categories` | sve obavezno; telefon `+387…` (CHECK); `gender` i `social_categories` iz konstanti (CHECK, bar jedna kategorija, „Ništa od navedenog“ samo sama) |
-| `auth_codes` | `id`, `user_id`, `purpose`, `code_hash`, `expires_at`, `failed_attempts`, `created_at` | `purpose`: potvrda emaila ili nova lozinka; kod je HMAC s tajnom iz `.env` (6 cifara bez tajne se iz heša pogode za sekunde); jedan aktivan kod po osobi i namjeni; novi kod briše stari |
-| `user_sessions` | `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at` | `token_hash` jedinstven; brisanje osobe briše i sesije |
-| `blocked_email_domains` | `id`, `domain`, `created_at` | početna lista iz starog sistema kroz seed |
+| `users` | `id`, `email`, `first_name`, `last_name`, `password_hash`, `status`, `email_verified_at`, `terms_accepted_at`, `privacy_accepted_at`, `last_login_at` i audit kolone s brisanjem (vidi „Audit i brisanje“) | `email` je jedinstven među neobrisanim računima i uvijek malim slovima (CHECK); `status` iz konstante (aktivan, suspendovan); ime i prezime odvojeno (staro ih spaja u `name`); jedan checkbox u formi upisuje oba datuma |
+| `user_profiles` | `user_id` (PK, FK), `phone`, `city`, `birth_date`, `gender`, `social_categories` i audit kolone | sve obavezno; ponovljena kategorija se odbija u zod shemi (CHECK to ne može); telefon u međunarodnom obliku `+` i 8 do 15 cifara (CHECK), lokalni broj FE pretvara u `+387…`, strani se prima; grad najviše 100 znakova; `gender` i `social_categories` iz konstanti (CHECK, bar jedna kategorija, „Ništa od navedenog“ samo sama) |
+| `auth_codes` | `id`, `user_id`, `purpose`, `code_hash`, `expires_at`, `failed_attempts`, `created_at` | `purpose`: potvrda emaila ili nova lozinka; kod je HMAC s tajnom iz `.env` (6 ili 8 cifara bez tajne se iz heša pogode za sekunde); jedan aktivan kod po osobi i namjeni; novi kod briše stari |
+| `user_sessions` | `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at` | `token_hash` jedinstven; provjera sesije traži i da osoba nije obrisana (`deleted_at`) ni suspendovana |
+| `blocked_email_domains` | `id`, `domain` i audit kolone s brisanjem | početna lista iz starog sistema kroz seed; domen jedinstven među neobrisanim |
 | `security_events` | `id`, `type`, `user_id`, `ip`, `user_agent`, `metadata`, `created_at` | tipovi iz konstante: neuspjela prijava, blokirana registracija, prijava suspendovanog računa |
 | `activity_log` | `id`, `user_id`, `action`, `ip`, `user_agent`, `created_at` | registracija, prijava, odjava; čuva se 90 dana (kao staro, `shared/constants/activityLog.const.ts:23`) |
 | `rate_limit_hits` | `key`, `hits`, `reset_at` | ograničenje pokušaja u bazi: radi s više instanci i poslije restarta (staro je bilo u memoriji) |
 
 - Lozinke: bcrypt, cost 12 (kao staro, `server/routes/auth-routes-extracted.ts:260`).
+- Pravila lozinke ostaju kao u starom sistemu (`shared/password-policy.ts`): najmanje 8 znakova, veliko i malo slovo, broj i specijalni znak; računaju se i č, ć, ž, š, đ. Lozinka duža od 72 bajta se odbija (bcrypt ostatak odsiječe). Razlog: svi postojeći korisnici imaju lozinku po tim pravilima.
+- **Otvoreno:** NIST SP 800-63B-4 savjetuje bez obaveznih vrsta znakova, ali najmanje 15 znakova kad je lozinka jedina zaštita. Odluka ostaje za kasnije, najranije uz uvoz korisnika iz starog sistema.
 - Nova osoba se upisuje i u Brevo kontakte (kao staro, `auth-routes-extracted.ts:294`).
+
+### Audit i brisanje (odluka 23.12.2026)
+
+Uvijek se zna kada je i ko nešto kreirao, mijenjao i obrisao.
+
+| Vrsta tabele | Kolone | Tabele u ovom koraku |
+|---|---|---|
+| Podaci koje ljudi unose i mijenjaju | `created_at`, `created_by`, `updated_at`, `updated_by` (`shared/schema/audit.ts`) | `users`, `user_profiles`, `blocked_email_domains` |
+| Isto, a može se obrisati | uz to `deleted_at`, `deleted_by`; red se ne briše, upiti ga isključuju | `users`, `blocked_email_domains` |
+| Dnevnici (samo upis) | `created_at` i `user_id` su već odgovor na „kada i ko“ | `activity_log`, `security_events` |
+| Tehnički, kratkog vijeka | samo rokovi; brišu se kad isteknu | `user_sessions`, `auth_codes`, `rate_limit_hits` |
+
+- `*_by` je strani ključ na `users` (RESTRICT). Prazno znači da radnja nije došla od prijavljene osobe: samostalna registracija ili seed.
+- Jedinstvenost (email, blokirani domen) važi samo za neobrisane redove.
+- Brisanje osobe (`deleted_at`) u istoj transakciji briše njene sesije i kodove, kao suspenzija. `ON DELETE` u šemi važi samo za fizičko brisanje, koje se ne radi.
+- `updated_at` postavlja baza (`now()`); `updated_by` mora postaviti servis pri svakoj izmjeni.
+- `user_agent` je najviše `USER_AGENT_MAX_LENGTH` (512) znakova; server skraćuje prije upisa.
+- Šta je tačno promijenjeno (stara i nova vrijednost) ove kolone ne čuvaju; to bi bila posebna tabela historije izmjena, kad zatreba.
+- Kad dođe brisanje osobe (admin ekran Korisnici, korak 6): uz `deleted_at` se lični podaci anonimiziraju, kao u starom sistemu (`server/services/users.service.ts:429-455`: ime „Deleted User“, zamjenski email, obrisana lozinka i tokeni). Red ostaje radi historije.
+- `ON DELETE RESTRICT` na `*_by` ne štiti red koji pokazuje samo na sebe (osoba koja je sama sebi `updated_by`); fizičko brisanje aplikacija ionako nikad ne radi.
+
+### Jezik baze (provjereno 23.12.2026)
+
+Baza mora znati bosanska slova, inače `lower()`, `ILIKE` i sortiranje ne rade za č, ć, š, ž, đ (pretraga „čau“ ne nađe „Čaušević“, a Č dolazi poslije Z). Obični `createdb` na Homebrew Postgresu daje jezik `C`, gdje to ne radi. Zato se baza pravi s ICU jezikom `bs` (komanda u `README.md`), a isto se traži od hostinga kad ga budemo birali.
+
+### Čišćenje zapisa
+
+Jedan posao u serveru, svaki sat. Postgres advisory lock osigurava da radi samo jedna instanca, a brisanje ide u serijama da ne drži duga zaključavanja. Ne zavisi od hostinga baze (`pg_cron` možda neće biti dostupan). Server ga dobija u dijelu koraka 2 za server.
+
+| Tabela | Briše se | Indeks |
+|---|---|---|
+| `user_sessions` | `expires_at` prošao ili neaktivna duže od `SESSION_IDLE_TTL_DAYS` | `expires_at`, `last_seen_at` |
+| `auth_codes` | `expires_at` prošao | `expires_at` |
+| `rate_limit_hits` | `reset_at` prošao | `reset_at` |
+| `activity_log` | starije od `ACTIVITY_LOG_RETENTION_DAYS` (90) | `created_at` |
+| `security_events` | starije od `SECURITY_EVENT_RETENTION_DAYS` (365, praksa za sigurnosne logove, npr. PCI DSS 10.5.1) | `created_at` |
+
+Istekla sesija ili kod se, osim toga, briše i čim se naiđe na njih pri provjeri.
 
 ## 5. Ograničenje pokušaja (granice kao staro)
 
@@ -119,6 +159,14 @@ Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jez
 | Novi kod za potvrdu | 10 u 15 min po IP-u; 3 u 15 min po emailu; najranije 60 s poslije prethodnog |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; najviše 1 kod u minuti i 5 na sat po osobi |
 | Kod za novu lozinku | 30 u 15 min po IP-u; kod se poništava poslije 20 pogrešnih unosa (staro, `server/security/password-reset-codes.ts:21-24`: s manjim brojem bi neko ko zna tuđi email mogao blokirati tuđi reset) |
+
+### Kod za novu lozinku ima 8 cifara (odluka 23.12.2026)
+
+U starom sistemu kod ima 6 cifara, poništava se poslije 20 pogrešnih unosa, a novi se može tražiti 5 puta na sat (`server/security/password-reset-codes.ts:17-25`). To je do 100 pokušaja na sat po računu, oko 2.400 na dan od milion mogućih kodova (0,24 % dnevno) za nekoga ko uporno napada jedan račun. S 8 cifara ista granica daje 100 puta manju šansu, bez mogućnosti da napadač blokira tuđi reset. Kod za potvrdu emaila ostaje 6 cifara (`AUTH_CODE_LENGTH`).
+
+### Napomena za server
+
+Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vrijednost: u bazi ne ostaju lični podaci i dužina ključa je ograničena.
 
 ## 6. Izgled ekrana
 

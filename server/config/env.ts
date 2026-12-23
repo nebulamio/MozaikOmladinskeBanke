@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { NODE_ENVS } from "@shared/constants/environment.const";
 import { databaseEnvSchema } from "./database-env";
 import { loadEnvFile } from "./load-env-file";
 import { parseEnv } from "./parse-env";
-
-const NODE_ENVS = { DEVELOPMENT: "development", PRODUCTION: "production" } as const;
 
 const envSchema = databaseEnvSchema.extend({
   NODE_ENV: z.enum([NODE_ENVS.DEVELOPMENT, NODE_ENVS.PRODUCTION]),

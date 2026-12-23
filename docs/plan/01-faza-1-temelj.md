@@ -35,6 +35,7 @@
 - banke i godine;
 - „Osobe i banke“ i tim banke (dolaze s modulom Banke);
 - grantovi, finansije, obavijesti, Razvoj;
+  - uz Razvoj dolazi karijerni profil osobe („lična karta“): vještine s dokazima iz rada, karijerni put po ulogama, pogled za poslodavca, dijeljenje linkom i QR-om, ispis. Klijent je poslao primjer kako želi da izgleda (23.12.2026): https://mob-karijera-koordinatorica.tech4impact.chatgpt.site/#mladi;
 - uvoz starih podataka.
 
 **Završni test faze 1:**
