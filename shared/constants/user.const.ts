@@ -36,7 +36,8 @@ export const SOCIAL_CATEGORY = {
 } as const;
 export type SocialCategory = (typeof SOCIAL_CATEGORY)[keyof typeof SOCIAL_CATEGORY];
 
-export const REGISTRATION_MIN_AGE_YEARS = 14;
+/** Isti broj piše u Politici privatnosti (tačka 10) i Uslovima korištenja; mijenja se samo zajedno s njima. */
+export const REGISTRATION_MIN_AGE_YEARS = 16;
 export const BIRTH_YEAR_MIN = 1920;
 
 /** Međunarodni oblik (E.164): `+` i 8 do 15 cifara. Lokalni broj zajednička shema pretvara u `+387…`. */
