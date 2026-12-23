@@ -49,7 +49,12 @@ export const API_ROUTES = {
   },
   BANK_PEOPLE: {
     LIST: `${API_PREFIX}/bank-people`,
+    /** Pretraga osoba za dodavanje u tim, i onih koje još nemaju banku. */
+    CANDIDATES: `${API_PREFIX}/team-candidates`,
     DETAILS: `${API_PREFIX}/bank-people/:id`,
+    /** Više osoba i više banaka odjednom. */
+    BULK_ADD: `${API_PREFIX}/bank-people/bulk-add`,
+    BULK_REMOVE: `${API_PREFIX}/bank-people/bulk-remove`,
   },
   IMAGES: {
     UPLOAD: `${API_PREFIX}/images`,

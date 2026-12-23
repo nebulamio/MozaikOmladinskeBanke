@@ -12,7 +12,7 @@ import { LoadError } from "../../../../components/ui/LoadError";
 import { I18N_NAMESPACE } from "../../../../i18n/namespaces";
 import { fullName } from "../../../access/fullName";
 import { PersonCell } from "../../../access/PersonCell";
-import { fetchBankPeople } from "../bankTeam.api";
+import { fetchTeamCandidates } from "../bankTeam.api";
 
 const SEARCH_MIN_LENGTH = 2;
 const MAX_RESULTS = 10;
@@ -84,8 +84,8 @@ function PersonSearch({ control, focusRef, year, blockedReason, hasFocus, onPick
   const query = { year, q, pageSize: MAX_RESULTS };
   const isSearching = q.length >= SEARCH_MIN_LENGTH;
   const { data, error, refetch } = useQuery({
-    queryKey: queryKeys.bankTeam.people(query),
-    queryFn: () => fetchBankPeople(query),
+    queryKey: queryKeys.bankTeam.candidateList(query),
+    queryFn: () => fetchTeamCandidates(query),
     enabled: isSearching,
     placeholderData: keepPreviousData,
   });

@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { BankPerson } from "@shared/api/bankContract";
 import { TEAM_ROLE } from "@shared/constants/teamRole.const";
-import { NO_BANK, type BankPeopleListQuery } from "@shared/validation/bankTeam.schema";
+import type { BankPeopleListQuery } from "@shared/validation/bankTeam.schema";
 import { queryKeys } from "../../../api/queryKeys";
 import type { Column } from "../../../components/list/DataTable";
+import { Checkbox } from "../../../components/form/Checkbox";
 import { FilterBar, SearchFilter, SelectFilter } from "../../../components/list/filters";
 import { ListView } from "../../../components/list/ListView";
 import { useListQuery } from "../../../components/list/useListQuery";
@@ -22,18 +23,25 @@ import { useCurrentUser } from "../../auth/useCurrentUser";
 import { currentYear, filterYears } from "../bankYears";
 import { fetchBankPeople } from "./bankTeam.api";
 import { BankPersonDialog } from "./components/BankPersonDialog";
+import { BulkAddDialog } from "./components/BulkAddDialog";
+import { BulkRemoveDialog } from "./components/BulkRemoveDialog";
+import { SelectionBar, type BulkAction } from "./components/SelectionBar";
 import { TeamRoleTag } from "./components/TeamRoleTag";
 import { useBankOptions } from "./useBankTeam";
+import { usePeopleSelection } from "./usePeopleSelection";
 
 const TEAM_ROLES = Object.values(TEAM_ROLE);
+const BULK_DIALOG = { add: BulkAddDialog, remove: BulkRemoveDialog } as const;
 
 export function BankPeoplePage() {
   const { t } = useTranslation(I18N_NAMESPACE.BANKS);
-  const { t: tCommon } = useTranslation();
   const { title } = useScreenTexts(SCREEN.BANK_PEOPLE);
   const canAssign = useCan(ACTION.BANK_PEOPLE_ASSIGN);
   const { data: me } = useCurrentUser();
+  const queryClient = useQueryClient();
   const [opened, setOpened] = useState<BankPerson | null>(null);
+  const [bulkAction, setBulkAction] = useState<BulkAction | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [year, setYear] = useState(currentYear);
   const { query: filterQuery, filters, setFilters, setPage } =
     useListQuery<Pick<BankPeopleListQuery, "q" | "bank" | "teamRole">>();
@@ -44,30 +52,57 @@ export function BankPeoplePage() {
     placeholderData: keepPreviousData,
   });
   const { data: banks = [] } = useBankOptions(year);
+  const shown = list.data?.items ?? [];
+  const selection = usePeopleSelection(shown);
+  // Vlastitu dodjelu niko ne mijenja. Dok stiže nova stranica, redovi mogu nositi banke ranije izabrane godine.
+  const canSelect = ({ id }: BankPerson) => id !== me?.id && !list.isPlaceholderData;
+  const selectable = shown.filter(canSelect);
 
   function changeYear(next: number): void {
     setYear(next);
+    // Označene osobe nose banke izabrane godine.
+    selection.clear();
+    setMessage(null);
     // Izabrana banka možda nema novu godinu, pa bi filter ostao na banci koje nema u izboru.
-    setFilters({ bank: filters.bank === NO_BANK ? NO_BANK : undefined });
+    setFilters({ bank: undefined });
+  }
+
+  function closePerson(): void {
+    const fresh = opened && queryClient.getQueryData<BankPerson>(queryKeys.bankTeam.person(opened.id, year));
+    if (fresh) selection.update(fresh);
+    setOpened(null);
   }
 
   const columns: Column<BankPerson>[] = [
-    { key: "person", header: t("team.person"), cell: (person) => <PersonCell person={person} /> },
+    {
+      key: "person",
+      header: t("team.person"),
+      cell: (person) =>
+        canAssign ? (
+          <div className="flex items-center gap-2">
+            <label className="-ml-2 grid size-touch shrink-0 cursor-pointer place-items-center md:size-control">
+              <Checkbox
+                aria-label={t("bulk.select", { name: fullName(person) })}
+                disabled={!canSelect(person)}
+                checked={selection.isSelected(person.id)}
+                onChange={(event) => selection.setMany([person], event.target.checked)}
+              />
+            </label>
+            <PersonCell person={person} />
+          </div>
+        ) : (
+          <PersonCell person={person} />
+        ),
+    },
     {
       key: "role",
       header: t("people.roleInYear", { year }),
-      cell: ({ assignments: [first] }) =>
-        first ? <TeamRoleTag role={first.teamRole} /> : <span className="text-muted">{tCommon("list.none")}</span>,
+      cell: ({ assignments: [first] }) => first && <TeamRoleTag role={first.teamRole} />,
     },
     {
       key: "banks",
       header: t("people.banks", { year }),
-      cell: ({ assignments }) =>
-        assignments.length === 0 ? (
-          <span className="text-muted">{tCommon("list.none")}</span>
-        ) : (
-          assignments.map(({ place }) => place).join(", ")
-        ),
+      cell: ({ assignments }) => assignments.map(({ place }) => place).join(", "),
     },
     {
       key: "operations",
@@ -78,7 +113,10 @@ export function BankPeoplePage() {
         return (
           <button
             type="button"
-            onClick={() => setOpened(person)}
+            onClick={() => {
+              setMessage(null);
+              setOpened(person);
+            }}
             aria-label={t(canEdit ? "button.edit" : "button.view", { name: fullName(person) })}
             className={ICON_BUTTON_STYLE}
           >
@@ -89,8 +127,10 @@ export function BankPeoplePage() {
     },
   ];
 
+  const BulkDialog = bulkAction && BULK_DIALOG[bulkAction];
+
   return (
-    <ScreenPage screen={SCREEN.BANK_PEOPLE}>
+    <ScreenPage screen={SCREEN.BANK_PEOPLE} successMessage={message}>
       <FilterBar>
         <SearchFilter placeholder={t("people.search")} onChange={(q) => setFilters({ q })} />
         <SelectFilter
@@ -102,12 +142,9 @@ export function BankPeoplePage() {
         <SelectFilter
           label={t("team.bank")}
           emptyLabel={t("people.allBanks")}
-          options={[
-            { value: NO_BANK, label: t("people.withoutBank") },
-            ...banks.map(({ id, place }) => ({ value: String(id), label: place })),
-          ]}
+          options={banks.map(({ id, place }) => ({ value: String(id), label: place }))}
           value={filters.bank?.toString()}
-          onChange={(value) => setFilters({ bank: value === undefined || value === NO_BANK ? value : Number(value) })}
+          onChange={(value) => setFilters({ bank: value === undefined ? undefined : Number(value) })}
         />
         <SelectFilter
           label={t("team.role")}
@@ -117,8 +154,33 @@ export function BankPeoplePage() {
           onChange={(value) => setFilters({ teamRole: TEAM_ROLES.find((role) => role === value) })}
         />
       </FilterBar>
+      {canAssign && (
+        <SelectionBar
+          count={selection.people.length}
+          isPageSelected={selectable.length > 0 && selectable.every(({ id }) => selection.isSelected(id))}
+          isPageDisabled={selectable.length === 0}
+          onTogglePage={(isOn) => selection.setMany(selectable, isOn)}
+          onClear={selection.clear}
+          onStart={(action) => {
+            setMessage(null);
+            setBulkAction(action);
+          }}
+        />
+      )}
       <ListView caption={title} query={list} columns={columns} rowKey={({ id }) => id} onPageChange={setPage} />
-      {opened && <BankPersonDialog person={opened} year={year} onClose={() => setOpened(null)} />}
+      {BulkDialog && (
+        <BulkDialog
+          people={selection.people}
+          year={year}
+          onDone={(done) => {
+            setBulkAction(null);
+            selection.clear();
+            setMessage(done);
+          }}
+          onClose={() => setBulkAction(null)}
+        />
+      )}
+      {opened && <BankPersonDialog person={opened} year={year} onClose={closePerson} />}
     </ScreenPage>
   );
 }

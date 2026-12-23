@@ -98,9 +98,12 @@ export type BankYearDetails = z.infer<typeof bankYearDetailsSchema>;
 export const bankYearDetailsUpdateSchema = bankYearDetailsSchema.safeExtend({ version: versionSchema });
 export type BankYearDetailsUpdate = z.infer<typeof bankYearDetailsUpdateSchema>;
 
+/** Godina iz JSON tijela. */
+export const bodyYearSchema = z.number().int().min(BANK_YEAR_MIN).max(BANK_YEAR_MAX);
+
 /** `year` je godina koju osoba vidi na formi; server dodaje samo prvu sljedeću. */
 export const bankYearCreateSchema = bankYearDetailsSchema.safeExtend({
-  year: z.number().int().min(BANK_YEAR_MIN).max(BANK_YEAR_MAX),
+  year: bodyYearSchema,
 });
 export type BankYearCreate = z.infer<typeof bankYearCreateSchema>;
 

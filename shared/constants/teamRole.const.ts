@@ -11,3 +11,7 @@ export type TeamRole = (typeof TEAM_ROLE)[keyof typeof TEAM_ROLE];
 export const ONE_BANK_TEAM_ROLES = [TEAM_ROLE.ASSISTANT, TEAM_ROLE.COORDINATOR, TEAM_ROLE.ADVISOR] as const;
 
 export const isOneBankRole = (role: TeamRole): boolean => (ONE_BANK_TEAM_ROLES as readonly TeamRole[]).includes(role);
+
+/** Granice jedne grupne izmjene, iste kao u starom sistemu. */
+export const BULK_TEAM_PEOPLE_MAX = 500;
+export const BULK_TEAM_BANKS_MAX = 100;

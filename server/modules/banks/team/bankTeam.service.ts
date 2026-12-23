@@ -1,6 +1,6 @@
-import type { BankTeamMember, TeamAssignment } from "@shared/api/bankContract";
+import { teamJoinError } from "@shared/access/teamRules";
+import type { BankTeamMember } from "@shared/api/bankContract";
 import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
-import { isOneBankRole, type TeamRole } from "@shared/constants/teamRole.const";
 import { USER_STATUS } from "@shared/constants/user.const";
 import type { BankTeamMemberInput } from "@shared/validation/bankTeam.schema";
 import { db } from "../../../db/client";
@@ -10,19 +10,12 @@ import { isSystemAdmin, lockAccount } from "../../auth/user.repository";
 import { bankYearExists, type BankYearKey } from "../bankYears.repository";
 import { bankYearNotFound } from "../banksErrors";
 import { userNotFound } from "../../users/usersErrors";
-import { deleteTeamMember, findAssignmentsOfUsers, findTeam, insertTeamMember } from "./bankTeam.repository";
-import { alreadyMember, oneBankRole, personNotActive, teamMemberNotFound, teamRoleConflict } from "./bankTeamErrors";
+import { deleteTeamMember, findAssignmentsOfUsers, findTeam, insertTeamMembers } from "./bankTeam.repository";
+import { cannotJoinTeam, personNotActive, teamMemberNotFound } from "./bankTeamErrors";
 
 export async function getTeam(key: BankYearKey): Promise<BankTeamMember[]> {
   if (!(await bankYearExists(db, key))) throw bankYearNotFound();
   return findTeam(db, key);
-}
-
-/** Osoba u jednoj godini ima samo jednu ulogu, a u više banaka može biti samo voditelj ili voditeljica. */
-function assertCanJoin(current: readonly TeamAssignment[], bankId: number, teamRole: TeamRole): void {
-  if (current.some((assignment) => assignment.bankId === bankId)) throw alreadyMember();
-  if (current.some((assignment) => assignment.teamRole !== teamRole)) throw teamRoleConflict();
-  if (current.length > 0 && isOneBankRole(teamRole)) throw oneBankRole();
 }
 
 export async function addTeamMember(actorId: number, key: BankYearKey, member: BankTeamMemberInput): Promise<void> {
@@ -34,9 +27,11 @@ export async function addTeamMember(actorId: number, key: BankYearKey, member: B
     if (!account || (await isSystemAdmin(tx, userId))) throw userNotFound();
     if (account.status !== USER_STATUS.ACTIVE || account.emailVerifiedAt === null) throw personNotActive();
     if (!(await bankYearExists(tx, key))) throw bankYearNotFound();
-    assertCanJoin((await findAssignmentsOfUsers(tx, [userId], key.year)).get(userId) ?? [], key.bankId, teamRole);
+    const current = (await findAssignmentsOfUsers(tx, [userId], key.year)).get(userId) ?? [];
+    const reason = teamJoinError(current, key.bankId, teamRole);
+    if (reason !== null) throw cannotJoinTeam(reason);
 
-    await insertTeamMember(tx, key, member, actorId);
+    await insertTeamMembers(tx, [{ ...key, ...member }], actorId);
     await insertAccessAudit(tx, {
       type: ACCESS_AUDIT_TYPE.BANK_TEAM_ADDED,
       actorId,

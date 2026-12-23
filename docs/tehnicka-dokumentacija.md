@@ -145,8 +145,11 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/banks/:id/years/:year/team` | `banke.pregled` | 200 tim s ulogama |
 | `POST /api/banks/:id/years/:year/team` | `banke-ljudi.dodijeli` | 204; 409 `BANK_TEAM_ALREADY_MEMBER`, `BANK_TEAM_ROLE_CONFLICT`, `BANK_TEAM_ONE_BANK_ROLE`, `BANK_TEAM_PERSON_NOT_ACTIVE`; 403 `ACCESS_OWN_ACCESS` |
 | `DELETE /api/banks/:id/years/:year/team/:userId` | `banke-ljudi.dodijeli` | 204; 404 `BANK_TEAM_MEMBER_NOT_FOUND`; 403 `ACCESS_OWN_ACCESS` |
-| `GET /api/bank-people` | `banke-ljudi.pregled` | 200 lista osoba s bankama u godini `year` (obavezna); filteri `bank` (ID ili `none`) i `teamRole`, a `q` traži ime i email |
+| `GET /api/bank-people` | `banke-ljudi.pregled` | 200 osobe koje su u nekoj banci u godini `year` (obavezna), s bankama; filteri `bank` i `teamRole`, a `q` traži ime i email |
 | `GET /api/bank-people/:id?year=` | `banke-ljudi.pregled` | 200 osoba i njene banke u toj godini |
+| `GET /api/team-candidates?year=` | `banke-ljudi.dodijeli` | 200 sve aktivne osobe, i one bez banke, za dodavanje na kartici Tim; `q` traži ime i email |
+| `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
+| `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
 | `GET /api/bank-options?year=` | `banke-ljudi.pregled` | 200 banke koje imaju tu godinu |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
@@ -306,9 +309,11 @@ Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka
 
 Kartica „Tim“ u panelu godine i ekran „Ljudi“ (`/banke-ljudi`) čitaju i pišu istu tabelu `bank_team`. Izmjene traže `banke-ljudi.dodijeli`; bez nje je kartica Tim samo pregled.
 
-- **Pravila** (`server/modules/banks/team/bankTeam.service.ts`): osoba u jednoj godini ima jednu ulogu; u više banaka može biti samo voditelj ili voditeljica; dodaje se samo aktivan račun s potvrđenim emailom; niko ne mijenja vlastitu dodjelu; system admin ne može biti u timu. Provjerava se uz zaključan red osobe.
+- **Pravila** (`shared/access/teamRules.ts`, zajednička za server i prikaz, i `server/modules/banks/team/bankTeam.service.ts`): osoba u jednoj godini ima jednu ulogu; u više banaka može biti samo voditelj ili voditeljica; dodaje se samo aktivan račun s potvrđenim emailom; niko ne mijenja vlastitu dodjelu; system admin ne može biti u timu. Provjerava se uz zaključan red osobe.
+- Ekran „Ljudi“ pokazuje samo osobe koje su te godine u nekoj banci. Osoba bez banke se dodaje na kartici Tim.
 - Ekran „Ljudi“ nudi samo aktivne banke koje imaju izabranu godinu. Na kartici Tim status banke nije uslov, kao ni u starom sistemu.
 - Izmjena se upisuje odmah. Uklanjanje traži potvrdu, jer osoba gubi prava uloge za tu banku i godinu.
+- **Grupno** (`bulkTeam.service.ts`): osobe se označavaju kroz više stranica liste, a promjena godine briše izbor. U novoj banci osoba dobija ulogu koju već ima te godine. Dodjela koju pravila ne dopuštaju se preskače, a pregled prije čuvanja kaže zašto. Server pravila računa ponovo, nad zaključanim osobama. Svaka dodjela ima svoj zapis u `access_audit`.
 - Prava uloge još ne daju ništa: računaće ih helper za opseg, uz prvu akciju koja važi po banci.
 - Na ekranu „Paketi“ broj osoba uz paket uloge su osobe koje tu ulogu imaju u bilo kojoj banci i godini.
 

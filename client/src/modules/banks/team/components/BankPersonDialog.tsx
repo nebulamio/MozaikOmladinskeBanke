@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { isAssignableBank } from "@shared/access/teamRules";
 import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { BankPerson } from "@shared/api/bankContract";
-import { BANK_STATUS } from "@shared/constants/bank.const";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { isOneBankRole } from "@shared/constants/teamRole.const";
 import { queryKeys } from "../../../../api/queryKeys";
@@ -127,9 +127,8 @@ interface AddBankProps {
 function AddBank({ person, year, onMessage }: AddBankProps) {
   const { data, error, refetch } = useBankOptions(year);
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <LoadingState />;
-  // Kao u starom sistemu: ovdje se nude samo aktivne banke, a u ostale se osoba dodaje na kartici Tim.
   const banks = data.filter(
-    ({ id, status }) => status === BANK_STATUS.ACTIVE && !person.assignments.some(({ bankId }) => bankId === id),
+    (bank) => isAssignableBank(bank) && !person.assignments.some(({ bankId }) => bankId === bank.id),
   );
   return <AddBankForm person={person} year={year} banks={banks} onMessage={onMessage} />;
 }

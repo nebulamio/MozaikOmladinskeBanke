@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { ACTION } from "@shared/access/catalog";
+import { teamJoinError } from "@shared/access/teamRules";
 import type { BankPerson } from "@shared/api/bankContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
-import { isOneBankRole } from "@shared/constants/teamRole.const";
 import { LoadError } from "../../../../components/ui/LoadError";
 import { LoadingState } from "../../../../components/ui/LoadingState";
 import { getErrorMessage } from "../../../../i18n/errorMessage";
@@ -37,9 +37,10 @@ export function YearTeamTab({ bank, year, onSave, onRemoved }: YearTeamTabProps)
   function blockedReason({ id, isActive, assignments }: BankPerson): string | undefined {
     if (id === me?.id) return getErrorMessage(ErrorKey.ACCESS.OWN_ACCESS);
     if (!isActive) return getErrorMessage(ErrorKey.BANK_TEAM.PERSON_NOT_ACTIVE);
-    if (assignments.some(({ bankId }) => bankId === bank.id)) return getErrorMessage(ErrorKey.BANK_TEAM.ALREADY_MEMBER);
-    if (assignments.some(({ teamRole }) => isOneBankRole(teamRole))) return getErrorMessage(ErrorKey.BANK_TEAM.ONE_BANK_ROLE);
-    return undefined;
+    const heldRole = assignments[0]?.teamRole;
+    // Ko nema ulogu može dobiti bilo koju; ko je ima, u novoj banci dobija istu.
+    const reason = heldRole ? teamJoinError(assignments, bank.id, heldRole) : null;
+    return reason === null ? undefined : getErrorMessage(reason);
   }
 
   if (!team) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <LoadingState />;

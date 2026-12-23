@@ -63,3 +63,13 @@ export interface BankPerson extends CurrentUser {
   isActive: boolean;
   assignments: TeamAssignment[];
 }
+
+/** Dodjele koje su stvarno upisane, i preskočene jer ih pravila ne dopuštaju. */
+export interface BulkTeamAddResult {
+  added: number;
+  skipped: number;
+}
+
+export interface BulkTeamRemoveResult {
+  removed: number;
+}

@@ -40,7 +40,6 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 | Zaključana godina i dalje prima izmjene plana budžeta | Zaključana godina se ne mijenja (uz Finansije) |
 | Zadnji koji sačuva prepiše tuđe izmjene | `version`, kao kod javnih stranica |
 | Lista uvijek traži godinu, pa se banka bez te godine ne vidi | Filter godine ima i „Sve godine“ |
-| Osoba bez ijedne banke te godine ne može se dodati kroz Ljude | Ljudi pokazuju sve aktivne osobe, i one bez banke |
 
 **Ne prenosi se:** vaučeri, memorandum, `contact_person`, WordPress kolone, statistika u godini (volonteri, korisnici, doprinosi) i galerija. Današnji ekran Banke ih ne prikazuje. Ako ih zatreba javna stranica ili izvještaj, dodaju se s tim modulom.
 
@@ -87,7 +86,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 
 **Banke:** lista kao danas (pretraga, status, godina), nova banka, olovka, dodaj godinu i panel godine s karticama Podaci godine, Budžet (samo plan) i Tim (dodaj i ukloni člana uz akciju ekrana Ljudi, inače pregled).
 
-**Ljudi:** zasebna stavka u meniju (odluka 23.12.2026, bez prekidača na ekranu Banke). Lista osoba s ulogom i bankama za godinu; filteri godina, banka (i bez banke) i uloga; panel osobe i grupna dodjela s pregledom prije čuvanja. Čita i piše isti `bank_team` kao kartica Tim.
+**Ljudi:** zasebna stavka u meniju (odluka 23.12.2026, bez prekidača na ekranu Banke). Lista osoba s ulogom i bankama za godinu; samo osobe koje su te godine u nekoj banci, kao u starom sistemu (odluka 23.12.2026); nova osoba se dodaje na ekranu Banke, na kartici Tim. Filteri godina, banka i uloga; panel osobe i grupna dodjela s pregledom prije čuvanja, u kojoj osoba u novoj banci dobija ulogu koju već ima. Čita i piše isti `bank_team` kao kartica Tim.
 
 **Uklanjanje iz tima** (kartica Tim, panel osobe i grupno) uvijek traži potvrdu: modal navodi osobu, ulogu, banku i godinu i upozorava da osoba gubi sva prava te uloge (odluka 23.12.2026). Ostaju joj svi ekrani i akcije koje ima iz drugih paketa ili pojedinačno, i kad se ista akcija nalazi i u paketu uloge. Akcije s opsegom banke tada važe samo na bankama koje i dalje ima (druga uloga u timu ili `user_banks`).
 
@@ -102,7 +101,7 @@ Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanj
 | 1 (urađeno) | `banks` i `bank_years` s konstantama i migracijom | baza odbija duplu godinu, naziv i OB ID |
 | 2 (urađeno) | akcije u katalogu, API i ekran Banke: lista s filterom statusa, nova banka, olovka | osoba s paketom napravi banku, osoba bez njega dobija 403 |
 | 3 (urađeno) | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta; filter godine u listi | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
-| 4 (u radu: urađeni `bank_team`, Tim, lista Ljudi i panel osobe, broj osoba po paketu uloge) | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
+| 4 (u radu: urađeni `bank_team`, Tim, Ljudi s grupnom dodjelom, broj osoba po paketu uloge) | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
 | | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |
 | 5 | logotipi | slika se učita i vidi poslije čuvanja |
 | 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa; provjera mapiranja za uvoz (`uvoz-podataka.md`, dio 4) | nema otvorenih nalaza |

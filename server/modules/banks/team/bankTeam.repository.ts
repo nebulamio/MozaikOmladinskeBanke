@@ -3,6 +3,7 @@ import type { BankListTeamMember, BankTeamMember, TeamAssignment } from "@shared
 import type { TeamRole } from "@shared/constants/teamRole.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { bankTeam, banks, users } from "@shared/schema/index";
+import { inChunks } from "../../../db/chunks";
 import type { DbExecutor, Transaction } from "../../../db/client";
 import { personColumns } from "../../access/people.repository";
 import type { BankYearKey } from "../bankYears.repository";
@@ -59,13 +60,26 @@ export async function findAssignmentsOfUsers(
   return byUser;
 }
 
-export async function insertTeamMember(
+export type TeamRow = BankYearKey & { userId: number; teamRole: TeamRole };
+
+export async function insertTeamMembers(tx: Transaction, rows: readonly TeamRow[], createdBy: number): Promise<void> {
+  for (const chunk of inChunks(rows)) await tx.insert(bankTeam).values(chunk.map((row) => ({ ...row, createdBy })));
+}
+
+/** Uklanja navedene osobe iz navedenih banaka; vraća dodjele koje su stvarno postojale. */
+export async function deleteTeamMembers(
   tx: Transaction,
-  key: BankYearKey,
-  member: { userId: number; teamRole: TeamRole },
-  createdBy: number,
-): Promise<void> {
-  await tx.insert(bankTeam).values({ ...key, ...member, createdBy });
+  { year, userIds, bankIds }: { year: number; userIds: readonly number[]; bankIds: readonly number[] },
+): Promise<TeamRow[]> {
+  return tx
+    .delete(bankTeam)
+    .where(and(eq(bankTeam.year, year), inArray(bankTeam.userId, [...userIds]), inArray(bankTeam.bankId, [...bankIds])))
+    .returning({
+      userId: bankTeam.userId,
+      bankId: bankTeam.bankId,
+      year: bankTeam.year,
+      teamRole: bankTeam.teamRole,
+    });
 }
 
 /** Uloga koju je osoba imala, ili `undefined` ako nije bila u timu. */

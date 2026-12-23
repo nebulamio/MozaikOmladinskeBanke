@@ -9,6 +9,9 @@ export const bankTeamRoutes: readonly RouteDefinition[] = [
   actionRoute("post", API_ROUTES.BANKS.YEAR_TEAM, ACTION.BANK_PEOPLE_ASSIGN, controller.handleAddMember),
   actionRoute("delete", API_ROUTES.BANKS.YEAR_TEAM_MEMBER, ACTION.BANK_PEOPLE_ASSIGN, controller.handleRemoveMember),
   actionRoute("get", API_ROUTES.BANK_PEOPLE.LIST, ACTION.BANK_PEOPLE_VIEW, controller.handlePeople),
+  actionRoute("get", API_ROUTES.BANK_PEOPLE.CANDIDATES, ACTION.BANK_PEOPLE_ASSIGN, controller.handleCandidates),
+  actionRoute("post", API_ROUTES.BANK_PEOPLE.BULK_ADD, ACTION.BANK_PEOPLE_ASSIGN, controller.handleBulkAdd),
+  actionRoute("post", API_ROUTES.BANK_PEOPLE.BULK_REMOVE, ACTION.BANK_PEOPLE_ASSIGN, controller.handleBulkRemove),
   actionRoute("get", API_ROUTES.BANK_PEOPLE.DETAILS, ACTION.BANK_PEOPLE_VIEW, controller.handlePerson),
   actionRoute("get", API_ROUTES.BANKS.OPTIONS, ACTION.BANK_PEOPLE_VIEW, controller.handleBankOptions),
 ];

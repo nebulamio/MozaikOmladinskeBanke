@@ -1,10 +1,10 @@
-import { and, eq, exists, isNotNull, not, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import type { BankOption, BankPerson } from "@shared/api/bankContract";
 import type { TeamRole } from "@shared/constants/teamRole.const";
 import { USER_STATUS } from "@shared/constants/user.const";
 import { bankTeam, bankYears, banks, users } from "@shared/schema/index";
-import { NO_BANK, type BankPeopleListQuery } from "@shared/validation/bankTeam.schema";
-import type { DbExecutor } from "../../../db/client";
+import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
+import type { DbExecutor, Transaction } from "../../../db/client";
 import { canHaveAccess, matchesPerson, personColumns } from "../../access/people.repository";
 
 type PersonRow = Omit<BankPerson, "assignments">;
@@ -28,21 +28,31 @@ function isInTeam(executor: DbExecutor, year: number, filter: { bankId?: number;
   );
 }
 
-/** Aktivne osobe i svi koji su te godine u timu, pa i oni čiji račun više nije aktivan. */
-const isShown = (executor: DbExecutor, year: number) =>
+/** Aktivne osobe, s bankom ili bez nje, i svi koji su te godine u timu, pa i oni čiji račun više nije aktivan. */
+const isCandidate = (executor: DbExecutor, year: number) =>
   and(canHaveAccess, or(isActiveAccount, isInTeam(executor, year)));
 
-export async function findBankPeoplePage(
+export interface PeoplePage {
+  people: PersonRow[];
+  total: number;
+}
+
+/** Samo osobe koje su te godine u nekoj banci. */
+export function findBankPeoplePage(executor: DbExecutor, query: BankPeopleListQuery): Promise<PeoplePage> {
+  const { year, bank, teamRole } = query;
+  return findPeoplePage(executor, query, and(canHaveAccess, isInTeam(executor, year, { bankId: bank, teamRole })));
+}
+
+export function findTeamCandidatesPage(executor: DbExecutor, query: TeamCandidatesQuery): Promise<PeoplePage> {
+  return findPeoplePage(executor, query, isCandidate(executor, query.year));
+}
+
+async function findPeoplePage(
   executor: DbExecutor,
-  { page, pageSize, q, year, bank, teamRole }: BankPeopleListQuery,
-): Promise<{ people: PersonRow[]; total: number }> {
-  const bankId = bank === NO_BANK ? undefined : bank;
-  const where = and(
-    isShown(executor, year),
-    q ? matchesPerson(q) : undefined,
-    bank === NO_BANK ? not(isInTeam(executor, year)) : undefined,
-    bankId === undefined && teamRole === undefined ? undefined : isInTeam(executor, year, { bankId, teamRole }),
-  );
+  { page, pageSize, q }: Pick<BankPeopleListQuery, "page" | "pageSize" | "q">,
+  condition: SQL | undefined,
+): Promise<PeoplePage> {
+  const where = and(condition, q ? matchesPerson(q) : undefined);
   const [people, total] = await Promise.all([
     executor
       .select(listColumns)
@@ -56,11 +66,12 @@ export async function findBankPeoplePage(
   return { people, total };
 }
 
+/** I osoba bez banke: panel ostaje otvoren kad joj se ukloni zadnja. */
 export async function findBankPerson(executor: DbExecutor, userId: number, year: number): Promise<PersonRow | undefined> {
   const [person] = await executor
     .select(listColumns)
     .from(users)
-    .where(and(eq(users.id, userId), isShown(executor, year)));
+    .where(and(eq(users.id, userId), isCandidate(executor, year)));
   return person;
 }
 
@@ -70,4 +81,20 @@ export async function findBankOptions(executor: DbExecutor, year: number): Promi
     .from(banks)
     .innerJoin(bankYears, and(eq(bankYears.bankId, banks.id), eq(bankYears.year, year)))
     .orderBy(banks.place, banks.id);
+}
+
+/**
+ * Zaključava osobe do kraja transakcije, kao `lockAccount` za jednu. Uvijek istim redom, da se dvije
+ * grupne izmjene ne blokiraju međusobno. Obrisane osobe i system admin se ne vraćaju.
+ */
+export async function lockPeople(
+  tx: Transaction,
+  userIds: readonly number[],
+): Promise<{ id: number; isActive: boolean }[]> {
+  return tx
+    .select({ id: users.id, isActive: isActiveAccount })
+    .from(users)
+    .where(and(inArray(users.id, [...userIds]), canHaveAccess))
+    .orderBy(users.id)
+    .for("no key update");
 }

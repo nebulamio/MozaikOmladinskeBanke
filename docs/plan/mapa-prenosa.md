@@ -180,9 +180,9 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Banke | Dodaj člana tima | Bez pozicije: uloga govori isto; uloga se bira, nema unaprijed izabrane | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | Banke | Ukloni člana tima | Uz potvrdu da osoba gubi prava uloge | preneseno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | Banke | Zaključi godinu | Global admin ne vidi dugme | nije preneseno | |
-| Ljudi | Pregled | Vide se i aktivne osobe bez banke; filter „Bez banke“ | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
+| Ljudi | Pregled | Samo osobe koje su te godine u nekoj banci | preneseno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | Ljudi | Dodijeli ili ukloni iz banke | Pojedinačno; svaka izmjena se upisuje odmah, a u starom sve zajedno na „Sačuvaj“ | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
-| Ljudi | Grupna dodjela i uklanjanje |  | nije preneseno | |
+| Ljudi | Grupna dodjela i uklanjanje | Kao u starom; uklanjanje dodatno traži potvrdu | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/bulkTeam.service.ts` |
 | Kampanje | Pregled |  | nije preneseno | |
 | Kampanje | Transakcije |  | nije preneseno | |
 | Kampanje | Refund |  | nije preneseno | |
