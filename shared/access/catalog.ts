@@ -10,8 +10,8 @@ export const ACTION = {
   USER_BANKS_VIEW: "osobe-banke.pregled",
   USER_ACCESS_VIEW: "osobe-ekrani.pregled",
   USER_ACCESS_ASSIGN: "osobe-ekrani.dodijeli",
-  PUBLIC_PAGES_VIEW: "javne-stranice.pregled",
   PUBLIC_PAGES_EDIT: "javne-stranice.uredi",
+  LEGAL_PAGES_EDIT: "pravne-stranice.uredi",
 } as const;
 export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 
@@ -21,6 +21,7 @@ export const SCREEN = {
   USER_BANKS: "osobe-banke",
   USER_ACCESS: "osobe-ekrani",
   PUBLIC_PAGES: "javne-stranice",
+  LEGAL_PAGES: "pravne-stranice",
 } as const;
 export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 
@@ -40,7 +41,10 @@ export interface CatalogScreen {
   screen: ScreenKey;
   /** `null`: ekran stoji direktno u modulu. */
   group: ScreenGroupKey | null;
-  /** Bez pregleda ekran se ne vidi, pa ga svaka druga akcija istog ekrana povlači sa sobom. */
+  /**
+   * Akcija s kojom se ekran vidi, pa je svaka druga akcija istog ekrana povlači sa sobom.
+   * Obično je to pregled; javne stranice svako vidi i bez dodjele, pa tamo postoji samo uređivanje.
+   */
   viewAction: ActionKey;
   otherActions: readonly ActionKey[];
   /** Ekran i akcije ima samo system admin; ne mogu se staviti u paket ni dodijeliti osobi. */
@@ -59,8 +63,15 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
       {
         screen: SCREEN.PUBLIC_PAGES,
         group: null,
-        viewAction: ACTION.PUBLIC_PAGES_VIEW,
-        otherActions: [ACTION.PUBLIC_PAGES_EDIT],
+        viewAction: ACTION.PUBLIC_PAGES_EDIT,
+        otherActions: [],
+        isSystemAdminOnly: false,
+      },
+      {
+        screen: SCREEN.LEGAL_PAGES,
+        group: null,
+        viewAction: ACTION.LEGAL_PAGES_EDIT,
+        otherActions: [],
         isSystemAdminOnly: false,
       },
     ],

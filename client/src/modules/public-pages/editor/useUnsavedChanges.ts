@@ -1,14 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-/** Šta uraditi na „Nazad“ dok ima nesačuvanih izmjena. */
-let catchBack: ((event: PopStateEvent) => void) | null = null;
+/** Šta uraditi na „Nazad“ dok ima nesačuvanih izmjena; pita zadnji otvoren, npr. prozor bloka iznad stranice. */
+const backCatchers: ((event: PopStateEvent) => void)[] = [];
 
 // Prijavljuje se pri učitavanju modula, prije rutera: slušaoci na `window` rade redom kojim su prijavljeni,
 // a ruter bi uklonio editor prije pitanja.
-window.addEventListener("popstate", (event) => catchBack?.(event));
+window.addEventListener("popstate", (event) => backCatchers.at(-1)?.(event));
 
 /** Dok ima nesačuvanih izmjena, link i „Nazad“ prvo pitaju (`onLeave`), a zatvaranje kartice pita browser. */
 export function useUnsavedChanges(hasChanges: boolean, onLeave: (path: string) => void): void {
+  // Kroz ref: ponovna prijava pri svakom prikazu stranice bi je stavila ispred otvorenog prozora bloka.
+  const latestOnLeave = useRef(onLeave);
+  useEffect(() => {
+    latestOnLeave.current = onLeave;
+  });
+
   useEffect(() => {
     if (!hasChanges) return;
 
@@ -22,24 +28,25 @@ export function useUnsavedChanges(hasChanges: boolean, onLeave: (path: string) =
       if (!link || link.target === "_blank" || link.origin !== window.location.origin) return;
       // Link iz wouter-a tada ne mijenja stranicu, a njegov `onClick` (zatvaranje menija) i dalje radi.
       event.preventDefault();
-      onLeave(link.pathname + link.search + link.hash);
+      latestOnLeave.current(link.pathname + link.search + link.hash);
     }
 
     const editorUrl = window.location.href;
-    catchBack = (event) => {
+    const catchBack = (event: PopStateEvent) => {
       const { pathname, search, hash } = window.location;
       event.stopImmediatePropagation();
       window.history.pushState(null, "", editorUrl);
-      onLeave(pathname + search + hash);
+      latestOnLeave.current(pathname + search + hash);
     };
+    backCatchers.push(catchBack);
 
     window.addEventListener("beforeunload", warnBrowser);
     // Mora stići prije obrade u samom linku.
     document.addEventListener("click", catchLink, { capture: true });
     return () => {
       window.removeEventListener("beforeunload", warnBrowser);
-      catchBack = null;
+      backCatchers.splice(backCatchers.indexOf(catchBack), 1);
       document.removeEventListener("click", catchLink, { capture: true });
     };
-  }, [hasChanges, onLeave]);
+  }, [hasChanges]);
 }

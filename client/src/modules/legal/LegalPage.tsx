@@ -1,72 +1,48 @@
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { PageCard } from "../../components/ui/PageCard";
-import { LEGAL_BLOCK, type LegalBlock, type LegalText } from "../../i18n/legalDocument";
+import { APP_NAME } from "@shared/constants/app.const";
+import { BLOCK_TYPE } from "@shared/constants/pageBlock.const";
+import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
+import type { PageBlock } from "@shared/validation/pageBlock.schema";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
-import type { Resources } from "../../i18n/resources";
+import { BlockZone } from "../public-pages/blocks/BlockZone";
+import { PageTitleSection } from "../public-pages/content/HeadingLevel";
+import { EditablePage } from "../public-pages/editor/EditablePage";
+import { usePageValue } from "../public-pages/editor/PageContentContext";
+import { legalToBlocks } from "./legalToBlocks";
 
-function Text({ label, text, link }: LegalText) {
-  return (
-    <>
-      {label && <strong>{label} </strong>}
-      {text}
-      {link && (
-        <>
-          {" "}
-          <a href={link.href} className="font-semibold text-brand-strong underline">
-            {link.text}
-          </a>
-        </>
-      )}
-    </>
-  );
+const DOCUMENT_KEY = {
+  [PUBLIC_PAGE.TERMS_OF_USE]: "termsOfUse",
+  [PUBLIC_PAGE.PRIVACY_POLICY]: "privacyPolicy",
+} as const;
+
+/** Naslov kartice preglednika prati naslov na stranici. */
+function DocumentTitle({ fallback }: { fallback: string }) {
+  const blocks = usePageValue<PageBlock[]>("blocks");
+  const [heading] = blocks.flatMap(({ type, data, isHidden }) => (type === BLOCK_TYPE.HEADING && !isHidden ? [data.text] : []));
+  const title = heading || fallback;
+  useEffect(() => {
+    document.title = `${title} | ${APP_NAME}`;
+  }, [title]);
+  return null;
 }
 
-function Block({ block }: { block: LegalBlock }) {
-  switch (block.kind) {
-    case LEGAL_BLOCK.SUBHEADING:
-      return <h3 className="pt-1 font-semibold">{block.text}</h3>;
-    case LEGAL_BLOCK.PARAGRAPH:
-      return (
-        <p>
-          <Text {...block.content} />
-        </p>
-      );
-    case LEGAL_BLOCK.LIST:
-      return (
-        <ul className="list-disc space-y-1 pl-5">
-          {block.items.map((item, index) => (
-            <li key={index}>
-              <Text {...item} />
-            </li>
-          ))}
-        </ul>
-      );
-    default:
-      return block satisfies never;
-  }
-}
-
-type LegalDocumentKey = keyof Resources[typeof I18N_NAMESPACE.LEGAL];
-
-/** Pravna stranica; koji dokument se prikazuje bira ruta. */
-export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey }) {
+/** Pravna stranica; svi je čitaju, a osoba s pravom je na istoj adresi i uređuje. */
+export function LegalPage({ pageKey }: { pageKey: keyof typeof DOCUMENT_KEY }) {
   const { t } = useTranslation(I18N_NAMESPACE.LEGAL);
-  const { title, effectiveDate, sections, closing } = t(documentKey, { returnObjects: true });
+  const legalDocument = useMemo(() => t(DOCUMENT_KEY[pageKey], { returnObjects: true }), [t, pageKey]);
+  const defaultContent = useMemo(() => legalToBlocks(legalDocument), [legalDocument]);
 
   return (
-    <PageCard title={title} width="page">
-      <div className="space-y-6 leading-relaxed wrap-break-word">
-        <p className="text-muted">{effectiveDate}</p>
-        {sections.map(({ heading, blocks }) => (
-          <section key={heading} className="space-y-2.5">
-            <h2 className="font-heading text-lg font-bold">{heading}</h2>
-            {blocks.map((block, index) => (
-              <Block key={index} block={block} />
-            ))}
-          </section>
-        ))}
-        {closing && <p className="text-center text-muted">{closing}</p>}
-      </div>
-    </PageCard>
+    <div className="mx-auto w-full max-w-page">
+      <EditablePage pageKey={pageKey} defaultContent={defaultContent}>
+        <DocumentTitle fallback={legalDocument.title} />
+        <div className="rounded-panel border border-divider bg-card p-5 leading-relaxed shadow-panel sm:p-8">
+          <PageTitleSection>
+            <BlockZone name="blocks" />
+          </PageTitleSection>
+        </div>
+      </EditablePage>
+    </div>
   );
 }

@@ -48,7 +48,8 @@ export function Dialog({ title, eyebrow, layout, onClose, children, footer }: Di
     return () => {
       element?.close();
       // Red s dugmetom može nestati s liste poslije izmjene; tada fokus ide na naslov ekrana.
-      const target = opener?.isConnected ? opener : document.querySelector("h1");
+      // Kad se dva prozora zatvore zajedno, vanjski je fokus već vratio na svoje dugme.
+      const target = opener?.isConnected ? opener : document.activeElement === document.body && document.querySelector("h1");
       if (target instanceof HTMLElement) target.focus();
     };
   }, []);
@@ -58,6 +59,8 @@ export function Dialog({ title, eyebrow, layout, onClose, children, footer }: Di
       ref={dialog}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // Isti događaj stiže i iz prozora otvorenog unutar ovog i iz polja za fajl kad osoba odustane od izbora.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onClose();
       }}

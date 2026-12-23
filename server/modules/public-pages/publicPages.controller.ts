@@ -1,29 +1,32 @@
 import type { Request, Response } from "express";
+import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PageContentResponse, PageDraftResponse, PublicPageListItem } from "@shared/api/publicPageContract";
-import { PAGE_CONTENT_SCHEMA, pageParamsSchema, pageVersionSchema } from "@shared/validation/pageContent.schema";
+import type { PublicPageKey } from "@shared/constants/publicPage.const";
+import { PAGE_CONTENT_SCHEMA, pageVersionSchema } from "@shared/validation/pageContent.schema";
 import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { parseInput } from "../../http/parseInput";
 import type { AuthenticatedSession } from "../auth/session.service";
 import { getPageContent, getPageDraft, listPages, savePageContent } from "./publicPages.service";
 
-export async function handleList(_req: Request, res: Response): Promise<void> {
-  const body: PublicPageListItem[] = await listPages();
+export const listHandler = (screen: PageScreenKey) => async (_req: Request, res: Response) => {
+  const body: PublicPageListItem[] = await listPages(screen);
   res.json(body);
-}
+};
 
-export async function handleContent(req: Request, res: Response): Promise<void> {
-  const body: PageContentResponse = await getPageContent(parseInput(pageParamsSchema, req.params).key);
+export const contentHandler = (key: PublicPageKey) => async (_req: Request, res: Response) => {
+  const body: PageContentResponse = await getPageContent(key);
   res.json(body);
-}
+};
 
-export async function handleDraft(req: Request, res: Response): Promise<void> {
-  const body: PageDraftResponse = await getPageDraft(parseInput(pageParamsSchema, req.params).key);
+export const draftHandler = (key: PublicPageKey) => async (_req: Request, res: Response) => {
+  const body: PageDraftResponse = await getPageDraft(key);
   res.json(body);
-}
+};
 
-export async function handleSave(req: Request, res: Response, { user }: AuthenticatedSession): Promise<void> {
-  const { key } = parseInput(pageParamsSchema, req.params);
-  const input = parseInput(pageVersionSchema.extend({ content: PAGE_CONTENT_SCHEMA[key] }), req.body);
-  await savePageContent(user.id, key, input);
-  res.status(HTTP_STATUS.NO_CONTENT).end();
+export function saveHandler(key: PublicPageKey) {
+  const bodySchema = pageVersionSchema.extend({ content: PAGE_CONTENT_SCHEMA[key] });
+  return async (req: Request, res: Response, { user }: AuthenticatedSession) => {
+    await savePageContent(user.id, key, parseInput(bodySchema, req.body));
+    res.status(HTTP_STATUS.NO_CONTENT).end();
+  };
 }

@@ -1,0 +1,76 @@
+import { Star, Sparkles, Zap, Rocket, Lightbulb, Target, Trophy, Award, Heart, Smile, ThumbsUp, HandHeart, Handshake, UserCheck, Users, Globe, MapPin, Compass, Flag, Home, Building2, Briefcase, GraduationCap, BookOpen, Pencil, CheckCircle, Shield, Lock, Key, Eye, Bell, MessageCircle, Mail, Phone, Calendar, Clock, Search, Settings, Wrench, Code, Database, Cloud, Cpu, Wifi, Camera, Music, TrendingUp, BarChart2, PieChart, DollarSign, CreditCard, ShoppingCart, Gift, Package, Bookmark, Layers, Megaphone, LifeBuoy, Flame, Sun, Leaf, Trash2, type LucideIcon } from "lucide-react";
+import { CONTENT_ICON, type ContentIcon } from "@shared/constants/pageBlock.const";
+
+const ICONS: Record<ContentIcon, LucideIcon> = {
+  [CONTENT_ICON.STAR]: Star,
+  [CONTENT_ICON.SPARKLES]: Sparkles,
+  [CONTENT_ICON.ZAP]: Zap,
+  [CONTENT_ICON.ROCKET]: Rocket,
+  [CONTENT_ICON.LIGHTBULB]: Lightbulb,
+  [CONTENT_ICON.TARGET]: Target,
+  [CONTENT_ICON.TROPHY]: Trophy,
+  [CONTENT_ICON.AWARD]: Award,
+  [CONTENT_ICON.HEART]: Heart,
+  [CONTENT_ICON.SMILE]: Smile,
+  [CONTENT_ICON.THUMBS_UP]: ThumbsUp,
+  [CONTENT_ICON.HAND_HEART]: HandHeart,
+  [CONTENT_ICON.HANDSHAKE]: Handshake,
+  [CONTENT_ICON.USER_CHECK]: UserCheck,
+  [CONTENT_ICON.USERS]: Users,
+  [CONTENT_ICON.GLOBE]: Globe,
+  [CONTENT_ICON.MAP_PIN]: MapPin,
+  [CONTENT_ICON.COMPASS]: Compass,
+  [CONTENT_ICON.FLAG]: Flag,
+  [CONTENT_ICON.HOME]: Home,
+  [CONTENT_ICON.BUILDING_2]: Building2,
+  [CONTENT_ICON.BRIEFCASE]: Briefcase,
+  [CONTENT_ICON.GRADUATION_CAP]: GraduationCap,
+  [CONTENT_ICON.BOOK_OPEN]: BookOpen,
+  [CONTENT_ICON.PENCIL]: Pencil,
+  [CONTENT_ICON.CHECK_CIRCLE]: CheckCircle,
+  [CONTENT_ICON.SHIELD]: Shield,
+  [CONTENT_ICON.LOCK]: Lock,
+  [CONTENT_ICON.KEY]: Key,
+  [CONTENT_ICON.EYE]: Eye,
+  [CONTENT_ICON.BELL]: Bell,
+  [CONTENT_ICON.MESSAGE_CIRCLE]: MessageCircle,
+  [CONTENT_ICON.MAIL]: Mail,
+  [CONTENT_ICON.PHONE]: Phone,
+  [CONTENT_ICON.CALENDAR]: Calendar,
+  [CONTENT_ICON.CLOCK]: Clock,
+  [CONTENT_ICON.SEARCH]: Search,
+  [CONTENT_ICON.SETTINGS]: Settings,
+  [CONTENT_ICON.WRENCH]: Wrench,
+  [CONTENT_ICON.CODE]: Code,
+  [CONTENT_ICON.DATABASE]: Database,
+  [CONTENT_ICON.CLOUD]: Cloud,
+  [CONTENT_ICON.CPU]: Cpu,
+  [CONTENT_ICON.WIFI]: Wifi,
+  [CONTENT_ICON.CAMERA]: Camera,
+  [CONTENT_ICON.MUSIC]: Music,
+  [CONTENT_ICON.TRENDING_UP]: TrendingUp,
+  [CONTENT_ICON.BAR_CHART_2]: BarChart2,
+  [CONTENT_ICON.PIE_CHART]: PieChart,
+  [CONTENT_ICON.DOLLAR_SIGN]: DollarSign,
+  [CONTENT_ICON.CREDIT_CARD]: CreditCard,
+  [CONTENT_ICON.SHOPPING_CART]: ShoppingCart,
+  [CONTENT_ICON.GIFT]: Gift,
+  [CONTENT_ICON.PACKAGE]: Package,
+  [CONTENT_ICON.BOOKMARK]: Bookmark,
+  [CONTENT_ICON.LAYERS]: Layers,
+  [CONTENT_ICON.MEGAPHONE]: Megaphone,
+  [CONTENT_ICON.LIFE_BUOY]: LifeBuoy,
+  [CONTENT_ICON.FLAME]: Flame,
+  [CONTENT_ICON.SUN]: Sun,
+  [CONTENT_ICON.LEAF]: Leaf,
+  [CONTENT_ICON.TRASH_2]: Trash2,
+};
+
+/** `null`: vrijednost je emoji, ili ikona nije izabrana. */
+export function findContentIcon(value: string): LucideIcon | null {
+  return isContentIcon(value) ? ICONS[value] : null;
+}
+
+export function isContentIcon(value: string): value is ContentIcon {
+  return Object.hasOwn(ICONS, value);
+}

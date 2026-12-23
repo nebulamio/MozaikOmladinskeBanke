@@ -23,7 +23,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <div className="flex flex-1">
         {user && <Sidebar screens={screens} isSystemAdmin={isSystemAdmin} />}
         {/* Dodatni razmak: „Šta čeka mene“ stoji uz ivicu, a na uskom ekranu preko dna liste. */}
-        <main className={`min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-5 ${user ? "max-lg:pb-40 lg:pr-14" : ""}`}>{children}</main>
+        {/* Okvir po kojem traka preko cijele širine zna koliko je mjesta; pomak je razlika desnog i lijevog razmaka. */}
+        <div className={`@container min-w-0 flex-1 ${user ? "lg:[--content-shift:1rem]" : ""}`}>
+          <main className={`px-3 py-4 sm:px-6 sm:py-5 ${user ? "max-lg:pb-40 lg:pr-14" : ""}`}>{children}</main>
+        </div>
       </div>
       {user && <WaitingDock />}
     </div>

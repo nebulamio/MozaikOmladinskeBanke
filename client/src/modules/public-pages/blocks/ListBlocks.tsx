@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { STEPS_DIRECTION, type BlockTone, type StepsDirection, type TextAlign } from "@shared/constants/pageBlock.const";
+import { STEPS_DIRECTION, type TextAlign } from "@shared/constants/pageBlock.const";
+import type { BlockData } from "@shared/validation/pageBlock.schema";
 import { CheckIcon, ChevronIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { Cards } from "../content/Cards";
 import { HeadingSection, useHeadingTag } from "../content/HeadingLevel";
-import { ALIGN_STYLE, PANEL_STYLE, TONE_STYLE } from "../content/contentStyles";
+import { ALIGN_STYLE, PANEL_STYLE } from "../content/contentStyles";
 import { Stats } from "../content/Stats";
 import { EditableList } from "../editor/EditableList";
 import { EditableText } from "../editor/EditableText";
@@ -42,13 +43,25 @@ export function CardsBlock({ name }: BlockViewProps) {
   );
 }
 
+const textLook = (color: string, isBold: boolean, isItalic: boolean): CSSProperties => ({
+  color,
+  fontWeight: isBold ? 700 : 400,
+  fontStyle: isItalic ? "italic" : "normal",
+});
+
 export function StatsBlock({ name }: BlockViewProps) {
-  const align = usePageValue<TextAlign>(`${name}.align`);
-  const tone = usePageValue<BlockTone>(`${name}.tone`);
+  const data = usePageValue<BlockData["stats"]>(name);
   return (
-    <div className={ALIGN_STYLE[align].text}>
+    <div className={ALIGN_STYLE[data.align].text}>
       <BlockTitle name={name} />
-      <Stats name={`${name}.items`} valueClassName={TONE_STYLE[tone].text} />
+      <Stats
+        name={`${name}.items`}
+        look={{
+          box: { backgroundColor: data.background },
+          value: textLook(data.valueColor, data.isValueBold, data.isValueItalic),
+          label: textLook(data.labelColor, data.isLabelBold, data.isLabelItalic),
+        }}
+      />
     </div>
   );
 }
@@ -56,9 +69,10 @@ export function StatsBlock({ name }: BlockViewProps) {
 export const createStep = () => ({ title: "", date: "", description: "" });
 
 export function StepsBlock({ name }: BlockViewProps) {
-  const isHorizontal = usePageValue<StepsDirection>(`${name}.direction`) === STEPS_DIRECTION.HORIZONTAL;
+  const { direction, align } = usePageValue<BlockData["steps"]>(name);
+  const isHorizontal = direction === STEPS_DIRECTION.HORIZONTAL;
   return (
-    <div>
+    <div className={ALIGN_STYLE[align].text}>
       <BlockTitle name={name} />
       <BlockItems name={name}>
         <EditableList
@@ -99,6 +113,7 @@ function Step({ name, number }: BlockViewProps & { number: number }) {
           name={`${name}.title`}
           as={titleTag}
           label={t("field.stepTitle", { number: number })}
+          isOptional
           className="font-heading text-base font-bold"
         />
         <EditableText
@@ -116,6 +131,7 @@ function Step({ name, number }: BlockViewProps & { number: number }) {
 export const createQuestion = () => ({ question: "", answer: "" });
 
 export function FaqBlock({ name }: BlockViewProps) {
+  const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
   return (
     <div>
@@ -124,6 +140,7 @@ export function FaqBlock({ name }: BlockViewProps) {
         name={`${name}.items`}
         item="question"
         createItem={createQuestion}
+        requiredField="question"
         className="space-y-3"
         itemClassName={`bg-card px-4 py-3 ${PANEL_STYLE}`}
       >
@@ -144,6 +161,7 @@ export function FaqBlock({ name }: BlockViewProps) {
           )
         }
       </EditableList>
+      {isEditing && <p className="mt-2 text-hint text-muted">{t("field.itemHint")}</p>}
     </div>
   );
 }
@@ -151,21 +169,23 @@ export function FaqBlock({ name }: BlockViewProps) {
 function Question({ name, number }: BlockViewProps & { number: number }) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   return (
-    <EditableText name={`${name}.question`} as="span" label={t("field.question", { number })} className="font-semibold" />
+    <EditableText name={`${name}.question`} as="span" label={t("field.question", { number })} isOptional className="font-semibold" />
   );
 }
 
 function Answer({ name, number }: BlockViewProps & { number: number }) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
-  return <EditableText name={`${name}.answer`} as="p" label={t("field.answer", { number })} className="pb-2 text-muted" />;
+  return <EditableText name={`${name}.answer`} as="p" label={t("field.answer", { number })} isOptional className="pb-2 text-muted" />;
 }
 
 export const createChecklistItem = () => ({ text: "" });
 
 export function ChecklistBlock({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
+  const isEditing = useIsEditing();
+  const align = usePageValue<TextAlign>(`${name}.align`);
   return (
-    <div>
+    <div className={ALIGN_STYLE[align].text}>
       <EditableText
         name={`${name}.intro`}
         as="p"
@@ -173,9 +193,9 @@ export function ChecklistBlock({ name }: BlockViewProps) {
         isOptional
         className="mb-3 text-base"
       />
-      <EditableList name={`${name}.items`} item="requirement" createItem={createChecklistItem} className="space-y-2">
+      <EditableList name={`${name}.items`} item="requirement" createItem={createChecklistItem} requiredField="text" className="space-y-2">
         {(itemName, index) => (
-          <div className="flex items-start gap-3">
+          <div className={`flex items-start gap-3 ${ALIGN_STYLE[align].flex}`}>
             <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-success-soft text-success">
               <CheckIcon className="size-4" />
             </span>
@@ -183,11 +203,13 @@ export function ChecklistBlock({ name }: BlockViewProps) {
               name={`${itemName}.text`}
               as="p"
               label={t("field.checklistItem", { number: index + 1 })}
-              className="min-w-0 flex-1 text-base"
+              isOptional
+              className={`min-w-0 text-base ${isEditing ? "flex-1" : ""}`}
             />
           </div>
         )}
       </EditableList>
+      {isEditing && <p className="mt-2 text-hint text-muted">{t("field.itemHint")}</p>}
     </div>
   );
 }

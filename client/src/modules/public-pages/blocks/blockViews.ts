@@ -9,6 +9,8 @@ import { BannerBlock, HeadingBlock, SubheadingBlock, TextBlock } from "./TextBlo
 export interface BlockViewProps {
   /** Putanja do podataka bloka. */
   name: string;
+  /** U koloni i u uređivanju traka ne ide preko cijelog ekrana. */
+  isContained?: boolean;
 }
 
 /** Isti prikaz u pregledu i u uređivanju; nova vrsta bloka bez prikaza ruši tsc. */
@@ -32,7 +34,9 @@ export const BLOCK_VIEW: Record<BlockType, ComponentType<BlockViewProps>> = {
 
 export const SPACING_STYLE: Record<BlockSpacing, string> = {
   none: "py-0",
-  small: "py-2",
-  medium: "py-5",
-  large: "py-10",
+  xs: "py-1",
+  sm: "py-3",
+  md: "py-6",
+  lg: "py-10",
+  xl: "py-16",
 };

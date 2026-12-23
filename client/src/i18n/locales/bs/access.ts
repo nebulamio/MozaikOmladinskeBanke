@@ -13,13 +13,15 @@ export const access = {
     "osobe-banke": "Osobe i banke",
     "osobe-ekrani": "Osobe i ekrani",
     "javne-stranice": "Javne stranice",
+    "pravne-stranice": "Pravne stranice",
   },
   action: {
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
-    "javne-stranice": { pregled: "Pregled", uredi: "Uređivanje" },
+    "javne-stranice": { uredi: "Uređivanje" },
+    "pravne-stranice": { uredi: "Uređivanje" },
   },
   picker: {
     title: "Ekrani i akcije",

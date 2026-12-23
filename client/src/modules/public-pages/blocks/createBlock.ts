@@ -1,47 +1,77 @@
 import {
+  BANNER_WIDTH,
   BLOCK_SPACING,
-  BLOCK_TONE,
   BLOCK_TYPE,
-  BUTTON_VARIANT,
   COLUMN_COUNT,
-  CONTENT_ICON,
   IMAGE_POSITION,
   STEPS_DIRECTION,
   TEXT_ALIGN,
   VIDEO_SIZE,
   type BlockType,
 } from "@shared/constants/pageBlock.const";
-import type { BlockData } from "@shared/validation/pageBlock.schema";
-import { createCard } from "../content/Cards";
+import type { BlockData, PageBlock } from "@shared/validation/pageBlock.schema";
+import { CONTENT_COLOR } from "../content/contentColors.const";
+import { createCard } from "../content/createCard";
 import { createStat } from "../content/Stats";
 import { createChecklistItem, createQuestion, createStep } from "./ListBlocks";
 
-const align = TEXT_ALIGN.LEFT;
+const { LEFT, CENTER } = TEXT_ALIGN;
+const BUTTON_START_RADIUS = 8;
 
 const EMPTY_DATA: { [TType in BlockType]: () => BlockData[TType] } = {
-  [BLOCK_TYPE.HEADING]: () => ({ text: "", align }),
-  [BLOCK_TYPE.SUBHEADING]: () => ({ text: "", align }),
-  [BLOCK_TYPE.TEXT]: () => ({ body: { type: "doc", content: [{ type: "paragraph" }] }, align }),
-  [BLOCK_TYPE.IMAGE]: () => ({ image: null, isDecorative: false, alt: "", caption: "" }),
+  [BLOCK_TYPE.HEADING]: () => ({ text: "", align: CENTER }),
+  [BLOCK_TYPE.SUBHEADING]: () => ({ text: "", align: CENTER }),
+  [BLOCK_TYPE.TEXT]: () => ({
+    body: { type: "doc", content: [{ type: "paragraph", attrs: { textAlign: null } }] },
+    align: LEFT,
+  }),
+  [BLOCK_TYPE.IMAGE]: () => ({ image: null, alt: "", caption: "" }),
   [BLOCK_TYPE.VIDEO]: () => ({ url: "", title: "", isAutoplay: false }),
   [BLOCK_TYPE.YOUTUBE]: () => ({ url: "", title: "", isAutoplay: false, size: VIDEO_SIZE.LARGE }),
-  [BLOCK_TYPE.BUTTON]: () => ({ label: "", link: "", variant: BUTTON_VARIANT.PRIMARY, isFullWidth: false, align }),
+  [BLOCK_TYPE.BUTTON]: () => ({
+    label: "",
+    link: "",
+    background: CONTENT_COLOR.BUTTON_BACKGROUND,
+    textColor: CONTENT_COLOR.BUTTON_TEXT,
+    radius: BUTTON_START_RADIUS,
+    isFullWidth: false,
+    align: LEFT,
+  }),
   [BLOCK_TYPE.CARDS]: () => ({ title: "", items: [createCard()] }),
-  [BLOCK_TYPE.STATS]: () => ({ title: "", items: [createStat()], tone: BLOCK_TONE.BLUE, align: TEXT_ALIGN.CENTER }),
-  [BLOCK_TYPE.STEPS]: () => ({ title: "", direction: STEPS_DIRECTION.VERTICAL, items: [createStep()] }),
+  [BLOCK_TYPE.STATS]: () => ({
+    title: "",
+    items: [createStat()],
+    background: CONTENT_COLOR.STAT_BACKGROUND,
+    valueColor: CONTENT_COLOR.STAT_VALUE,
+    isValueBold: true,
+    isValueItalic: false,
+    labelColor: CONTENT_COLOR.STAT_LABEL,
+    isLabelBold: false,
+    isLabelItalic: false,
+    align: CENTER,
+  }),
+  [BLOCK_TYPE.STEPS]: () => ({ title: "", direction: STEPS_DIRECTION.VERTICAL, items: [createStep()], align: LEFT }),
   [BLOCK_TYPE.FAQ]: () => ({ title: "", items: [createQuestion()] }),
-  [BLOCK_TYPE.CHECKLIST]: () => ({ intro: "", items: [createChecklistItem()] }),
+  [BLOCK_TYPE.CHECKLIST]: () => ({ intro: "", items: [createChecklistItem()], align: LEFT }),
   [BLOCK_TYPE.TESTIMONIAL]: () => ({ quote: "", author: "", imagePosition: IMAGE_POSITION.NONE, image: null }),
-  [BLOCK_TYPE.BANNER]: () => ({ text: "", icon: CONTENT_ICON.INFO, tone: BLOCK_TONE.BLUE, align }),
+  [BLOCK_TYPE.BANNER]: () => ({
+    text: "",
+    icon: "",
+    color: CONTENT_COLOR.BANNER,
+    width: BANNER_WIDTH.FULL,
+    align: LEFT,
+  }),
   [BLOCK_TYPE.COLUMNS]: () => ({ columns: Array.from({ length: COLUMN_COUNT.MIN }, () => ({ blocks: [] })) }),
 };
 
-export function createBlock(type: BlockType) {
-  return {
+export function createBlock(type: BlockType): PageBlock {
+  const block = {
     id: crypto.randomUUID(),
     type,
     isHidden: false,
-    spacing: BLOCK_SPACING.MEDIUM,
+    spacing: BLOCK_SPACING.NONE,
     data: EMPTY_DATA[type](),
   };
+  // `EMPTY_DATA` je po vrsti, pa podaci uvijek odgovaraju vrsti; TypeScript to kroz indeks ne može zaključiti.
+  return block as PageBlock;
 }

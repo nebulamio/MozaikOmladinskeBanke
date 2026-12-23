@@ -59,7 +59,7 @@ function Hero() {
           isOptional
           className="mt-4 w-full font-semibold"
         />
-        <Stats name="hero.stats" valueClassName="text-brand-strong" />
+        <Stats name="hero.stats" />
         <BlockZone name="hero.blocks" />
       </div>
     </section>

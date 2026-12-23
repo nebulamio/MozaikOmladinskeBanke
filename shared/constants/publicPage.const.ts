@@ -1,6 +1,8 @@
 /** Javne stranice čiji se sadržaj uređuje u aplikaciji. */
 export const PUBLIC_PAGE = {
   LANDING: "landing",
+  TERMS_OF_USE: "terms-of-use",
+  PRIVACY_POLICY: "privacy-policy",
 } as const;
 export type PublicPageKey = (typeof PUBLIC_PAGE)[keyof typeof PUBLIC_PAGE];
 
@@ -10,8 +12,8 @@ export const UNSAVED_PAGE_VERSION = 0;
 export const PAGE_TEXT_MAX_LENGTH = {
   LABEL: 60,
   TITLE: 200,
-  DESCRIPTION: 1000,
+  DESCRIPTION: 5000,
   LINK: 500,
   /** Jedan blok formatiranog teksta. */
-  RICH_TEXT: 10_000,
+  RICH_TEXT: 50_000,
 } as const;

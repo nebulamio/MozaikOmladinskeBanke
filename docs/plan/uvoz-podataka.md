@@ -74,7 +74,7 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Račun | `individual_profiles` | `user_profiles` | telefon u oblik `+387…`, `lnob_categories` → `social_categories` | pravila potvrđena (dio 2) |
 | Prava | `user_permissions` | `user_packages` | admin bira paket za svaku staru ulogu i permisiju, osim 4 uloge tima | mapiranje nije napravljeno |
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |
-| Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing: stari blokovi u nove vrste, HTML tekst u stablo, slike u novo skladište, slobodne boje u najbližu iz dizajna; ostale stranice (pozivi, članci, rezultati, pravne) mapira njihov modul | djelimično (samo landing) |
+| Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing, a pravnih na `terms-of-use` i `privacy-policy`: stari blokovi u nove vrste, HTML tekst u stablo, slike u novo skladište, boje se prenose tačno; ostale stranice (pozivi, članci, rezultati) mapira njihov modul | djelimično (landing i pravne) |
 | Banke | `ob_committee_assignments` | određuje modul Banke | osoba × banka × godina i uloga u timu (`position`) | čeka modul |
 | Banke | `youth_banks`, `youth_bank_years` | određuje modul Banke | | čeka modul |
 

@@ -1,59 +1,83 @@
 import { useEffect, useRef, useState } from "react";
-import { useFieldArray } from "react-hook-form";
+import { get, useFormContext, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { BLOCK_COUNT_MAX, type BlockType } from "@shared/constants/pageBlock.const";
+import type { PageBlock } from "@shared/validation/pageBlock.schema";
 import { useAnnounce } from "../../../components/ui/Announcer";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { PlusIcon } from "../../../components/ui/icons";
+import { getFieldErrorMessage } from "../../../i18n/errorMessage";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import { usePageValue } from "../editor/PageContentContext";
 import { AddBlockDialog } from "./AddBlockDialog";
-import { BlockEditor } from "./BlockEditor";
+import { BlockDialog } from "./BlockDialog";
+import { BlockItem } from "./BlockItem";
 import type { BlockZoneProps } from "./BlockZone";
 import { createBlock } from "./createBlock";
 
-/** Blokovi jednog mjesta u uređivanju: dodavanje, pomjeranje, sakrivanje i brisanje. */
+/** Prva poruka bilo gdje u bloku; polja su u prozoru bloka, pa se na stranici prikazuje uz cijeli blok. */
+function findMessage(errors: unknown): string | undefined {
+  if (typeof errors !== "object" || errors === null) return undefined;
+  if ("message" in errors && typeof errors.message === "string") return getFieldErrorMessage(errors.message);
+  return Object.values(errors).map(findMessage).find(Boolean);
+}
+
+/** Blokovi jednog mjesta u uređivanju: dodavanje, izmjena, pomjeranje, sakrivanje i brisanje. */
 export default function BlockZoneEditor({ name, isColumn = false }: BlockZoneProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
-  // `key` umjesto zadanog `id`, jer blok ima svoj id.
-  const { fields, append, move, remove } = useFieldArray({ name, keyName: "key" });
+  const { setValue, formState } = useFormContext();
+  const blocks = usePageValue<PageBlock[]>(name);
   const [isAdding, setIsAdding] = useState(false);
-  const [newIndex, setNewIndex] = useState<number | null>(null);
-  const [deletedIndex, setDeletedIndex] = useState<number | null>(null);
+  /** Novi blok nije na stranici dok se ne potvrdi. */
+  const [edited, setEdited] = useState<PageBlock | null>(null);
+  const [deletedId, setDeletedId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
-  const isFull = fields.length >= BLOCK_COUNT_MAX;
+  const isFull = blocks.length >= BLOCK_COUNT_MAX;
+  const errors: FieldErrors = formState.errors;
   useAnnounce(message);
 
   // Dijalog se prvo mora zatvoriti; dok je otvoren, ostatak stranice ne prima fokus.
   const isDeleted = useRef(false);
   useEffect(() => {
-    if (deletedIndex !== null || !isDeleted.current) return;
+    if (deletedId !== null || !isDeleted.current) return;
     isDeleted.current = false;
     addButton.current?.focus();
-  }, [deletedIndex]);
+  }, [deletedId]);
 
-  function add(type: BlockType): void {
-    setIsAdding(false);
-    setNewIndex(fields.length);
-    append(createBlock(type), { shouldFocus: false });
+  function setBlocks(next: PageBlock[]): void {
+    setValue(name, next, { shouldDirty: true, shouldValidate: formState.isSubmitted });
+  }
+
+  function save(block: PageBlock): void {
+    const isNew = !blocks.some(({ id }) => id === block.id);
+    setBlocks(isNew ? [...blocks, block] : blocks.map((item) => (item.id === block.id ? block : item)));
+    setEdited(null);
+  }
+
+  function move(block: PageBlock, to: number): void {
+    const next = blocks.filter(({ id }) => id !== block.id);
+    next.splice(to, 0, block);
+    setBlocks(next);
+    setMessage(t("zone.moved", { block: t(`block.${block.type}.name`), number: to + 1, total: blocks.length }));
   }
 
   return (
     <div className="w-full space-y-3 text-left text-ink">
-      {fields.map(({ key }, index) => (
-        <BlockEditor
-          key={key}
-          name={`${name}.${index}`}
+      {blocks.map((block, index) => (
+        <BlockItem
+          key={block.id}
+          block={block}
           index={index}
-          count={fields.length}
-          isNew={index === newIndex}
-          onMove={(to, label) => {
-            setNewIndex(null);
-            move(index, to);
-            setMessage(t("zone.moved", { block: label, number: to + 1, total: fields.length }));
-          }}
-          onDelete={() => setDeletedIndex(index)}
+          count={blocks.length}
+          error={findMessage(get(errors, `${name}.${index}`))}
+          onEdit={() => setEdited(block)}
+          onMove={(to) => move(block, to)}
+          onToggle={() =>
+            setBlocks(blocks.map((item) => (item.id === block.id ? { ...item, isHidden: !item.isHidden } : item)))
+          }
+          onDelete={() => setDeletedId(block.id)}
         />
       ))}
       <button
@@ -66,8 +90,18 @@ export default function BlockZoneEditor({ name, isColumn = false }: BlockZonePro
         <PlusIcon className="size-4" />
         {t("zone.add")}
       </button>
-      {isAdding && <AddBlockDialog isColumn={isColumn} onAdd={add} onClose={() => setIsAdding(false)} />}
-      {deletedIndex !== null && (
+      {isAdding && (
+        <AddBlockDialog
+          isColumn={isColumn}
+          onAdd={(type: BlockType) => {
+            setIsAdding(false);
+            setEdited(createBlock(type));
+          }}
+          onClose={() => setIsAdding(false)}
+        />
+      )}
+      {edited && <BlockDialog block={edited} onSave={save} onClose={() => setEdited(null)} />}
+      {deletedId !== null && (
         <ConfirmDialog
           title={t("zone.deleteTitle")}
           text={t("zone.deleteText")}
@@ -75,13 +109,12 @@ export default function BlockZoneEditor({ name, isColumn = false }: BlockZonePro
           isDangerous
           onConfirm={async () => undefined}
           onDone={() => {
-            setNewIndex(null);
-            remove(deletedIndex);
+            setBlocks(blocks.filter(({ id }) => id !== deletedId));
             setMessage(t("zone.deleted"));
-            setDeletedIndex(null);
+            setDeletedId(null);
             isDeleted.current = true;
           }}
-          onClose={() => setDeletedIndex(null)}
+          onClose={() => setDeletedId(null)}
         />
       )}
     </div>

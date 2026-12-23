@@ -29,12 +29,15 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.USER_BANKS]: "/osobe-banke",
   [SCREEN.USER_ACCESS]: "/osobe-ekrani",
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
+  [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
 };
 
 /** Adresa javne stranice i adresa na kojoj se uređuje. */
 export const PUBLIC_PAGE_ROUTE: Record<PublicPageKey, { view: string; edit: string }> = {
   // Prijavljena osoba na adresi landinga vidi svoju Početnu, pa se landing uređuje na posebnoj.
   [PUBLIC_PAGE.LANDING]: { view: CLIENT_ROUTE.HOME, edit: `${SCREEN_ROUTE[SCREEN.PUBLIC_PAGES]}/landing` },
+  [PUBLIC_PAGE.TERMS_OF_USE]: { view: CLIENT_ROUTE.TERMS_OF_USE, edit: CLIENT_ROUTE.TERMS_OF_USE },
+  [PUBLIC_PAGE.PRIVACY_POLICY]: { view: CLIENT_ROUTE.PRIVACY_POLICY, edit: CLIENT_ROUTE.PRIVACY_POLICY },
 };
 
 /** Adresa ekrana ili stranice ispod njega. */

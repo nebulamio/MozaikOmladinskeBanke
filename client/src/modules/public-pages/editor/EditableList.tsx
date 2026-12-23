@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useFieldArray } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { BLOCK_ITEM_COUNT_MAX } from "@shared/constants/pageBlock.const";
@@ -18,6 +18,9 @@ interface EditableListProps {
   createItem: () => object;
   className?: string;
   itemClassName?: string;
+  itemStyle?: CSSProperties;
+  /** Stavka bez teksta u ovom polju se posjetiocu ne prikazuje. */
+  requiredField?: string;
   /** Dobija putanju stavke. */
   children: (itemName: string, index: number) => ReactNode;
 }
@@ -27,20 +30,23 @@ export function EditableList(props: EditableListProps) {
   return useIsEditing() ? <ListEditor {...props} /> : <ListView {...props} />;
 }
 
-function ListView({ name, as: Tag = "ul", className, itemClassName, children }: EditableListProps) {
-  const items = usePageValue<unknown[]>(name);
+function ListView(props: EditableListProps) {
+  const { name, as: Tag = "ul", className, itemClassName, itemStyle, requiredField, children } = props;
+  const items = usePageValue<Record<string, unknown>[]>(name);
   return (
     <Tag className={className}>
-      {items.map((_, index) => (
-        <li key={index} className={itemClassName}>
-          {children(`${name}.${index}`, index)}
-        </li>
-      ))}
+      {items.map((item, index) =>
+        requiredField && item[requiredField] === "" ? null : (
+          <li key={index} className={itemClassName} style={itemStyle}>
+            {children(`${name}.${index}`, index)}
+          </li>
+        ),
+      )}
     </Tag>
   );
 }
 
-function ListEditor({ name, as: Tag = "ul", item, createItem, className, itemClassName, children }: EditableListProps) {
+function ListEditor({ name, as: Tag = "ul", item, createItem, className, itemClassName, itemStyle, children }: EditableListProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const { fields, append, remove } = useFieldArray({ name });
   const addButton = useRef<HTMLButtonElement>(null);
@@ -52,7 +58,7 @@ function ListEditor({ name, as: Tag = "ul", item, createItem, className, itemCla
     <div className="w-full space-y-3">
       <Tag className={className}>
         {fields.map(({ id }, index) => (
-          <li key={id} className={itemClassName}>
+          <li key={id} className={itemClassName} style={itemStyle}>
             {children(`${name}.${index}`, index)}
             {/* Zadnja stavka ostaje; bez nje bi na stranici stajao prazan blok. */}
             {fields.length > 1 && (

@@ -14,13 +14,15 @@ export const access: typeof bsAccess = {
     "osobe-banke": "People and banks",
     "osobe-ekrani": "People and screens",
     "javne-stranice": "Public pages",
+    "pravne-stranice": "Legal pages",
   },
   action: {
     korisnici: { pregled: "View", suspenduj: "Suspend and activate" },
     paketi: { pregled: "View", uredi: "Edit" },
     "osobe-banke": { pregled: "View" },
     "osobe-ekrani": { pregled: "View", dodijeli: "Assign access" },
-    "javne-stranice": { pregled: "View", uredi: "Edit" },
+    "javne-stranice": { uredi: "Edit" },
+    "pravne-stranice": { uredi: "Edit" },
   },
   picker: {
     title: "Screens and actions",

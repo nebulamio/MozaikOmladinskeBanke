@@ -1,6 +1,7 @@
+import { pagesOf, type PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PageContentResponse, PageContentUpdate, PageDraftResponse, PublicPageListItem } from "@shared/api/publicPageContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
-import { PUBLIC_PAGE, UNSAVED_PAGE_VERSION, type PublicPageKey } from "@shared/constants/publicPage.const";
+import { UNSAVED_PAGE_VERSION, type PublicPageKey } from "@shared/constants/publicPage.const";
 import { collectImageIds, withoutHiddenBlocks } from "@shared/validation/pageBlock.schema";
 import { PAGE_CONTENT_SCHEMA } from "@shared/validation/pageContent.schema";
 import { db } from "../../db/client";
@@ -9,9 +10,9 @@ import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { requireImages } from "../images/images.service";
 import { findLastChanges, findPageContent, insertPageContent, updatePageContent } from "./publicPages.repository";
 
-export async function listPages(): Promise<PublicPageListItem[]> {
+export async function listPages(screen: PageScreenKey): Promise<PublicPageListItem[]> {
   const changes = new Map((await findLastChanges(db)).map(({ key, ...change }) => [key, change]));
-  return Object.values(PUBLIC_PAGE).map((key) => {
+  return pagesOf(screen).map((key) => {
     const change = changes.get(key);
     return { key, lastChange: change ? { ...change, at: change.at.toISOString() } : null };
   });

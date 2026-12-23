@@ -1,21 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { BLOCK_TONE, CONTENT_ICON, type BlockTone } from "@shared/constants/pageBlock.const";
+import { ICON_POSITION, ICON_SHAPE } from "@shared/constants/pageBlock.const";
+import type { PageCard } from "@shared/validation/pageBlock.schema";
+import { ChevronIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { EditableIcon } from "../editor/EditableIcon";
 import { EditableList } from "../editor/EditableList";
 import { EditableText } from "../editor/EditableText";
+import { SettingColor } from "../editor/SettingColor";
 import { SettingSelect } from "../editor/SettingSelect";
 import { useIsEditing, usePageValue } from "../editor/PageContentContext";
+import { createCard } from "./createCard";
 import { useHeadingTag } from "./HeadingLevel";
-import { PANEL_STYLE, TONE_STYLE } from "./contentStyles";
-
-export const createCard = () => ({
-  icon: CONTENT_ICON.STAR,
-  tone: BLOCK_TONE.BLUE,
-  title: "",
-  subtitle: "",
-  description: "",
-});
+import { PANEL_STYLE, tintStyle } from "./contentStyles";
 
 interface CardsProps {
   /** Putanja do niza kartica. */
@@ -40,28 +36,41 @@ export function Cards({ name, isNumbered = false }: CardsProps) {
 function Card({ name, index, isNumbered }: { name: string; index: number; isNumbered: boolean }) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
-  const tone = usePageValue<BlockTone>(`${name}.tone`);
+  const { icon, iconShape, iconColor, iconPosition } = usePageValue<PageCard>(name);
   const titleTag = useHeadingTag();
   const number = index + 1;
+  const isInline = iconPosition === ICON_POSITION.INLINE;
+  const isCentered = iconPosition === ICON_POSITION.TOP_CENTER;
+  const hasIcon = icon !== "" || isEditing;
+  const iconBox = hasIcon && (
+    <EditableIcon
+      name={`${name}.icon`}
+      className={`grid size-12 shrink-0 place-items-center border ${iconShape === ICON_SHAPE.CIRCLE ? "rounded-full" : "rounded-panel"}`}
+      style={tintStyle(iconColor, 10, 22)}
+    />
+  );
   return (
-    <div className="space-y-2">
-      <div className="mb-3 flex items-center justify-between">
-        <EditableIcon
-          name={`${name}.icon`}
-          className={`grid size-12 place-items-center rounded-panel border ${TONE_STYLE[tone].soft}`}
+    <div className={`space-y-2 ${isCentered ? "text-center" : ""}`}>
+      {(isNumbered || (hasIcon && !isInline)) && (
+        <div className={`mb-3 flex items-center gap-3 ${isCentered ? "justify-center" : "justify-between"}`}>
+          {!isInline && iconBox}
+          {isNumbered && (
+            <span aria-hidden="true" className="ml-auto font-heading text-3xl font-bold text-brand">
+              {String(number).padStart(2, "0")}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="flex items-center gap-3">
+        {isInline && iconBox}
+        <EditableText
+          name={`${name}.title`}
+          as={titleTag}
+          label={t("field.cardTitle", { number })}
+          isOptional
+          className="min-w-0 flex-1 font-heading text-lg font-bold"
         />
-        {isNumbered && (
-          <span aria-hidden="true" className="font-heading text-3xl font-bold text-brand">
-            {String(number).padStart(2, "0")}
-          </span>
-        )}
       </div>
-      <EditableText
-        name={`${name}.title`}
-        as={titleTag}
-        label={t("field.cardTitle", { number })}
-        className="font-heading text-lg font-bold"
-      />
       <EditableText
         name={`${name}.subtitle`}
         as="p"
@@ -76,7 +85,19 @@ function Card({ name, index, isNumbered }: { name: string; index: number; isNumb
         isOptional
         className="text-muted"
       />
-      {isEditing && <SettingSelect name={`${name}.tone`} setting="tone" />}
+      {isEditing && (
+        <details className="group text-left">
+          <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            {t("setting.iconLook", { number })}
+            <ChevronIcon className="size-4 shrink-0 transition-transform group-open:rotate-90" />
+          </summary>
+          <div className="space-y-3">
+            <SettingSelect name={`${name}.iconShape`} setting="iconShape" />
+            <SettingSelect name={`${name}.iconPosition`} setting="iconPosition" />
+            <SettingColor name={`${name}.iconColor`} setting="iconColor" />
+          </div>
+        </details>
+      )}
     </div>
   );
 }

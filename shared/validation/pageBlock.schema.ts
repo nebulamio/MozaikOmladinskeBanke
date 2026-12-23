@@ -1,14 +1,16 @@
 import { z } from "zod";
 import { ErrorKey } from "../constants/errorKeys.const";
 import {
+  BANNER_WIDTH,
   BLOCK_COUNT_MAX,
   BLOCK_ITEM_COUNT_MAX,
   BLOCK_SPACING,
-  BLOCK_TONE,
   BLOCK_TYPE,
-  BUTTON_VARIANT,
+  BUTTON_RADIUS,
   COLUMN_COUNT,
-  CONTENT_ICON,
+  EMOJI_MAX_LENGTH,
+  ICON_POSITION,
+  ICON_SHAPE,
   IMAGE_POSITION,
   STEPS_DIRECTION,
   TEXT_ALIGN,
@@ -18,7 +20,7 @@ import {
 import { PAGE_TEXT_MAX_LENGTH } from "../constants/publicPage.const";
 import { BLOCK_ID_PATTERN, buttonLinkSchema, linkedBlockId, videoUrlSchema, youtubeUrlSchema } from "./contentLink";
 import { richTextSchema } from "./richText.schema";
-import { cleanText, requiredText } from "./text";
+import { cleanText, HEX_COLOR_PATTERN, requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
 
@@ -45,33 +47,38 @@ export function itemList<TItem extends z.ZodType>(item: TItem) {
   return z.array(item).min(1, { error: KEY.ITEM_REQUIRED }).max(BLOCK_ITEM_COUNT_MAX, { error: KEY.TOO_MANY_ITEMS });
 }
 
+const color = z.string().regex(HEX_COLOR_PATTERN);
+
+/** Ključ iz `CONTENT_ICON`, emoji ili prazno. Emoji se sastoji i od nevidljivih znakova, pa ih `cleanText` ne smije dirati. */
+const icon = z
+  .string()
+  .overwrite((value) => value.replace(/[\p{Cc}\p{Cs}]/gu, "").trim())
+  .max(EMOJI_MAX_LENGTH, { error: KEY.TEXT_TOO_LONG });
+
 export const cardSchema = z.object({
-  icon: z.enum(CONTENT_ICON),
-  tone: z.enum(BLOCK_TONE),
-  title: titleText,
+  icon,
+  iconShape: z.enum(ICON_SHAPE),
+  iconColor: color,
+  iconPosition: z.enum(ICON_POSITION),
+  title: optionalText,
   subtitle: optionalText,
   description: optionalText,
 });
-export const statSchema = z.object({ value: labelText, label: titleText });
+export type PageCard = z.infer<typeof cardSchema>;
+export const statSchema = z.object({ value: optionalText, label: optionalText });
 
 const align = z.enum(TEXT_ALIGN);
 
 const imageData = z
-  .object({ image, isDecorative: z.boolean(), alt: optionalText, caption: optionalText })
-  .superRefine((data, context) => {
-    if (!data.image) context.addIssue({ code: "custom", path: ["image"], message: KEY.IMAGE_REQUIRED });
-    // Bez opisa osoba koja ne vidi sliku ne zna da nešto propušta.
-    if (!data.isDecorative && data.alt === "") {
-      context.addIssue({ code: "custom", path: ["alt"], message: KEY.IMAGE_ALT_REQUIRED });
-    }
-  });
+  .object({ image, alt: optionalText, caption: optionalText })
+  .refine((data) => data.image !== null, { path: ["image"], error: KEY.IMAGE_REQUIRED });
 
-const testimonialData = z
-  .object({ quote: longText, author: optionalText, imagePosition: z.enum(IMAGE_POSITION), image })
-  .refine((data) => data.imagePosition === IMAGE_POSITION.NONE || data.image !== null, {
-    path: ["image"],
-    error: KEY.IMAGE_REQUIRED,
-  });
+const testimonialData = z.object({
+  quote: longText,
+  author: optionalText,
+  imagePosition: z.enum(IMAGE_POSITION),
+  image,
+});
 
 function block<TType extends BlockType, TData extends z.ZodType>(type: TType, data: TData) {
   return z.object({
@@ -100,7 +107,9 @@ const SIMPLE_BLOCKS = [
     z.object({
       label: labelText,
       link: buttonLinkSchema,
-      variant: z.enum(BUTTON_VARIANT),
+      background: color,
+      textColor: color,
+      radius: z.int().min(BUTTON_RADIUS.MIN).max(BUTTON_RADIUS.MAX),
       isFullWidth: z.boolean(),
       align,
     }),
@@ -108,25 +117,40 @@ const SIMPLE_BLOCKS = [
   block(BLOCK_TYPE.CARDS, z.object({ title: optionalText, items: itemList(cardSchema) })),
   block(
     BLOCK_TYPE.STATS,
-    z.object({ title: optionalText, items: itemList(statSchema), tone: z.enum(BLOCK_TONE), align }),
+    z.object({
+      title: optionalText,
+      items: itemList(statSchema),
+      background: color,
+      valueColor: color,
+      isValueBold: z.boolean(),
+      isValueItalic: z.boolean(),
+      labelColor: color,
+      isLabelBold: z.boolean(),
+      isLabelItalic: z.boolean(),
+      align,
+    }),
   ),
   block(
     BLOCK_TYPE.STEPS,
     z.object({
       title: optionalText,
       direction: z.enum(STEPS_DIRECTION),
-      items: itemList(z.object({ title: titleText, date: optionalText, description: optionalText })),
+      items: itemList(z.object({ title: optionalText, date: optionalText, description: optionalText })),
+      align,
     }),
   ),
   block(
     BLOCK_TYPE.FAQ,
-    z.object({ title: optionalText, items: itemList(z.object({ question: titleText, answer: longText })) }),
+    z.object({ title: optionalText, items: itemList(z.object({ question: optionalText, answer: optionalText })) }),
   ),
-  block(BLOCK_TYPE.CHECKLIST, z.object({ intro: optionalText, items: itemList(z.object({ text: longText })) })),
+  block(
+    BLOCK_TYPE.CHECKLIST,
+    z.object({ intro: optionalText, items: itemList(z.object({ text: optionalText })), align }),
+  ),
   block(BLOCK_TYPE.TESTIMONIAL, testimonialData),
   block(
     BLOCK_TYPE.BANNER,
-    z.object({ text: titleText, icon: z.enum(CONTENT_ICON), tone: z.enum(BLOCK_TONE), align }),
+    z.object({ text: titleText, icon, color, width: z.enum(BANNER_WIDTH), align }),
   ),
 ] as const;
 
@@ -144,16 +168,17 @@ const columnsBlock = block(
   }),
 );
 
+export const pageBlockSchema = z.discriminatedUnion("type", [...SIMPLE_BLOCKS, columnsBlock]);
 /** Mjesto na stranici u koje se dodaju blokovi. */
-export const pageBlocksSchema = blockList(z.discriminatedUnion("type", [...SIMPLE_BLOCKS, columnsBlock]));
+export const pageBlocksSchema = blockList(pageBlockSchema);
 
-export type PageBlock = z.infer<typeof pageBlocksSchema>[number];
+export type PageBlock = z.infer<typeof pageBlockSchema>;
 export type BlockOf<TType extends BlockType> = Extract<PageBlock, { type: TType }>;
 export type BlockData = { [TType in BlockType]: BlockOf<TType>["data"] };
 
 type Path = (string | number)[];
 
-interface FoundBlock {
+export interface FoundBlock {
   block: PageBlock;
   path: Path;
   /** I blok u sakrivenim kolonama je sakriven. */

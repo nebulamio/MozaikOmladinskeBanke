@@ -1,3 +1,5 @@
+import type { PublicPageKey } from "./publicPage.const";
+
 /** Sve API rute žive pod ovim prefiksom; ostale putanje pripadaju klijentu. */
 export const API_PREFIX = "/api";
 
@@ -39,6 +41,7 @@ export const API_ROUTES = {
   },
   PUBLIC_PAGES: {
     LIST: `${API_PREFIX}/public-pages`,
+    LEGAL_LIST: `${API_PREFIX}/legal-pages`,
     /** GET je javan; PUT upisuje cijeli novi sadržaj. */
     CONTENT: `${API_PREFIX}/public-pages/:key/content`,
     /** Sadržaj od kojeg uređivanje kreće, i sa sakrivenim blokovima. */
@@ -49,4 +52,8 @@ export const API_ROUTES = {
 /** Popunjava `:id` u putanji. */
 export function withId(route: string, id: number | string): string {
   return route.replace(":id", String(id));
+}
+
+export function withPageKey(route: string, key: PublicPageKey): string {
+  return route.replace(":key", key);
 }

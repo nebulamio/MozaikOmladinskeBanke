@@ -20,21 +20,21 @@ export function BlockZone(props: BlockZoneProps) {
       <BlockZoneEditor {...props} />
     </Suspense>
   ) : (
-    <BlockZoneView name={props.name} />
+    <BlockZoneView {...props} />
   );
 }
 
-function BlockZoneView({ name }: { name: string }) {
+function BlockZoneView({ name, isColumn }: BlockZoneProps) {
   const blocks = usePageValue<PageBlock[]>(name);
   if (blocks.every(({ isHidden }) => isHidden)) return null;
   return (
-    <div className="w-full text-left">
+    <div className="w-full space-y-4 text-left">
       {blocks.map(({ id, type, spacing, isHidden }, index) => {
         if (isHidden) return null;
         const View = BLOCK_VIEW[type];
         return (
           <div key={id} id={id} className={SPACING_STYLE[spacing]}>
-            <View name={`${name}.${index}.data`} />
+            <View name={`${name}.${index}.data`} isContained={isColumn} />
           </div>
         );
       })}

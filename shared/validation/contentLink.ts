@@ -4,7 +4,7 @@ import { PAGE_TEXT_MAX_LENGTH } from "../constants/publicPage.const";
 import { cleanText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
-const webAddress = z.url({ protocol: /^https$/ });
+const webAddress = z.url({ protocol: /^https?$/ });
 
 /** Id bloka je i cilj linka na istoj stranici, pa smije imati samo ove znakove. */
 export const BLOCK_ID_PATTERN = /^[a-z0-9-]{1,40}$/;
@@ -29,7 +29,7 @@ function isContactLink(link: string): boolean {
 
 const anyLink = z.string().overwrite(cleanText).max(PAGE_TEXT_MAX_LENGTH.LINK, { error: KEY.TEXT_TOO_LONG });
 
-/** Link u tekstu: adresa u aplikaciji, `https`, email ili telefon. */
+/** Link u tekstu: adresa u aplikaciji, `https` ili `http`, email ili telefon. */
 export const textLinkSchema = anyLink.refine(
   (link) => isInternalLink(link) || isWebLink(link) || isContactLink(link),
   { error: KEY.LINK_INVALID },

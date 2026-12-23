@@ -1,6 +1,6 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { BlockData } from "@shared/validation/pageBlock.schema";
-import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ContentLink } from "../content/ContentLink";
 import { ALIGN_STYLE } from "../content/contentStyles";
@@ -13,15 +13,18 @@ import { ButtonTargetFields } from "./ButtonTargetFields";
 export function ButtonBlock({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
-  const { label, link, variant, isFullWidth, align } = usePageValue<BlockData["button"]>(name);
-  const className = `${BUTTON_STYLE[variant]} px-6 text-base ${isFullWidth ? "w-full" : ""}`;
+  const { label, link, background, textColor, radius, isFullWidth, align } = usePageValue<BlockData["button"]>(name);
+  const style = { "--button-radius": `${radius}px`, backgroundColor: background, color: textColor } as CSSProperties;
+  const className = `inline-flex min-h-touch max-w-full items-center justify-center rounded-(--button-radius) px-7 py-3 text-center text-base font-bold wrap-anywhere transition-opacity hover:opacity-90 ${isFullWidth ? "w-full" : ""}`;
   return (
     <div className="space-y-3">
       <div className={`flex ${ALIGN_STYLE[align].flex}`}>
         {isEditing ? (
-          <span className={className}>{label || t("block.button.name")}</span>
+          <span className={className} style={style}>
+            {label || t("block.button.name")}
+          </span>
         ) : (
-          <ContentLink link={link} className={className}>
+          <ContentLink link={link} className={className} style={style}>
             {label}
           </ContentLink>
         )}

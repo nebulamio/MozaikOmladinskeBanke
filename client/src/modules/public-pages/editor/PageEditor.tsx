@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useIsMutating } from "@tanstack/react-query";
 import { FormProvider } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import { PAGE_CONTENT_SCHEMA, type PageContentMap } from "@shared/validation/pageContent.schema";
+import { PAGE_CONTENT_SCHEMA, type PageContent, type PageContentInput } from "@shared/validation/pageContent.schema";
 import { hasErrorKey } from "../../../api/apiError";
 import { queryKeys } from "../../../api/queryKeys";
 import { useApiForm } from "../../../components/form/useApiForm";
@@ -14,14 +14,15 @@ import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { EditorBar } from "./EditorBar";
+import { INVALID_BLOCK_SELECTOR } from "./editorStyles";
 import { PageEditProvider } from "./PageContentContext";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 
-interface PageEditorProps<Key extends PublicPageKey> {
-  pageKey: Key;
+interface PageEditorProps {
+  pageKey: PublicPageKey;
   /** Sadržaj od kojeg uređivanje kreće. */
-  content: PageContentMap[Key];
-  save: (content: PageContentMap[Key]) => Promise<void>;
+  content: PageContent;
+  save: (content: PageContent) => Promise<void>;
   /** Učitava sačuvan sadržaj. */
   reload: () => Promise<void>;
   onSaved: () => void;
@@ -30,7 +31,7 @@ interface PageEditorProps<Key extends PublicPageKey> {
 }
 
 /** Uređivanje stranice na mjestu; stoji u DOM-u samo dok uređivanje traje. */
-export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key>) {
+export function PageEditor(props: PageEditorProps) {
   const { pageKey, content, save, reload, onSaved, onCancel, children } = props;
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const { t: tCommon } = useTranslation();
@@ -38,7 +39,7 @@ export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key
   /** Šta uraditi ako osoba potvrdi odustajanje. */
   const [leave, setLeave] = useState<{ path: string | null } | null>(null);
 
-  const { form, submit, isPending, alertMessage } = useApiForm({
+  const { form, submit, isPending, alertMessage } = useApiForm<PageContentInput, PageContent>({
     schema: PAGE_CONTENT_SCHEMA[pageKey],
     defaultValues: content,
     onSubmit: async (values) => {
@@ -53,7 +54,15 @@ export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key
       onSaved();
     },
   });
-  const { isDirty } = form.formState;
+  const { isDirty, submitCount } = form.formState;
+
+  // Greške bloka su u njegovom prozoru, pa forma sama nema polje na koje bi dovela fokus.
+  const page = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (document.activeElement?.matches("[aria-invalid=true]")) return;
+    page.current?.querySelector<HTMLElement>(INVALID_BLOCK_SELECTOR)?.focus();
+  }, [submitCount]);
+
   // Slika koja se još šalje ne bi ušla u sačuvanu stranicu.
   const isUploading = useIsMutating({ mutationKey: queryKeys.publicPages.uploadImage }) > 0;
   const isBusy = isPending || isUploading;
@@ -67,6 +76,7 @@ export function PageEditor<Key extends PublicPageKey>(props: PageEditorProps<Key
   return (
     <FormProvider {...form}>
       <form
+        ref={page}
         onSubmit={(event) => (isUploading ? event.preventDefault() : void submit(event))}
         noValidate
         aria-label={t("editor.title")}

@@ -1,10 +1,13 @@
 import { useEffect, useId, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
+import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
+import { TEXT_ALIGN } from "@shared/constants/pageBlock.const";
 import { textLinkSchema } from "@shared/validation/contentLink";
 import { RICH_TEXT_STYLE } from "../content/RichTextView";
 import { FieldErrorBox } from "./FieldErrorBox";
 import { RichTextToolbar } from "./RichTextToolbar";
+import { TextStyleMark } from "./textStyleMark";
 import { usePageField } from "./usePageField";
 
 // Samo ono što prima `richTextSchema`; ostalo se gubi i pri lijepljenju iz drugog programa.
@@ -18,6 +21,8 @@ const EXTENSIONS = [
     heading: { levels: [3] },
     link: { openOnClick: false, isAllowedUri: (uri) => textLinkSchema.safeParse(uri).success },
   }),
+  TextAlign.configure({ types: ["heading", "paragraph"], alignments: Object.values(TEXT_ALIGN) }),
+  TextStyleMark,
 ];
 
 interface RichTextEditorProps {

@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
 import { PackagesPage } from "../modules/packages/PackagesPage";
-import { PublicPagesPage } from "../modules/public-pages/PublicPagesPage";
+import { LegalPagesPage, PublicPagesPage } from "../modules/public-pages/PublicPagesPage";
 import { UserAccessPage } from "../modules/user-access/UserAccessPage";
 import { UserBanksPage } from "../modules/user-banks/UserBanksPage";
 import { UsersPage } from "../modules/users/UsersPage";
@@ -14,4 +14,5 @@ export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType 
   [SCREEN.USER_BANKS]: { path: SCREEN_ROUTE[SCREEN.USER_BANKS], Page: UserBanksPage },
   [SCREEN.USER_ACCESS]: { path: SCREEN_ROUTE[SCREEN.USER_ACCESS], Page: UserAccessPage },
   [SCREEN.PUBLIC_PAGES]: { path: SCREEN_ROUTE[SCREEN.PUBLIC_PAGES], Page: PublicPagesPage },
+  [SCREEN.LEGAL_PAGES]: { path: SCREEN_ROUTE[SCREEN.LEGAL_PAGES], Page: LegalPagesPage },
 };

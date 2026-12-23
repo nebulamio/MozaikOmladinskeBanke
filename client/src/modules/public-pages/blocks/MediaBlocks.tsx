@@ -8,24 +8,22 @@ import { EditableText } from "../editor/EditableText";
 import { EditorInput } from "../editor/EditorInput";
 import { EDITOR_BOX_STYLE } from "../editor/editorStyles";
 import { ImagePicker } from "../editor/ImagePicker";
-import { useIsEditing, usePageValue } from "../editor/PageContentContext";
-import { SettingSwitch } from "../editor/SettingSwitch";
+import { useIsEditing, useIsPreview, usePageValue } from "../editor/PageContentContext";
 import type { BlockViewProps } from "./blockViews";
 
 export function ImageBlock({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
-  const { image, alt, isDecorative } = usePageValue<BlockData["image"]>(name);
+  const { image, alt } = usePageValue<BlockData["image"]>(name);
   return (
     <figure className="space-y-2">
       {image && (
-        <PageImageView image={image} alt={isDecorative ? "" : alt} className="mx-auto h-auto max-w-full rounded-panel" />
+        <PageImageView image={image} alt={alt} className="mx-auto h-auto max-w-full rounded-panel" />
       )}
       {isEditing && (
         <div className={`space-y-3 ${EDITOR_BOX_STYLE}`}>
           <ImagePicker name={`${name}.image`} />
-          <SettingSwitch name={`${name}.isDecorative`} setting="isDecorative" />
-          {!isDecorative && <EditorInput name={`${name}.alt`} label={t("field.imageAlt")} />}
+          <EditorInput name={`${name}.alt`} label={t("field.imageAlt")} isOptional />
         </div>
       )}
       <EditableText
@@ -42,6 +40,8 @@ export function ImageBlock({ name }: BlockViewProps) {
 export function VideoBlock({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
+  const isPreview = useIsPreview();
+  const canPlay = !isEditing && !isPreview;
   const { url, title, isAutoplay } = usePageValue<BlockData["video"]>(name);
   const isReady = videoUrlSchema.safeParse(url).success;
   return (
@@ -57,7 +57,7 @@ export function VideoBlock({ name }: BlockViewProps) {
           src={url}
           controls
           // Browser sam pušta samo video bez zvuka; u uređivanju bi smetao.
-          autoPlay={isAutoplay && !isEditing}
+          autoPlay={isAutoplay && canPlay}
           muted={isAutoplay}
           playsInline
           preload="metadata"
@@ -74,9 +74,11 @@ const VIDEO_WIDTH: Record<VideoSize, string> = { small: "max-w-md", medium: "max
 export function YoutubeBlock({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const isEditing = useIsEditing();
+  const isPreview = useIsPreview();
+  const canPlay = !isEditing && !isPreview;
   const { url, title, isAutoplay, size } = usePageValue<BlockData["youtube"]>(name);
   const video = parseYoutubeUrl(url);
-  const autoplay = isAutoplay && !isEditing ? "?autoplay=1&mute=1" : "";
+  const autoplay = isAutoplay && canPlay ? "?autoplay=1&mute=1" : "";
   return (
     <div className="space-y-2">
       <VideoTitle name={name} />

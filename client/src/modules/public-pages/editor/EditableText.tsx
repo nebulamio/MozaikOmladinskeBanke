@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { FieldErrorBox } from "./FieldErrorBox";
 import { useIsEditing, usePageValue } from "./PageContentContext";
 import { usePageField } from "./usePageField";
@@ -12,6 +12,8 @@ interface EditableTextProps {
   /** Smije ostati prazno. */
   isOptional?: boolean;
   className?: string;
+  /** Boja i debljina koje je osoba izabrala. */
+  style?: CSSProperties;
 }
 
 /** Tekst na stranici; u uređivanju je na istom mjestu polje istog izgleda. Prazan tekst se posjetiocu ne prikazuje. */
@@ -19,17 +21,17 @@ export function EditableText(props: EditableTextProps) {
   return useIsEditing() ? <TextEditor {...props} /> : <TextView {...props} />;
 }
 
-function TextView({ name, as: Tag, className = "" }: EditableTextProps) {
+function TextView({ name, as: Tag, className = "", style }: EditableTextProps) {
   const text = usePageValue<string>(name);
-  return text === "" ? null : <Tag className={`wrap-anywhere ${className}`}>{text}</Tag>;
+  return text === "" ? null : <Tag className={`wrap-anywhere ${className}`} style={style}>{text}</Tag>;
 }
 
-function TextEditor({ name, label, isOptional = false, className = "" }: EditableTextProps) {
+function TextEditor({ name, label, isOptional = false, className = "", style }: EditableTextProps) {
   const errorId = useId();
   const element = useRef<HTMLTextAreaElement | null>(null);
   const { field, error } = usePageField(name);
 
-  // Visina prati tekst, i kad se širina ekrana promijeni.
+  // Visina prati tekst, i kad se širina promijeni ili se prozor s poljem tek otvori.
   useLayoutEffect(() => {
     const area = element.current;
     if (!area) return;
@@ -38,8 +40,9 @@ function TextEditor({ name, label, isOptional = false, className = "" }: Editabl
       area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
     };
     fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    const observer = new ResizeObserver(fit);
+    observer.observe(area);
+    return () => observer.disconnect();
   }, [field.value]);
 
   return (
@@ -51,6 +54,7 @@ function TextEditor({ name, label, isOptional = false, className = "" }: Editabl
           field.ref(area);
         }}
         rows={1}
+        style={style && { ...style, backgroundColor: "transparent" }}
         aria-label={label}
         placeholder={isOptional ? label : `${label} *`}
         aria-required={!isOptional}

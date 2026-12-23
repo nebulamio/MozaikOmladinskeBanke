@@ -121,11 +121,12 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/packages` | `paketi.uredi` | 201 `{ id }` |
 | `PUT /api/packages/:id` | `paketi.uredi` | 204 |
 | `DELETE /api/packages/:id` | `paketi.uredi` | 204 |
-| `GET /api/public-pages` | `javne-stranice.pregled` | 200 sve stranice, s vremenom i osobom zadnje izmjene |
+| `GET /api/public-pages` | `javne-stranice.uredi` | 200 spisak javnih stranica, s vremenom i osobom zadnje izmjene |
+| `GET /api/legal-pages` | `pravne-stranice.uredi` | 200 isto, za pravne stranice |
 | `GET /api/public-pages/:key/content` | javno | 200 sadržaj bez sakrivenih blokova; `content` je `null` dok stranica nije sačuvana |
-| `GET /api/public-pages/:key/draft` | `javne-stranice.uredi` | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
-| `PUT /api/public-pages/:key/content` | `javne-stranice.uredi` | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
-| `POST /api/images` | `javne-stranice.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
+| `GET /api/public-pages/:key/draft` | akcija ekrana kojem stranica pripada | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
+| `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
+| `POST /api/images` | uređivanje bar jedne vrste stranica | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
@@ -271,24 +272,26 @@ Migracija nije potrebna.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
 - Na adresi `/` osoba koja nije prijavljena vidi landing stranicu, a prijavljena Početnu. Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
-- Politika privatnosti i uslovi korištenja su isti kao u starom sistemu i ne mijenjaju se bez odluke Fondacije.
+- Početni tekst politike privatnosti i uslova korištenja je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
 ### Uređivanje javnih stranica
 
-Ekran „Javne stranice“ (`/javne-stranice`, modul „Sadržaj“) je spisak stranica sa zadnjom izmjenom. Olovka (ili oko, bez prava uređivanja) otvara stranicu u novom tabu. Landing se uređuje na `/javne-stranice/landing`, jer prijavljena osoba na `/` vidi svoju Početnu. Kod je u `client/src/modules/public-pages/`.
+Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Landing se uređuje na `/javne-stranice/landing`, jer prijavljena osoba na `/` vidi svoju Početnu; pravne stranice se uređuju na svojoj javnoj adresi. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
-- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, koraci, česta pitanja, uslovi, izjava, obavijest i kolone. U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
-- **Formatiran tekst** uređuje Tiptap, a čuva se kao stablo (`richText.schema.ts`), nikad kao HTML. Prolazi samo ono što shema nabraja: podebljano, kurziv, podvučeno, precrtano, link, podnaslov i liste do tri nivoa. Prikaz crta `RichTextView`; editor se učitava tek u uređivanju.
-- **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
+- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner i layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
+- **Uređivanje bloka:** na stranici stoji pregled bloka s trakom (gore, dolje, sakrij, uredi, obriši), a olovka otvara prozor s poljima i izgledom (`BlockDialog`). „Primijeni“ upisuje blok u stranicu, a stranicu čuva tek „Sačuvaj“. Novi blok nije na stranici dok se ne primijeni.
+- **Formatiran tekst** uređuje Tiptap, a čuva se kao stablo (`richText.schema.ts`), nikad kao HTML. Prolazi samo ono što shema nabraja: podebljano, kurziv, podvučeno, precrtano, link, boja i veličina slova, podnaslov, liste do tri nivoa i poravnanje pasusa. Prikaz crta `RichTextView`; editor se učitava tek u uređivanju.
+- **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `http://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
-- **Boje i razmaci** se biraju iz dizajna, ne slobodno, da tekst ostane čitljiv.
-- **Početni tekst** je u katalogu `publicPages.landing` i važi dok se stranica prvi put ne sačuva.
+- **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
+- **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal` (`legalToBlocks` ga pretvara u blokove). Važi dok se stranica prvi put ne sačuva.
+- **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.
 - **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje taba pita browser. „Sačuvaj“ čeka dok se slika šalje.
 - **Dvije osobe istovremeno:** `PUT` nosi verziju od koje je uređivanje krenulo. Ako je neko drugi u međuvremenu sačuvao, server vraća 409, a osobi ostaje njen tekst na ekranu.
 
-Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, adrese u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
+Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, adrese u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
 
 ## 8. Ograničenje pokušaja
 

@@ -40,7 +40,7 @@ Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi ist
 
 ## 4. Prava
 
-Uređivanje je akcija u katalogu (ekran „Javne stranice“ u modulu „Sadržaj“, akcije `javne-stranice.pregled` i `javne-stranice.uredi`) i dodjeljuje se kroz paket ili pojedinačno. To je prva akcija koja se može dodijeliti, pa se na njoj provjerava cijelo dodjeljivanje pristupa. Čitanje stranice je javno.
+Uređivanje je akcija u katalogu i dodjeljuje se kroz paket ili pojedinačno. Modul „Sadržaj“ ima dva ekrana: „Javne stranice“ (`javne-stranice.uredi`) i „Pravne stranice“ (`pravne-stranice.uredi`). Akcije „Pregled“ nema, jer javnu stranicu vidi svako (vlasnica, 23.12.2026). To je prva akcija koja se može dodijeliti, pa se na njoj provjerava cijelo dodjeljivanje pristupa. Čitanje stranice je javno.
 
 ## 5. Odluke
 
@@ -51,9 +51,10 @@ Uređivanje je akcija u katalogu (ekran „Javne stranice“ u modulu „Sadrža
 4. **Spisak:** „Javne stranice“ je spisak, a stranica se otvara u novom tabu s dugmetom „Uredi stranicu“ (vlasnica, 23.12.2026).
 5. **Način čuvanja** (nezavisna provjera 23.12.2026): ostaje jedan JSON po stranici, jer se stranica uvijek čita i čuva cijela. Pozivi i članci dobijaju svoje tabele s kolonom istih blokova, jer im trebaju pretraga i datumi. Formatiran tekst je stablo, ne HTML; slika je id, ne adresa.
 
-**Nije preneseno iz starog, čeka potvrdu vlasnice:** slobodne boje, veličina i boja slova, zaobljenost dugmeta u pikselima, podebljane i kose brojke, emoji umjesto ikone, oblik i mjesto ikone na kartici, obavijest preko cijele širine ekrana, poravnanje koraka i uslova. Umjesto slobodnih boja nude se četiri iz dizajna.
+6. **Sve kao u starom editoru** (vlasnica, 23.12.2026): blok se uređuje u prozoru, a na stranici je njegov pregled. Prenesene su i slobodne boje, veličina i boja slova, zaobljenost dugmeta, podebljane i kose brojke, emoji umjesto ikone, oblik i mjesto ikone, banner preko cijelog ekrana i poravnanje.
+7. **Pravne stranice** (vlasnica, 23.12.2026): uslovi korištenja i politika privatnosti se uređuju istim editorom, s posebnim ekranom koji se dodjeljuje kome treba. Početni tekst ostaje isti kao u starom sistemu.
 
-**Predloženo za kasnije:** historija verzija s vraćanjem (najkasnije prije pravnih stranica) i brisanje slika koje nijedna stranica ne koristi.
+**Predloženo za kasnije:** historija verzija s vraćanjem (stari sistem je nema; prepisan tekst se ne može vratiti) i brisanje slika koje nijedna stranica ne koristi.
 
 ## 6. Koraci
 

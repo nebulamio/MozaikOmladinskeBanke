@@ -29,17 +29,25 @@ const landingContentSchema = z
   })
   .superRefine(checkBlockLinks);
 
+/** Stranica sastavljena samo od blokova. */
+const blockPageSchema = z.object({ blocks: pageBlocksSchema }).superRefine(checkBlockLinks);
+
 /**
  * Oblik sadržaja svake stranice; isti za bazu, server i editor.
  * Novo polje mora imati `.default(…)`, jer se ovom shemom čita i ranije sačuvan sadržaj.
  */
 export const PAGE_CONTENT_SCHEMA = {
   [PUBLIC_PAGE.LANDING]: landingContentSchema,
+  [PUBLIC_PAGE.TERMS_OF_USE]: blockPageSchema,
+  [PUBLIC_PAGE.PRIVACY_POLICY]: blockPageSchema,
 } satisfies Record<PublicPageKey, z.ZodType>;
 
 export type PageContentMap = { [Key in PublicPageKey]: z.infer<(typeof PAGE_CONTENT_SCHEMA)[Key]> };
+/** Sadržaj bilo koje stranice. */
+export type PageContent = PageContentMap[PublicPageKey];
+export type PageContentInput = z.input<(typeof PAGE_CONTENT_SCHEMA)[PublicPageKey]>;
 export type LandingContent = PageContentMap[typeof PUBLIC_PAGE.LANDING];
+export type BlockPageContent = z.infer<typeof blockPageSchema>;
 
-export const pageParamsSchema = z.object({ key: z.enum(PUBLIC_PAGE) });
 /** Verzija od koje je uređivanje krenulo; u bazi je `integer`. */
 export const pageVersionSchema = z.object({ version: z.int32().min(UNSAVED_PAGE_VERSION) });

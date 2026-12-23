@@ -1,3 +1,4 @@
+import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { PackageListQuery, UserAccessListQuery, UserListQuery } from "@shared/validation/access.schema";
 
@@ -28,7 +29,7 @@ export const queryKeys = {
     details: (id: number) => ["user-access", "details", id],
   },
   publicPages: {
-    list: ["public-pages", "list"],
+    list: (screen: PageScreenKey) => ["public-pages", "list", screen],
     content: (key: PublicPageKey) => ["public-pages", "content", key],
     draft: (key: PublicPageKey) => ["public-pages", "draft", key],
     uploadImage: ["public-pages", "upload-image"],

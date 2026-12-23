@@ -32,14 +32,7 @@ export function RichTextLinkForm({ editor, onClose }: { editor: Editor; onClose:
   }
 
   return (
-    <div
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        editor.commands.focus();
-        onClose();
-      }}
-      className="flex flex-wrap items-end gap-2 p-2"
-    >
+    <div className="flex flex-wrap items-end gap-2 p-2">
       <Field label={t("richText.linkAddress")} className="min-w-48 flex-1">
         {(control) => (
           <TextInput

@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
-import type { BlockTone, TextAlign } from "@shared/constants/pageBlock.const";
+import { BANNER_WIDTH, type TextAlign } from "@shared/constants/pageBlock.const";
+import type { BlockData } from "@shared/validation/pageBlock.schema";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { ALIGN_STYLE, TONE_STYLE } from "../content/contentStyles";
+import { ALIGN_STYLE, tintStyle } from "../content/contentStyles";
 import { useHeadingTag } from "../content/HeadingLevel";
 import { EditableIcon } from "../editor/EditableIcon";
 import { EditableRichText } from "../editor/EditableRichText";
 import { EditableText } from "../editor/EditableText";
-import { usePageValue } from "../editor/PageContentContext";
+import { useIsEditing, usePageValue } from "../editor/PageContentContext";
 import type { BlockViewProps } from "./blockViews";
 
 export function HeadingBlock({ name }: BlockViewProps) {
@@ -43,18 +44,25 @@ export function TextBlock({ name }: BlockViewProps) {
   return <EditableRichText name={`${name}.body`} label={t("block.text.name")} className={ALIGN_STYLE[align].text} />;
 }
 
-export function BannerBlock({ name }: BlockViewProps) {
+/** Do ivica ekrana, bez obzira koliko je sadržaj uzak; širinu mjeri okvir u `AppLayout`. */
+const FULL_BANNER_STYLE = "mx-[calc(50%-50cqw+var(--content-shift,0px))] w-[100cqw] border-y px-6 py-4";
+
+export function BannerBlock({ name, isContained = false }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
-  const align = usePageValue<TextAlign>(`${name}.align`);
-  const tone = usePageValue<BlockTone>(`${name}.tone`);
+  const isEditing = useIsEditing();
+  const { color, width, align } = usePageValue<BlockData["banner"]>(name);
+  const isFull = width === BANNER_WIDTH.FULL && !isContained;
   return (
-    <div className={`flex items-center gap-3 rounded-panel border px-4 py-3 ${TONE_STYLE[tone].soft} ${ALIGN_STYLE[align].flex}`}>
-      <EditableIcon name={`${name}.icon`} className="shrink-0" />
+    <div
+      className={`flex items-center gap-3 ${ALIGN_STYLE[align].flex} ${isFull ? FULL_BANNER_STYLE : "rounded-panel border px-4 py-3"}`}
+      style={tintStyle(color, 7, 30)}
+    >
+      <EditableIcon name={`${name}.icon`} className="grid shrink-0 place-items-center" />
       <EditableText
         name={`${name}.text`}
         as="p"
-        label={t("block.banner.name")}
-        className="text-base font-semibold has-[textarea]:flex-1"
+        label={t("field.bannerText")}
+        className={`text-base font-semibold ${isEditing ? "flex-1" : ""}`}
       />
     </div>
   );

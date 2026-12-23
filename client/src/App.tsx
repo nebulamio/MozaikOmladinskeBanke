@@ -48,10 +48,10 @@ export function App() {
               <Route path={CLIENT_ROUTE.FORGOT_PASSWORD}>{guestOnly(ForgotPasswordPage)}</Route>
               <Route path={CLIENT_ROUTE.NEW_PASSWORD}>{guestOnly(NewPasswordPage)}</Route>
               <Route path={CLIENT_ROUTE.TERMS_OF_USE}>
-                <LegalPage documentKey="termsOfUse" />
+                <LegalPage pageKey={PUBLIC_PAGE.TERMS_OF_USE} />
               </Route>
               <Route path={CLIENT_ROUTE.PRIVACY_POLICY}>
-                <LegalPage documentKey="privacyPolicy" />
+                <LegalPage pageKey={PUBLIC_PAGE.PRIVACY_POLICY} />
               </Route>
               {Object.values(SCREEN).map((screen) => {
                 const { path, Page } = SCREEN_PAGE[screen];
