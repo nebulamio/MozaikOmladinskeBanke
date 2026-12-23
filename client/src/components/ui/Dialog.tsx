@@ -3,11 +3,29 @@ import { useTranslation } from "react-i18next";
 import { ICON_BUTTON_STYLE } from "./buttonStyles";
 import { CloseIcon } from "./icons";
 
-const WIDTH_STYLE = { form: "max-w-form", page: "max-w-page" } as const;
+const BELOW_HEADER = "top-header bottom-0 h-auto max-h-none backdrop:top-header";
+
+const LAYOUT_STYLE = {
+  /** Kratko pitanje na sredini ekrana. */
+  center:
+    "m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-form rounded-panel border border-divider bg-card",
+  /** Pregled i uređivanje: s desne strane, a na uskom ekranu preko cijele širine. */
+  panel: `${BELOW_HEADER} right-0 left-auto m-0 w-full max-w-none bg-card shadow-side lg:w-[70%] motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
+  /** Meni na uskom ekranu. */
+  drawer: `${BELOW_HEADER} right-auto left-0 m-0 w-sidebar max-w-[85vw] bg-sidebar [&_:focus-visible]:outline-sidebar-ink motion-safe:transition-transform motion-safe:duration-200 starting:open:-translate-x-full`,
+} as const;
+
+const HEAD_STYLE = {
+  center: "border-b border-divider p-4",
+  panel: "border-b border-divider bg-panel-head p-4",
+  drawer: "px-4 pt-3",
+} as const satisfies Record<keyof typeof LAYOUT_STYLE, string>;
 
 interface DialogProps {
   title: string;
-  width: keyof typeof WIDTH_STYLE;
+  /** Mali tekst iznad naslova. */
+  eyebrow?: string;
+  layout: keyof typeof LAYOUT_STYLE;
   onClose: () => void;
   children: ReactNode;
   /** Dugmad koja ostaju vidljiva dok se sadržaj skrola. */
@@ -15,7 +33,7 @@ interface DialogProps {
 }
 
 /** Otvoren je dok je u DOM-u. `<dialog>` sam drži fokus unutra, zatvara se na Escape i vraća fokus na dugme. */
-export function Dialog({ title, width, onClose, children, footer }: DialogProps) {
+export function Dialog({ title, eyebrow, layout, onClose, children, footer }: DialogProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,18 +58,21 @@ export function Dialog({ title, width, onClose, children, footer }: DialogProps)
         event.preventDefault();
         onClose();
       }}
-      className={`m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] flex-col rounded-card border border-line bg-card text-ink shadow-lg open:flex backdrop:bg-ink/40 ${WIDTH_STYLE[width]}`}
+      className={`fixed flex-col text-ink open:flex backdrop:bg-ink/40 ${LAYOUT_STYLE[layout]}`}
     >
-      <div className="flex items-start justify-between gap-3 border-b border-line p-4">
-        <h2 id={titleId} className="min-w-0 self-center font-heading text-lg font-bold wrap-anywhere">
-          {title}
-        </h2>
+      <div className={`flex items-start justify-between gap-3 ${HEAD_STYLE[layout]}`}>
+        <div className="min-w-0 self-center">
+          {eyebrow && <p className="text-hint text-muted">{eyebrow}</p>}
+          <h2 id={titleId} className="font-heading text-lg font-bold wrap-anywhere">
+            {title}
+          </h2>
+        </div>
         <button type="button" onClick={onClose} aria-label={t("dialog.close")} className={ICON_BUTTON_STYLE}>
           <CloseIcon />
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
-      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line p-4">{footer}</div>}
+      {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-divider px-4 py-3">{footer}</div>}
     </dialog>
   );
 }

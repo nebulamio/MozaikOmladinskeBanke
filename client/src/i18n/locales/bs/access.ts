@@ -1,8 +1,10 @@
 /** Nazivi iz kataloga prava; ključevi su isti kao u `shared/access/catalog.ts`. */
 export const access = {
-  navigation: "Ekrani",
   module: {
     administracija: "Administracija",
+  },
+  group: {
+    "uloge-prava": "Uloge i prava",
   },
   screen: {
     korisnici: "Korisnici",
@@ -13,5 +15,13 @@ export const access = {
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
+  },
+  picker: {
+    title: "Ekrani i akcije",
+    actionCount: "Akcija: {{count}}",
+    empty: "Još nema ekrana koji se mogu dodijeliti.",
+    fromPackage: "Iz paketa",
+    individual: "Pojedinačno",
+    noAccess: "Nema pristupa",
   },
 };

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ACTION } from "@shared/access/catalog";
+import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { CurrentUser } from "@shared/api/authContract";
 import { ACCOUNT_STATE } from "@shared/constants/user.const";
 import { getApiErrorMessage } from "../../api/getApiErrorMessage";
@@ -15,6 +15,7 @@ import { LoadError } from "../../components/ui/LoadError";
 import { LoadingState } from "../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { useCan } from "../access/useMyAccess";
+import { useScreenTexts } from "../access/useScreenTexts";
 import { useCurrentUser } from "../auth/useCurrentUser";
 import { fullName } from "../access/fullName";
 import { UserDetailsList } from "./UserDetailsList";
@@ -36,6 +37,7 @@ interface UserDetailsDialogProps {
 
 export function UserDetailsDialog({ user, onClose }: UserDetailsDialogProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
+  const { title: screenTitle } = useScreenTexts(SCREEN.USERS);
   const queryClient = useQueryClient();
   const canSuspend = useCan(ACTION.USERS_SUSPEND);
   const { data: currentUser } = useCurrentUser();
@@ -61,14 +63,15 @@ export function UserDetailsDialog({ user, onClose }: UserDetailsDialogProps) {
     <>
       <Dialog
         title={name}
-        width="page"
+        eyebrow={screenTitle}
+        layout="panel"
         onClose={onClose}
         footer={
           mayChangeStatus && (
             <button
               type="button"
               onClick={() => setConfirmed(change)}
-              className={change === STATUS_CHANGE.SUSPEND ? BUTTON_STYLE.danger : BUTTON_STYLE.primary}
+              className={change === STATUS_CHANGE.SUSPEND ? BUTTON_STYLE.dangerOutline : BUTTON_STYLE.primary}
             >
               {t(`${change}.action`)}
             </button>

@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useCurrentUser } from "../../modules/auth/useCurrentUser";
 import { useMyAccess } from "../../modules/access/useMyAccess";
 import { AppHeader } from "./AppHeader";
-import { ScreenNav } from "./ScreenNav";
+import { Sidebar } from "./Sidebar";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -16,17 +16,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [location]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={`flex min-h-dvh flex-col ${user ? "bg-canvas" : ""}`}>
       <AppHeader screens={screens} />
       <div className="flex flex-1">
-        {screens.length > 0 && (
-          <aside className="hidden w-sidebar shrink-0 border-r border-line bg-card py-4 pr-2 lg:block">
-            <div className="sticky top-[calc(var(--spacing-header)+1rem)]">
-              <ScreenNav screens={screens} />
-            </div>
-          </aside>
-        )}
-        <main className="min-w-0 flex-1 px-3 py-6 sm:px-4 sm:py-8">{children}</main>
+        {user && <Sidebar screens={screens} />}
+        <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-5">{children}</main>
       </div>
     </div>
   );

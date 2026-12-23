@@ -9,7 +9,7 @@ export function PackageTags({ packages }: { packages: readonly PackageOption[] }
     <ul className="flex flex-wrap gap-1">
       {packages.map(({ id, name }) => (
         <li key={id} className="min-w-0">
-          <Tag tone="info">{name}</Tag>
+          <Tag tone="success">{name}</Tag>
         </li>
       ))}
     </ul>

@@ -18,7 +18,7 @@ export function PackageRowButtons({ item, canEdit, onView, onEdit, onDelete }: P
   const { name, systemKey } = item;
 
   return (
-    <div className="flex justify-end gap-1 md:justify-start">
+    <div className="flex justify-end">
       {canEdit ? (
         <button type="button" onClick={onEdit} aria-label={t("button.edit", { name })} className={ICON_BUTTON_STYLE}>
           <PencilIcon />

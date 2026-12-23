@@ -195,7 +195,14 @@ Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vr
 Ekrani prijave, registracije, potvrde i nove lozinke prate temu prototipa (https://claude.ai/artifact/W4H8upkWHejz8kjD9vqRqp#ekrani-nakon-prijave), a raspored polja prototip registracije (https://claude.ai/artifact/7HaHKyWEjyrkDaaG7UydcF). Iz prototipa:
 - **fontovi:** Inter za tekst, Space Grotesk za naslove;
 - **boje:** glavna `#2782b8`, tamna `#1d6491`, akcent `#fcb432`, svijetla površina `#eef4fa`, linija `#cfe3f1`, tekst `#1c1917`;
-- **javni header:** bijel, 60 px, s logom i dugmetom Prijava;
+- **header:** bijel, 64 px, s logom; prije prijave dugme Prijava, poslije prijave meni osobe;
 - **ostalo:** zaobljenja 6–10 px, dodirne površine najmanje 42–44 px.
 
 Ove vrijednosti postaju Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po komponentama.
+
+**Ekrani poslije prijave (23.12.2026)** prate isti prototip, paleta „Postojeće“: plavi bočni meni s modulima i podmenijem, zaglavlje ekrana, kartica s filterima i listom, paneli s desne strane, Početna s brojevima. Razlike:
+- zvono, poruke, Kalendar, „Šta čeka mene“, javne stranice i „Osobe i banke“ dolaze tek s modulom koji im daje sadržaj;
+- žuta na glavnom dugmetu je samo u uglu, a avatari su tamniji, da bijeli tekst ima kontrast 4,5:1;
+- system admin je samo jedan (kasnija odluka), a ne „najmanje dva“ kao u prototipu.
+
+Svaki novi ekran se prije koda uporedi s prototipom, a poslije koda i snimkom.

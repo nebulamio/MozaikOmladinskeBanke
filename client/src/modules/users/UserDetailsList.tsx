@@ -6,11 +6,11 @@ import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { PackageTags } from "../access/PackageTags";
 import { AccountStateTag } from "./AccountStateTag";
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
+function Detail({ label, isWide = false, children }: { label: string; isWide?: boolean; children: ReactNode }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-muted">{label}</dt>
-      <dd className="font-medium wrap-anywhere">{children}</dd>
+    <div className={`min-w-0 rounded-field border border-divider bg-row px-3.5 py-2.5 ${isWide ? "sm:col-span-full" : ""}`}>
+      <dt className="mb-0.5 text-hint text-muted">{label}</dt>
+      <dd className="font-semibold wrap-anywhere">{children}</dd>
     </div>
   );
 }
@@ -20,7 +20,7 @@ export function UserDetailsList({ details }: { details: UserDetails }) {
   const { email, state, packages, createdAt, lastLoginAt, profile } = details;
 
   return (
-    <dl className="grid gap-4 sm:grid-cols-2">
+    <dl className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
       <Detail label={t("field.email")}>{email}</Detail>
       <Detail label={t("field.state")}>
         <AccountStateTag state={state} />
@@ -35,7 +35,7 @@ export function UserDetailsList({ details }: { details: UserDetails }) {
           <Detail label={t("field.gender")}>{t(`gender.${profile.gender}`)}</Detail>
         </>
       )}
-      <Detail label={t("field.packages")}>
+      <Detail label={t("field.packages")} isWide>
         <PackageTags packages={packages} />
       </Detail>
     </dl>

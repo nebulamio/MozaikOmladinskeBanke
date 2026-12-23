@@ -9,7 +9,7 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
   return (
     <div className="mx-auto w-full max-w-form py-6 text-center">
       <Alert tone="error">{getApiErrorMessage(error)}</Alert>
-      <button type="button" onClick={onRetry} className={BUTTON_STYLE.outline}>
+      <button type="button" onClick={onRetry} className={BUTTON_STYLE.secondary}>
         {t("error.retry")}
       </button>
     </div>

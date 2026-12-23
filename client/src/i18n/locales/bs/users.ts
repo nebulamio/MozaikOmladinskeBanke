@@ -15,7 +15,10 @@ export const users = {
     gender: "Spol",
   },
   filter: {
+    search: "Traži po imenu ili emailu",
+    allStates: "Sva stanja",
     package: "Paket",
+    allPackages: "Svi paketi",
   },
   state: {
     [ACCOUNT_STATE.ACTIVE]: "Aktivan",

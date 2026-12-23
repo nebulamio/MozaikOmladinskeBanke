@@ -24,8 +24,16 @@ export const ACCESS_MODULE = {
 } as const;
 export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE];
 
+/** Podmeni unutar modula. */
+export const SCREEN_GROUP = {
+  ROLES_AND_RIGHTS: "uloge-prava",
+} as const;
+export type ScreenGroupKey = (typeof SCREEN_GROUP)[keyof typeof SCREEN_GROUP];
+
 export interface CatalogScreen {
   screen: ScreenKey;
+  /** `null`: ekran stoji direktno u modulu. */
+  group: ScreenGroupKey | null;
   /** Bez pregleda ekran se ne vidi, pa ga svaka druga akcija istog ekrana povlači sa sobom. */
   viewAction: ActionKey;
   otherActions: readonly ActionKey[];
@@ -44,20 +52,23 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
     screens: [
       {
         screen: SCREEN.USERS,
+        group: null,
         viewAction: ACTION.USERS_VIEW,
         otherActions: [ACTION.USERS_SUSPEND],
         isSystemAdminOnly: true,
       },
       {
-        screen: SCREEN.PACKAGES,
-        viewAction: ACTION.PACKAGES_VIEW,
-        otherActions: [ACTION.PACKAGES_EDIT],
+        screen: SCREEN.USER_ACCESS,
+        group: SCREEN_GROUP.ROLES_AND_RIGHTS,
+        viewAction: ACTION.USER_ACCESS_VIEW,
+        otherActions: [ACTION.USER_ACCESS_ASSIGN],
         isSystemAdminOnly: true,
       },
       {
-        screen: SCREEN.USER_ACCESS,
-        viewAction: ACTION.USER_ACCESS_VIEW,
-        otherActions: [ACTION.USER_ACCESS_ASSIGN],
+        screen: SCREEN.PACKAGES,
+        group: SCREEN_GROUP.ROLES_AND_RIGHTS,
+        viewAction: ACTION.PACKAGES_VIEW,
+        otherActions: [ACTION.PACKAGES_EDIT],
         isSystemAdminOnly: true,
       },
     ],
@@ -72,7 +83,8 @@ export const GRANTABLE_CATALOG: readonly CatalogModule[] = ACCESS_CATALOG.map(({
 
 const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
 
-function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
+/** Sve akcije ovih ekrana; pregled je prvi. */
+export function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
   return screens.flatMap(({ viewAction, otherActions }) => [viewAction, ...otherActions]);
 }
 
@@ -95,6 +107,11 @@ export function withViewActions(actions: readonly ActionKey[]): ActionKey[] {
     if (otherActions.some((action) => selected.has(action))) selected.add(viewAction);
   }
   return inCatalogOrder([...selected]);
+}
+
+/** Ima li među ekranima neki koji pripada samo system adminu. */
+export function hasSystemAdminScreen(screens: readonly ScreenKey[]): boolean {
+  return CATALOG_SCREENS.some(({ screen, isSystemAdminOnly }) => isSystemAdminOnly && screens.includes(screen));
 }
 
 /** Ekrani koje osoba s ovim akcijama vidi. */

@@ -226,7 +226,7 @@ Suspenzija odmah briše sesije i kodove te osobe.
 
 ### Nova akcija ili ekran
 
-1. Dodaj ključ u `shared/access/catalog.ts`. Ključ se poslije ne preimenuje, jer stoji u bazi. Za novi ekran odredi i `isSystemAdminOnly`.
+1. Dodaj ključ u `shared/access/catalog.ts`. Ključ se poslije ne preimenuje, jer stoji u bazi. Za novi ekran odredi i `isSystemAdminOnly` i `group` (podmeni, ili `null`).
 2. Dodaj naziv u `client/src/i18n/locales/bs/access.ts` i `en/access.ts`.
 3. Za novi ekran dodaj adresu u `SCREEN_ROUTE` i stranicu u `SCREEN_PAGE` (`client/src/app/`). Meni se pravi sam.
 4. Rute napravi kroz `actionRoute`.
@@ -250,7 +250,10 @@ Migracija nije potrebna.
 - Kad paket ili osoba više ne postoji, liste se same osvježe.
 - `zodConfig.ts` se uvozi prvi: isključuje `new Function` u zodu, koji CSP u produkciji odbija.
 - 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
-- Boje i mjere su tokeni u `client/src/index.css`.
+- Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
+- Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
+- Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
+- Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
 - Politika privatnosti i uslovi korištenja su isti kao u starom sistemu i ne mijenjaju se bez odluke Fondacije.
 
 ## 8. Ograničenje pokušaja

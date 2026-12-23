@@ -1,46 +1,83 @@
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PackageOption, UserAccessDetails } from "@shared/api/accessContract";
-import { Checkbox } from "../../../components/form/Checkbox";
+import { INPUT_STYLE } from "../../../components/form/inputStyles";
+import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
+import { SectionTitle } from "../../../components/ui/SectionTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import type { AssignedPackage } from "../packageAccess";
+import { PACKAGE_GRID_STYLE, PackageCard } from "./PackageCard";
+
+const NOT_CHOSEN = "";
 
 interface PackagePickerProps {
-  /** Paketi koje imaju svi; uključeni su i ne mijenjaju se. */
-  forEveryone: readonly PackageOption[];
-  assignable: UserAccessDetails["assignablePackages"];
+  /** Paketi koje imaju svi; ne mijenjaju se. */
+  forEveryone: readonly AssignedPackage[];
+  assignable: readonly AssignedPackage[];
   selectedIds: readonly number[];
   onChange: (packageIds: number[]) => void;
 }
 
 export function PackagePicker({ forEveryone, assignable, selectedIds, onChange }: PackagePickerProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
-  const rows = [
-    ...forEveryone.map(({ id, name }) => ({ id, name, isChecked: true, lockReason: t("package.everyone") })),
-    ...assignable.map(({ id, name }) => ({ id, name, isChecked: selectedIds.includes(id), lockReason: undefined })),
-  ];
+  const [chosenId, setChosenId] = useState(NOT_CHOSEN);
+  const addSelect = useRef<HTMLSelectElement>(null);
+  const selected = assignable.filter(({ id }) => selectedIds.includes(id));
+  const available = assignable.filter(({ id }) => !selectedIds.includes(id));
+
+  // Izbor se potvrđuje dugmetom: u nekim browserima strelica na zatvorenom selectu odmah mijenja vrijednost.
+  function addChosen(): void {
+    if (chosenId === NOT_CHOSEN) return;
+    onChange([...selectedIds, Number(chosenId)]);
+    setChosenId(NOT_CHOSEN);
+  }
+
+  function remove(removedId: number): void {
+    onChange(selectedIds.filter((id) => id !== removedId));
+    // Kartica nestaje zajedno s dugmetom koje je imalo fokus.
+    addSelect.current?.focus();
+  }
 
   return (
-    <fieldset className="rounded-card border border-line p-3">
-      <legend className="px-1 font-semibold">{t("field.packages")}</legend>
-      <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
-        {rows.map(({ id, name, isChecked, lockReason }) => (
-          <label
-            key={id}
-            className="flex min-h-touch min-w-0 items-center gap-2 has-disabled:cursor-not-allowed has-disabled:text-muted"
-          >
-            <Checkbox
-              checked={isChecked}
-              disabled={lockReason !== undefined}
-              onChange={(event) =>
-                onChange(event.target.checked ? [...selectedIds, id] : selectedIds.filter((item) => item !== id))
-              }
-            />
-            <span className="min-w-0 wrap-anywhere">
-              {name}
-              {lockReason && <span className="block text-hint">{lockReason}</span>}
-            </span>
-          </label>
+    <section>
+      <SectionTitle>{t("field.packages")}</SectionTitle>
+      <p role="status" className="sr-only">
+        {t("package.selected", { count: selected.length })}
+      </p>
+      <ul className={PACKAGE_GRID_STYLE}>
+        {forEveryone.map((item) => (
+          <PackageCard key={item.id} item={item} />
         ))}
-      </div>
-    </fieldset>
+        {selected.map((item) => (
+          <PackageCard key={item.id} item={item} onRemove={() => remove(item.id)} />
+        ))}
+        {assignable.length > 0 && (
+          <li className="flex min-h-15 items-center gap-2 rounded-field border border-dashed border-field px-2 py-1.5">
+            {/* Ostaje i kad su svi paketi dodani, da fokus ne nestane poslije zadnjeg izbora. */}
+            <select
+              ref={addSelect}
+              aria-label={t("package.choose")}
+              value={chosenId}
+              onChange={(event) => setChosenId(event.target.value)}
+              className={`${INPUT_STYLE} flex-1 md:min-h-control`}
+            >
+              <option value={NOT_CHOSEN}>{t("package.choose")}</option>
+              {available.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              aria-disabled={chosenId === NOT_CHOSEN}
+              onClick={addChosen}
+              className={BUTTON_STYLE.secondary}
+            >
+              {t("package.add")}
+            </button>
+          </li>
+        )}
+      </ul>
+    </section>
   );
 }

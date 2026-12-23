@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { ACCOUNT_STATE } from "@shared/constants/user.const";
 import type { UserListQuery } from "@shared/validation/access.schema";
-import { getApiErrorMessage } from "../../api/getApiErrorMessage";
 import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter } from "../../components/list/filters";
-import { Alert } from "../../components/ui/Alert";
+import { ListAlert } from "../../components/list/ListAlert";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { usePackageOptions } from "../access/usePackageOptions";
 
@@ -23,15 +22,17 @@ export function UserFilters({ filters, onChange }: UserFiltersProps) {
   return (
     <>
       <FilterBar>
-        <SearchFilter onChange={(q) => onChange({ q })} />
+        <SearchFilter placeholder={t("filter.search")} onChange={(q) => onChange({ q })} />
         <SelectFilter
           label={t("field.state")}
+          emptyLabel={t("filter.allStates")}
           options={ACCOUNT_STATES.map((state) => ({ value: state, label: t(`state.${state}`) }))}
           value={filters.state}
           onChange={(value) => onChange({ state: ACCOUNT_STATES.find((state) => state === value) })}
         />
         <SelectFilter
           label={t("filter.package")}
+          emptyLabel={t("filter.allPackages")}
           options={packages.map(({ id, name }) => ({ value: String(id), label: name }))}
           value={filters.packageId?.toString()}
           onChange={(value) => onChange({ packageId: value === undefined ? undefined : Number(value) })}
@@ -43,7 +44,7 @@ export function UserFilters({ filters, onChange }: UserFiltersProps) {
           onChange={({ from, to }) => onChange({ registeredFrom: from, registeredTo: to })}
         />
       </FilterBar>
-      <Alert tone="error">{error && getApiErrorMessage(error)}</Alert>
+      <ListAlert error={error} />
     </>
   );
 }

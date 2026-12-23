@@ -10,19 +10,19 @@ import type { Column } from "../../components/list/DataTable";
 import { FilterBar, SearchFilter } from "../../components/list/filters";
 import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
-import { Alert } from "../../components/ui/Alert";
 import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
-import { PageCard } from "../../components/ui/PageCard";
+import { PlusIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
+import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
+import { useScreenTexts } from "../access/useScreenTexts";
 import { PackageDialogs, type OpenPackageDialog, type PackageDone } from "./components/PackageDialogs";
 import { PackageRowButtons } from "./components/PackageRowButtons";
 import { fetchPackages } from "./packages.api";
 
 export function PackagesPage() {
   const { t } = useTranslation(I18N_NAMESPACE.PACKAGES);
-  const { t: tAccess } = useTranslation(I18N_NAMESPACE.ACCESS);
-  const title = tAccess(`screen.${SCREEN.PACKAGES}`);
+  const { title } = useScreenTexts(SCREEN.PACKAGES);
   const canEdit = useCan(ACTION.PACKAGES_EDIT);
   const [dialog, setDialog] = useState<OpenPackageDialog | null>(null);
   const [done, setDone] = useState<PackageDone | null>(null);
@@ -53,6 +53,7 @@ export function PackagesPage() {
     {
       key: "operations",
       header: t("list.operations"),
+      isActions: true,
       cell: (item) => (
         <PackageRowButtons
           item={item}
@@ -66,25 +67,23 @@ export function PackagesPage() {
   ];
 
   return (
-    <PageCard
-      title={title}
-      width="screen"
-      action={
-        canEdit && (
-          <button
-            ref={createButton}
-            type="button"
-            onClick={() => openDialog({ kind: "create" })}
-            className={BUTTON_STYLE.primary}
-          >
-            {t("button.create")}
-          </button>
-        )
-      }
-    >
-      <Alert tone="success">{done?.message}</Alert>
-      <FilterBar>
-        <SearchFilter onChange={(q) => setFilters({ q })} />
+    <ScreenPage screen={SCREEN.PACKAGES} successMessage={done?.message}>
+      <FilterBar
+        action={
+          canEdit && (
+            <button
+              ref={createButton}
+              type="button"
+              onClick={() => openDialog({ kind: "create" })}
+              className={BUTTON_STYLE.primary}
+            >
+              <PlusIcon className="size-4" />
+              {t("button.create")}
+            </button>
+          )
+        }
+      >
+        <SearchFilter placeholder={t("search")} onChange={(q) => setFilters({ q })} />
       </FilterBar>
       <ListView caption={title} query={list} columns={columns} rowKey={({ id }) => id} onPageChange={setPage} />
       {dialog && (
@@ -98,6 +97,6 @@ export function PackagesPage() {
           }}
         />
       )}
-    </PageCard>
+    </ScreenPage>
   );
 }

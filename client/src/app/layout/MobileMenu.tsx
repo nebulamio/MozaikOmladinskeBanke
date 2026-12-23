@@ -23,7 +23,7 @@ export function MobileMenu({ screens }: { screens: readonly ScreenKey[] }) {
         <MenuIcon />
       </button>
       {isOpen && (
-        <Dialog title={t("nav.menu")} width="form" onClose={close}>
+        <Dialog title={t("nav.menu")} layout="drawer" onClose={close}>
           <ScreenNav screens={screens} onNavigate={close} />
         </Dialog>
       )}

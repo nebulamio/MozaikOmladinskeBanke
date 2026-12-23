@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { useSingleMutation } from "../../../api/useSingleMutation";
+import { Alert } from "../../../components/ui/Alert";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { signOut } from "../auth.api";
@@ -12,17 +13,11 @@ export function SignOutButton() {
   const { run, isPending, error } = useSingleMutation(signOut, () => setCurrentUser(null));
 
   return (
-    <div className="relative shrink-0">
-      <button type="button" aria-disabled={isPending} onClick={run} className={BUTTON_STYLE.outline}>
+    <>
+      <Alert tone="error">{error && getApiErrorMessage(error)}</Alert>
+      <button type="button" aria-disabled={isPending} onClick={run} className={`${BUTTON_STYLE.secondary} w-full`}>
         {t("signedIn.signOut")}
       </button>
-      <div role="alert">
-        {error && (
-          <p className="absolute top-full right-0 mt-2 w-64 rounded-field border border-line bg-danger-soft px-3 py-2 font-medium text-danger shadow-sm">
-            {getApiErrorMessage(error)}
-          </p>
-        )}
-      </div>
-    </div>
+    </>
   );
 }

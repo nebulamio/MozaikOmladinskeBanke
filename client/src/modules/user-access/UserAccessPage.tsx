@@ -7,14 +7,14 @@ import { queryKeys } from "../../api/queryKeys";
 import type { Column } from "../../components/list/DataTable";
 import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
-import { Alert } from "../../components/ui/Alert";
 import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { EyeIcon, PencilIcon } from "../../components/ui/icons";
-import { PageCard } from "../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { PackageTags } from "../access/PackageTags";
 import { PersonCell } from "../access/PersonCell";
+import { ScreenPage } from "../access/ScreenPage";
 import { useCan, useMyAccess } from "../access/useMyAccess";
+import { useScreenTexts } from "../access/useScreenTexts";
 import { fullName } from "../access/fullName";
 import { EditUserAccessDialog } from "./components/EditUserAccessDialog";
 import { UserAccessFilters, type UserAccessListFilters } from "./components/UserAccessFilters";
@@ -28,8 +28,7 @@ interface OpenDialog {
 
 export function UserAccessPage() {
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
-  const { t: tAccess } = useTranslation(I18N_NAMESPACE.ACCESS);
-  const title = tAccess(`screen.${SCREEN.USER_ACCESS}`);
+  const { title } = useScreenTexts(SCREEN.USER_ACCESS);
   const queryClient = useQueryClient();
   const canAssign = useCan(ACTION.USER_ACCESS_ASSIGN);
   const { data: myAccess } = useMyAccess();
@@ -68,6 +67,7 @@ export function UserAccessPage() {
     {
       key: "operations",
       header: t("field.operations"),
+      isActions: true,
       cell: (person) => {
         // Vlastiti pristup se ne mijenja.
         const isEditing = canAssign && person.id !== myAccess?.user.id;
@@ -86,8 +86,7 @@ export function UserAccessPage() {
   ];
 
   return (
-    <PageCard title={title} width="screen">
-      <Alert tone="success">{savedMessage}</Alert>
+    <ScreenPage screen={SCREEN.USER_ACCESS} successMessage={savedMessage}>
       <UserAccessFilters filters={filters} onChange={setFilters} />
       <ListView caption={title} query={list} columns={columns} rowKey={({ id }) => id} onPageChange={setPage} />
       {dialog &&
@@ -100,6 +99,6 @@ export function UserAccessPage() {
         ) : (
           <ViewUserAccessDialog person={dialog.person} onClose={() => setDialog(null)} />
         ))}
-    </PageCard>
+    </ScreenPage>
   );
 }

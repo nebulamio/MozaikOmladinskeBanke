@@ -2,7 +2,7 @@ import { useLayoutEffect, useId, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { withViewActions } from "@shared/access/catalog";
+import { SCREEN, withViewActions } from "@shared/access/catalog";
 import type { CurrentUser } from "@shared/api/authContract";
 import { userAccessSchema, type UserAccessInput } from "@shared/validation/access.schema";
 import { useApiForm } from "../../../components/form/useApiForm";
@@ -14,6 +14,7 @@ import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionPicker } from "../../access/ActionPicker";
 import { fullName } from "../../access/fullName";
+import { useScreenTexts } from "../../access/useScreenTexts";
 import { actionSources, isForEveryone } from "../packageAccess";
 import { updateUserAccess } from "../userAccess.api";
 import { useUserAccessDetails } from "../useUserAccessDetails";
@@ -28,6 +29,7 @@ interface EditUserAccessDialogProps {
 
 export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAccessDialogProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
+  const { title: screenTitle } = useScreenTexts(SCREEN.USER_ACCESS);
   const { t: tCommon } = useTranslation();
   const formId = useId();
   const details = useUserAccessDetails(person.id);
@@ -67,11 +69,12 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
   return (
     <Dialog
       title={t("dialog.edit", { name: fullName(person) })}
-      width="page"
+      eyebrow={screenTitle}
+      layout="panel"
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={BUTTON_STYLE.outline}>
+          <button type="button" onClick={onClose} className={BUTTON_STYLE.secondary}>
             {tCommon("dialog.cancel")}
           </button>
           <button
@@ -90,7 +93,7 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
       <p className="mb-4 wrap-anywhere text-muted">{person.email}</p>
       <form id={formId} noValidate onSubmit={submitWhenLoaded}>
         {isLoaded ? (
-          <div className="grid gap-4">
+          <div className="grid gap-6">
             <div>
               <Alert tone="error">{errorOf("packageIds")}</Alert>
               <PackagePicker

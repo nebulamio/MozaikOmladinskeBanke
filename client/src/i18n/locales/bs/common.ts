@@ -2,6 +2,13 @@ export const common = {
   nav: {
     signIn: "Prijava",
     menu: "Meni",
+    screens: "Ekrani",
+    home: "Početna",
+    mainRole: "Glavna uloga",
+    systemAdmin: "System admin",
+    collapse: "Skupi meni",
+    expand: "Proširi meni",
+    account: "Moj račun: {{name}}",
   },
   field: {
     required: "obavezno",
@@ -43,14 +50,12 @@ export const common = {
     save: "Sačuvaj",
   },
   list: {
-    search: "Pretraga",
-    all: "Sve",
     from: "Od",
     to: "Do",
     dateRangeReversed: "Datum „Od“ je poslije datuma „Do“.",
     none: "Nema",
     empty: "Nema rezultata.",
-    total: "Ukupno: {{total}}",
+    range: "{{from}}–{{to}} od {{total}}",
     pages: "Stranice",
     previous: "Prethodna",
     next: "Sljedeća",
@@ -64,6 +69,9 @@ export const common = {
     text: "Za ovaj ekran nemaš pravo. Obrati se administraciji.",
   },
   home: {
+    welcome: "Dobro došli, {{name}}",
+    activeUsers: "Aktivni računi",
+    newUsers: "Nove registracije u zadnjih {{days}} dana",
     noScreens: "Još nemaš dodijeljen nijedan ekran.",
   },
   error: {

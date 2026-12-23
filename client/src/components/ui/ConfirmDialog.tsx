@@ -25,11 +25,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   return (
     <Dialog
       title={title}
-      width="form"
+      layout="center"
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={BUTTON_STYLE.outline}>
+          <button type="button" onClick={onClose} className={BUTTON_STYLE.secondary}>
             {t("dialog.cancel")}
           </button>
           <button

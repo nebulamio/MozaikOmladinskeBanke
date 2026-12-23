@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { UserAccessListQuery } from "@shared/validation/access.schema";
-import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { FilterBar, SearchFilter, SelectFilter } from "../../../components/list/filters";
-import { Alert } from "../../../components/ui/Alert";
+import { ListAlert } from "../../../components/list/ListAlert";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { usePackageOptions } from "../../access/usePackageOptions";
 
@@ -20,15 +19,16 @@ export function UserAccessFilters({ filters, onChange }: UserAccessFiltersProps)
   return (
     <>
       <FilterBar>
-        <SearchFilter onChange={(q) => onChange({ q })} />
+        <SearchFilter placeholder={t("filter.search")} onChange={(q) => onChange({ q })} />
         <SelectFilter
           label={t("filter.package")}
+          emptyLabel={t("filter.allPackages")}
           options={packages.map(({ id, name }) => ({ value: String(id), label: name }))}
           value={filters.packageId?.toString()}
           onChange={(value) => onChange({ packageId: value === undefined ? undefined : Number(value) })}
         />
       </FilterBar>
-      <Alert tone="error">{error && getApiErrorMessage(error)}</Alert>
+      <ListAlert error={error} />
     </>
   );
 }

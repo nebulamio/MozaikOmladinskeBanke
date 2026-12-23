@@ -5,6 +5,7 @@ import { GRANTABLE_ACTION_KEYS, withViewActions, type ActionKey } from "@shared/
 import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { Alert } from "../../../components/ui/Alert";
+import { SectionTitle } from "../../../components/ui/SectionTitle";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { usePackageOptions } from "../../access/usePackageOptions";
@@ -83,20 +84,23 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
       fallback={<LoadingState />}
       onClose={onClose}
     >
-      <div>
-        <label htmlFor={sourceSelectId} className="mb-1.5 block font-semibold">
-          {t("form.source")}
-        </label>
-        <SelectInput
-          id={sourceSelectId}
-          aria-label={undefined}
-          aria-required={undefined}
-          placeholder={t("form.sourceNone")}
-          options={(options.data ?? []).map(({ id, name }) => ({ value: String(id), label: name }))}
-          value={sourceId}
-          onChange={(event) => changePackage(event.target.value)}
-        />
-        <div className="mt-4">
+      <section>
+        <SectionTitle>{t("form.copy")}</SectionTitle>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <div className="min-w-0">
+            <label htmlFor={sourceSelectId} className="mb-1.5 block font-semibold">
+              {t("form.source")}
+            </label>
+            <SelectInput
+              id={sourceSelectId}
+              aria-label={undefined}
+              aria-required={undefined}
+              placeholder={t("form.sourceNone")}
+              options={(options.data ?? []).map(({ id, name }) => ({ value: String(id), label: name }))}
+              value={sourceId}
+              onChange={(event) => changePackage(event.target.value)}
+            />
+          </div>
           <PersonSource selectedId={personId} onSelect={changePerson} />
         </div>
         {/* Poruka ima svoj razmak ispod, a razmak između dijelova forme već daje mreža. */}
@@ -106,7 +110,7 @@ export function CreatePackageDialog({ onSaved, onClose }: CreatePackageDialogPro
             {notCopied.length > 0 && t("form.notCopied", { actions: nameActions(notCopied) })}
           </Alert>
         </div>
-      </div>
+      </section>
     </PackageFormDialog>
   );
 }

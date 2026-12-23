@@ -9,11 +9,12 @@ import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
 import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { EyeIcon } from "../../components/ui/icons";
-import { PageCard } from "../../components/ui/PageCard";
 import { formatDate } from "../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { PackageTags } from "../access/PackageTags";
 import { PersonCell } from "../access/PersonCell";
+import { ScreenPage } from "../access/ScreenPage";
+import { useScreenTexts } from "../access/useScreenTexts";
 import { AccountStateTag } from "./AccountStateTag";
 import { UserDetailsDialog } from "./UserDetailsDialog";
 import { UserFilters, type UserListFilters } from "./UserFilters";
@@ -22,7 +23,7 @@ import { fetchUsers } from "./users.api";
 
 export function UsersPage() {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
-  const { t: tAccess } = useTranslation(I18N_NAMESPACE.ACCESS);
+  const { title } = useScreenTexts(SCREEN.USERS);
   const { query, filters, setFilters, setPage } = useListQuery<UserListFilters>();
   const [viewed, setViewed] = useState<UserListItem | null>(null);
   const users = useQuery({
@@ -30,7 +31,6 @@ export function UsersPage() {
     queryFn: () => fetchUsers(query),
     placeholderData: keepPreviousData,
   });
-  const title = tAccess(`screen.${SCREEN.USERS}`);
 
   const columns: readonly Column<UserListItem>[] = [
     { key: "person", header: t("field.person"), cell: (user) => <PersonCell person={user} /> },
@@ -40,6 +40,7 @@ export function UsersPage() {
     {
       key: "actions",
       header: t("field.actions"),
+      isActions: true,
       cell: (user) => (
         <button
           type="button"
@@ -54,10 +55,10 @@ export function UsersPage() {
   ];
 
   return (
-    <PageCard title={title} width="screen">
+    <ScreenPage screen={SCREEN.USERS}>
       <UserFilters filters={filters} onChange={setFilters} />
       <ListView caption={title} query={users} columns={columns} rowKey={({ id }) => id} onPageChange={setPage} />
       {viewed && <UserDetailsDialog user={viewed} onClose={() => setViewed(null)} />}
-    </PageCard>
+    </ScreenPage>
   );
 }

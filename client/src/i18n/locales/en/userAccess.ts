@@ -8,7 +8,9 @@ export const userAccess: typeof bs = {
     operations: "Operations",
   },
   filter: {
+    search: "Search by name or email",
     package: "Package",
+    allPackages: "All packages",
   },
   button: {
     view: "View access: {{name}}",
@@ -20,6 +22,11 @@ export const userAccess: typeof bs = {
   },
   package: {
     everyone: "Everyone has it",
+    actionCount: "Actions: {{count}}",
+    choose: "Choose a package",
+    add: "Add",
+    remove: "Remove package {{name}}",
+    selected: "Packages selected: {{count}}",
   },
   saved: "Access saved: {{name}}",
 };

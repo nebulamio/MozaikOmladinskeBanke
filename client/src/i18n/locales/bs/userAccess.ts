@@ -6,7 +6,9 @@ export const userAccess = {
     operations: "Radnje",
   },
   filter: {
+    search: "Traži po imenu ili emailu",
     package: "Paket",
+    allPackages: "Svi paketi",
   },
   button: {
     view: "Pregledaj pristup: {{name}}",
@@ -18,6 +20,11 @@ export const userAccess = {
   },
   package: {
     everyone: "Imaju ga svi",
+    actionCount: "Akcija: {{count}}",
+    choose: "Izaberi paket",
+    add: "Dodaj",
+    remove: "Ukloni paket {{name}}",
+    selected: "Izabrano paketa: {{count}}",
   },
   saved: "Pristup je sačuvan: {{name}}",
 };

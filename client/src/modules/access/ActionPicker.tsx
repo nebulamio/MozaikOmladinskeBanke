@@ -2,12 +2,15 @@ import { useTranslation } from "react-i18next";
 import {
   ACCESS_CATALOG,
   GRANTABLE_CATALOG,
+  actionsOf,
   withViewActions,
   type ActionKey,
   type CatalogScreen,
 } from "@shared/access/catalog";
-import { Checkbox } from "../../components/form/Checkbox";
+import { CheckIcon, ChevronIcon } from "../../components/ui/icons";
+import { SectionTitle } from "../../components/ui/SectionTitle";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
+import { ActionChip, LockTile } from "./ActionChip";
 
 interface ActionPickerProps {
   selected: readonly ActionKey[];
@@ -18,7 +21,7 @@ interface ActionPickerProps {
 }
 
 /** Izbor akcija po modulu i ekranu. Pregled se uključuje sam uz drugu akciju, a njegovo gašenje gasi cijeli ekran. */
-export function ActionPicker({ selected, onChange, lockedBy = new Map() }: ActionPickerProps) {
+export function ActionPicker({ selected, onChange, lockedBy }: ActionPickerProps) {
   const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
 
   function toggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey, isOn: boolean): void {
@@ -26,43 +29,72 @@ export function ActionPicker({ selected, onChange, lockedBy = new Map() }: Actio
     const kept = selected.filter((key) => key !== action);
     // Pregled koji daje paket ovdje se ne vidi kao pojedinačan, pa ne smije ostati upisan bez druge akcije.
     const hasOther = otherActions.some((key) => kept.includes(key));
-    const dropsScreen = action === viewAction || (!hasOther && lockedBy.has(viewAction));
+    const dropsScreen = action === viewAction || (!hasOther && lockedBy?.has(viewAction));
     onChange?.(dropsScreen ? kept.filter((key) => key !== viewAction && !otherActions.includes(key)) : kept);
   }
 
+  const catalog = onChange ? GRANTABLE_CATALOG : ACCESS_CATALOG;
+  const isActionOn = (action: ActionKey) => selected.includes(action) || lockedBy?.has(action);
+
   return (
-    <div className="space-y-4">
-      {(onChange ? GRANTABLE_CATALOG : ACCESS_CATALOG).map(({ module, screens }) => (
-        <section key={module} className="space-y-3">
-          <h3 className="font-heading font-bold">{t(`module.${module}`)}</h3>
-          {screens.map((entry) => (
-            <fieldset key={entry.screen} className="rounded-card border border-line p-3">
-              <legend className="px-1 font-semibold">{t(`screen.${entry.screen}`)}</legend>
-              <div className="flex flex-wrap gap-x-5 gap-y-1">
-                {[entry.viewAction, ...entry.otherActions].map((action) => {
-                  const sources = lockedBy.get(action);
-                  return (
-                    <label
-                      key={action}
-                      className="flex min-h-touch min-w-0 items-center gap-2 has-disabled:cursor-not-allowed has-disabled:text-muted"
-                    >
-                      <Checkbox
-                        checked={sources !== undefined || selected.includes(action)}
-                        disabled={sources !== undefined || !onChange}
-                        onChange={(event) => toggle(entry, action, event.target.checked)}
+    <section>
+      <SectionTitle>{t("picker.title")}</SectionTitle>
+      {catalog.length === 0 && <p className="text-muted">{t("picker.empty")}</p>}
+      {catalog.length > 0 && lockedBy && <Legend />}
+      <div className="space-y-3">
+        {catalog.map(({ module, screens }) => (
+          <details key={module} open className="group rounded-panel border border-divider">
+            <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-panel px-4 font-heading font-bold [&::-webkit-details-marker]:hidden">
+              <ChevronIcon className="size-4 transition-transform group-open:rotate-90" />
+              <h4>{t(`module.${module}`)}</h4>
+              <span className="ml-auto font-sans text-hint font-normal text-muted">
+                {t("picker.actionCount", { count: actionsOf(screens).filter(isActionOn).length })}
+              </span>
+            </summary>
+            <div className="space-y-4 border-t border-divider p-4">
+              {screens.map((entry) => (
+                <fieldset key={entry.screen} className="min-w-0">
+                  <legend className="mb-1.5 font-semibold">{t(`screen.${entry.screen}`)}</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {actionsOf([entry]).map((action) => (
+                      <ActionChip
+                        key={action}
+                        label={t(`action.${action}`)}
+                        isOn={selected.includes(action)}
+                        packageNames={lockedBy?.get(action)}
+                        onToggle={onChange && ((isOn) => toggle(entry, action, isOn))}
                       />
-                      <span className="min-w-0 wrap-anywhere">
-                        {t(`action.${action}`)}
-                        {sources && <span className="block text-hint">{sources.join(", ")}</span>}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
-        </section>
-      ))}
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Šta znače boje; stanje svake akcije čitač ekrana već čita iz njene kvačice. */
+function Legend() {
+  const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
+  return (
+    <div aria-hidden="true" className="mb-3 flex flex-wrap gap-x-5 gap-y-1.5 text-hint">
+      <span className="flex items-center gap-2">
+        <LockTile />
+        {t("picker.fromPackage")}
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="grid size-5 place-items-center rounded bg-brand-strong text-on-brand">
+          <CheckIcon className="size-4" />
+        </span>
+        {t("picker.individual")}
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="size-5 rounded border border-field" />
+        {t("picker.noAccess")}
+      </span>
     </div>
   );
 }

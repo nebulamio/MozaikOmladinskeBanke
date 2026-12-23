@@ -8,6 +8,7 @@ export const packages: typeof bs = {
     everyone: "Everyone",
     operations: "Options",
   },
+  search: "Search by name",
   button: {
     create: "New package",
     view: "View package {{name}}",
@@ -22,10 +23,14 @@ export const packages: typeof bs = {
   form: {
     name: "Name",
     nameLocked: "The application creates this package, so its name cannot be changed.",
+    copy: "Copying",
+    summary: "Screens: {{screens}} · Actions: {{actions}}",
+    personSearch: "Person's name or email",
     source: "Copy actions from package",
     sourceNone: "Do not copy",
     person: "Copy a person's access",
-    personResult: "Person (found: {{total}})",
+    personChoice: "Person",
+    personFound: "Found: {{total}}, listed: {{shown}}",
     notCopied: "Not copied, because only a system admin can have it: {{actions}}",
   },
   delete: {

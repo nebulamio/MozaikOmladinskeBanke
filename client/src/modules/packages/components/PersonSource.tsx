@@ -17,6 +17,7 @@ interface PersonSourceProps {
 /** Izbor osobe čiji se pristup kopira: pretraga suzi spisak na prvu stranicu rezultata. */
 export function PersonSource({ selectedId, onSelect }: PersonSourceProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PACKAGES);
+  const { t: tCommon } = useTranslation();
   const [q, setQ] = useState<string>();
   const query = { q, page: 1 };
   const { data, error } = useQuery({
@@ -31,13 +32,13 @@ export function PersonSource({ selectedId, onSelect }: PersonSourceProps) {
   }
 
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="mb-1.5 font-semibold">{t("form.person")}</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <SearchFilter onChange={changeSearch} />
-        {q !== undefined && data && (
+      <div className="flex flex-wrap gap-2.5">
+        <SearchFilter placeholder={t("form.personSearch")} onChange={changeSearch} />
+        {data && data.total > 0 && (
           <SelectFilter
-            label={t("form.personResult", { total: data.total })}
+            label={t("form.personChoice")}
             emptyLabel={t("form.sourceNone")}
             options={data.items.map((person) => ({
               value: String(person.id),
@@ -48,6 +49,9 @@ export function PersonSource({ selectedId, onSelect }: PersonSourceProps) {
           />
         )}
       </div>
+      <p role="status" className="mt-1.5 text-hint text-muted">
+        {data && (data.total === 0 ? tCommon("list.empty") : t("form.personFound", { total: data.total, shown: data.items.length }))}
+      </p>
       <Alert tone="error">{error && getApiErrorMessage(error)}</Alert>
     </fieldset>
   );

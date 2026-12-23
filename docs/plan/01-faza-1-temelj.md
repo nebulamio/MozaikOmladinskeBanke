@@ -190,7 +190,7 @@ can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 - Poslije prijave je isti header (obavještenja, poruke, profil) i sidebar sa samo dozvoljenim ekranima.
 - Ruta ekrana bez prava pokazuje „Nemaš pristup“, a ne prazan ekran.
 
-### Korak 6: admin ekrani (po prototipu)
+### Korak 6: admin ekrani (po prototipu; izgled opisan u `02-korak-2-racun.md`, dio 7)
 
 | Ekran | Šta radi |
 |---|---|

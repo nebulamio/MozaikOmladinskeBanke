@@ -16,7 +16,10 @@ export const users: typeof bs = {
     gender: "Gender",
   },
   filter: {
+    search: "Search by name or email",
+    allStates: "All states",
     package: "Package",
+    allPackages: "All packages",
   },
   state: {
     [ACCOUNT_STATE.ACTIVE]: "Active",

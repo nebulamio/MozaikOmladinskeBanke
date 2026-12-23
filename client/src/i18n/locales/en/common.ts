@@ -4,6 +4,13 @@ export const common: typeof bsCommon = {
   nav: {
     signIn: "Sign in",
     menu: "Menu",
+    screens: "Screens",
+    home: "Home",
+    mainRole: "Main role",
+    systemAdmin: "System admin",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
+    account: "My account: {{name}}",
   },
   field: {
     required: "required",
@@ -44,14 +51,12 @@ export const common: typeof bsCommon = {
     save: "Save",
   },
   list: {
-    search: "Search",
-    all: "All",
     from: "From",
     to: "To",
     dateRangeReversed: "The “From” date is after the “To” date.",
     none: "None",
     empty: "No results.",
-    total: "Total: {{total}}",
+    range: "{{from}}–{{to}} of {{total}}",
     pages: "Pages",
     previous: "Previous",
     next: "Next",
@@ -65,6 +70,9 @@ export const common: typeof bsCommon = {
     text: "You do not have permission for this screen. Contact the administration.",
   },
   home: {
+    welcome: "Welcome, {{name}}",
+    activeUsers: "Active accounts",
+    newUsers: "New registrations in the last {{days}} days",
     noScreens: "No screen has been assigned to you yet.",
   },
   error: {
