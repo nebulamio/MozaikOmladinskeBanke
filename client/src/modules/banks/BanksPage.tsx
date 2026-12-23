@@ -12,12 +12,13 @@ import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
 import { BUTTON_STYLE, ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { EyeIcon, PencilIcon, PlusIcon } from "../../components/ui/icons";
-import { Tag } from "../../components/ui/Tag";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
 import { useScreenTexts } from "../access/useScreenTexts";
+import { filterYears } from "./bankYears";
 import { fetchBanks } from "./banks.api";
+import { BankYearButtons } from "./components/BankYearButtons";
 import { BankDialogs, type OpenBankDialog } from "./components/BankDialogs";
 import { BankStatusTag } from "./components/BankStatusTag";
 
@@ -28,9 +29,10 @@ export function BanksPage() {
   const { title } = useScreenTexts(SCREEN.BANKS);
   const canCreate = useCan(ACTION.BANKS_CREATE);
   const canEdit = useCan(ACTION.BANKS_EDIT);
+  const canAddYear = useCan(ACTION.BANKS_ADD_YEAR);
   const [dialog, setDialog] = useState<OpenBankDialog | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const { query, filters, setFilters, setPage } = useListQuery<Pick<BankListQuery, "q" | "status">>();
+  const { query, filters, setFilters, setPage } = useListQuery<Pick<BankListQuery, "q" | "status" | "year">>();
   const list = useQuery({
     queryKey: queryKeys.banks.list(query),
     queryFn: () => fetchBanks(query),
@@ -59,14 +61,13 @@ export function BanksPage() {
     {
       key: "years",
       header: t("field.years"),
-      cell: ({ years }) => (
-        <ul className="flex flex-wrap gap-1.5">
-          {years.map((year) => (
-            <li key={year}>
-              <Tag tone="neutral">{year}</Tag>
-            </li>
-          ))}
-        </ul>
+      cell: (bank) => (
+        <BankYearButtons
+          bankName={t("name", { place: bank.place })}
+          years={bank.years}
+          onOpen={(year) => openDialog({ kind: "year", bank, year })}
+          onAdd={canAddYear ? () => openDialog({ kind: "newYear", bank }) : undefined}
+        />
       ),
     },
     {
@@ -106,11 +107,19 @@ export function BanksPage() {
           value={filters.status}
           onChange={(value) => setFilters({ status: BANK_STATUSES.find((status) => status === value) })}
         />
+        <SelectFilter
+          label={t("filter.year")}
+          emptyLabel={t("filter.allYears")}
+          options={filterYears().map((year) => ({ value: String(year), label: String(year) }))}
+          value={filters.year?.toString()}
+          onChange={(value) => setFilters({ year: value === undefined ? undefined : Number(value) })}
+        />
       </FilterBar>
       <ListView caption={title} query={list} columns={columns} rowKey={({ id }) => id} onPageChange={setPage} />
       {dialog && (
         <BankDialogs
           open={dialog}
+          onOpen={openDialog}
           onClose={() => setDialog(null)}
           onDone={(done) => {
             // Zahtjev može završiti i kad je njegov dijalog već zatvoren; tada drugi dijalog ostaje otvoren.

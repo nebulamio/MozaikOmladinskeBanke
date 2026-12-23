@@ -5,6 +5,9 @@ import { queryKeys } from "../api/queryKeys";
 
 const MAX_NETWORK_RETRIES = 2;
 
+/** Lista banaka na ekranu više nije tačna: banke ili godine nema, ili je godinu dodala druga osoba. */
+const STALE_BANK_LIST_ERRORS = [ErrorKey.BANK.NOT_FOUND, ErrorKey.BANK.YEAR_NOT_FOUND, ErrorKey.BANK.YEAR_NOT_NEXT];
+
 /**
  * Istekla sesija vraća osobu na prijavu, a oduzeto pravo ponovo učitava spisak prava.
  * Kad stavke više nema, osvježavaju se samo liste: osvježavanje njenih detalja bi istu grešku ponavljalo bez kraja.
@@ -19,7 +22,7 @@ function handleError(error: unknown): void {
   } else if (hasErrorKey(error, ErrorKey.USER.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.users.lists });
     void queryClient.invalidateQueries({ queryKey: queryKeys.userAccess.lists });
-  } else if (hasErrorKey(error, ErrorKey.BANK.NOT_FOUND)) {
+  } else if (STALE_BANK_LIST_ERRORS.some((key) => hasErrorKey(error, key))) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.banks.lists });
   }
 }

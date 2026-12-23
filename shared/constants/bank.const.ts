@@ -29,3 +29,34 @@ export const PROTOCOL_MAX_LENGTH = 255;
 export const MUNICIPALITY_PERSON_NAME_MAX_LENGTH = 255;
 /** Slobodan zapis: općine navode i lokal ili više brojeva. */
 export const MUNICIPALITY_PHONE_MAX_LENGTH = 50;
+
+/** Koliko godina iza tekuće banka smije imati. */
+export const BANK_YEARS_AHEAD = 5;
+/** Najveći iznos koji se može unijeti, isti kao u starom sistemu. */
+export const BANK_AMOUNT_MAX = 99_999_999.99;
+
+export const GRANT_TYPE = {
+  /** Projekti. */
+  ORANGE: "orange",
+  /** Biznisi. */
+  BLUE: "blue",
+} as const;
+export type GrantType = (typeof GRANT_TYPE)[keyof typeof GRANT_TYPE];
+
+/** Iznosi plavog granta koji važe kad banka za tu godinu nije upisala svoje. */
+export const BLUE_GRANT_DEFAULT_MIN_AMOUNT = 1000;
+export const BLUE_GRANT_DEFAULT_MAX_AMOUNT = 6000;
+
+export const BUDGET_CATEGORY = {
+  PROGRAM: "program",
+  PROJECTS: "projects",
+  BUSINESSES: "businesses",
+} as const;
+export type BudgetCategory = (typeof BUDGET_CATEGORY)[keyof typeof BUDGET_CATEGORY];
+
+/** Ko daje novac: grad ili općina (OOG) i Fondacija Mozaik. */
+export const BUDGET_SOURCE = {
+  OOG: "oog",
+  FM: "fm",
+} as const;
+export type BudgetSource = (typeof BUDGET_SOURCE)[keyof typeof BUDGET_SOURCE];

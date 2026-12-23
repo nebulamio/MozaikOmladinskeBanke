@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { BankDetails, BankListItem } from "@shared/api/bankContract";
 import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
 import { bankYears, banks } from "@shared/schema/index";
@@ -16,11 +16,19 @@ const summaryColumns = {
 
 export async function findBanks(
   executor: DbExecutor,
-  { page, pageSize, q, status }: BankListQuery,
+  { page, pageSize, q, status, year }: BankListQuery,
 ): Promise<{ items: Omit<BankListItem, "years">[]; total: number }> {
   const where: SQL | undefined = and(
     q === undefined ? undefined : or(containsFoldedText(banks.place, q), containsFoldedText(banks.code, q)),
     status === undefined ? undefined : eq(banks.status, status),
+    year === undefined
+      ? undefined
+      : exists(
+          executor
+            .select({ found: sql`1` })
+            .from(bankYears)
+            .where(and(eq(bankYears.bankId, banks.id), eq(bankYears.year, year))),
+        ),
   );
   const [items, total] = await Promise.all([
     executor
@@ -68,10 +76,12 @@ export async function insertBank(tx: Transaction, input: BankInput, actorId: num
   return created.id;
 }
 
-/** Prazna tekuća godina, po satu baze. */
+/** Tekuća godina po satu baze. */
+export const currentYearSql = sql<number>`extract(year FROM now() AT TIME ZONE ${APP_TIME_ZONE})::integer`;
+
+/** Prazna tekuća godina. */
 export async function insertCurrentYear(tx: Transaction, bankId: number, actorId: number): Promise<void> {
-  const currentYear = sql`extract(year FROM now() AT TIME ZONE ${APP_TIME_ZONE})::integer`;
-  await tx.insert(bankYears).values({ bankId, year: currentYear, createdBy: actorId, updatedBy: actorId });
+  await tx.insert(bankYears).values({ bankId, year: currentYearSql, createdBy: actorId, updatedBy: actorId });
 }
 
 /** Vraća `false` ako banke nema ili `version` više nije zadnja. */

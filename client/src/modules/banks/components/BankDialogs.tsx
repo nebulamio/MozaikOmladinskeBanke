@@ -1,31 +1,40 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { SCREEN } from "@shared/access/catalog";
+import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { BankDetails, BankListItem } from "@shared/api/bankContract";
 import { queryKeys } from "../../../api/queryKeys";
 import { Dialog } from "../../../components/ui/Dialog";
 import { LoadError } from "../../../components/ui/LoadError";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import { useCan } from "../../access/useMyAccess";
 import { useScreenTexts } from "../../access/useScreenTexts";
 import { createBank, updateBank } from "../banks.api";
 import { useBankDetails } from "../useBankDetails";
 import { useBankForm } from "../useBankForm";
 import { BankDetailsList } from "./BankDetailsList";
 import { BankFormDialog } from "./BankFormDialog";
+import { BankYearDialog } from "./BankYearDialog";
+import { NewYearDialog } from "./NewYearDialog";
 
-export type OpenBankDialog = { kind: "create" } | { kind: "edit" | "view"; bank: BankListItem };
+export type OpenBankDialog =
+  | { kind: "create" }
+  | { kind: "edit" | "view" | "newYear"; bank: BankListItem }
+  | { kind: "year"; bank: BankListItem; year: number; message?: string };
 
 interface BankDialogsProps {
   open: OpenBankDialog;
+  /** Prelazak iz jednog dijaloga u drugi, npr. na drugu godinu. */
+  onOpen: (next: OpenBankDialog) => void;
   onClose: () => void;
   /** Poruka o uspjehu; dijalog se zatvara. */
   onDone: (message: string) => void;
 }
 
-export function BankDialogs({ open, onClose, onDone }: BankDialogsProps) {
+export function BankDialogs({ open, onOpen, onClose, onDone }: BankDialogsProps) {
   const { t } = useTranslation(I18N_NAMESPACE.BANKS);
   const queryClient = useQueryClient();
+  const canAddYear = useCan(ACTION.BANKS_ADD_YEAR);
 
   /**
    * Samo liste: osvježeni detalji bi u već otvorenu formu donijeli novu verziju uz stare vrijednosti.
@@ -38,6 +47,31 @@ export function BankDialogs({ open, onClose, onDone }: BankDialogsProps) {
 
   if (open.kind === "create") {
     return <CreateBankDialog onSaved={(place) => finish(t("done.created", { name: t("name", { place }) }))} onClose={onClose} />;
+  }
+  if (open.kind === "newYear") {
+    const { bank } = open;
+    return (
+      <NewYearDialog
+        bank={bank}
+        onCreated={(year) =>
+          onOpen({ kind: "year", bank: { ...bank, years: [...bank.years, year] }, year, message: t("done.yearAdded", { year }) })
+        }
+        onClose={onClose}
+      />
+    );
+  }
+  if (open.kind === "year") {
+    const { bank, year, message } = open;
+    return (
+      <BankYearDialog
+        bank={bank}
+        year={year}
+        initialMessage={message}
+        onOpenYear={(next) => onOpen({ kind: "year", bank, year: next })}
+        onAddYear={canAddYear ? () => onOpen({ kind: "newYear", bank }) : undefined}
+        onClose={onClose}
+      />
+    );
   }
   return (
     <ExistingBankDialog

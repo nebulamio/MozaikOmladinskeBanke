@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
-import { check, date, integer, pgTable, primaryKey, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, integer, numeric, pgTable, primaryKey, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import {
   BANK_ADDRESS_MAX_LENGTH,
+  BANK_AMOUNT_MAX,
   BANK_CODE_MAX_LENGTH,
   BANK_FOUNDED_YEAR_MAX,
   BANK_FOUNDED_YEAR_MIN,
@@ -10,17 +11,25 @@ import {
   BANK_YEAR_DESCRIPTION_MAX_LENGTH,
   BANK_YEAR_MAX,
   BANK_YEAR_MIN,
+  BLUE_GRANT_DEFAULT_MAX_AMOUNT,
+  BLUE_GRANT_DEFAULT_MIN_AMOUNT,
+  BUDGET_CATEGORY,
+  BUDGET_SOURCE,
   FUNDING_PACKAGE_MAX_LENGTH,
+  GRANT_TYPE,
   MUNICIPALITY_PERSON_NAME_MAX_LENGTH,
   MUNICIPALITY_PHONE_MAX_LENGTH,
   MUNICIPALITY_TYPE,
   PROTOCOL_MAX_LENGTH,
   type BankStatus,
+  type BudgetCategory,
+  type BudgetSource,
+  type GrantType,
   type MunicipalityType,
 } from "../constants/bank.const";
 import { EMAIL_MAX_LENGTH } from "../constants/user.const";
 import { auditColumns } from "./audit";
-import { foldedText, isBetween, isNotBlank, isOneOf, isUppercase } from "./sqlConstraint";
+import { foldedText, isBetween, isNotBlank, isOneOf, isUppercase, textLiteral } from "./sqlConstraint";
 
 /** Server po ovim imenima prepoznaje zauzet naziv i zauzet OB ID. */
 export const BANKS_PLACE_UNIQUE = "banks_place_unique";
@@ -85,5 +94,61 @@ export const bankYears = pgTable(
     primaryKey({ columns: [table.bankId, table.year] }),
     check("bank_years_year_check", isBetween(table.year, BANK_YEAR_MIN, BANK_YEAR_MAX)),
     check("bank_years_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+const money = (name: string) => numeric(name, { precision: 14, scale: 2, mode: "number" });
+
+/** Plan grantova banke za godinu, jedan red po vrsti granta. */
+export const bankYearGrants = pgTable(
+  "bank_year_grants",
+  {
+    bankId: integer("bank_id").notNull(),
+    year: integer("year").notNull(),
+    grantType: text("grant_type").$type<GrantType>().notNull(),
+    plannedCount: integer("planned_count"),
+    /** Prazno: narandžasti nema granicu, a za plavi važe iznosi iz `bank.const.ts`. */
+    minAmount: money("min_amount"),
+    maxAmount: money("max_amount"),
+    ...auditColumns(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bankId, table.year, table.grantType] }),
+    foreignKey({ columns: [table.bankId, table.year], foreignColumns: [bankYears.bankId, bankYears.year] }).onDelete(
+      "cascade",
+    ),
+    check("bank_year_grants_type_check", isOneOf(table.grantType, Object.values(GRANT_TYPE))),
+    check("bank_year_grants_planned_count_check", sql`${table.plannedCount} >= 0`),
+    check("bank_year_grants_min_amount_check", isBetween(table.minAmount, 0, BANK_AMOUNT_MAX)),
+    check("bank_year_grants_max_amount_check", isBetween(table.maxAmount, 0, BANK_AMOUNT_MAX)),
+    // Isto pravilo kao `blueGrantLimits`: prazan ili nulti iznos plavog granta znači zadani.
+    check(
+      "bank_year_grants_blue_limits_check",
+      sql`${table.grantType} <> ${textLiteral(GRANT_TYPE.BLUE)}
+        or coalesce(nullif(${table.minAmount}, 0), ${sql.raw(String(BLUE_GRANT_DEFAULT_MIN_AMOUNT))})
+        <= coalesce(nullif(${table.maxAmount}, 0), ${sql.raw(String(BLUE_GRANT_DEFAULT_MAX_AMOUNT))})`,
+    ),
+  ],
+);
+
+/** Plan budžeta banke za godinu, jedan red po izvoru i namjeni; neunesen iznos je prazan. */
+export const bankYearBudgets = pgTable(
+  "bank_year_budgets",
+  {
+    bankId: integer("bank_id").notNull(),
+    year: integer("year").notNull(),
+    category: text("category").$type<BudgetCategory>().notNull(),
+    source: text("source").$type<BudgetSource>().notNull(),
+    amount: money("amount"),
+    ...auditColumns(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bankId, table.year, table.category, table.source] }),
+    foreignKey({ columns: [table.bankId, table.year], foreignColumns: [bankYears.bankId, bankYears.year] }).onDelete(
+      "cascade",
+    ),
+    check("bank_year_budgets_category_check", isOneOf(table.category, Object.values(BUDGET_CATEGORY))),
+    check("bank_year_budgets_source_check", isOneOf(table.source, Object.values(BUDGET_SOURCE))),
+    check("bank_year_budgets_amount_check", isBetween(table.amount, 0, BANK_AMOUNT_MAX)),
   ],
 );

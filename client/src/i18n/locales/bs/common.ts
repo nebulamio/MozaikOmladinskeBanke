@@ -70,6 +70,10 @@ export const common = {
     close: "Zatvori",
     cancel: "Odustani",
     save: "Sačuvaj",
+    undo: "Poništi",
+    leaveTitle: "Nesačuvane izmjene",
+    leaveText: "Izmjene nisu sačuvane. Ako nastaviš, gube se.",
+    leaveConfirm: "Odbaci izmjene",
   },
   list: {
     from: "Od",
@@ -85,6 +89,7 @@ export const common = {
   },
   format: {
     date: "{{day}}. {{month}}. {{year}}.",
+    amount: "{{amount}} KM",
   },
   noAccess: {
     title: "Nemaš pristup",

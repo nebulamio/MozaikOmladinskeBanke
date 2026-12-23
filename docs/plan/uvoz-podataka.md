@@ -76,14 +76,14 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |
 | Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing, a pravnih na `terms-of-use` i `privacy-policy`: stari blokovi u nove vrste, HTML tekst u stablo, slike u novo skladište, boje se prenose tačno; ostale stranice (pozivi, članci, rezultati) mapira njihov modul | djelimično (landing i pravne) |
 | Banke | `youth_banks` | `banks` | dio 4 | zapisano |
-| Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4 | zapisano; grantovi, budžet i logotipi se provjeravaju kad tabele budu napravljene |
+| Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4 | provjereno s tabelama, osim logotipa |
 | Banke | `ob_committee_assignments` | `bank_team`, `user_banks` | dio 4 | zapisano; provjerava se kad tabele budu napravljene |
 
 Uloga se u starom čuva i u `users.role` i `users.secondary_role`, pa mapiranje na pakete mora obuhvatiti i njih.
 
 ## 4. Banke: kako se prenose podaci
 
-Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabele `banks` i `bank_years` postoje; ostale dolaze u koracima 3–5 plana, pa se tada ovaj dio provjerava ponovo. Od stvarnih podataka provjereni su samo narandžasti iznosi i raspon godina (2024–2026); ostalo nije pregledano.
+Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabele za banke, godine, grantove i budžet postoje, i mapiranje je s njima provjereno. Logotipi i tim dolaze u koracima 4 i 5 plana, pa se njihov dio tada provjerava ponovo. Od stvarnih podataka provjereni su samo narandžasti iznosi i raspon godina (2024–2026); ostalo nije pregledano.
 
 **Redoslijed:** `banks` → `bank_years` → grantovi i budžet → logotipi → tim i dodjele (poslije osoba).
 
@@ -117,7 +117,7 @@ Skripta čuva spisak: stari ID banke i `slug` → novi ID. Treba svim kasnijim m
 
 Prazan tekst postaje `NULL`. Protokoli su u starom bez granice, a u novom najviše 255 znakova.
 
-### `youth_bank_years` → `bank_year_grants` (korak 3)
+### `youth_bank_years` → `bank_year_grants`
 
 Od jednog starog reda nastaju do dva: narandžasti i plavi.
 
@@ -132,9 +132,9 @@ Od jednog starog reda nastaju do dva: narandžasti i plavi.
 - **Narandžasti, prazno ili 0:** ostaje prazno, što znači da granice nema. Upit nad starom bazom (23.12.2026) nije našao nijedan prazan, nulti ni obrnut iznos u 155 godina za 60 banaka.
 - **Plavi, najmanji veći od najvećeg:** ne zamjenjuje se sam, ide u izvještaj (plavi iznosi nisu provjereni u bazi).
 
-### `youth_bank_years` → `bank_year_budgets` (korak 3)
+### `youth_bank_years` → `bank_year_budgets`
 
-Šest starih kolona postaje do šest redova; prazan iznos nema red.
+Šest starih kolona postaje šest redova; prazan iznos ostaje prazan.
 
 | Kategorija | OOG | FM |
 |---|---|---|

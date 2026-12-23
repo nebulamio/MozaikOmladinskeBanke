@@ -18,7 +18,7 @@ export const access = {
     "pravne-stranice": "Pravne stranice",
   },
   action: {
-    banke: { pregled: "Pregled", kreiraj: "Nova banka", uredi: "Uređivanje" },
+    banke: { pregled: "Pregled", kreiraj: "Nova banka", uredi: "Uređivanje", "dodaj-godinu": "Nova godina", "uredi-godinu": "Uređivanje godine" },
     korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled" },

@@ -82,6 +82,8 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `images` | učitane slike javnih stranica; fajl je u skladištu pod istim id-jem |
 | `banks` | omladinske banke: mjesto, vrsta (grad, opština, općina), OB ID, status, godina osnivanja, adresa; mjesto je jedinstveno bez razlike u kvačicama i velikim slovima, a OB ID nije obavezan |
 | `bank_years` | podaci banke za jednu godinu (paket, opis, protokoli, načelnik ili načelnica, predstavnik ili predstavnica općine); jedan red po banci i godini. Banka s godinama se ne može obrisati |
+| `bank_year_grants` | plan grantova za godinu, jedan red po vrsti (narandžasti, plavi): broj, najmanji i najveći iznos; sve može biti prazno |
+| `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -131,10 +133,13 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
-| `GET /api/banks` | `banke.pregled` | 200 lista s godinama svake banke; filter `status`, a `q` traži mjesto i OB ID bez razlike u kvačicama |
+| `GET /api/banks` | `banke.pregled` | 200 lista s godinama svake banke; filteri `status` i `year`, a `q` traži mjesto i OB ID bez razlike u kvačicama |
 | `GET /api/banks/:id` | `banke.pregled` | 200 detalji i verzija |
 | `POST /api/banks` | `banke.kreiraj` | 201 `{ id }`; pravi i praznu tekuću godinu; 409 `BANK_PLACE_TAKEN`, `BANK_CODE_TAKEN` |
 | `PUT /api/banks/:id` | `banke.uredi` | 204; 409 i `BANK_VERSION_CONFLICT` |
+| `POST /api/banks/:id/years` | `banke.dodaj-godinu` | 204; 409 `BANK_YEAR_NOT_NEXT`, `BANK_YEAR_TOO_FAR` |
+| `GET /api/banks/:id/years/:year` | `banke.pregled` | 200 podaci godine, budžet i verzija; 404 `BANK_YEAR_NOT_FOUND` |
+| `PUT /api/banks/:id/years/:year/details`, `/budget` | `banke.uredi-godinu` | 200 `{ version }`; 409 `BANK_VERSION_CONFLICT` |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
 
@@ -280,7 +285,12 @@ Migracija nije potrebna.
 
 ### Banke
 
-Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka: ko ima akciju, ima je za sve banke. Akcije `banke.pregled`, `banke.kreiraj` i `banke.uredi` dodjeljuje system admin; sam ovaj ekran nema. Forma upisuje samo mjesto, a „Omladinska banka“ dodaje prikaz. `PUT` nosi verziju s kojom je forma otvorena, pa server odbija izmjenu nastalu na starim podacima. Kod je u `server/modules/banks/` i `client/src/modules/banks/`.
+Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka: ko ima akciju, ima je za sve banke. Akcije `banke.*` dodjeljuje system admin; sam ovaj ekran nema. Forma upisuje samo mjesto, a „Omladinska banka“ dodaje prikaz. `PUT` nosi verziju s kojom je forma otvorena, pa server odbija izmjenu nastalu na starim podacima. Kod je u `server/modules/banks/` i `client/src/modules/banks/`.
+
+- **Godina** se otvara klikom u listi: „Podaci godine“ i „Budžet“ se čuvaju odvojeno, a dijele istu verziju. Panel poslije čuvanja ostaje otvoren. Nesačuvane izmjene traže potvrdu (`useLeaveGuard`).
+- **Nova godina** je uvijek najnovija + 1, najviše 5 godina iza tekuće. Forma se otvori s podacima najnovije godine (i protokolima), a godina se upisuje tek na „Sačuvaj“; plan budžeta tada prepisuje server, uz zaključan red banke.
+- **Nijedno polje** godine ni budžeta nije obavezno. Prazan ili nulti iznos plavog granta znači 1.000 odnosno 6.000 KM (`blueGrantLimits`), a prazan narandžasti znači da granice nema.
+- **Iznosi** se unose sa zarezom ili tačkom za decimale; „1.500“ se odbija, jer nije jasno šta znači.
 
 ### Uređivanje javnih stranica
 

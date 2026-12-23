@@ -57,6 +57,13 @@
       "when": 1798035616812,
       "tag": "20261223142016_pravne_stranice",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798036861144,
+      "tag": "20261223144101_godine_banke",
+      "breakpoints": true
     }
   ]
 }

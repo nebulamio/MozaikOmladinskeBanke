@@ -172,11 +172,11 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Pozivi | Pregled |  | nije preneseno | |
 | Pozivi | Kreiraj i uredi |  | nije preneseno | |
 | Pozivi | Obriši |  | nije preneseno | |
-| Banke | Pregled | Filter godine dolazi s godinama banke | u radu | `client/src/modules/banks/BanksPage.tsx`, `server/modules/banks/` |
+| Banke | Pregled | Filter godine ima i „Sve godine“ | izmijenjeno | `client/src/modules/banks/BanksPage.tsx`, `server/modules/banks/` |
 | Banke | Nova banka | Bez sluga: dolazi s javnom stranicom banke | izmijenjeno | `client/src/modules/banks/`, `server/modules/banks/` |
 | Banke | Uredi podatke banke i javnu stranicu | Podaci banke rade; javna stranica nije prenesena | u radu | `client/src/modules/banks/`, `server/modules/banks/` |
-| Banke | Dodaj i otvori godinu |  | nije preneseno | |
-| Banke | Plan budžeta i podaci godine |  | nije preneseno | |
+| Banke | Dodaj i otvori godinu |  | preneseno | `client/src/modules/banks/`, `server/modules/banks/` |
+| Banke | Plan budžeta i podaci godine | Logotipi u koraku 5; uplate i potrošnja s Finansijama | u radu | `client/src/modules/banks/`, `server/modules/banks/` |
 | Banke | Dodaj člana tima | Korisnik, pozicija, uloga | nije preneseno | |
 | Banke | Ukloni člana tima |  | nije preneseno | |
 | Banke | Zaključi godinu | Global admin ne vidi dugme | nije preneseno | |
