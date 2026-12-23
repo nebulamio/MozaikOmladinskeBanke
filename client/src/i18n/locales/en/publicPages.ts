@@ -173,6 +173,12 @@ export const publicPages: typeof bsPublicPages = {
     uploading: "Uploading image…",
     uploaded: "Image added.",
   },
+  share: {
+    button: "Share",
+    copy: "Copy link",
+    copied: "Copied!",
+    copyFailed: "The link was not copied. Copy the address from the browser.",
+  },
   link: {
     newTab: "opens in a new tab",
   },

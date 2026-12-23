@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
+import { PUBLIC_PAGE, PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
 import type { PageBlock } from "@shared/validation/pageBlock.schema";
 import type { BlockPageContent } from "@shared/validation/pageContent.schema";
 import { EMPTY_PAGE_SEO } from "@shared/validation/pageSeo.schema";
@@ -9,6 +9,7 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { BlockZone } from "../blocks/BlockZone";
 import { BlockPageTitle } from "../content/BlockPageTitle";
 import { PageTitleSection } from "../content/HeadingLevel";
+import { SharePageButton } from "../content/SharePageButton";
 import { EditablePage } from "../editor/EditablePage";
 import { useIsEditing, usePageValue } from "../editor/PageContentContext";
 
@@ -36,6 +37,7 @@ export function ResultsPage() {
   return (
     <div className="mx-auto w-full max-w-screen">
       <EditablePage pageKey={PUBLIC_PAGE.RESULTS} defaultContent={DEFAULT_CONTENT}>
+        <SharePageButton path={PUBLIC_PAGE_PATH[PUBLIC_PAGE.RESULTS]} fallbackTitle={t(`page.${PUBLIC_PAGE.RESULTS}`)} />
         <PageTitleSection>
           <BlockZone name="blocks" />
         </PageTitleSection>

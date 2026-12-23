@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import type { CurrentUser } from "@shared/api/authContract";
 import { Avatar } from "../../components/ui/Avatar";
+import { Popover } from "../../components/ui/Popover";
 import { fullName } from "../../modules/access/fullName";
 import { SignOutButton } from "../../modules/auth/components/SignOutButton";
 import { CLIENT_ROUTE } from "../clientRoutes.const";
-import { HeaderPopover } from "./HeaderPopover";
 
 const LINKS = [
   { path: CLIENT_ROUTE.PROFILE, label: "nav.profile" },
@@ -20,7 +20,7 @@ export function UserMenu({ user, isSystemAdmin }: { user: CurrentUser; isSystemA
   const name = fullName(user);
 
   return (
-    <HeaderPopover
+    <Popover
       label={t("nav.account", { name })}
       buttonClassName="flex min-h-touch items-center gap-2 rounded-full bg-soft p-0.5 text-left transition-colors hover:bg-divider sm:pr-4"
       trigger={
@@ -58,6 +58,6 @@ export function UserMenu({ user, isSystemAdmin }: { user: CurrentUser; isSystemA
           </div>
         </>
       )}
-    </HeaderPopover>
+    </Popover>
   );
 }

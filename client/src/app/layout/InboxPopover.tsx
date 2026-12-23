@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { Link } from "wouter";
-import { HeaderPopover } from "./HeaderPopover";
+import { Popover } from "../../components/ui/Popover";
 
 interface InboxPopoverProps {
   title: string;
@@ -14,7 +14,7 @@ interface InboxPopoverProps {
 /** Zvono ili poruke. Privremeno bez sadržaja, dok ne dođe njihov modul. */
 export function InboxPopover({ title, icon: Icon, emptyText, allLabel, allPath }: InboxPopoverProps) {
   return (
-    <HeaderPopover
+    <Popover
       label={title}
       buttonClassName="grid size-touch place-items-center rounded-panel bg-soft transition-colors hover:bg-divider aria-expanded:bg-ink aria-expanded:text-on-brand"
       trigger={<Icon className="size-5" />}
@@ -32,6 +32,6 @@ export function InboxPopover({ title, icon: Icon, emptyText, allLabel, allPath }
           </Link>
         </>
       )}
-    </HeaderPopover>
+    </Popover>
   );
 }

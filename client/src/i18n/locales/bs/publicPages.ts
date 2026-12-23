@@ -227,6 +227,12 @@ export const publicPages = {
     uploading: "Slika se učitava…",
     uploaded: "Slika je dodana.",
   },
+  share: {
+    button: "Podijeli",
+    copy: "Kopiraj link",
+    copied: "Kopirano!",
+    copyFailed: "Link nije kopiran. Kopiraj adresu iz browsera.",
+  },
   link: {
     newTab: "otvara se u novom tabu",
   },
