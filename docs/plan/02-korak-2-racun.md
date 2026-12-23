@@ -158,13 +158,13 @@ Istekla sesija ili kod se, osim toga, briše i čim se naiđe na njih pri provje
 | Prijava | 30 neuspjelih u 15 min po IP-u; 10 neuspjelih u 15 min po IP-u i emailu; 100 neuspjelih u 15 min po emailu |
 | Registracija | 10 u 15 min po IP-u |
 | Potvrda koda | 30 neuspjelih u 15 min po IP-u; 5 neuspjelih u 15 min po IP-u i emailu; kod se poništava poslije 5 pogrešnih unosa |
-| Novi kod za potvrdu | 10 u 15 min po IP-u; 3 u 15 min po emailu; najranije 60 s poslije prethodnog |
+| Novi kod za potvrdu | 10 u 15 min po IP-u; 3 u 15 min i 10 u 24 sata po emailu; najranije 60 s poslije prethodnog |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; najviše 1 kod u minuti i 5 na sat po osobi |
 | Kod za novu lozinku | 30 u 15 min po IP-u; kod se poništava poslije 20 pogrešnih unosa (staro, `server/security/password-reset-codes.ts:21-24`: s manjim brojem bi neko ko zna tuđi email mogao blokirati tuđi reset) |
 
 ### Kod za novu lozinku ima 8 cifara (odluka 23.12.2026)
 
-U starom sistemu kod ima 6 cifara, poništava se poslije 20 pogrešnih unosa, a novi se može tražiti 5 puta na sat (`server/security/password-reset-codes.ts:17-25`). To je do 100 pokušaja na sat po računu, oko 2.400 na dan od milion mogućih kodova (0,24 % dnevno) za nekoga ko uporno napada jedan račun. S 8 cifara ista granica daje 100 puta manju šansu. Ko zna tuđi email i dalje ga može ometati: 20 pogrešnih unosa poništava kod, a pet zahtjeva na sat troši granicu za nove kodove (izmjereno 23.12.2026). To ne daje pristup računu, a prestaje kad napad prestane. Kod za potvrdu emaila ostaje 6 cifara (`AUTH_CODE_LENGTH`).
+U starom sistemu kod ima 6 cifara, poništava se poslije 20 pogrešnih unosa, a novi se može tražiti 5 puta na sat (`server/security/password-reset-codes.ts:17-25`). To je do 100 pokušaja na sat po računu, oko 2.400 na dan od milion mogućih kodova (0,24 % dnevno) za nekoga ko uporno napada jedan račun. S 8 cifara ista granica daje 100 puta manju šansu. Ko zna tuđi email i dalje ga može ometati: 20 pogrešnih unosa poništava kod, a pet zahtjeva na sat troši granicu za nove kodove (izmjereno 23.12.2026). To ne daje pristup računu, a prestaje kad napad prestane. Kod za potvrdu emaila ostaje 6 cifara (`AUTH_CODE_LENGTH`), uz najviše 10 novih kodova u 24 sata po emailu (odluka 23.12.2026): s 5 pokušaja po kodu to je najviše 55 pokušaja na dan, oko 0,005 % (bez te granice oko 1.900 pokušaja, 0,19 %).
 
 ### Napomena za server
 

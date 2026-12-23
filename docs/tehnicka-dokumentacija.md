@@ -1,0 +1,211 @@
+# Tehnička dokumentacija
+
+Kako aplikacija radi, za developere koji je održavaju i nadograđuju. Opisuje samo ono što je u kodu; razlozi odluka i ono što tek dolazi su u `docs/plan/`. Dokument se dopunjava uz svaki završen dio.
+
+Stanje 23.12.2026: baza, lokalizacija i server za račun su gotovi. Ekrani, prava pristupa i admin dio još nisu.
+
+## 1. Pregled
+
+| Folder | Šta je u njemu |
+|---|---|
+| `client/` | React 18, Vite, Tailwind |
+| `server/` | Express 5, Drizzle ORM |
+| `shared/` | konstante, zod sheme, Drizzle šema, ugovori između klijenta i servera |
+| `migrations/` | SQL migracije koje pravi Drizzle |
+
+Klijent i server rade na istoj adresi. U razvoju Express pokreće Vite, a u produkciji služi gotov build iz `dist/public`.
+
+Pokretanje i komande: `README.md`.
+
+### Slojevi servera
+
+`routes` → `controller` → `service` → `repository`. Controller parsira ulaz i šalje odgovor, servis drži pravila i transakcije, repozitorij samo upite. Servisi i repozitoriji ne znaju za Express.
+
+| Folder u `server/` | Uloga |
+|---|---|
+| `modules/auth/` | registracija, potvrda emaila, prijava, sesije, nova lozinka |
+| `http/` | aplikacija, rute, CSRF, kolačić, parsiranje ulaza, handler grešaka |
+| `rate-limit/` | ograničenje pokušaja |
+| `security/` | lozinke i heš s tajnom |
+| `notifications/` | emailovi |
+| `brevo/` | poziv Brevo API-ja i kontakti |
+| `audit-log/` | dnevnik aktivnosti i sigurnosni događaji |
+| `jobs/` | čišćenje zapisa |
+| `seed/` | početni podaci |
+| `config/`, `db/`, `errors/`, `lib/` | podešavanja, baza, greške, poslovi u pozadini |
+
+## 2. Podešavanja (`.env`)
+
+Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obavezna fali, a u grešci ispisuje samo imena, nikad vrijednosti.
+
+| Varijabla | Obavezna | Čemu služi |
+|---|---|---|
+| `NODE_ENV` | da | `development` ili `production` |
+| `HOST`, `PORT` | da | gdje server sluša |
+| `DATABASE_URL` | da | Postgres baza |
+| `APP_ORIGIN` | da | adresa aplikacije u browseru; zahtjev koji mijenja podatke mora doći s nje |
+| `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
+| `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
+| `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
+| `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac |
+| `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
+| `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
+
+**Prije puštanja u rad:** `BREVO_CONTACT_LIST_ID` treba upisati prije prvih pravih registracija. Ko potvrdi email dok je lista prazna, ne upisuje se naknadno. Na testnom okruženju lista ostaje prazna.
+
+## 3. Baza
+
+Šema je u `shared/schema/`, a `npm run db:generate` iz nje pravi migraciju. Primijenjena migracija se ne mijenja; ispravka je nova migracija.
+
+Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pretraga i sortiranje ne rade za č, ć, š, ž, đ.
+
+| Tabela | Šta čuva |
+|---|---|
+| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave |
+| `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
+| `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
+| `user_sessions` | sesije; samo heš tokena |
+| `blocked_email_domains` | domeni s kojih se ne može registrovati |
+| `security_events` | neuspjela prijava, blokirana registracija, prijava suspendovanog računa |
+| `activity_log` | registracija, prijava, odjava |
+| `rate_limit_hits` | brojači pokušaja |
+
+### Ko je i kada mijenjao
+
+- Tabele koje ljudi uređuju imaju `created_at`, `created_by`, `updated_at`, `updated_by` (`shared/schema/audit.ts`). `updated_at` postavlja baza, a `updated_by` mora postaviti servis.
+- Prazan `created_by` ili `updated_by` znači da radnju nije napravila prijavljena osoba (registracija ili seed).
+- Prijava upisuje `last_login_at`, ali ne mijenja `updated_at`.
+- Brisanje je `deleted_at` i `deleted_by`; red ostaje. Email i domen su jedinstveni samo među neobrisanim redovima.
+
+### Rokovi konekcija
+
+Postavljeni su u `server/db/client.ts`: 5 s za dobijanje konekcije, 3 s za čekanje na zaključan red, 15 s za jedan upit i za neaktivnu transakciju. Bez njih bi jedan zaključan red mogao zaustaviti cijeli server.
+
+## 4. API
+
+Rute su konstante u `shared/constants/apiRoutes.const.ts`.
+
+| Ruta | Pristup | Uspjeh |
+|---|---|---|
+| `POST /api/auth/register` | javna | 201 `{ email }` |
+| `POST /api/auth/verify-email` | javna | 200 osoba + kolačić sesije |
+| `POST /api/auth/verify-email/resend` | javna | 204 |
+| `POST /api/auth/login` | javna | 200 osoba + kolačić sesije |
+| `POST /api/auth/logout` | javna | 204, i kad sesije nema |
+| `GET /api/auth/me` | prijavljena osoba | 200 osoba |
+| `POST /api/auth/password/forgot` | javna | 204 |
+| `POST /api/auth/password/reset` | javna | 204 |
+
+„Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
+
+### Nova ruta
+
+Ruta se pravi kroz `publicRoute` ili `authenticatedRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
+
+### Redoslijed obrade zahtjeva
+
+Sigurnosna zaglavlja → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
+
+### Zahtjev koji mijenja podatke
+
+Mora imati `Origin` jednak `APP_ORIGIN`, zaglavlje `X-Requested-With: mob` i JSON tijelo. Bez prva dva odgovor je 403.
+
+### Greške
+
+Svaka greška ima isti oblik:
+
+```json
+{ "error": "engleski opis", "errorKey": "COMMON_VALIDATION_FAILED", "fields": { "email": "VALIDATION_EMAIL_INVALID" } }
+```
+
+- `fields` postoji samo uz `COMMON_VALIDATION_FAILED` i nosi prvu grešku za svako polje.
+- Poruku bira klijent po `errorKey`. Server nikad ne šalje bosanski tekst.
+- Servis baca `AppError`. Neočekivana greška vraća 500 bez detalja, a u log ide bez parametara upita, jer mogu sadržavati lične podatke.
+- Novi ključ ide u `shared/constants/errorKeys.const.ts` i u oba kataloga poruka; bez poruke `tsc` pada.
+
+## 5. Račun i prijava
+
+### Registracija
+
+1. Provjera granice po IP-u, zatim domena. Blokada važi i za poddomene.
+2. Osoba, profil i zapis u dnevniku upisuju se u jednoj transakciji.
+3. Na email ide kod od 6 cifara koji važi 15 minuta.
+
+Zauzet email vraća 409. Pravila polja su u `shared/validation/auth.schema.ts` i ista su za klijent i server: najmanje 14 godina, telefon u međunarodnom obliku (lokalni broj se pretvara u `+387…`), „Ništa od navedenog“ samo samo.
+
+### Potvrda emaila
+
+Traži email, **lozinku** i kod, pa odmah prijavljuje osobu. Lozinka je potrebna jer bi inače neko mogao registrovati tuđi email i zadržati važeću lozinku na računu koji je vlasnik potvrdio. Pogrešna lozinka i pogrešan kod imaju isti odgovor.
+
+Tek poslije potvrde osoba se šalje u Brevo kontakte.
+
+### Prijava
+
+- Nepostojeći račun i pogrešna lozinka imaju isti odgovor i isto trajanje.
+- Da je račun suspendovan ili nepotvrđen vidi se tek uz tačnu lozinku.
+- Nepotvrđenom računu se šalje novi kod, osim ako je dostignuta neka od granica za slanje.
+
+### Nova lozinka
+
+- Zahtjev za kod uvijek odgovara isto, postojao račun ili ne.
+- Kod ima 8 cifara i važi 15 minuta.
+- Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
+
+### Sesije
+
+- Token je 32 nasumična bajta u `HttpOnly` kolačiću (`__Host-mob_session`, u razvoju `mob_session`). U bazi je samo njegov SHA-256 heš.
+- Sesija traje najviše 30 dana, ili 7 dana bez aktivnosti. Osoba ima najviše 10 sesija; nova briše najstariju.
+- Svaki zahtjev provjerava sesiju i stanje osobe. Suspendovana ili obrisana osoba dobija 401 odmah.
+- Sesija nosi samo osobu, nikad prava.
+
+### Lozinke i kodovi
+
+- Lozinka: bcrypt, cost 12; najmanje 8 znakova, veliko i malo slovo, broj i specijalni znak; najviše 72 bajta.
+- Kod se u bazi čuva kao HMAC s `HMAC_SECRET`, vezan za osobu i namjenu. Novi kod poništava stari. Kod za potvrdu propada poslije 5 pogrešnih unosa, a kod za novu lozinku poslije 20.
+
+## 6. Ograničenje pokušaja
+
+Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe i poslije restarta i s više instanci.
+
+| Radnja | Granica |
+|---|---|
+| Prijava, neuspjela | 30 po IP-u, 10 po IP-u i emailu, 100 po emailu; sve u 15 min |
+| Registracija | 10 u 15 min po IP-u |
+| Potvrda koda, neuspjela | 30 po IP-u, 5 po IP-u i emailu; u 15 min |
+| Novi kod za potvrdu | 10 u 15 min po IP-u; po emailu 1 u minuti, 3 u 15 min i 10 u 24 sata |
+| Zaboravljena lozinka | 10 u 15 min po IP-u; po osobi 1 kod u minuti i 5 na sat |
+| Postavljanje nove lozinke | 30 u 15 min po IP-u |
+
+- Pokušaj se broji prije provjere. Gdje se broje samo neuspjeli (prijava, potvrda koda), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
+- Kad jedna granica zaustavi pokušaj, šire ga ne broje. Osoba koja griješi ne zaključava prijavu drugima iza istog IP-a.
+- Ključ brojača nosi heš IP-a ili emaila. IPv6 se broji po mreži /64.
+- Prekoračenje vraća 429. Granica po osobi kod zaboravljene lozinke se ne javlja: odgovor je isti, a email se ne šalje.
+
+**Poznato ograničenje:** ko zna tuđi email može dok napada potrošiti granice i ometati prijavu ili reset te osobe. Pristup računu time ne dobija.
+
+## 7. Emailovi
+
+`notify(akcija, podaci)` je jedini ulaz (`server/notifications/notify.ts`). Akcije su `account_verification` i `password_reset_requested`. Šabloni postoje za `bs` i `en`, a šalje se na zadanom jeziku.
+
+- Slanje ide u pozadini. Neuspjelo slanje se upiše u log i ne ponavlja; osoba traži novi kod.
+- Ime se piše samo ako je email potvrđen, da neko kroz polje za ime ne bi poslao svoju poruku na tuđi email.
+
+## 8. Čišćenje zapisa
+
+Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova, a zaključavanje u bazi osigurava da istovremeno briše samo jedna instanca.
+
+| Šta | Kada |
+|---|---|
+| sesije, kodovi, brojači | kad isteknu |
+| `activity_log` | poslije 90 dana |
+| `security_events` | poslije 365 dana |
+
+## 9. Seed
+
+`npm run db:seed` upisuje 149 blokiranih domena i pravi system admina. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
+
+## 10. Lokalizacija
+
+Koristi se `react-i18next`. Katalozi su u `client/src/i18n/locales/bs/` i `en/`; `bs` je izvor, a `en` mora imati iste ključeve, inače `tsc` pada. Jezici i zadani jezik su u `shared/constants/locale.const.ts`. Prebacivanja jezika u aplikaciji nema.
+
+Brojevi u porukama dolaze iz konstanti, kroz `client/src/i18n/interpolationDefaults.ts`.
