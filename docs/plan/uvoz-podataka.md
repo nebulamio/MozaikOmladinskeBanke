@@ -15,7 +15,7 @@ Staro stanje je provjereno u kodu na `development`, commit `5c416e3e0` (23.12.20
 | Asistent, koordinator, voditelj, savjetnik | Prenose se u tim banke | `01-faza-1-temelj.md`, dio 4 |
 | Ostale uloge (komisija, OOG, OB admin…) | Ne prenose se; admin bira koji paket svaka dobija | `01-faza-1-temelj.md`, dio 4 |
 | Historija pristupa | `user_access_history` ide u `access_audit` | `01-faza-1-temelj.md`, dio 4 |
-| Šabloni obavijesti | Prenose se; primaoci i HTML se prilagođavaju | `03-faza-2-obavijesti.md`, dio 5 |
+| Šabloni obavijesti | Prenose se; tekst i HTML ostaju isti, a primaoci se prevode iz uloga u akcije | `03-faza-2-obavijesti.md`, dio 5 |
 | Izmjene u starom sistemu | Još jedan pregled `development` pred uvoz | `mapa-prenosa.md` |
 
 ## 2. Rješenja za podatke koji ne odgovaraju novoj šemi (potvrđeno 23.12.2026)

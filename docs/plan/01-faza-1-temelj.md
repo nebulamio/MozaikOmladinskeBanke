@@ -238,7 +238,7 @@ Podjela na 2a i 2b (potvrđena 23.12.2026) i detaljan plan: `03-faza-2-obavijest
 
 Dogovoreno 22.12.2026:
 - **Faza 1:** emailovi za potvrdu računa i novu lozinku idu kroz jednu funkciju `notify(akcija, podaci)`. Ključevi akcija su isti kao u starom centru (`account_verification`, `password_reset_requested`), a funkcija za sada samo šalje email preko Brevo.
-- **Faza 2:** stari notifikacijski centar se prenosi u komplet:
+- **Faza 2** (od 23.12.2026 ide u dva dijela, 2a i 2b, umjesto odjednom): stari notifikacijski centar se prenosi u komplet:
   - šabloni, red za email, zvono u headeru, log, postavke i admin ekran;
   - mijenja se samo unutrašnjost `notify`;
   - primaoci se vežu za akcije i banke („osobe koje imaju akciju X na banci“) umjesto uloga i permisija.

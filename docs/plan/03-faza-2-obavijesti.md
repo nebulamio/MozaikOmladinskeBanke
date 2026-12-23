@@ -1,6 +1,6 @@
 # Faza 2: obavijesti (notifikacijski centar)
 
-23.12.2026. Podjela na 2a i 2b je potvrđena 23.12.2026; prije koda još treba potvrditi ekrane i ključeve akcija (dio 6). Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
+23.12.2026. Podjela na 2a i 2b je potvrđena 23.12.2026. **Dio 2a je u kodu** (commiti `7e73d7a`, `2e6b87d`, `cb75ccd`); dio 2b nije počeo. Kako 2a radi piše u `docs/tehnicka-dokumentacija.md`. Tvrdnje o starom sistemu su iz `origin/development` na `5c416e3e0`; putanje su relativne na stari repo.
 
 ## 1. Šta radi stari centar
 
@@ -20,7 +20,7 @@ Akcija ima 48: 38 može ići i u zvono, 10 samo na email.
 
 ## 1a. Odluke 23.12.2026: tekst i akcije
 
-1. **Tekst emaila dolazi iz šablona u centru, ne iz koda.** Kratki tekstovi koje novi sistem danas ima u kodu (`server/notifications/templates/`) se zamjenjuju.
+1. **Tekst emaila dolazi iz šablona u centru, ne iz koda.** Početni tekst je u kodu (`server/notifications/templates/`), a start servera ga upisuje u bazu.
 2. **Tekst se prenosi tačno kako piše u starom šablonu**: naslov, tijelo s HTML-om, tekst zvona, naziv šablona. Ništa se ne skraćuje, ne prepravlja i ne prebacuje s „vi“ na „ti“. Izuzetak su samo mjesta gdje stari tekst u novom sistemu nije tačan ili nije siguran (tabela ispod). Mijenja ga poslije samo osoba s pravom, u editoru.
 3. **Izvor teksta su trenutni šabloni iz stare baze** (`notification_templates`, aktivni), jer ih je admin mogao mijenjati poslije seeda. Izvoz ide SQL upitom, kao kod banaka. Seed (`scripts/seed-notification-templates.ts`: 71 šablon za 38 akcija) služi samo za poređenje i dok izvoza nema.
 4. **Ko dodaje ekran ili akciju u katalog prava, u istom koraku dodaje i akcije tog modula u centar** (kontrolna lista u dijelu 7). Modul nije završen dok njegove obavijesti ne rade.
@@ -46,10 +46,11 @@ Naslovi („Potvrdite vašu email adresu - …“, „Kod za resetovanje lozinke
 
 Dva emaila: kod za potvrdu računa i kod za novu lozinku. Oba:
 - idu odmah, bez reda i ponavljanja;
+- šalju se s tekstom iz šablona u bazi, a svaki se upisuje u dnevnik;
 - imaju samo jednog primaoca, osobu na koju se odnose;
 - nemaju zvono ni u starom sistemu.
 
-Tekstovi su u kodu (`server/notifications/templates/`) i nisu isti kao stari; zamjenjuju se po dijelu 1a. Ako slanje ne uspije, to piše samo u konzoli servera.
+Bosanski tekst je prepisan iz starog sistema, uz odstupanja iz dijela 1a. Ako slanje ne uspije, razlog piše u dnevniku slanja.
 
 Zato red za slanje, zvono, postavke obavijesti i primaoci po akcijama danas ne bi imali nijednog korisnika. Ne bismo ih mogli ni provjeriti na stvarnom slučaju.
 
@@ -71,7 +72,7 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 | Tabela | Kolone | Pravila |
 |---|---|---|
 | `notification_templates` | `id`, `action`, audit kolone | jedan šablon po akciji; `action` iz konstante (CHECK) |
-| `notification_template_texts` | `template_id`, `locale`, `subject`, `body_html`, audit kolone | jedan red po šablonu i jeziku; danas već imamo tekst na `bs` i `en` |
+| `notification_template_texts` | `template_id`, `locale`, `subject`, `body_html`, `version`, audit kolone | jedan red po šablonu i jeziku; u bazi je samo `bs`, a `en` je u kodu; `version` sprečava prepisivanje tuđe izmjene |
 | `notification_emails` | `id`, `action`, `template_id`, `user_id`, `email`, `subject`, `body_html`, `status`, `last_error`, `provider_message_id`, `sent_at`, `created_at` | dnevnik: jedan red po emailu; kod je uvijek maskiran; `status`: šalje se, poslano, neuspjelo |
 
 - U 2b `notification_templates` dobija naziv, primaoce i status, a `notification_emails` vezu na događaj i pokušaje slanja. Postojeći redovi ostaju.
@@ -93,7 +94,7 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 | Šabloni obavijesti | `/sabloni-obavijesti` | `sabloni-obavijesti.pregled`, `sabloni-obavijesti.uredi` |
 | Dnevnik slanja | `/dnevnik-slanja` | `dnevnik-slanja.pregled` |
 
-- Prijedlog su dva ekrana umjesto jednog s tabovima, jer dnevnik sadrži email adrese.
+- Dva su ekrana umjesto jednog s tabovima, jer dnevnik sadrži email adrese.
 - **Otvoreno, odlučuje vlasnica prije početka:** ko vidi ove ekrane. Dok ne odluči, vidi ih samo system admin, kao i ostale sistemske ekrane.
 - „Pošalji ponovo“ dolazi u 2b. Kod se ne može ponoviti, jer je u bazi samo maskiran.
 
@@ -108,6 +109,8 @@ Ništa iz starog centra se ne gubi, samo svaki dio dolazi kad ga nešto koristi.
 **Dnevnik:** lista s filterima akcija, ishod i datum od–do, pretraga po emailu i imenu, pregled poslanog emaila s maskiranim kodom i greška slanja.
 
 ### Koraci
+
+Koraci 1–4 su u kodu (23.12.2026). Za korak 0 postoji upit (`server/import/notifications/export.sql`); rezultat izvoza i poređenje sa seedom ovdje još nisu upisani.
 
 | # | Šta | Gotovo kad |
 |---|---|---|
@@ -125,7 +128,7 @@ Koraci 3 i 4 mogu ići paralelno, dva agenta u odvojenim kopijama. Koraci 1 i 2 
 - Primaoci su osobe koje imaju akciju na banci za tu godinu, ne uloge. Zato 2b traži modul Banke (`bank_team` i `user_banks`, kroz zajednički helper) ako obavijest ide timu ili odboru banke.
 - Uz to ostaju primaoci iz samog događaja: autor, tim, pozvana osoba, donator.
 - Događaj se upisuje u istoj transakciji kao izmjena, pa obavijest ne može otići za nešto što nije sačuvano.
-- Ključevi akcija ostaju isti kao u starom centru, da šabloni mogu doći s uvozom. Stare šablone treba pri uvozu prevesti: primaoci su stare uloge, a HTML ima više oblikovanja nego što novi editor dozvoljava.
+- Ključevi akcija ostaju isti kao u starom centru, da šabloni mogu doći s uvozom. Pri uvozu se prevode samo primaoci, jer su to stare uloge; tekst i HTML ostaju isti, jer novi sistem dozvoljava iste oznake i atribute kao stari (dio 1a).
 - Zvono koristi kolačić sesije pri spajanju (`02-korak-2-racun.md`, dio 2). Isti kanal može javiti i promjenu prava, što je tamo otvoreno pitanje.
 - Uređivanje tekstova za finansije (grana `feature/finance-notifications`) u novom ne treba poseban ekran, ali traži pravo ograničeno na određene akcije. To se rješava kad dođu Finansije.
 
@@ -173,7 +176,3 @@ Uz modul dolaze njegove akcije. Kontrolna lista za svaki modul koji dodaje ekran
 | Podrška | `support_ticket_created`, `_assigned`, `_status_change` | 0 |
 
 Akcije bez šablona u seedu (10) imaju šablone samo u staroj bazi, ako ih je admin napravio; to pokazuje izvoz iz koraka 0.
-
-## 8. Treba potvrditi
-
-1. Dva ekrana i ključevi akcija iz dijela 4. Ključ akcije se poslije ne preimenuje.
