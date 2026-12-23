@@ -228,3 +228,157 @@ export function GraduationIcon({ className }: { className?: string }) {
     </Icon>
   );
 }
+
+export function PeopleIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+    </Icon>
+  );
+}
+
+export function BookIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14" />
+    </Icon>
+  );
+}
+
+export function ClockIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </Icon>
+  );
+}
+
+export function MailIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </Icon>
+  );
+}
+
+export function PhoneIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />
+    </Icon>
+  );
+}
+
+export function LocationIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" />
+      <circle cx="12" cy="9" r="2.5" />
+    </Icon>
+  );
+}
+
+export function GlobeIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
+    </Icon>
+  );
+}
+
+export function HeartIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 14.5 12 20 12 20z" />
+    </Icon>
+  );
+}
+
+export function StarIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z" />
+    </Icon>
+  );
+}
+
+export function TrophyIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4c0 3 1 5 3.5 5M17 5h3c0 3-1 5-3.5 5M12 14v4M8 21h8M9 18h6" />
+    </Icon>
+  );
+}
+
+export function MoneyIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="2.5" y="6" width="19" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M6 10v4M18 10v4" />
+    </Icon>
+  );
+}
+
+export function InfoIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8v.01" />
+    </Icon>
+  );
+}
+
+export function ArrowUpIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 20V4M5 11l7-7 7 7" />
+    </Icon>
+  );
+}
+
+export function ArrowDownIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 4v16M5 13l7 7 7-7" />
+    </Icon>
+  );
+}
+
+export function ImageIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 18 5-5 4 4 3-3 4 4" />
+    </Icon>
+  );
+}
+
+export function BulletListIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M9 6h12M9 12h12M9 18h12M4 6v.01M4 12v.01M4 18v.01" />
+    </Icon>
+  );
+}
+
+export function NumberListIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M10 6h11M10 12h11M10 18h11M4 4v5M3 15h3l-3 4h3" />
+    </Icon>
+  );
+}
+
+export function LinkIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1" />
+    </Icon>
+  );
+}

@@ -51,6 +51,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
 | `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac |
+| `FILE_STORAGE_DIR` | ne | folder za učitane slike; prazno znači `uploads` u folderu aplikacije |
 | `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
 | `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
 
@@ -78,6 +79,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `user_packages` | paketi osobe |
 | `user_actions` | pojedinačne akcije osobe |
 | `page_contents` | sačuvan sadržaj javne stranice (JSON), jedan red po stranici; `version` raste sa svakim čuvanjem |
+| `images` | učitane slike javnih stranica; fajl je u skladištu pod istim id-jem |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -117,8 +119,12 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/packages` | `paketi.uredi` | 201 `{ id }` |
 | `PUT /api/packages/:id` | `paketi.uredi` | 204 |
 | `DELETE /api/packages/:id` | `paketi.uredi` | 204 |
-| `GET /api/public-pages/:key/content` | javno | 200 sadržaj i verzija; `content` je `null` dok stranica nije sačuvana |
+| `GET /api/public-pages` | `javne-stranice.pregled` | 200 sve stranice, s vremenom i osobom zadnje izmjene |
+| `GET /api/public-pages/:key/content` | javno | 200 sadržaj bez sakrivenih blokova; `content` je `null` dok stranica nije sačuvana |
+| `GET /api/public-pages/:key/draft` | `javne-stranice.uredi` | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
 | `PUT /api/public-pages/:key/content` | `javne-stranice.uredi` | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
+| `POST /api/images` | `javne-stranice.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
+| `GET /api/images/:id` | javno | 200 WebP slika |
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
@@ -265,15 +271,20 @@ Migracija nije potrebna.
 
 ### Uređivanje javnih stranica
 
-Ekran „Javne stranice“ (`/javne-stranice`, modul „Sadržaj“) uređuje landing stranicu na mjestu. Kod je u `client/src/modules/public-pages/`.
+Ekran „Javne stranice“ (`/javne-stranice`, modul „Sadržaj“) je spisak stranica sa zadnjom izmjenom. Olovka (ili oko, bez prava uređivanja) otvara stranicu u novom tabu. Landing se uređuje na `/javne-stranice/landing`, jer prijavljena osoba na `/` vidi svoju Početnu. Kod je u `client/src/modules/public-pages/`.
 
-- **Sadržaj** je JSON čiji oblik za svaku stranicu propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Tekst je običan tekst, bez HTML-a. Link je adresa u aplikaciji (`/…`) ili `https://`. Novo polje u shemi mora imati `.default(…)`, jer se njom čita i ranije sačuvan sadržaj.
+- **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
+- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, koraci, česta pitanja, uslovi, izjava, obavijest i kolone. U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
+- **Formatiran tekst** uređuje Tiptap, a čuva se kao stablo (`richText.schema.ts`), nikad kao HTML. Prolazi samo ono što shema nabraja: podebljano, kurziv, podvučeno, precrtano, link, podnaslov i liste do tri nivoa. Prikaz crta `RichTextView`; editor se učitava tek u uređivanju.
+- **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
+- **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
+- **Boje i razmaci** se biraju iz dizajna, ne slobodno, da tekst ostane čitljiv.
 - **Početni tekst** je u katalogu `publicPages.landing` i važi dok se stranica prvi put ne sačuva.
-- **`EditableText` i `EditableButton`** crtaju tekst ili dugme, a unutar `PageEditor` polje na istom mjestu. Prazan opis se posjetiocu ne prikazuje.
-- **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje kartice pita browser.
+- **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.
+- **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje taba pita browser. „Sačuvaj“ čeka dok se slika šalje.
 - **Dvije osobe istovremeno:** `PUT` nosi verziju od koje je uređivanje krenulo. Ako je neko drugi u međuvremenu sačuvao, server vraća 409, a osobi ostaje njen tekst na ekranu.
 
-Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, komponenta od `EditableText` i `EditableButton` unutar `EditablePage`. Sadržaj se čuva samo na jednom jeziku.
+Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, adrese u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
 
 ## 8. Ograničenje pokušaja
 

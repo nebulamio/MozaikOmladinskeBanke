@@ -3,7 +3,7 @@ import { APP_NAME } from "@shared/constants/app.const";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
 import { LoadError } from "../../../components/ui/LoadError";
 import { LoadingState } from "../../../components/ui/LoadingState";
-import { PageContentProvider } from "../editor/PageContentContext";
+import { PageViewProvider } from "../editor/PageContentContext";
 import { usePageContent } from "../usePageContent";
 import { LandingSections } from "./LandingSections";
 import { useDefaultLandingContent } from "./useDefaultLandingContent";
@@ -19,9 +19,9 @@ export function LandingPage() {
 
   if (data) {
     return (
-      <PageContentProvider value={{ content: data.content ?? defaultContent, isEditing: false }}>
-        <LandingSections titleTag="h1" />
-      </PageContentProvider>
+      <PageViewProvider content={data.content ?? defaultContent}>
+        <LandingSections />
+      </PageViewProvider>
     );
   }
   if (error) return <LoadError error={error} onRetry={() => void refetch()} />;

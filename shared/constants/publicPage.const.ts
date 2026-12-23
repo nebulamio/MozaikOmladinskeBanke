@@ -12,7 +12,6 @@ export const PAGE_TEXT_MAX_LENGTH = {
   TITLE: 200,
   DESCRIPTION: 1000,
   LINK: 500,
+  /** Jedan blok formatiranog teksta. */
+  RICH_TEXT: 10_000,
 } as const;
-
-/** Svaka cjelina landing stranice ima tri kartice. */
-export const LANDING_CARD_COUNT = 3;

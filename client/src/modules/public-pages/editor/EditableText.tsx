@@ -1,12 +1,12 @@
 import { useId, useLayoutEffect, useRef } from "react";
-import { get, useController, type FieldValues, type Path } from "react-hook-form";
-import { FieldError } from "../../../components/form/FieldLabel";
-import { getFieldErrorMessage } from "../../../i18n/errorMessage";
-import { usePageContentState } from "./PageContentContext";
+import { FieldErrorBox } from "./FieldErrorBox";
+import { useIsEditing, usePageValue } from "./PageContentContext";
+import { usePageField } from "./usePageField";
 
-interface EditableTextProps<T extends FieldValues> {
-  name: Path<T>;
-  as: "h1" | "h2" | "h3" | "p";
+interface EditableTextProps {
+  /** Putanja u sadržaju stranice. */
+  name: string;
+  as: "h1" | "h2" | "h3" | "h4" | "h5" | "p" | "span";
   /** Naziv polja za čitač ekrana i prazno polje. */
   label: string;
   /** Smije ostati prazno. */
@@ -15,19 +15,19 @@ interface EditableTextProps<T extends FieldValues> {
 }
 
 /** Tekst na stranici; u uređivanju je na istom mjestu polje istog izgleda. Prazan tekst se posjetiocu ne prikazuje. */
-export function EditableText<T extends FieldValues>(props: EditableTextProps<T>) {
-  const { name, as: Tag, className = "" } = props;
-  const { content, isEditing } = usePageContentState();
-  if (isEditing) return <TextEditor {...props} />;
-  const text: string = get(content, name);
+export function EditableText(props: EditableTextProps) {
+  return useIsEditing() ? <TextEditor {...props} /> : <TextView {...props} />;
+}
+
+function TextView({ name, as: Tag, className = "" }: EditableTextProps) {
+  const text = usePageValue<string>(name);
   return text === "" ? null : <Tag className={`wrap-anywhere ${className}`}>{text}</Tag>;
 }
 
-function TextEditor<T extends FieldValues>({ name, label, isOptional = false, className = "" }: EditableTextProps<T>) {
+function TextEditor({ name, label, isOptional = false, className = "" }: EditableTextProps) {
   const errorId = useId();
   const element = useRef<HTMLTextAreaElement | null>(null);
-  const { field, fieldState } = useController<T>({ name });
-  const error = getFieldErrorMessage(fieldState.error?.message);
+  const { field, error } = usePageField(name);
 
   // Visina prati tekst, i kad se širina ekrana promijeni.
   useLayoutEffect(() => {
@@ -60,10 +60,7 @@ function TextEditor<T extends FieldValues>({ name, label, isOptional = false, cl
         onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
         className="block w-full resize-none overflow-hidden rounded-field border-2 border-dashed border-field bg-card px-2 py-1 text-ink [font:inherit] [text-align:inherit] placeholder:text-muted aria-invalid:border-danger"
       />
-      {/* Svijetla podloga, da se greška čita i na tamnoj cjelini. */}
-      <div className={error ? "mt-2 rounded-field bg-danger-soft px-2 py-1" : ""}>
-        <FieldError id={errorId} message={error} />
-      </div>
+      <FieldErrorBox id={errorId} message={error} />
     </div>
   );
 }

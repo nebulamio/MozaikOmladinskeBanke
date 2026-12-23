@@ -65,6 +65,16 @@ export async function apiPost<TResponse>(url: string, body: unknown): Promise<TR
   return (await response.json()) as TResponse;
 }
 
+/** Šalje sam fajl, bez omotača forme; vrstu fajla nosi `Content-Type`. */
+export async function apiUpload<TResponse>(url: string, file: File): Promise<TResponse> {
+  const response = await send(url, {
+    method: "POST",
+    headers: { "Content-Type": file.type, [CSRF_HEADER.name]: CSRF_HEADER.value },
+    body: file,
+  });
+  return (await response.json()) as TResponse;
+}
+
 /** Radnja bez sadržaja u odgovoru (204). */
 export async function apiPostAction(url: string, body: unknown = {}): Promise<void> {
   await sendChange("POST", url, body);

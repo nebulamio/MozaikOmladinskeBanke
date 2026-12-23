@@ -1,13 +1,23 @@
 import type { Request, Response } from "express";
-import type { PageContentResponse } from "@shared/api/publicPageContract";
+import type { PageContentResponse, PageDraftResponse, PublicPageListItem } from "@shared/api/publicPageContract";
 import { PAGE_CONTENT_SCHEMA, pageParamsSchema, pageVersionSchema } from "@shared/validation/pageContent.schema";
 import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { parseInput } from "../../http/parseInput";
 import type { AuthenticatedSession } from "../auth/session.service";
-import { getPageContent, savePageContent } from "./publicPages.service";
+import { getPageContent, getPageDraft, listPages, savePageContent } from "./publicPages.service";
+
+export async function handleList(_req: Request, res: Response): Promise<void> {
+  const body: PublicPageListItem[] = await listPages();
+  res.json(body);
+}
 
 export async function handleContent(req: Request, res: Response): Promise<void> {
   const body: PageContentResponse = await getPageContent(parseInput(pageParamsSchema, req.params).key);
+  res.json(body);
+}
+
+export async function handleDraft(req: Request, res: Response): Promise<void> {
+  const body: PageDraftResponse = await getPageDraft(parseInput(pageParamsSchema, req.params).key);
   res.json(body);
 }
 

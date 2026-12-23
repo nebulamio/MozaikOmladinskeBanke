@@ -31,7 +31,9 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, nex
 
   const clientErrorStatus = getClientErrorStatus(error);
   if (clientErrorStatus !== null) {
-    const body: ApiErrorBody = { error: "Bad request", errorKey: ErrorKey.COMMON.BAD_REQUEST };
+    const isTooLarge = clientErrorStatus === HTTP_STATUS.PAYLOAD_TOO_LARGE;
+    const errorKey = isTooLarge ? ErrorKey.COMMON.PAYLOAD_TOO_LARGE : ErrorKey.COMMON.BAD_REQUEST;
+    const body: ApiErrorBody = { error: isTooLarge ? "Payload too large" : "Bad request", errorKey };
     res.status(clientErrorStatus).json(body);
     return;
   }

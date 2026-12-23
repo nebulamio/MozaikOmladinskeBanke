@@ -12,16 +12,16 @@ import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
 import { savePageContent } from "../publicPages.api";
-import { usePageContent } from "../usePageContent";
+import { usePageContent, usePageDraft } from "../usePageContent";
 import { EditorBar } from "./EditorBar";
-import { PageContentProvider } from "./PageContentContext";
+import { PageViewProvider } from "./PageContentContext";
 import { PageEditor } from "./PageEditor";
 
 interface EditablePageProps<Key extends PublicPageKey> {
   pageKey: Key;
   /** Važi dok stranica nije nijednom sačuvana. */
   defaultContent: PageContentMap[Key];
-  /** Stranica složena od `EditableText` i `EditableButton`; ista u pregledu i u uređivanju. */
+  /** Stranica složena od `Editable…` dijelova; ista u pregledu i u uređivanju. */
   children: ReactNode;
 }
 
@@ -30,7 +30,9 @@ export function EditablePage<Key extends PublicPageKey>({ pageKey, defaultConten
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const queryClient = useQueryClient();
   const canEdit = useCan(ACTION.PUBLIC_PAGES_EDIT);
-  const { data, error, refetch } = usePageContent(pageKey);
+  const saved = usePageDraft(pageKey, canEdit);
+  const published = usePageContent(pageKey, !canEdit);
+  const { data, error, refetch } = canEdit ? saved : published;
   const [isSaved, setIsSaved] = useState(false);
   /** Sadržaj i verzija od kojih je uređivanje krenulo; kasnije učitavanje ih ne mijenja. */
   const [draft, setDraft] = useState<{ content: PageContentMap[Key]; version: number } | null>(null);
@@ -52,7 +54,7 @@ export function EditablePage<Key extends PublicPageKey>({ pageKey, defaultConten
   // Širi tip: `t` ne može provjeriti ključ sastavljen od generičkog parametra.
   const page: PublicPageKey = pageKey;
   const content = data.content ?? defaultContent;
-  const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.publicPages.content(pageKey) });
+  const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.publicPages.draft(pageKey) });
   if (draft) {
     return (
       <PageEditor
@@ -74,13 +76,13 @@ export function EditablePage<Key extends PublicPageKey>({ pageKey, defaultConten
   return (
     <>
       <EditorBar title={t(`page.${page}`)} isEditing={false}>
-        {canEdit && (
+        {saved.data && canEdit && (
           <button
             ref={editButton}
             type="button"
             onClick={() => {
               setIsSaved(false);
-              setDraft({ content, version: data.version });
+              setDraft({ content, version: saved.data.version });
             }}
             className={BUTTON_STYLE.primary}
           >
@@ -89,7 +91,7 @@ export function EditablePage<Key extends PublicPageKey>({ pageKey, defaultConten
         )}
       </EditorBar>
       <Alert tone="success">{isSaved && t("editor.saved")}</Alert>
-      <PageContentProvider value={{ content, isEditing: false }}>{children}</PageContentProvider>
+      <PageViewProvider content={content}>{children}</PageViewProvider>
     </>
   );
 }
