@@ -11,11 +11,11 @@ export const cookieConsent: typeof bsCookieConsent = {
   },
   analytics: {
     title: "Analytics",
-    description: "Help us understand how the site is used (Google Analytics, Microsoft Clarity).",
+    description: "Help us understand how the site is used (Google Analytics).",
   },
   marketing: {
     title: "Marketing",
-    description: "Used to measure campaigns and show relevant ads.",
+    description: "Used to measure campaigns and show relevant ads (Meta Pixel).",
   },
   preferences: {
     title: "Functional",

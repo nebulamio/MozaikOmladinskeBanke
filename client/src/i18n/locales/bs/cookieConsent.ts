@@ -9,11 +9,11 @@ export const cookieConsent = {
   },
   analytics: {
     title: "Analitički",
-    description: "Pomažu nam da razumijemo kako se stranica koristi (Google Analytics, Microsoft Clarity).",
+    description: "Pomažu nam da razumijemo kako se stranica koristi (Google Analytics).",
   },
   marketing: {
     title: "Marketinški",
-    description: "Koriste se za mjerenje kampanja i prikazivanje relevantnih oglasa.",
+    description: "Koriste se za mjerenje kampanja i prikazivanje relevantnih oglasa (Meta piksel).",
   },
   preferences: {
     title: "Funkcionalni",

@@ -1,6 +1,6 @@
 import { LEGAL_BLOCK, type LegalDocument } from "../../legalDocument";
 
-// Tekst je prenesen iz stare aplikacije bez izmjena; mijenja ga samo Fondacija Mozaik.
+// Tekst je prenesen iz stare aplikacije; u dijelu 11 su ispravljeni alati (Google Analytics i Meta piksel). Mijenja ga samo Fondacija Mozaik.
 export const privacyPolicy: LegalDocument = {
   title: "Politika privatnosti",
   effectiveDate: "Datum stupanja na snagu: 12. juni 2025.",
@@ -160,8 +160,8 @@ export const privacyPolicy: LegalDocument = {
           kind: LEGAL_BLOCK.LIST,
           items: [
             { label: "Nužni", text: "– održavanje prijave (sesija), sigurnost i jezik. Uvijek su aktivni jer bez njih platforma ne može raditi." },
-            { label: "Analitički", text: "– analiza korištenja platforme putem Google Analytics (preko Google Tag Managera) i Microsoft Clarity." },
-            { label: "Marketinški", text: "– mjerenje kampanja i prikazivanje relevantnih oglasa." },
+            { label: "Analitički", text: "– analiza korištenja platforme putem Google Analytics (preko Google Tag Managera)." },
+            { label: "Marketinški", text: "– mjerenje kampanja i prikazivanje relevantnih oglasa putem Meta (Facebook) piksela." },
             { label: "Funkcionalni", text: "– pamćenje dodatnih postavki i personalizovan sadržaj." },
           ],
         },

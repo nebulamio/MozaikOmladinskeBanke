@@ -6,11 +6,11 @@ import { TAG_MANAGER_ORIGIN } from "@shared/constants/tagManager.const";
 const FACEBOOK_ORIGIN = "https://www.facebook.com";
 
 /**
- * Adrese alata koje učitava Tag Manager (Google Analytics, Meta piksel, Clarity), kao u starom sistemu.
+ * Adrese alata koje učitava Tag Manager (Google Analytics i Meta piksel).
  * Bez `unsafe-inline` i `unsafe-eval`: oznake u njemu ih ne traže. Novi alat traži i svoju adresu ovdje.
  */
 const TAG_MANAGER_DIRECTIVES = {
-  "script-src": ["'self'", "https://*.googletagmanager.com", "https://connect.facebook.net", "https://*.clarity.ms"],
+  "script-src": ["'self'", "https://*.googletagmanager.com", "https://connect.facebook.net"],
   "connect-src": [
     "'self'",
     "https://*.google-analytics.com",
@@ -19,8 +19,6 @@ const TAG_MANAGER_DIRECTIVES = {
     "https://www.google.com",
     "https://google.com",
     FACEBOOK_ORIGIN,
-    "https://*.clarity.ms",
-    "https://*.bing.com",
   ],
   // Google mjeri i preko slika s domena po državama (npr. google.ba).
   "img-src": ["'self'", "data:", "https:"],

@@ -339,7 +339,7 @@ Migracija nije potrebna.
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
-- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu, osim alata u dijelu 11 Politike („Kolačići i analitika“). Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
 ### Korisnici
 
@@ -418,7 +418,7 @@ Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome k
 
 - **Izbor** stoji 180 dana u kolačiću `mozaik_consent` na uređaju; u bazu se ne upisuje. Povećanje `CONSENT_VERSION` poništava sve izbore i ponovo otvara obavještenje.
 - **Google Tag Manager** se učitava tek kad osoba dozvoli analitičke ili marketinške kolačiće. Vanjski alati dolaze samo kroz njega. ID je u `APP_GTM_ID`, a server ga upisuje u `<head>` (`server/http/clientPage.ts`).
-- **Alati** u kontejneru starog sistema (pregledan 24.12.2026): Google Analytics i Meta piksel; Clarityja nema, iako ga navode obavještenje i Politika privatnosti. Meta piksel tamo nema uslov za saglasnost, pa ga bez marketinške aplikacija blokira (`gtm.blocklist`).
+- **Alati** u kontejneru starog sistema (pregledan 24.12.2026): Google Analytics i Meta piksel; Clarityja nema. Obavještenje i početni tekst Politike privatnosti navode samo ta dva alata, pa se od starog teksta razlikuju. Meta piksel tamo nema uslov za saglasnost, pa ga bez marketinške aplikacija blokira (`gtm.blocklist`).
 - **Događaji:** `cookie_consent_update` (izbor), `page_view` (otvorena stranica) i `user_identified` (ID prijavljene osobe), s istim imenima kao u starom sistemu.
 - **Potvrda domena za Metu** (`facebook-domain-verification`) stoji u `client/index.html`, s istom vrijednošću kao u starom sistemu.
 - **Nova lozinka** (`/nova-lozinka`): link iz emaila nosi token, pa se na toj adresi Tag Manager ne učitava i ona mu se ne javlja. Token se odmah sklanja iz adrese u stanje historije browsera (`NewPasswordRoute`), pa ga nema u adresi ni kad se osoba vrati dugmetom Nazad.
