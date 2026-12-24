@@ -34,9 +34,9 @@ const landing: InitialContent<LandingContent> = {
     description:
       "Od 2008. godine realizujemo društveno-odgovorne projekte i podržavamo razvoj biznisa širom BiH. Na temelju tog iskustva, izgradili smo provjeren i sveobuhvatan sistem koji ti osigurava maksimalnu pomoć i podršku",
     cards: [
-      createCard(CONTENT_ICON.LIGHTBULB, "Narandžasti grant do 3.000 KM"),
-      createCard(CONTENT_ICON.TARGET, "Plavi grant do 10.000 KM"),
-      createCard(CONTENT_ICON.TRENDING_UP, "Edukacije, mentorstvo i umrežavanje"),
+      createCard("", "Narandžasti grant do 3.000 KM"),
+      createCard("", "Plavi grant do 10.000 KM"),
+      createCard("", "Edukacije, mentorstvo i umrežavanje"),
     ],
     blocks: [],
   },

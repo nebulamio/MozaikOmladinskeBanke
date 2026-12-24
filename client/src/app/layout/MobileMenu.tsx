@@ -32,7 +32,7 @@ export function MobileMenu({ screens, isSystemAdmin, isInMySpace }: MobileMenuPr
       </button>
       {isOpen && (
         <Dialog title={t("nav.menu")} layout="drawer" onClose={close}>
-          <PublicLinks className={isInMySpace ? "mb-3 border-b border-sidebar-line pb-3" : ""} onNavigate={close} />
+          <PublicLinks className="rounded-b-shell bg-card px-2 py-2" onNavigate={close} />
           {isInMySpace && <ScreenNav screens={screens} isSystemAdmin={isSystemAdmin} onNavigate={close} />}
         </Dialog>
       )}

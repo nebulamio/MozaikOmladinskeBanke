@@ -95,7 +95,7 @@ export function BankYearDialog(props: BankYearDialogProps) {
         <BankYearButtons
           bankName={bankName}
           years={bank.years}
-          openYear={year}
+          activeYear={year}
           onOpen={(next) => next !== year && move(() => onOpenYear(next))}
           onAdd={onAddYear && (() => move(onAddYear))}
         />

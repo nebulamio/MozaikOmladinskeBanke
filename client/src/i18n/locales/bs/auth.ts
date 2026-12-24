@@ -2,6 +2,8 @@ import { PASSWORD_RULE, type PasswordRule } from "@shared/constants/password.con
 import { GENDER, SOCIAL_CATEGORY, type Gender, type SocialCategory } from "@shared/constants/user.const";
 
 export const auth = {
+  /** Na ploči uz formu. Odvojeno od naslova landinga, koji se mijenja u editoru. */
+  slogan: "Razvijaj vještine budućnosti kroz doprinos zajednici ili razvoj inovativnog biznisa",
   switch: {
     label: "Prijava ili registracija",
     signIn: "Prijava",
