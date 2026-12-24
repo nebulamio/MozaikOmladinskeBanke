@@ -5,6 +5,7 @@ import { CLIENT_ROUTE } from "../../app/clientRoutes.const";
 import { Avatar } from "../../components/ui/Avatar";
 import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { Detail, DetailList } from "../../components/ui/DetailList";
+import { PersonIcon } from "../../components/ui/icons";
 import { LoadError } from "../../components/ui/LoadError";
 import { LoadingState } from "../../components/ui/LoadingState";
 import { PageHero } from "../../components/ui/PageHero";
@@ -20,7 +21,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-page">
-      <PageHero title={t("nav.profile")} />
+      <PageHero title={t("nav.profile")} icon={PersonIcon} />
       <div className="mt-4 rounded-panel border border-divider bg-card p-4 shadow-panel sm:p-6">
         {profile && <ProfileCard profile={profile} />}
         {!profile && (error ? <LoadError error={error} onRetry={() => void refetch()} /> : <LoadingState />)}

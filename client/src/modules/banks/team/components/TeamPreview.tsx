@@ -24,9 +24,9 @@ export function TeamPreview({ bank, year, onOpen }: TeamPreviewProps) {
       aria-label={t("team.open", { name: t("name", { place: bank.place }), year, count })}
       className="inline-flex min-h-touch items-center gap-2 rounded-field px-1 hover:bg-soft"
     >
-      <span className="flex -space-x-2">
+      <span className="flex gap-1">
         {bank.team.slice(0, MAX_AVATARS).map((member) => (
-          <Avatar key={member.id} firstName={member.firstName} lastName={member.lastName} />
+          <Avatar key={member.id} firstName={member.firstName} lastName={member.lastName} size="small" />
         ))}
       </span>
       <span className="font-semibold tabular-nums">{count}</span>

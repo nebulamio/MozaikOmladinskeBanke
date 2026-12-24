@@ -9,23 +9,24 @@ interface BankYearButtonsProps {
   /** Puni naziv banke, za čitač ekrana. */
   bankName: string;
   years: readonly number[];
-  openYear?: number;
+  /** Godina na koju se odnosi ostatak reda ili otvoreni prozor; ispunjena je bojom. */
+  activeYear?: number;
   onOpen: (year: number) => void;
   /** Izostavljeno kad osoba ne može dodati godinu. */
   onAdd?: () => void;
 }
 
 /** Godine banke kao dugmad; plus dodaje sljedeću. */
-export function BankYearButtons({ bankName, years, openYear, onOpen, onAdd }: BankYearButtonsProps) {
+export function BankYearButtons({ bankName, years, activeYear, onOpen, onAdd }: BankYearButtonsProps) {
   const { t } = useTranslation(I18N_NAMESPACE.BANKS);
   return (
-    <ul aria-label={t("year.years")} className="flex flex-wrap gap-1.5">
+    <ul aria-label={t("year.years")} className="flex flex-wrap gap-1.5 md:min-w-30">
       {years.map((year) => (
         <li key={year}>
           <button
             type="button"
             onClick={() => onOpen(year)}
-            aria-current={year === openYear}
+            aria-current={year === activeYear}
             aria-label={t("year.open", { name: bankName, year })}
             className={YEAR_STYLE}
           >

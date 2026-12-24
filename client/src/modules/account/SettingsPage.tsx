@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { SETTINGS_ROUTE, SETTINGS_SECTION, type SettingsSection } from "../../app/clientRoutes.const";
 import { PILL_STYLE } from "../../components/ui/buttonStyles";
+import { SettingsIcon } from "../../components/ui/icons";
 import { PageHero } from "../../components/ui/PageHero";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { AccountSection } from "./components/AccountSection";
@@ -30,6 +31,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
     <div className="mx-auto w-full max-w-page">
       <PageHero
         title={t("nav.settings")}
+        icon={SettingsIcon}
         tabTitle={tAccount("tabTitle", { section: tAccount(`section.${section}`), page: t("nav.settings") })}
       />
       <nav aria-label={tAccount("sections")} className="mt-4">

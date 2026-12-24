@@ -3,8 +3,10 @@ const BASE =
 
 /** Izgled dugmeta; koristi ga i link koji izgleda kao dugme. */
 export const BUTTON_STYLE = {
-  primary: `${BASE} bg-brand-strong text-on-brand shadow-raised not-aria-disabled:hover:brightness-110`,
+  primary: `${BASE} bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110`,
   secondary: `${BASE} bg-soft text-ink not-aria-disabled:hover:bg-divider`,
+  /** Glavna radnja na tamnoplavoj površini. */
+  accent: `${BASE} bg-accent text-ink not-aria-disabled:hover:brightness-105`,
   danger: `${BASE} bg-danger text-on-brand not-aria-disabled:hover:brightness-90`,
   /** Opasna radnja koja tek otvara potvrdu. */
   dangerOutline: `${BASE} border border-danger bg-card text-danger not-aria-disabled:hover:bg-danger-soft`,
@@ -20,4 +22,4 @@ export const TEXT_LINK_STYLE =
 
 /** Izbor između dijelova stranice: link (`aria-current`) ili dugme (`aria-pressed`). */
 export const PILL_STYLE =
-  "inline-flex min-h-touch items-center rounded-full bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand aria-pressed:bg-brand-strong aria-pressed:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline forced-colors:aria-pressed:underline";
+  "inline-flex min-h-touch items-center rounded-field bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand aria-pressed:bg-brand-strong aria-pressed:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline forced-colors:aria-pressed:underline";

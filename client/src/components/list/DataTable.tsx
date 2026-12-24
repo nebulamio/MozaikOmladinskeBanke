@@ -19,7 +19,7 @@ interface ColumnSort {
 }
 
 const SORT_BUTTON_STYLE =
-  "inline-flex min-h-touch items-center gap-1 font-semibold tracking-wider text-muted uppercase";
+  "inline-flex min-h-touch items-center gap-1 font-semibold text-muted";
 
 function SortButton({ header, sort, className }: { header: string; sort: ColumnSort; className: string }) {
   const Icon = sort.isAscending ? ArrowUpIcon : ArrowDownIcon;
@@ -46,7 +46,7 @@ interface DataTableProps<TRow> {
 }
 
 const CELL_STYLE = {
-  title: "flex min-h-touch items-center pb-1.5 max-md:pr-24 md:table-cell md:min-w-48 xl:min-w-56",
+  title: "flex min-h-touch items-center pb-1.5 max-md:pr-24 md:table-cell md:min-w-44 xl:min-w-56",
   value: "flex items-center justify-between gap-4 py-1 md:table-cell",
   actions: "absolute top-2.5 right-1.5 md:static md:table-cell md:w-px md:text-right md:whitespace-nowrap",
 } as const;
@@ -73,15 +73,9 @@ export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTablePro
                 role="columnheader"
                 scope="col"
                 aria-sort={sort && (sort.isAscending ? "ascending" : "descending")}
-                className="px-2 py-2.5 text-xs xl:px-3.5 font-semibold tracking-wider text-muted uppercase xl:whitespace-nowrap"
+                className={`bg-row px-2 py-2.5 text-hint font-semibold text-muted xl:px-3.5 xl:whitespace-nowrap ${isActions ? "text-right" : ""}`}
               >
-                {isActions ? (
-                  <span className="sr-only">{header}</span>
-                ) : sort ? (
-                  <SortButton header={header} sort={sort} className="max-md:hidden" />
-                ) : (
-                  header
-                )}
+                {sort ? <SortButton header={header} sort={sort} className="max-md:hidden" /> : header}
               </th>
             ))}
           </tr>

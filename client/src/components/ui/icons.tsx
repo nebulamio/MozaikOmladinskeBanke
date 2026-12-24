@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
+
+export type IconComponent = ComponentType<{ className?: string }>;
 
 function Icon({ children, className = "size-5" }: { children: ReactNode; className?: string }) {
   return (
@@ -98,6 +100,22 @@ export function ChevronIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
       <path d="m9 6 6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function PauseIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M8 5v14M16 5v14" />
+    </Icon>
+  );
+}
+
+export function PlayIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M8 5v14l11-7z" />
     </Icon>
   );
 }
@@ -225,11 +243,29 @@ export function LinkIcon({ className }: { className?: string }) {
   );
 }
 
-export function BuildingIcon({ className }: { className?: string }) {
+export function BankIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
-      <rect x="5" y="3" width="14" height="18" rx="1" />
-      <path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5" />
+      <path d="m12 3 8.5 4.6V10h-17V7.6zM6.5 10v10M12 10v10M17.5 10v10M3.5 20.5h17" />
+    </Icon>
+  );
+}
+
+export function PersonIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </Icon>
+  );
+}
+
+export function SettingsIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+      <circle cx="16" cy="7" r="3" />
+      <circle cx="8" cy="17" r="3" />
     </Icon>
   );
 }

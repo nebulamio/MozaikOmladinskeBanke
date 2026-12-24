@@ -69,6 +69,7 @@ export function BanksPage() {
         <BankYearButtons
           bankName={t("name", { place: bank.place })}
           years={bank.years}
+          activeYear={teamYear}
           onOpen={(year) => openDialog({ kind: "year", bank, year })}
           onAdd={canAddYear ? () => openDialog({ kind: "newYear", bank }) : undefined}
         />
