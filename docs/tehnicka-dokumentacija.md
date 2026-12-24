@@ -52,24 +52,29 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 |---|---|---|
 | `NODE_ENV` | da | `development` ili `production` |
 | `HOST`, `PORT` | da | gdje server sluša |
-| `DATABASE_URL` | da | Postgres baza |
+| `DATABASE_URL` | da | Postgres baza; u razvoju zajednička testna baza na Neonu |
 | `APP_ORIGIN` | da | adresa aplikacije u browseru; zahtjev koji mijenja podatke mora doći s nje |
 | `ALLOW_SEARCH_INDEXING` | ne | `true` samo na pravoj adresi: pretraživači smiju upisati javne stranice. Prazno = nijednu |
 | `APP_GTM_ID` | ne | ID Google Tag Managera (`GTM-…`). Prazno = ne učitava se nijedan alat za analitiku i marketing |
 | `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
-| `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
+| `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove. Ko dijeli bazu mora imati istu vrijednost |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
 | `APP_SENDER_EMAIL`, `APP_SENDER_NAME` | uz Brevo ključ | pošiljalac; ime se piše i u zaglavlju, podnožju i tekstu emailova. Bez njega se koristi `APP_NAME` |
-| `FILE_STORAGE_DIR` | ne | folder za učitane slike; prazno znači `uploads` u folderu aplikacije |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | da | pristup skladištu fajlova (Neon Object Storage, S3 način pristupa) |
+| `FILE_STORAGE_BUCKET` | da | naziv bucketa; bucket je privatan, a fajlove šalje samo server |
 | `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
 | `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
 | `IMPORT_TEST_PASSWORD` | samo za `import:people --upisi` | zajednička lozinka uvezenih testnih računa |
 
 **Prije puštanja u rad:** `BREVO_CONTACT_LIST_ID` treba upisati prije prvih pravih registracija. Ko potvrdi email dok je lista prazna, ne upisuje se naknadno. Na testnom okruženju lista ostaje prazna.
 
+**Zajedničke vrijednosti:** `DATABASE_URL`, `HMAC_SECRET`, `AWS_*` i `FILE_STORAGE_BUCKET` testnog okruženja nikad se ne koriste u produkciji; ona ima svoju bazu, bucket, ključ i tajnu. Kad neko napusti tim, testne vrijednosti se mijenjaju.
+
 ## 3. Baza
 
 Šema je u `shared/schema/`, a `npm run db:generate` iz nje pravi migraciju. Primijenjena migracija se ne mijenja; ispravka je nova migracija.
+
+Svi developeri koriste istu testnu bazu i isti bucket na Neonu. Pri startu server upisuje svoj katalog akcija, a akcije kojih u tom kodu nema označi neaktivnim (`syncActions`); šablone obavijesti koje niko nije mijenjao vraća na tekst iz tog koda (`ensureTemplate`). Zato na zajedničkoj bazi svi rade na istoj, svježoj verziji zajedničke grane.
 
 Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pretraga i sortiranje ne rade za č, ć, š, ž, đ.
 

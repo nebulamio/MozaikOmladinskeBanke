@@ -54,7 +54,7 @@ Stack je isti kao u staroj aplikaciji, jer ga tim zna. Struktura je `client/`, `
 |---|---|
 | Frontend | React 18, Vite, TanStack Query, wouter, Tailwind |
 | Backend | Express, zod |
-| Baza | Drizzle ORM, lokalni Postgres 16 (svaki developer svoju); server i hosting baze biramo za prvo testno okruženje |
+| Baza | Drizzle ORM, Postgres 16; zajednička testna baza i bucket na Neonu (odluka 24.12.2026), hosting aplikacije još nije odabran |
 | Lozinke i email | bcrypt; Brevo, isti provider kao stara aplikacija |
 
 Konvencije prenesene iz stare aplikacije:
@@ -228,7 +228,7 @@ Ništa se ne uvozi sada, ali šema se pravi tako da kasnije stane jedna skripta:
 
 ## 5. Prvo što treba uraditi
 
-1. Repo je napravljen (`nebulamio/MozaikOmladinskeBanke`); baza je lokalni Postgres. Potvrditi stack iz koraka 1.
+1. Repo je napravljen (`nebulamio/MozaikOmladinskeBanke`); baza je zajednički Postgres na Neonu. Potvrditi stack iz koraka 1.
 2. Developer A piše šemu iz koraka 2 i 4 te fajl kataloga s admin ekranima; developer B kreće s ekranima prijave i registracije.
 3. Dogovoriti tri ugovora iz dijela 3, pa nastaviti paralelno.
 

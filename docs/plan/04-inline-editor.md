@@ -46,7 +46,7 @@ Uređivanje je akcija u katalogu i dodjeljuje se kroz paket ili pojedinačno. Mo
 
 1. **Izgled landinga** (potvrđeno 23.12.2026): isti sadržaj kao sadašnja `/ob`, u stilu prototipa.
 2. **Ko uređuje:** po odluci od 23.12.2026 system admin ima samo sistemske ekrane, pa landing uređuje osoba koja dobije paket.
-3. **Slike:** gdje se čuvaju na serveru zavisi od hostinga; lokalno idu na disk.
+3. **Slike:** čuvaju se u privatnom bucketu na Neonu, zajedničkom za sve developere (odluka 24.12.2026).
 
 4. **Spisak:** „Javne stranice“ je spisak, a stranica se otvara u novom tabu s dugmetom „Uredi stranicu“ (vlasnica, 23.12.2026).
 5. **Način čuvanja** (nezavisna provjera 23.12.2026): ostaje jedan JSON po stranici, jer se stranica uvijek čita i čuva cijela. Pozivi i članci dobijaju svoje tabele s kolonom istih blokova, jer im trebaju pretraga i datumi. Formatiran tekst je stablo, ne HTML; slika je id, ne adresa.

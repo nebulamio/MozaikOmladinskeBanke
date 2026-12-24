@@ -6,7 +6,6 @@ import { loadEnvFile } from "./load-env-file";
 import { parseEnv } from "./parse-env";
 
 const HMAC_SECRET_MIN_LENGTH = 32;
-const DEFAULT_STORAGE_DIR = "uploads";
 
 /** Prazna vrijednost u .env je isto što i izostavljena. */
 const optionalText = z
@@ -33,7 +32,12 @@ const envSchema = databaseEnvSchema
     BREVO_CONTACT_LIST_ID: optionalText
       .transform((value) => (value === undefined ? undefined : Number(value)))
       .pipe(z.number().int().positive().optional()),
-    FILE_STORAGE_DIR: optionalText.transform((directory) => directory ?? DEFAULT_STORAGE_DIR),
+    /** Skladište fajlova; imena `AWS_*` su ista kao u Neonovoj konzoli. */
+    AWS_ENDPOINT_URL_S3: z.url({ protocol: /^https$/ }),
+    AWS_REGION: z.string().min(1),
+    AWS_ACCESS_KEY_ID: z.string().min(1),
+    AWS_SECRET_ACCESS_KEY: z.string().min(1),
+    FILE_STORAGE_BUCKET: z.string().min(1),
     APP_SENDER_EMAIL: optionalText,
     APP_SENDER_NAME: optionalText,
   })

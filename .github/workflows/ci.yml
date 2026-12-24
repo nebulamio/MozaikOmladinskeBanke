@@ -52,6 +52,11 @@ jobs:
           APP_ORIGIN: http://localhost:5000
           TRUSTED_PROXY_HOPS: 0
           HMAC_SECRET: samo-za-ci-nije-tajna-0123456789abcdef
+          AWS_ENDPOINT_URL_S3: https://storage.example.com
+          AWS_REGION: ci
+          AWS_ACCESS_KEY_ID: ci
+          AWS_SECRET_ACCESS_KEY: ci
+          FILE_STORAGE_BUCKET: ci
           SYSTEM_ADMIN_EMAIL: ci.admin@example.com
           SYSTEM_ADMIN_PASSWORD: Ci-proba-12345!
       - name: Šema u kodu nema izmjenu bez migracije
