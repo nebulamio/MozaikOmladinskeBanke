@@ -20,6 +20,7 @@ export const access = {
     "dnevnik-slanja": "Dnevnik slanja",
     "javne-stranice": "Javne stranice",
     "pravne-stranice": "Pravne stranice",
+    podrska: "Podrška",
   },
   action: {
     banke: {
@@ -41,6 +42,14 @@ export const access = {
     "dnevnik-slanja": { pregled: "Pregled poslanih i neuspjelih emailova" },
     "javne-stranice": { uredi: "Uređivanje sadržaja javnih stranica" },
     "pravne-stranice": { uredi: "Uređivanje pravnih stranica (uslovi, privatnost, sigurnost plaćanja)" },
+    podrska: {
+      pregled: "Pregled poruka iz obrasca „Kontaktiraj nas“, sa slikama, napomenama i historijom",
+      "promijeni-status": "Označavanje tiketa kao riješenog i ponovno otvaranje",
+      "promijeni-prioritet": "Izmjena prioriteta tiketa",
+      dodijeli: "Dodjela tiketa bilo kojoj osobi s ekrana i uklanjanje dodjele",
+      preuzmi: "Preuzimanje tiketa (dodjela sebi)",
+      "uredi-napomene": "Izmjena internih napomena",
+    },
   },
   picker: {
     title: "Ekrani i akcije",

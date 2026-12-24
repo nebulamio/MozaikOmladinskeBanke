@@ -6,6 +6,7 @@ import { NotificationLogPage } from "../modules/notifications/NotificationLogPag
 import { NotificationTemplatesPage } from "../modules/notifications/NotificationTemplatesPage";
 import { PackagesPage } from "../modules/packages/PackagesPage";
 import { LegalPagesPage, PublicPagesPage } from "../modules/public-pages/PublicPagesPage";
+import { SupportPage } from "../modules/support/SupportPage";
 import { UserAccessPage } from "../modules/user-access/UserAccessPage";
 import { UserBanksPage } from "../modules/user-banks/UserBanksPage";
 import { UsersPage } from "../modules/users/UsersPage";
@@ -26,4 +27,5 @@ export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType 
   [SCREEN.NOTIFICATION_LOG]: { path: SCREEN_ROUTE[SCREEN.NOTIFICATION_LOG], Page: NotificationLogPage },
   [SCREEN.PUBLIC_PAGES]: { path: SCREEN_ROUTE[SCREEN.PUBLIC_PAGES], Page: PublicPagesPage },
   [SCREEN.LEGAL_PAGES]: { path: SCREEN_ROUTE[SCREEN.LEGAL_PAGES], Page: LegalPagesPage },
+  [SCREEN.SUPPORT]: { path: SCREEN_ROUTE[SCREEN.SUPPORT], Page: SupportPage },
 };

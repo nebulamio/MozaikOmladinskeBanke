@@ -24,6 +24,14 @@ export const ACTION = {
   NOTIFICATION_LOG_VIEW: "dnevnik-slanja.pregled",
   PUBLIC_PAGES_EDIT: "javne-stranice.uredi",
   LEGAL_PAGES_EDIT: "pravne-stranice.uredi",
+  SUPPORT_VIEW: "podrska.pregled",
+  SUPPORT_CHANGE_STATUS: "podrska.promijeni-status",
+  SUPPORT_CHANGE_PRIORITY: "podrska.promijeni-prioritet",
+  /** Dodjela bilo kojoj osobi s ekrana i uklanjanje dodjele. */
+  SUPPORT_ASSIGN: "podrska.dodijeli",
+  /** Dodjela samo sebi. */
+  SUPPORT_TAKE: "podrska.preuzmi",
+  SUPPORT_EDIT_NOTES: "podrska.uredi-napomene",
 } as const;
 export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 
@@ -38,6 +46,7 @@ export const SCREEN = {
   NOTIFICATION_LOG: "dnevnik-slanja",
   PUBLIC_PAGES: "javne-stranice",
   LEGAL_PAGES: "pravne-stranice",
+  SUPPORT: "podrska",
 } as const;
 export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 
@@ -124,6 +133,19 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         isSystemAdminOnly: true,
       },
       {
+        screen: SCREEN.SUPPORT,
+        group: null,
+        viewAction: ACTION.SUPPORT_VIEW,
+        otherActions: [
+          ACTION.SUPPORT_CHANGE_STATUS,
+          ACTION.SUPPORT_CHANGE_PRIORITY,
+          ACTION.SUPPORT_ASSIGN,
+          ACTION.SUPPORT_TAKE,
+          ACTION.SUPPORT_EDIT_NOTES,
+        ],
+        isSystemAdminOnly: false,
+      },
+      {
         screen: SCREEN.USER_BANKS,
         group: SCREEN_GROUP.ROLES_AND_RIGHTS,
         viewAction: ACTION.USER_BANKS_VIEW,
@@ -174,6 +196,11 @@ const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
 /** Sve akcije ovih ekrana; pregled je prvi. */
 export function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
   return screens.flatMap(({ viewAction, otherActions }) => [viewAction, ...otherActions]);
+}
+
+/** Sve akcije jednog ekrana; ko ima bilo koju od njih, vidi ekran. */
+export function screenActions(screen: ScreenKey): ActionKey[] {
+  return actionsOf(CATALOG_SCREENS.filter((entry) => entry.screen === screen));
 }
 
 /** Redoslijed kao u katalogu. */

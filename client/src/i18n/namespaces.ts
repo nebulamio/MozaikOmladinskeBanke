@@ -12,6 +12,7 @@ export const I18N_NAMESPACE = {
   BANKS: "banks",
   PUBLIC_PAGES: "publicPages",
   HELP: "help",
+  SUPPORT: "support",
   NOTIFICATIONS: "notifications",
 } as const;
 

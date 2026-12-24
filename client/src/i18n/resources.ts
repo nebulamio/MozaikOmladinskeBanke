@@ -9,6 +9,7 @@ import { banks as bsBanks } from "./locales/bs/banks";
 import { notifications as bsNotifications } from "./locales/bs/notifications";
 import { packages as bsPackages } from "./locales/bs/packages";
 import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
+import { support as bsSupport } from "./locales/bs/support";
 import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
 import { userBanks as bsUserBanks } from "./locales/bs/userBanks";
 import { users as bsUsers } from "./locales/bs/users";
@@ -22,6 +23,7 @@ import { banks as enBanks } from "./locales/en/banks";
 import { notifications as enNotifications } from "./locales/en/notifications";
 import { packages as enPackages } from "./locales/en/packages";
 import { publicPages as enPublicPages } from "./locales/en/publicPages";
+import { support as enSupport } from "./locales/en/support";
 import { userAccess as enUserAccess } from "./locales/en/userAccess";
 import { userBanks as enUserBanks } from "./locales/en/userBanks";
 import { users as enUsers } from "./locales/en/users";
@@ -41,6 +43,7 @@ const bs = {
   [I18N_NAMESPACE.BANKS]: bsBanks,
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
   [I18N_NAMESPACE.HELP]: bsHelp,
+  [I18N_NAMESPACE.SUPPORT]: bsSupport,
   [I18N_NAMESPACE.NOTIFICATIONS]: bsNotifications,
 } satisfies Record<I18nNamespace, object>;
 
@@ -63,6 +66,7 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.BANKS]: enBanks,
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
     [I18N_NAMESPACE.HELP]: enHelp,
+    [I18N_NAMESPACE.SUPPORT]: enSupport,
     [I18N_NAMESPACE.NOTIFICATIONS]: enNotifications,
   },
 };

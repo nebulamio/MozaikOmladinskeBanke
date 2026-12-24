@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-/** Stranica i filteri jedne liste; promjena filtera uvijek vraća na prvu stranicu. */
-export function useListQuery<TFilters extends object>() {
-  const [filters, setAllFilters] = useState<Partial<TFilters>>({});
+/** Stranica i filteri jedne liste; promjena filtera uvijek vraća na prvu stranicu. `initial` su filteri s kojima se lista otvara. */
+export function useListQuery<TFilters extends object>(initial: Partial<TFilters> = {}) {
+  const [filters, setAllFilters] = useState<Partial<TFilters>>(initial);
   const [page, setPage] = useState(1);
 
   function setFilters(changed: Partial<TFilters>): void {

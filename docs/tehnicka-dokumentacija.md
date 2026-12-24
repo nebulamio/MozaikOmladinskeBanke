@@ -90,6 +90,9 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
+| `support_tickets` | poruke iz obrasca „Kontaktiraj nas“: pošiljalac (osoba ili samo email), kategorija, naslov, tekst; uz to rad na poruci: status, prioritet, dodijeljena osoba, interne napomene i verzija napomena |
+| `support_ticket_attachments` | slike uz poruku, najviše 3; fajl je u skladištu pod ključem `support-<id>` |
+| `support_ticket_events` | historija rada na poruci: promjena statusa, prioriteta, dodjele i napomena (bez teksta napomena), ko i kada; samo upis |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
 
 ### Ko je i kada mijenjao
@@ -136,6 +139,17 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
 | `POST /api/images` | uređivanje bar jedne vrste stranica | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
+| `POST /api/support-tickets` | javno | forma s fajlovima; 204 |
+| `GET /api/support-tickets` | `podrska.pregled` | 200 lista |
+| `GET /api/support-ticket-stats` | `podrska.pregled` | 200 `{ open, openAssignedToMe, openUnassigned, resolved }` |
+| `GET /api/support-ticket-assignees` | `podrska.pregled` | 200 osobe kojima se tiket može dodijeliti |
+| `GET /api/support-tickets/:id` | `podrska.pregled` | 200 tiket sa slikama, napomenama i historijom; 404 `SUPPORT_TICKET_NOT_FOUND` |
+| `GET /api/support-tickets/:id/attachments/:attachmentId` | `podrska.pregled` | 200 WebP slika, bez keširanja; 404 `SUPPORT_ATTACHMENT_NOT_FOUND` |
+| `PUT /api/support-tickets/:id/status` | `podrska.promijeni-status` | `{ status }`; 204 |
+| `PUT /api/support-tickets/:id/priority` | `podrska.promijeni-prioritet` | `{ priority }`; 204 |
+| `PUT /api/support-tickets/:id/assignee` | `podrska.dodijeli` | `{ assigneeId }`, `null` uklanja dodjelu; 204; 400 `SUPPORT_ASSIGNEE_UNAVAILABLE` |
+| `POST /api/support-tickets/:id/take` | `podrska.preuzmi` | dodjela sebi; 204 |
+| `PUT /api/support-tickets/:id/notes` | `podrska.uredi-napomene` | `{ internalNotes, version }`, prazno briše; 200 `{ notesVersion }`; 409 `SUPPORT_NOTES_VERSION_CONFLICT` |
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
@@ -365,10 +379,25 @@ Stranica „Pomoć“ (`/pomoc`) je javna; link je u meniju računa. Ima teme s 
 - **Pitanja** su u katalogu `help`, a koje pitanje pripada kojoj temi piše u `HELP_TOPIC_ARTICLES` (`help.const.ts`). Odgovor opisuje ono što aplikacija stvarno radi, pa pitanje ulazi tek s modulom o kojem govori. Tekst se ne uređuje u aplikaciji.
 - **Poruka** ide na `POST /api/support-tickets` kao forma s fajlovima, koju čita `server/http/multipartForm.ts` (ugrađeni parser Nodea, cijela forma u memoriji, najviše 16 MB). Šalje je i posjetilac. Prijavljenoj osobi server upisuje email računa i njen id; email iz forme važi samo za posjetioca. Osoba čija je prijava istekla šalje kao posjetilac.
 - **Polja:** email, kategorija (bez izbora: Općenito), naslov od 5 do 200 i poruka od 10 do 5000 znakova. Shema je `shared/validation/support.schema.ts`, granice u `shared/constants/support.const.ts`.
-- **Slike:** najviše 3, JPG, PNG ili WebP, do 5 MB svaka. Server ih provjeri po sadržaju i ponovo kodira u WebP do 2560 px. U skladištu stoje pod ključem `support-<id>`, pa ih javna ruta za slike ne može vratiti; ruta za njihovo čitanje još ne postoji. Ako upis poruke ne uspije, već sačuvane slike se brišu.
+- **Slike:** najviše 3, JPG, PNG ili WebP, do 5 MB svaka. Server ih provjeri po sadržaju i ponovo kodira u WebP do 2560 px. U skladištu stoje pod ključem `support-<id>`, pa ih javna ruta za slike ne može vratiti; čita ih samo ruta ekrana „Podrška“. Ako upis poruke ne uspije, već sačuvane slike se brišu.
 - **Skriveno polje** (`SUPPORT_FORM_FIELD.HONEYPOT`): kad je popunjeno, poruka se ne upisuje, a odgovor je isti kao za uspjeh.
-- **Tabele:** `support_tickets` i `support_ticket_attachments`. Poruka se poslije slanja ne mijenja; status, dodjela i napomene dolaze s ekranom „Podrška“.
-- **Email se ne šalje** ni pošiljaocu ni timu podrške, i poruke se u aplikaciji još ne mogu pregledati.
+- **Tabele:** `support_tickets` i `support_ticket_attachments`. Ono što je osoba poslala se poslije slanja ne mijenja.
+- **Email se ne šalje** ni pošiljaocu ni timu podrške; poruke se čitaju na ekranu „Podrška“.
+
+### Podrška
+
+Ekran „Podrška“ (`/podrska`, modul Administracija) je rad na porukama iz obrasca „Kontaktiraj nas“. Ekran i svaka radnja su dodjeljive akcije (`podrska.*`), pa ga system admin nema. Kod je u `client/src/modules/support/` i `server/modules/support/` (fajlovi `tickets.*`, `ticketChange.*`, `ticketEvent.ts`, `assignees.repository.ts`).
+
+- **Lista:** najnovije prvo, otvara se s filterom „Otvoren“. Pretraga gleda naslov, email, tekst poruke i ime pošiljaoca, a `#12` ili `12` nalazi i tiket s tim brojem. Filteri: status, kategorija, prioritet, dodijeljeno (meni, nedodijeljeni ili osoba) i datum prijema od–do.
+- **Brojevi iznad liste** (otvoreni, dodijeljeni meni, nedodijeljeni, riješeni) ne zavise od filtera.
+- **Tiket:** pošiljalac, email za odgovor s „Kopiraj“ i „Odgovori“ (otvara email program; aplikacija odgovor ne šalje), poruka, slike, interne napomene i historija. Napomene i historiju vidi svako ko ima ekran.
+- **Radnje**, svaka sa svojom akcijom: označi kao riješen ili otvori ponovo, prioritet, dodjela osobi ili uklanjanje dodjele, „Preuzmi tiket“ (dodjela sebi), izmjena napomena. Klijent prikazuje samo radnje koje osoba ima, a server svaku provjerava na ruti.
+- **Kome se tiket može dodijeliti:** osobi s aktivnim računom i potvrđenim emailom koja ima bar jednu akciju ekrana, iz paketa ili pojedinačno (`holdsAnyAction` u `server/modules/access/access.repository.ts`). Inače 400 `SUPPORT_ASSIGNEE_UNAVAILABLE`.
+- **Historija:** svaka izmjena zaključa tiket i u istoj transakciji upiše red u `support_ticket_events`; izmjena koja ništa ne mijenja ne ostavlja red. „Riješeno“ i „dodijeljeno“ (kada i ko) čitaju se iz zadnjeg događaja te vrste, pa za to nema posebnih kolona.
+- **Napomene i verzija:** tiket nosi `notes_version`. Klijent uz tekst šalje verziju od koje je forma krenula; ako je u međuvremenu porasla, server vraća 409 i ništa ne upisuje, pa jedna osoba ne može nesvjesno prepisati tekst druge. Forma preuzima tuđi novi tekst samo dok osoba nije počela pisati, a prozor s nesačuvanim napomenama pita prije zatvaranja.
+- **Podaci osoba:** uz pošiljaoca i dodijeljenu osobu idu samo id, ime i prezime; email računa se ne daje (adresa za odgovor je na tiketu).
+- **Slike** se daju samo uz tiket kojem pripadaju, sa `Cache-Control: no-store` kao i svi API odgovori.
+- **Emailovi podrške** (novi tiket, dodjela, promjena statusa) još se ne šalju; dolaze s notifikacijskim centrom.
 
 ## 8. Ograničenje pokušaja
 

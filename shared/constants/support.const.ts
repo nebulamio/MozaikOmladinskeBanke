@@ -11,6 +11,39 @@ export const SUPPORT_TICKET_CATEGORY = {
 } as const;
 export type SupportTicketCategory = (typeof SUPPORT_TICKET_CATEGORY)[keyof typeof SUPPORT_TICKET_CATEGORY];
 
+/** Rad na poruci; tekst poruke se ne mijenja. */
+export const SUPPORT_TICKET_STATUS = {
+  OPEN: "open",
+  RESOLVED: "resolved",
+} as const;
+export type SupportTicketStatus = (typeof SUPPORT_TICKET_STATUS)[keyof typeof SUPPORT_TICKET_STATUS];
+
+/** Redom od najnižeg; iste vrijednosti kao u starom sistemu. */
+export const SUPPORT_TICKET_PRIORITY = {
+  LOW: "low",
+  NORMAL: "normal",
+  HIGH: "high",
+  URGENT: "urgent",
+} as const;
+export type SupportTicketPriority = (typeof SUPPORT_TICKET_PRIORITY)[keyof typeof SUPPORT_TICKET_PRIORITY];
+
+/** Šta se na tiketu promijenilo; tekst napomena se u historiju ne upisuje. */
+export const SUPPORT_TICKET_EVENT = {
+  STATUS: "status",
+  PRIORITY: "priority",
+  ASSIGNMENT: "assignment",
+  NOTES: "notes",
+} as const;
+export type SupportTicketEventType = (typeof SUPPORT_TICKET_EVENT)[keyof typeof SUPPORT_TICKET_EVENT];
+
+/** Filter „Dodijeljeno“ pored ovih vrijednosti prima i ID osobe. */
+export const SUPPORT_ASSIGNEE_FILTER = {
+  ME: "me",
+  UNASSIGNED: "unassigned",
+} as const;
+
+export const SUPPORT_NOTES_MAX_LENGTH = 5000;
+
 /** Dužine se mjere na sređenom tekstu, kao u starom sistemu. */
 export const SUPPORT_SUBJECT_MIN_LENGTH = 5;
 export const SUPPORT_SUBJECT_MAX_LENGTH = 200;

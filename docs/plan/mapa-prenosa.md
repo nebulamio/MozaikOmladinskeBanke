@@ -100,7 +100,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | System admin | Sigurnost: pristup | `client/src/pages/admin/ip-access/IpAccess.tsx` | `server/routes/security-routes.ts`, `server/services/ipAccess.service.ts` |  | nije preneseno; automatska blokada adrese: čeka odluku (dio 6) | |
 | System admin | Sigurnost: logovi | `client/src/pages/admin/activity-logs/ActivityLogs.tsx` | `server/routes/security-routes.ts`, `server/services/activityLogs.service.ts` |  | nije preneseno | |
 | System admin | Sigurnost: događaji | `client/src/pages/admin/security-events/SecurityEvents.tsx` | `server/routes/security-routes.ts`, `server/services/securityEvents.service.ts` |  | nije preneseno | |
-| System admin | Podrška | `client/src/pages/admin/support/SupportAdminPage.tsx` | `server/routes/support.routes.ts`, `server/services/support.service.ts` |  | nije preneseno | |
+| System admin | Podrška | `client/src/pages/admin/support/SupportAdminPage.tsx` | `server/routes/support.routes.ts`, `server/services/support.service.ts` | `docs/plan/08-podrska.md` | izmijenjeno (23.12.2026, na `/podrska`; fajlovi podrške nisu mijenjani do `82c0051f8`. Ekran i 6 akcija se dodjeljuju osobama umjesto Global Adminu. Radi: brojevi, lista s pretragom i filterima, tiket sa slikama, status, prioritet, dodjela, preuzimanje, interne napomene, historija. Nedostaje: emailovi `support_ticket_created`, `_assigned` i `_status_change` i link iz emaila koji otvara tiket (s notifikacijskim centrom). Razlike su u planu) | `client/src/modules/support/`, `server/modules/support/` |
 | Korisnik (Zona) | Moje aplikacije | `client/src/pages/zona/tabs/my-application/MyApplicationsTab.tsx` | `server/routes/zona.routes.ts`, `server/services/zona.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Aktivnosti u zajednici | `client/src/pages/zona/tabs/VolunteerActivitiesTab.tsx` | `server/routes/volunteerActivities.routes.ts`, `server/services/volunteerActivities.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Isplate i budžet | `client/src/pages/zona/tabs/budget/BudgetTab.tsx` | `server/routes/paymentRequestRoutes.ts`, `server/routes/spending.routes.ts`, `server/routes/rebalance.routes.ts` |  | nije preneseno | |
@@ -262,10 +262,13 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Sigurnost: logovi | Pregled |  | nije preneseno | |
 | Sigurnost: događaji | Pregled |  | nije preneseno | |
 | Sigurnost: događaji | Označi kao pregledano |  | nije preneseno | |
-| Podrška | Pregled tiketa |  | nije preneseno | |
-| Podrška | Riješi i ponovo otvori |  | nije preneseno | |
-| Podrška | Preuzmi tiket |  | nije preneseno | |
-| Podrška | Kopiraj email |  | nije preneseno | |
+| Podrška | Pregled tiketa |  | preneseno (akcija `podrska.pregled`) | |
+| Podrška | Riješi i ponovo otvori |  | preneseno (akcija `podrska.promijeni-status`) | |
+| Podrška | Izmjena prioriteta |  | preneseno (akcija `podrska.promijeni-prioritet`) | |
+| Podrška | Dodjela tiketa osobi |  | izmijenjeno (akcija `podrska.dodijeli`; dodjeljuje se osobi koja ima ekran Podrška, ne Global Adminu) | |
+| Podrška | Preuzmi tiket |  | preneseno (akcija `podrska.preuzmi`) | |
+| Podrška | Interne napomene |  | preneseno (akcija `podrska.uredi-napomene`) | |
+| Podrška | Kopiraj email |  | preneseno (dio pregleda) | |
 
 ### Korisnik (Zona)
 

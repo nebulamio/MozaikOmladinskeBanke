@@ -17,6 +17,7 @@ import { consumeOrThrow } from "../../rate-limit/rateLimit.service";
 import { deleteStoredFile, saveFile } from "../../storage/fileStorage";
 import { imageNotSupported } from "../images/imageErrors";
 import { processImage } from "../images/imageProcessing";
+import { attachmentStorageKey } from "./attachmentKey";
 import { attachmentTooLarge, tooManyAttachments } from "./supportErrors";
 import { insertAttachments, insertTicket } from "./support.repository";
 
@@ -25,8 +26,6 @@ const ATTACHMENT_MAX_SIDE_PIXELS = 2560;
 /** Slika se čuva ponovo kodirana, pa naziv dobija nastavak te vrste. */
 const STORED_EXTENSION = ".webp";
 const DEFAULT_FILE_NAME = "image";
-/** Ključ s prefiksom ne može biti id javne slike, pa ruta za slike nikad ne vrati sliku iz poruke. */
-const STORAGE_KEY_PREFIX = "support-";
 
 /** Slika kako je stigla iz forme; sadržaj se čita tek kad broj, vrsta i veličina prođu provjeru. */
 export interface UploadedAttachment {
@@ -74,11 +73,9 @@ async function prepareAttachments(files: readonly UploadedAttachment[]): Promise
   return prepared;
 }
 
-const storageKey = (attachmentId: string) => `${STORAGE_KEY_PREFIX}${attachmentId}`;
-
 async function removeFiles(attachmentIds: readonly string[]): Promise<void> {
   for (const id of attachmentIds) {
-    await deleteStoredFile(storageKey(id)).catch((error: unknown) =>
+    await deleteStoredFile(attachmentStorageKey(id)).catch((error: unknown) =>
       console.error("Support attachment cleanup failed:", describeError(error)),
     );
   }
@@ -97,7 +94,7 @@ export async function submitTicket(
     for (const { id, content } of attachments) {
       // Na listu prije upisa: i fajl čiji upis pukne na pola se briše.
       savedIds.push(id);
-      await saveFile(storageKey(id), content);
+      await saveFile(attachmentStorageKey(id), content);
     }
     await db.transaction(async (tx) => {
       const ticketId = await insertTicket(tx, {

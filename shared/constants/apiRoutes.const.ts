@@ -86,8 +86,20 @@ export const API_ROUTES = {
     DRAFT: `${API_PREFIX}/public-pages/:key/draft`,
   },
   SUPPORT: {
-    /** Poruka iz obrasca „Kontaktiraj nas“; šalje je i posjetilac. */
+    /** POST: poruka iz obrasca „Kontaktiraj nas“, šalje je i posjetilac. GET: lista za ekran Podrška. */
     TICKETS: `${API_PREFIX}/support-tickets`,
+    /** Brojevi iznad liste; ne zavise od filtera. */
+    STATS: `${API_PREFIX}/support-ticket-stats`,
+    /** Osobe kojima se tiket može dodijeliti. */
+    ASSIGNEES: `${API_PREFIX}/support-ticket-assignees`,
+    DETAILS: `${API_PREFIX}/support-tickets/:id`,
+    ATTACHMENT: `${API_PREFIX}/support-tickets/:id/attachments/:attachmentId`,
+    STATUS: `${API_PREFIX}/support-tickets/:id/status`,
+    PRIORITY: `${API_PREFIX}/support-tickets/:id/priority`,
+    ASSIGNEE: `${API_PREFIX}/support-tickets/:id/assignee`,
+    /** Dodjela sebi. */
+    TAKE: `${API_PREFIX}/support-tickets/:id/take`,
+    NOTES: `${API_PREFIX}/support-tickets/:id/notes`,
   },
 } as const;
 

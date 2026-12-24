@@ -40,6 +40,7 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.NOTIFICATION_LOG]: "/dnevnik-slanja",
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
   [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
+  [SCREEN.SUPPORT]: "/podrska",
 };
 
 /** Adresa javne stranice i adresa na kojoj se uređuje. */

@@ -112,6 +112,12 @@ export const errors = {
   [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_SHORT]: "Poruka mora imati najmanje {{supportMessageMin}} znakova.",
   [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_LONG]: "Poruka može imati najviše {{supportMessageMax}} znakova.",
   [ErrorKey.SUPPORT.ATTACHMENT_TOO_LARGE]: "Slika je veća od {{supportAttachmentMaxMegabytes}} MB. Izaberi manju.",
+  [ErrorKey.VALIDATION.SUPPORT_NOTES_TOO_LONG]: "Napomene mogu imati najviše {{supportNotesMax}} znakova.",
+  [ErrorKey.SUPPORT.TICKET_NOT_FOUND]: "Tiket ne postoji.",
+  [ErrorKey.SUPPORT.ATTACHMENT_NOT_FOUND]: "Slika ne postoji.",
+  [ErrorKey.SUPPORT.ASSIGNEE_UNAVAILABLE]: "Ova osoba više nema ekran Podrška ili se ne može prijaviti. Izaberi drugu osobu.",
+  [ErrorKey.SUPPORT.NOTES_VERSION_CONFLICT]:
+    "Napomene je u međuvremenu promijenila druga osoba. Kopiraj svoj tekst, zatvori tiket i otvori ga ponovo.",
   [ErrorKey.SUPPORT.TOO_MANY_ATTACHMENTS]: "Uz poruku idu najviše {{supportAttachmentMaxCount}} slike. Izaberi manje slika.",
   [ErrorKey.PUBLIC_PAGE.CONTENT_UNREADABLE]: "Sačuvan sadržaj stranice se ne može otvoriti. Obrati se administraciji.",
 } satisfies Record<ErrorKeyValue, string>;
