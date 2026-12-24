@@ -148,6 +148,13 @@
       "when": 1798106706623,
       "tag": "20261224100506_podrska_rad_na_porukama",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798122827006,
+      "tag": "20261224143347_sigurnost",
+      "breakpoints": true
     }
   ]
 }

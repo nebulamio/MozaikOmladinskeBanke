@@ -12,10 +12,12 @@ import { notificationEmailsRoutes } from "../modules/notification-emails/notific
 import { notificationTemplatesRoutes } from "../modules/notification-templates/notificationTemplates.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
 import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
+import { securityRoutes } from "../modules/security/security.routes";
 import { supportRoutes } from "../modules/support/support.routes";
 import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
 import { userBanksRoutes } from "../modules/user-banks/userBanks.routes";
 import { usersRoutes } from "../modules/users/users.routes";
+import { accessGate } from "./accessGate";
 import { requireTrustedOrigin } from "./csrf";
 import { apiNotFound, errorHandler } from "./errorHandler";
 import { mountRoutes } from "./route";
@@ -33,7 +35,7 @@ const noStore: RequestHandler = (_req, res, next) => {
 };
 
 /**
- * Redoslijed je ugovor: zaglavlja → kompresija → provjera porijekla → JSON → API rute → API 404 → klijent → handler grešaka.
+ * Redoslijed je ugovor: zaglavlja → kompresija → blokirane adrese i zemlje → provjera porijekla → JSON → API rute → API 404 → klijent → handler grešaka.
  * Rute modula idu kroz `mountRoutes` prije `apiNotFound`.
  */
 export async function createApp(options: {
@@ -45,6 +47,7 @@ export async function createApp(options: {
   app.set("trust proxy", env.TRUSTED_PROXY_HOPS);
   app.use(securityHeaders({ isProduction: options.isProduction, hasTagManager: env.APP_GTM_ID !== undefined }));
   app.use(compression());
+  app.use(accessGate);
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin);
   app.use(
@@ -67,6 +70,7 @@ export async function createApp(options: {
     ...imagesRoutes,
     ...publicPagesRoutes,
     ...supportRoutes,
+    ...securityRoutes,
   ]);
   app.use(API_PREFIX, apiNotFound);
 

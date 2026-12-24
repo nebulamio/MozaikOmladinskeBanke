@@ -61,6 +61,10 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
   [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
   [SCREEN.SUPPORT]: "/podrska",
+  [SCREEN.SECURITY_LOGS]: "/sigurnost-logovi",
+  [SCREEN.SECURITY_EVENTS]: "/sigurnost-dogadjaji",
+  [SCREEN.SECURITY_RESTRICTIONS]: "/sigurnost-zemlje-domeni",
+  [SCREEN.SECURITY_IP_ACCESS]: "/sigurnost-pristup",
 };
 
 /** Adresa javne stranice i adresa na kojoj se uređuje. */

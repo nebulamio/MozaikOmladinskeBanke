@@ -3,6 +3,8 @@ export { users, userProfiles } from "./users.table";
 export { authCodes } from "./authCodes.table";
 export { userSessions } from "./userSessions.table";
 export { blockedEmailDomains } from "./blockedEmailDomains.table";
+export { ipBlocks, ipExceptions } from "./ipAccess.table";
+export { allowedCountries } from "./allowedCountries.table";
 export { securityEvents } from "./securityEvents.table";
 export { activityLog } from "./activityLog.table";
 export { rateLimitHits } from "./rateLimitHits.table";

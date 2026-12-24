@@ -17,3 +17,7 @@ export const ICON_BUTTON_STYLE =
 /** Tekstualni link ili dugme u redu, s dovoljno velikom površinom za dodir. */
 export const TEXT_LINK_STYLE =
   "inline-flex min-h-touch items-center font-semibold text-brand-strong not-aria-disabled:hover:underline aria-disabled:cursor-not-allowed aria-disabled:text-muted";
+
+/** Izbor između dijelova stranice: link (`aria-current`) ili dugme (`aria-pressed`). */
+export const PILL_STYLE =
+  "inline-flex min-h-touch items-center rounded-full bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand aria-pressed:bg-brand-strong aria-pressed:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline forced-colors:aria-pressed:underline";

@@ -9,6 +9,7 @@ export const access: typeof bsAccess = {
   },
   group: {
     "uloge-prava": "Roles and rights",
+    sigurnost: "Security",
   },
   screen: {
     banke: "Banks",
@@ -22,6 +23,10 @@ export const access: typeof bsAccess = {
     "javne-stranice": "Public pages",
     "pravne-stranice": "Legal pages",
     podrska: "Support",
+    "sigurnost-logovi": "Logs",
+    "sigurnost-dogadjaji": "Events",
+    "sigurnost-zemlje-domeni": "Countries and domains",
+    "sigurnost-pristup": "Access",
   },
   action: {
     banke: {
@@ -58,6 +63,10 @@ export const access: typeof bsAccess = {
       preuzmi: "Take a ticket (assign it to yourself)",
       "uredi-napomene": "Edit internal notes",
     },
+    "sigurnost-logovi": { pregled: "View sign-ins, sign-outs and registrations" },
+    "sigurnost-dogadjaji": { pregled: "View security events", "oznaci-pregledano": "Mark an alert as reviewed" },
+    "sigurnost-zemlje-domeni": { pregled: "View allowed countries and blocked domains", uredi: "Change allowed countries and blocked domains" },
+    "sigurnost-pristup": { pregled: "View blocked and suspicious addresses and exceptions", uredi: "Block addresses and edit exceptions" },
   },
   picker: {
     title: "Screens and actions",

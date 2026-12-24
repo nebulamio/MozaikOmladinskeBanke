@@ -4,6 +4,7 @@ import {
   ACCESS_CATALOG,
   ACTION_KEYS,
   GRANTABLE_ACTION_KEYS,
+  SCREEN,
   SYSTEM_ADMIN_ACTION_KEYS,
   actionsOf,
   isTeamRoleAction,
@@ -38,6 +39,23 @@ describe("katalog pristupa", () => {
     assert.ok(action);
     assert.ok(withViewActions([action]).includes(screen.viewAction));
     assert.deepEqual(visibleScreens(withViewActions([action])), [screen.screen]);
+  });
+
+  it("ekrani Sigurnosti se ne mogu dodijeliti", () => {
+    const security = [
+      SCREEN.SECURITY_LOGS,
+      SCREEN.SECURITY_EVENTS,
+      SCREEN.SECURITY_RESTRICTIONS,
+      SCREEN.SECURITY_IP_ACCESS,
+    ];
+    assert.deepEqual(
+      visibleScreens(GRANTABLE_ACTION_KEYS).filter((screen) => security.some((key) => key === screen)),
+      [],
+    );
+    assert.deepEqual(
+      visibleScreens(SYSTEM_ADMIN_ACTION_KEYS).filter((screen) => security.some((key) => key === screen)).sort(),
+      [...security].sort(),
+    );
   });
 });
 

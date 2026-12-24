@@ -3,6 +3,7 @@ import { env } from "../config/env";
 import { closeDatabase } from "../db/client";
 import { describeError } from "../errors/describeError";
 import { syncAccessCatalog } from "../modules/access/access.service";
+import { seedAllowedCountries } from "../modules/security/countries.service";
 import { seedBlockedEmailDomains } from "./seedBlockedEmailDomains";
 import { seedSystemAdmin } from "./seedSystemAdmin";
 
@@ -11,6 +12,7 @@ async function seed(): Promise<void> {
   assertDatabaseConfirmed(env.DATABASE_URL);
   await syncAccessCatalog();
   console.log(`Blocked email domains added: ${await seedBlockedEmailDomains()}`);
+  console.log(`Allowed countries added: ${await seedAllowedCountries()}`);
   console.log((await seedSystemAdmin()) ? "System admin created" : "System admin already exists");
 }
 

@@ -96,10 +96,10 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | OB admin | Uređivanje javnih stranica | `client/src/components/ob/sections/edit/useOBPageEditing.ts`, `client/src/hooks/usePageContentEditing.ts` | `server/routes/page-content.routes.ts`, `server/services/page-content.service.ts` |  | djelimično (landing, uslovi korištenja, politika privatnosti, sigurnost plaćanja i „Naši rezultati“; bez kviza, forme i članaka) | `client/src/modules/public-pages/`, `client/src/modules/legal/`, `server/modules/public-pages/` |
 | Notifikacijski centar | Notifikacijski centar | `client/src/pages/notification-center/NotificationCenterPage.tsx` | `server/routes/notificationTemplates.routes.ts`, `server/notifications/center/` | faza 2 | djelimično (dio 2a: uređivanje šablona o računu i dnevnik slanja; ostalo u dijelu 2b, analitika pred puštanje u rad) | `client/src/modules/notifications/`, `server/modules/notification-templates/`, `server/modules/notification-emails/`, `server/notifications/` |
 | System admin | Korisnici | `client/src/pages/admin/user-management/UserManagementPage.tsx` | `server/routes/users.routes.ts`, `server/services/users.service.ts` | faza 1 | preneseno (lista, detalji, novi račun, izmjena, suspenzija i aktivacija, link za lozinku, brisanje, historija pristupa); bez grupne promjene uloge i kartice „Nedavni korisnici“ | `client/src/modules/users/`, `server/modules/users/` |
-| System admin | Sigurnost: zemlje i domeni | `client/src/pages/admin/access-restrictions/AccessRestrictions.tsx` | `server/routes/security-routes.ts`, `server/services/accessRestrictions.service.ts` |  | nije preneseno; sama blokada po zemlji: čeka odluku (dio 6) | |
-| System admin | Sigurnost: pristup | `client/src/pages/admin/ip-access/IpAccess.tsx` | `server/routes/security-routes.ts`, `server/services/ipAccess.service.ts` |  | nije preneseno; automatska blokada adrese: čeka odluku (dio 6) | |
-| System admin | Sigurnost: logovi | `client/src/pages/admin/activity-logs/ActivityLogs.tsx` | `server/routes/security-routes.ts`, `server/services/activityLogs.service.ts` |  | nije preneseno | |
-| System admin | Sigurnost: događaji | `client/src/pages/admin/security-events/SecurityEvents.tsx` | `server/routes/security-routes.ts`, `server/services/securityEvents.service.ts` |  | nije preneseno | |
+| System admin | Sigurnost: zemlje i domeni | `client/src/pages/admin/access-restrictions/AccessRestrictions.tsx` | `server/routes/security-routes.ts`, `server/services/accessRestrictions.service.ts` |  | preneseno (24.12.2026, stari kod na `210f4a827`; samo system admin, ne može se dodijeliti; blokada po zemlji radi) |`client/src/modules/security/`, `server/modules/security/` |
+| System admin | Sigurnost: pristup | `client/src/pages/admin/ip-access/IpAccess.tsx` | `server/routes/security-routes.ts`, `server/services/ipAccess.service.ts` |  | preneseno (24.12.2026, stari kod na `210f4a827`; samo system admin, ne može se dodijeliti; automatska blokada radi) |`client/src/modules/security/`, `server/modules/security/` |
+| System admin | Sigurnost: logovi | `client/src/pages/admin/activity-logs/ActivityLogs.tsx` | `server/routes/security-routes.ts`, `server/services/activityLogs.service.ts` |  | preneseno (24.12.2026, stari kod na `210f4a827`; samo system admin, ne može se dodijeliti) |`client/src/modules/security/`, `server/modules/security/` |
+| System admin | Sigurnost: događaji | `client/src/pages/admin/security-events/SecurityEvents.tsx` | `server/routes/security-routes.ts`, `server/services/securityEvents.service.ts` |  | preneseno (24.12.2026, stari kod na `210f4a827`; samo system admin, ne može se dodijeliti) |`client/src/modules/security/`, `server/modules/security/` |
 | System admin | Podrška | `client/src/pages/admin/support/SupportAdminPage.tsx` | `server/routes/support.routes.ts`, `server/services/support.service.ts` | `docs/plan/08-podrska.md` | izmijenjeno (23.12.2026, na `/podrska`; fajlovi podrške nisu mijenjani do `82c0051f8`. Ekran i 6 akcija se dodjeljuju osobama umjesto Global Adminu. Radi: brojevi, lista s pretragom i filterima, tiket sa slikama, status, prioritet, dodjela, preuzimanje, interne napomene, historija. Nedostaje: emailovi `support_ticket_created`, `_assigned` i `_status_change` i link iz emaila koji otvara tiket (s notifikacijskim centrom). Razlike su u planu) | `client/src/modules/support/`, `server/modules/support/` |
 | Korisnik (Zona) | Moje aplikacije | `client/src/pages/zona/tabs/my-application/MyApplicationsTab.tsx` | `server/routes/zona.routes.ts`, `server/services/zona.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Aktivnosti u zajednici | `client/src/pages/zona/tabs/VolunteerActivitiesTab.tsx` | `server/routes/volunteerActivities.routes.ts`, `server/services/volunteerActivities.service.ts` |  | nije preneseno | |
@@ -253,15 +253,15 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Korisnici | Obriši | Anonimizacija kao u starom („Deleted User“, zamjenski email); uz to se čiste dnevnici i Brevo kontakt | preneseno | `server/modules/users/userDeletion.service.ts` |
 | Korisnici | Grupna promjena uloge |  | nije preneseno | |
 | Korisnici | Upravljaj dozvolama | Zamijenjeno ekranima „Osobe i ekrani“ i „Paketi“ | izmijenjeno | `client/src/modules/user-access/`, `server/modules/user-access/` |
-| Sigurnost: zemlje i domeni | Dodaj ili ukloni zemlju |  | nije preneseno | |
-| Sigurnost: zemlje i domeni | Dozvoli zemlju iz blokiranih pokušaja |  | nije preneseno | |
-| Sigurnost: zemlje i domeni | Blokiraj ili odblokiraj domenu |  | nije preneseno | |
-| Sigurnost: pristup | Blokiraj, izmijeni, ukloni adresu |  | nije preneseno | |
-| Sigurnost: pristup | Izuzeci: dodaj, izmijeni, ukloni |  | nije preneseno | |
-| Sigurnost: pristup | Blokiraj sumnjivu adresu |  | nije preneseno | |
-| Sigurnost: logovi | Pregled |  | nije preneseno | |
-| Sigurnost: događaji | Pregled |  | nije preneseno | |
-| Sigurnost: događaji | Označi kao pregledano |  | nije preneseno | |
+| Sigurnost: zemlje i domeni | Dodaj ili ukloni zemlju | BiH i zemlja iz koje je admin prijavljen ili prijavljena se ne mogu ukloniti | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: zemlje i domeni | Dozvoli zemlju iz blokiranih pokušaja |  | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: zemlje i domeni | Blokiraj ili odblokiraj domenu | Broj odbijenih registracija se računa iz događaja | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: pristup | Blokiraj, izmijeni, ukloni adresu | Vlastita adresa se ne može blokirati | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: pristup | Izuzeci: dodaj, izmijeni, ukloni | Izuzetak važi i za blokadu adrese i za zemlju | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: pristup | Blokiraj sumnjivu adresu | IPv6 adrese istog /64 su jedan red | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: logovi | Pregled |  | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: događaji | Pregled |  | preneseno | `client/src/modules/security/`, `server/modules/security/` |
+| Sigurnost: događaji | Označi kao pregledano |  | preneseno | `client/src/modules/security/`, `server/modules/security/` |
 | Podrška | Pregled tiketa |  | preneseno (akcija `podrska.pregled`) | |
 | Podrška | Riješi i ponovo otvori |  | preneseno (akcija `podrska.promijeni-status`) | |
 | Podrška | Izmjena prioriteta |  | preneseno (akcija `podrska.promijeni-prioritet`) | |
@@ -398,7 +398,7 @@ Poređenje prenesenih dijelova sa starim kodom na `82c0051f8`. Ovo postoji u sta
 | 5 | Korisnici | Kreiranje osobe od strane admina (račun je odmah potvrđen) | `server/services/users.service.ts:550-592` | preneseno 23.12.2026 |
 | 6 | Korisnici | Filteri Spol i Godište od–do; pretraga po ID-u (24.12.2026 zamijenjeno: godište je filter „Datum rođenja“, a pretraga po ID-u je uklonjena) | `client/src/pages/admin/user-management/components/SearchFiltersBar.tsx`, `server/services/users.service.ts:206-236` | preneseno 23.12.2026 |
 | 7 | Račun | Povratak na traženu stranicu poslije prijave ili registracije (`returnUrl`, samo unutar aplikacije) i popunjen email ili ime iz adrese; koriste ga forme, kviz i prijava na poziv | `client/src/pages/login.tsx`, `client/src/pages/register.tsx`, `client/src/lib/safe-redirect.ts` | |
-| 8 | Račun | Blokada po zemlji i po IP adresi; 20 neuspjelih pokušaja u 15 min blokira adresu na 1 sat | `server/geo-blocking-middleware.ts`, `shared/constants/ipAccess.const.ts:26-30` | |
+| 8 | Račun | Blokada po zemlji i po IP adresi; 20 neuspjelih pokušaja u 15 min blokira adresu na 1 sat | `server/geo-blocking-middleware.ts`, `shared/constants/ipAccess.const.ts:26-30` | preneseno 24.12.2026 (modul Sigurnost) |
 | 9 | Račun | Telefon upisan bez nule (`61234567`) i `387…` stara forma pretvara u `+387…`; nova ih odbija | `client/src/pages/onboarding.tsx:104-126` | |
 | 10 | Račun | Poruka osobi kojoj je sesija prekinuta jer je račun suspendovan ili obrisan; u novom samo završi na prijavi | `server/auth-jwt.ts:1099-1121`, `client/src/auth/auth.provider.tsx:91-113` | |
 | 11 | Račun | Interesovanja (korak 2 starog onboardinga, obavezno bar jedno) | `client/src/pages/onboarding.tsx`, `shared/schema/validations.ts:402-404` | |

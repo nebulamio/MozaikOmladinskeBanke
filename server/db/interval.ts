@@ -8,3 +8,7 @@ export function minutesInterval(minutes: number): SQL {
 export function daysInterval(days: number): SQL {
   return sql`make_interval(days => ${days})`;
 }
+
+export function hoursInterval(hours: number): SQL {
+  return sql`make_interval(hours => ${hours})`;
+}

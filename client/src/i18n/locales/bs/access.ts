@@ -8,6 +8,7 @@ export const access = {
   },
   group: {
     "uloge-prava": "Uloge i prava",
+    sigurnost: "Sigurnost",
   },
   screen: {
     banke: "Banke",
@@ -21,6 +22,10 @@ export const access = {
     "javne-stranice": "Javne stranice",
     "pravne-stranice": "Pravne stranice",
     podrska: "Podrška",
+    "sigurnost-logovi": "Logovi",
+    "sigurnost-dogadjaji": "Događaji",
+    "sigurnost-zemlje-domeni": "Zemlje i domeni",
+    "sigurnost-pristup": "Pristup",
   },
   action: {
     banke: {
@@ -57,6 +62,10 @@ export const access = {
       preuzmi: "Preuzimanje tiketa (dodjela sebi)",
       "uredi-napomene": "Izmjena internih napomena",
     },
+    "sigurnost-logovi": { pregled: "Pregled prijava, odjava i registracija" },
+    "sigurnost-dogadjaji": { pregled: "Pregled sigurnosnih događaja", "oznaci-pregledano": "Označavanje upozorenja kao pregledanog" },
+    "sigurnost-zemlje-domeni": { pregled: "Pregled dozvoljenih zemalja i blokiranih domena", uredi: "Izmjena dozvoljenih zemalja i blokiranih domena" },
+    "sigurnost-pristup": { pregled: "Pregled blokiranih i sumnjivih adresa i izuzetaka", uredi: "Blokiranje adresa i uređivanje izuzetaka" },
   },
   picker: {
     title: "Ekrani i akcije",

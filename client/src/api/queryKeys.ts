@@ -3,6 +3,15 @@ import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
 import type { NotificationEmailListQuery, NotificationTemplateListQuery } from "@shared/validation/notification.schema";
+import type {
+  ActivityListQuery,
+  ActivityStatsQuery,
+  AddedListQuery,
+  IpBlockListQuery,
+  RejectedCountryListQuery,
+  SecurityEventListQuery,
+  SuspiciousAddressListQuery,
+} from "@shared/validation/security.schema";
 import type { SupportTicketListQuery } from "@shared/validation/support.schema";
 import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
 import type { PackageListQuery, UserAccessListQuery } from "@shared/validation/access.schema";
@@ -77,6 +86,24 @@ export const queryKeys = {
     stats: ["support", "tickets", "stats"],
     details: (id: number) => ["support", "tickets", "details", id],
     assignees: ["support", "assignees"],
+  },
+  security: {
+    /** Svaka izmjena pravila je i događaj, pa se poslije nje osvježava sve. */
+    all: ["security"],
+    activity: (query: Partial<ActivityListQuery>) => ["security", "activity", query],
+    activityStats: (query: Partial<ActivityStatsQuery>) => ["security", "activity-stats", query],
+    events: (query: Partial<SecurityEventListQuery>) => ["security", "events", query],
+    eventStats: ["security", "event-stats"],
+    ownLocation: ["security", "own-location"],
+    allowedCountryCodes: ["security", "allowed-country-codes"],
+    ipAccessStats: ["security", "ip-access-stats"],
+    ipBlocks: (query: Partial<IpBlockListQuery>) => ["security", "ip-blocks", query],
+    suspiciousAddresses: (query: Partial<SuspiciousAddressListQuery>) => ["security", "suspicious-addresses", query],
+    ipExceptions: (query: Partial<AddedListQuery>) => ["security", "ip-exceptions", query],
+    restrictionStats: ["security", "restriction-stats"],
+    allowedCountries: (query: Partial<AddedListQuery>) => ["security", "allowed-countries", query],
+    rejectedCountries: (query: Partial<RejectedCountryListQuery>) => ["security", "rejected-countries", query],
+    emailDomains: (query: Partial<AddedListQuery>) => ["security", "email-domains", query],
   },
   publicPages: {
     list: (screen: PageScreenKey) => ["public-pages", "list", screen],

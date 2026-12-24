@@ -12,7 +12,7 @@ interface ListViewProps<TRow> {
   caption: string;
   query: UseQueryResult<ListResponse<TRow>>;
   columns: readonly Column<TRow>[];
-  rowKey: (row: TRow) => number;
+  rowKey: (row: TRow) => number | string;
   onPageChange: (page: number) => void;
 }
 

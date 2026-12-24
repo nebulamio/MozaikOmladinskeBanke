@@ -1,25 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
 import { ACCOUNT_STATE } from "@shared/constants/user.const";
 import type { UserListQuery } from "@shared/validation/user.schema";
 import { queryKeys } from "../../api/queryKeys";
 import { LoadError } from "../../components/ui/LoadError";
 import { LoadingState } from "../../components/ui/LoadingState";
+import { firstDayOfPeriod } from "../../i18n/period";
 import { fetchUsers } from "./users.api";
 import { StatCard } from "../../components/ui/StatCard";
 
 const NEW_USERS_DAYS = 7;
-
-/** `YYYY-MM-DD`, kako ga prima filter liste; `sv` piše datum baš tako. */
-const ISO_DATE = new Intl.DateTimeFormat("sv", { timeZone: APP_TIME_ZONE });
-
-/** Prvi dan perioda u koji se broji i današnji dan; računa se nad datumom, jer dan promjene sata nema 24 h. */
-function firstDayOfPeriod(days: number): string {
-  const today = new Date(ISO_DATE.format(Date.now()));
-  today.setUTCDate(today.getUTCDate() - (days - 1));
-  return today.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 /** Za broj je dovoljan `total` iz liste, pa se traži samo jedan red. */
 function useUserCount(filters: Partial<UserListQuery>) {

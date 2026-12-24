@@ -86,8 +86,11 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
-| `blocked_email_domains` | domeni s kojih se ne može registrovati |
-| `security_events` | neuspjela prijava, blokirana registracija, prijava suspendovanog računa |
+| `blocked_email_domains` | domeni s kojih se ne može registrovati; `reason` je prazan kod početne liste |
+| `ip_blocks` | blokirane adrese i opsezi (CIDR): razlog, izvor (ručna ili automatska), rok, broj odbijenih zahtjeva. Istekla blokada ne važi, a red dobija `deleted_at` tek kad se ista adresa ponovo blokira |
+| `ip_exceptions` | adrese i opsezi koji uvijek prolaze |
+| `allowed_countries` | zemlje iz kojih je pristup dozvoljen |
+| `security_events` | neuspjele prijave i registracije, odbijeni zahtjevi, automatske blokade i izmjene na ekranima Sigurnosti (`SECURITY_EVENT_TYPE`); `reviewed_at` i `reviewed_by` ima pregledano upozorenje |
 | `activity_log` | registracija, prijava, odjava |
 | `rate_limit_hits` | brojači pokušaja |
 | `access_actions` | ključevi akcija iz kataloga; akcija koje više nema je neaktivna i ne daje pristup |
@@ -205,6 +208,17 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `PUT /api/notification-templates/:id` | `sabloni-obavijesti.uredi` | 204; 409 `NOTIFICATION_TEMPLATE_VERSION_CONFLICT` |
 | `GET /api/notification-emails` | `dnevnik-slanja.pregled` | 200 lista bez teksta emaila; filteri `action`, `status`, `createdFrom`, `createdTo`, a `q` traži ime i email |
 | `GET /api/notification-emails/:id` | `dnevnik-slanja.pregled` | 200 email s tekstom i greškom pri slanju; 404 `NOTIFICATION_EMAIL_NOT_FOUND` |
+| `GET /api/security/activity`, `/activity-stats` | `sigurnost-logovi.pregled` | 200 lista i brojevi za istu pretragu i period |
+| `GET /api/security/events`, `/event-stats` | `sigurnost-dogadjaji.pregled` | 200 lista (`view` je `alerts`, `attempts` ili `changes`) i brojevi |
+| `POST /api/security/events/:id/review` | `sigurnost-dogadjaji.oznaci-pregledano` | 204, i kad je već pregledano |
+| `GET /api/security/own-location` | pregled ekrana Pristup ili Zemlje i domeni | 200 adresa i zemlja prijavljene osobe |
+| `GET`, `POST /api/security/ip-blocks`; `PUT`, `DELETE …/:id` | `sigurnost-pristup.pregled`, `.uredi` | blokade; 400 `SECURITY_BLOCK_OWN_ADDRESS`, 409 `SECURITY_BLOCK_ALREADY_EXISTS` |
+| `GET /api/security/suspicious-addresses`, `/ip-access-stats` | `sigurnost-pristup.pregled` | 200 adrese s neuspjelim pokušajima i brojevi, zadnjih 30 dana |
+| `GET`, `POST /api/security/ip-exceptions`; `PUT`, `DELETE …/:id` | `sigurnost-pristup.pregled`, `.uredi` | izuzeci; 409 `SECURITY_EXCEPTION_ALREADY_EXISTS`, 400 `SECURITY_EXCEPTION_OWN_ACCESS` |
+| `GET`, `POST /api/security/allowed-countries`; `DELETE …/:id` | `sigurnost-zemlje-domeni.pregled`, `.uredi` | dozvoljene zemlje |
+| `GET /api/security/rejected-countries`, `/restriction-stats` | `sigurnost-zemlje-domeni.pregled` | 200 odbijeni pristupi po zemlji i brojevi |
+| `GET /api/security/allowed-country-codes` | `sigurnost-zemlje-domeni.pregled` | 200 svi dozvoljeni kodovi, da ih izbor zemlje ne nudi ponovo |
+| `GET`, `POST /api/security/blocked-email-domains`; `DELETE …/:id` | `sigurnost-zemlje-domeni.pregled`, `.uredi` | blokirani domeni; 201 vraća i broj postojećih računa s tog domena |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`Person`), a „prijavljena osoba“ uz to nosi `mustCompleteProfile` (`CurrentUser`); oba su u `shared/api/authContract.ts`.
 
@@ -214,7 +228,7 @@ Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRout
 
 ### Redoslijed obrade zahtjeva
 
-Sigurnosna zaglavlja → kompresija odgovora → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
+Sigurnosna zaglavlja → kompresija odgovora → provjera adrese i zemlje (`server/http/accessGate.ts`) → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
 
 ### Zahtjev koji mijenja podatke
 
@@ -317,7 +331,7 @@ Pri startu servera katalog se upiše u `access_actions` i naprave se sistemski p
 
 System admin se prepoznaje po oznaci `users.is_system_admin`, a ne po paketu. Uvijek ima sve akcije ekrana s `isSystemAdminOnly` (`SYSTEM_ADMIN_ACTION_KEYS`) i samo njih; paketi i pojedinačne akcije na njega ne utiču. Zato ga nema na ekranu „Osobe i ekrani“, a na ekranu „Korisnici“ umjesto paketa ima oznaku „System admin“. `/api/moj-pristup` klijentu šalje `isSystemAdmin`.
 
-„Korisnici“, „Osobe i banke“, „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
+„Korisnici“, „Osobe i banke“, „Osobe i ekrani“, „Paketi“ i četiri ekrana Sigurnosti u katalogu imaju `isSystemAdminOnly: true`. Zato:
 
 - vidi ih i koristi samo system admin; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
 - njihove akcije se ne mogu staviti u paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
@@ -492,6 +506,25 @@ Ekran „Podrška“ (`/podrska`, modul Administracija) je rad na porukama iz ob
 - **Slike** se daju samo uz tiket kojem pripadaju, sa `Cache-Control: no-store` kao i svi API odgovori.
 - **Emailovi podrške** (novi tiket, dodjela, promjena statusa) još se ne šalju; dolaze s notifikacijskim centrom.
 
+### Sigurnost
+
+Četiri ekrana u podmeniju Administracija → Sigurnost, samo za system admina. Kod je u `client/src/modules/security/` i `server/modules/security/`, a pravila za adrese i opsege u `shared/security/ipRange.ts` (ista na serveru i u formi).
+
+- **Logovi** (`/sigurnost-logovi`): registracije, prijave i odjave iz `activity_log`. Otvara se sa zadnjih 30 dana.
+- **Događaji** (`/sigurnost-dogadjaji`): Upozorenja (označavaju se kao pregledana), Pokušaji i Izmjene. Izmjene u Sigurnosti bilježe ko je šta promijenio.
+- **Zemlje i domeni** (`/sigurnost-zemlje-domeni`): dozvoljene zemlje, odbijeni pristupi po zemlji i domeni s kojih se ne može registrovati. Bosna i Hercegovina i zemlja iz koje je osoba prijavljena se ne mogu ukloniti. Blokada domena ne dira postojeće račune.
+- **Pristup** (`/sigurnost-pristup`): blokirane adrese, sumnjive adrese i izuzeci. Vlastita adresa se ne može blokirati, a izuzetak koji osobu jedini pušta u aplikaciju ne može se ukloniti ni suziti (`SECURITY_EXCEPTION_OWN_ACCESS`). Najširi opseg je /8 za IPv4 i /16 za IPv6.
+
+**Kako se zahtjev odbija** (`accessRules.service.ts`), ovim redom: izuzetak uvijek prolazi; blokirana adresa se odbija; adresa iz nedozvoljene zemlje se odbija. Adresa čija zemlja nije poznata i interna adresa se ne odbijaju po zemlji. API vraća 403 `SECURITY_ADDRESS_REJECTED` ili `SECURITY_COUNTRY_REJECTED`, a stranica kratku poruku. Odbijanje se zapisuje najviše jednom u minuti po adresi i najviše 300 puta u minuti ukupno, pa je broj odbijenih zahtjeva približan.
+
+- **Keš:** pravila se čitaju iz baze najviše jednom u minuti. Izmjena važi odmah na instanci na kojoj je napravljena, a na drugima za najviše minut. Kad baza ne radi, važe zadnja poznata pravila.
+- **Automatska blokada:** 20 neuspjelih prijava ili registracija s blokiranog domena u 15 minuta blokira adresu na 1 sat (`IP_AUTO_BLOCK`). Izuzete i interne adrese se ne blokiraju. IPv6 se broji i blokira po mreži /64.
+- **Zemlja adrese** dolazi iz paketa `geoip-country` (baza GeoLite2 firme MaxMind), bez poziva vanjskom servisu. Podaci se osvježavaju nadogradnjom paketa.
+- **Iza proxyja** `TRUSTED_PROXY_HOPS` mora biti tačan. Inače svi posjetioci imaju adresu proxyja, pa blokada jedne osobe pogađa sve.
+- **Ako system admin ostane bez pristupa** (npr. putuje u nedozvoljenu zemlju), u bazi se doda red u `allowed_countries` ili `ip_exceptions`; važi za najviše minut.
+
+**Razlike od starog:** događaji nemaju ozbiljnost; izmjena ima jednu vrstu događaja; IPv6 se vodi po /64; neuspjela registracija zbog neispravnih podataka se ne bilježi.
+
 ## 8. Ograničenje pokušaja
 
 Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe i poslije restarta i s više instanci.
@@ -545,7 +578,7 @@ Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova,
 
 ## 11. Seed
 
-`npm run db:seed` upisuje akcije i paket „Korisnička zona“, 149 blokiranih domena i pravi račun s oznakom system admina, ali samo ako system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
+`npm run db:seed` upisuje akcije i paket „Korisnička zona“, 149 blokiranih domena, 35 dozvoljenih zemalja (samo u praznu tabelu; to radi i `db:migrate`) i pravi račun s oznakom system admina, ali samo ako system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
 
 ## 12. Lokalizacija
 
