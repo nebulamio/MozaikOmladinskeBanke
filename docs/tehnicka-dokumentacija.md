@@ -405,6 +405,16 @@ Ekran je samo za system admina (`client/src/modules/users/`, `server/modules/use
 - **Brisanje** (`userDeletion.service.ts`) se ne može poništiti. U jednoj transakciji: brišu se sesije, kodovi, lični podaci i sve dodjele (paketi, akcije, banke, timovi); u dnevnicima aktivnosti, sigurnosnih događaja i emailova i u porukama podršci (i onim poslanim bez prijave s istog emaila) nestaju adresa, IP, uređaj, naslov i tekst emaila; račun dobija ime „Deleted User“, email `deleted_<id>@deleted.local` i `deleted_at`. Red ostaje radi historije, a email se može ponovo registrovati. Šta je račun imao ostaje u `access_audit` (`user_deleted`). Kontakt potvrđenog računa se uklanja iz Breva. Tekst i slike poruka podršci ostaju. Modul koji doda tabelu s ličnim podacima dodaje svoj korak u `anonymiseUser`.
 - **Historija pristupa** u panelu osobe čita `access_audit` te osobe, najnovije prvo, s nazivima paketa i banaka. Historija obrisanog računa se ne prikazuje.
 
+### Osobe i ekrani
+
+Ekran je samo za system admina (`client/src/modules/user-access/`, `server/modules/user-access/`). Lista ima sve neobrisane osobe osim system admina, po prezimenu i imenu, s pretragom po imenu ili emailu.
+
+- **Kolona „Paketi“** pokazuje pakete uloga koje osoba ima u timu bilo koje banke i godine (`bank_team`), pa ručno dodijeljene pakete (`user_packages`). „Korisnička zona“ se ne navodi, jer je imaju svi. Osoba bez ijednog ima „Bez dodijeljenog paketa“. Isto se vidi u panelu osobe na ekranu „Korisnici“ (`findHeldPackagesOfUsers`).
+- **Filter „Paket“** (`package` u adresi) nudi „Bez dodijeljenog paketa“ (`NO_PACKAGE`), četiri paketa uloga i pakete koje je napravio admin; „Korisnička zona“ nije u izboru. Paket uloge vraća osobe s tom ulogom u bilo kojoj banci i godini, isto kako ih broji lista paketa. Uslovi su u `server/modules/access/people.repository.ts` (`holdsPackage`, `holdsNoPackage`).
+- Iste opcije (`GET` `API_ROUTES.PACKAGES.OPTIONS`) koristi i izbor „Kopiraj akcije iz paketa“ pri pravljenju novog paketa, pa se akcije mogu kopirati i iz paketa uloge.
+- **Panel za uređivanje** (`EditUserAccessDialog`) pokazuje „Korisničku zonu“ i pakete uloga osobe kao žute kartice samo za čitanje (napomene „Imaju ga svi“ i „Kroz ulogu u timu banke“); ne mogu se ukloniti ni dodati. Akcije paketa uloge se u izboru akcija ne zaključavaju, jer važe samo za banku i godinu uloge. Server ih šalje odvojeno, u `teamRolePackages`.
+- Pojedinačne akcije osobe se vide samo u panelu za uređivanje, ne u listi.
+
 ### Banke
 
 Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka: ko ima akciju, ima je za sve banke. Akcije `banke.*` dodjeljuje system admin; sam ovaj ekran nema. Forma upisuje samo mjesto, a „Omladinska banka“ dodaje prikaz. `PUT` nosi verziju s kojom je forma otvorena, pa server odbija izmjenu nastalu na starim podacima. Kod je u `server/modules/banks/` i `client/src/modules/banks/`.

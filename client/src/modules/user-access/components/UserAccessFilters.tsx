@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { NO_PACKAGE } from "@shared/constants/package.const";
 import type { UserAccessListQuery } from "@shared/validation/access.schema";
 import { FilterBar, SearchFilter, SelectFilter } from "../../../components/list/filters";
 import { ListAlert } from "../../../components/list/ListAlert";
@@ -14,6 +15,7 @@ interface UserAccessFiltersProps {
 
 export function UserAccessFilters({ filters, onChange }: UserAccessFiltersProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
+  const { t: tCommon } = useTranslation();
   const { data: packages = [], error } = usePackageOptions();
 
   return (
@@ -22,10 +24,14 @@ export function UserAccessFilters({ filters, onChange }: UserAccessFiltersProps)
         <SearchFilter placeholder={t("filter.search")} onChange={(q) => onChange({ q })} />
         <SelectFilter
           label={t("filter.package")}
+          isWide
           emptyLabel={t("filter.allPackages")}
-          options={packages.map(({ id, name }) => ({ value: String(id), label: name }))}
-          value={filters.packageId?.toString()}
-          onChange={(value) => onChange({ packageId: value === undefined ? undefined : Number(value) })}
+          options={[
+            { value: NO_PACKAGE, label: tCommon("list.noPackage") },
+            ...packages.map(({ id, name }) => ({ value: String(id), label: name })),
+          ]}
+          value={filters.package?.toString()}
+          onChange={(value) => onChange({ package: value === undefined || value === NO_PACKAGE ? value : Number(value) })}
         />
       </FilterBar>
       <ListAlert error={error} />

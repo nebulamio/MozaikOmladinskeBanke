@@ -1,17 +1,24 @@
-import { and, count, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { ActionKey } from "@shared/access/catalog";
+import { NO_PACKAGE } from "@shared/constants/package.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { accessActions, packageActions, packages, userActions, userPackages, users } from "@shared/schema/index";
 import type { UserAccessListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { isGrantableAction } from "../access/access.repository";
-import { canHaveAccess, holdsPackage, matchesPerson, personColumns } from "../access/people.repository";
+import { canHaveAccess, holdsNoPackage, holdsPackage, matchesPerson, personColumns } from "../access/people.repository";
 
-export async function findPeoplePage(executor: DbExecutor, { page, pageSize, q, packageId }: UserAccessListQuery) {
+function matchesPackageFilter(executor: DbExecutor, filter: UserAccessListQuery["package"]): SQL | undefined {
+  if (filter === undefined) return undefined;
+  return filter === NO_PACKAGE ? holdsNoPackage(executor) : holdsPackage(executor, filter);
+}
+
+export async function findPeoplePage(executor: DbExecutor, query: UserAccessListQuery) {
+  const { page, pageSize, q } = query;
   const where: SQL | undefined = and(
     canHaveAccess,
     q ? matchesPerson(q) : undefined,
-    packageId === undefined ? undefined : holdsPackage(executor, packageId),
+    matchesPackageFilter(executor, query.package),
   );
   const [people, total] = await Promise.all([
     executor
@@ -24,21 +31,6 @@ export async function findPeoplePage(executor: DbExecutor, { page, pageSize, q, 
     executor.$count(users, where),
   ]);
   return { people, total };
-}
-
-/** Broj pojedinačnih akcija za sve osobe s jedne stranice; osobe bez ijedne nema u mapi. */
-export async function countDirectActions(
-  executor: DbExecutor,
-  userIds: readonly number[],
-): Promise<Map<number, number>> {
-  if (userIds.length === 0) return new Map();
-  const rows = await executor
-    .select({ userId: userActions.userId, actionCount: count() })
-    .from(userActions)
-    .innerJoin(accessActions, eq(accessActions.key, userActions.actionKey))
-    .where(and(isGrantableAction, inArray(userActions.userId, [...userIds])))
-    .groupBy(userActions.userId);
-  return new Map(rows.map(({ userId, actionCount }) => [userId, actionCount]));
 }
 
 export async function findDirectActions(executor: DbExecutor, userId: number): Promise<ActionKey[]> {

@@ -92,6 +92,7 @@ export const common = {
     dateRangeClear: "Očisti",
     dateRangeDone: "Gotovo",
     none: "Nema",
+    noPackage: "Bez dodijeljenog paketa",
     empty: "Nema rezultata.",
     range: "{{from}}–{{to}} od {{total}}",
     pages: "Stranice",

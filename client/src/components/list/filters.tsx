@@ -66,12 +66,14 @@ interface SelectFilterProps {
   options: readonly { value: string; label: string }[];
   value: string | undefined;
   onChange: (value: string | undefined) => void;
+  /** Dvije kolone, za izbor s dugim nazivima. */
+  isWide?: boolean;
 }
 
-export function SelectFilter({ label, emptyLabel, options, value, onChange }: SelectFilterProps) {
+export function SelectFilter({ label, emptyLabel, options, value, onChange, isWide = false }: SelectFilterProps) {
   const id = useId();
   return (
-    <div className="min-w-0">
+    <div className={isWide ? WIDE_STYLE : "min-w-0"}>
       <label htmlFor={id} className={LABEL_STYLE}>
         {label}
       </label>

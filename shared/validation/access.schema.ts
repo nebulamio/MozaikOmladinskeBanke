@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { GRANTABLE_ACTION_KEYS, withViewActions } from "../access/catalog";
 import { ErrorKey } from "../constants/errorKeys.const";
-import { PACKAGE_NAME_MAX_LENGTH, USER_PACKAGES_MAX } from "../constants/package.const";
+import { NO_PACKAGE, PACKAGE_NAME_MAX_LENGTH, USER_PACKAGES_MAX } from "../constants/package.const";
 import { bodyIdSchema, idSchema, listQuerySchema, optionalParam } from "./list.schema";
 import { requiredText } from "./text";
 
@@ -23,7 +23,10 @@ export const packageSchema = z.object({
 });
 export type PackageInput = z.infer<typeof packageSchema>;
 
-export const userAccessListQuerySchema = listQuerySchema.extend({ packageId: optionalParam(idSchema) });
+/** `package` je ID paketa ili `NO_PACKAGE`. */
+export const userAccessListQuerySchema = listQuerySchema.extend({
+  package: optionalParam(z.union([z.literal(NO_PACKAGE), idSchema])),
+});
 export type UserAccessListQuery = z.infer<typeof userAccessListQuerySchema>;
 
 /** Cijelo novo stanje pristupa osobe. */

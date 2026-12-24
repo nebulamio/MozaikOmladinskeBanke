@@ -33,7 +33,7 @@ export interface UserListItem extends Person {
 }
 
 export interface UserDetails extends UserListItem {
-  /** Dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
+  /** Paketi uloga iz timova banaka i dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
   packages: PackageOption[];
   /** System admin iz seeda nema profil. */
   profile: PersonalData | null;
@@ -83,15 +83,19 @@ export interface CreatedPackage {
 
 // Osobe i ekrani
 export interface UserAccessListItem extends Person {
+  /** Isto što i `UserDetails.packages`. */
   packages: PackageOption[];
-  directActionCount: number;
 }
+
+export type PackageWithActions = PackageOption & { actions: ActionKey[] };
 
 export interface UserAccessDetails {
   user: Person;
   /** Dodijeljeni paketi s akcijama, da se vidi odakle dolazi koje pravo; uključuje i paket koji imaju svi. */
-  packages: (PackageOption & { actions: ActionKey[] })[];
+  packages: PackageWithActions[];
+  /** Paketi uloga koje osoba ima u timovima banaka; samo za prikaz, jer važe za banku i godinu uloge. */
+  teamRolePackages: PackageWithActions[];
   directActions: ActionKey[];
   /** Svi paketi koji se dodjeljuju; sistemskih među njima nema. */
-  assignablePackages: (PackageOption & { actions: ActionKey[] })[];
+  assignablePackages: PackageWithActions[];
 }

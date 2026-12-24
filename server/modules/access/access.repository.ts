@@ -1,4 +1,4 @@
-import { and, eq, exists, inArray, isNull, not, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, ne, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { ACTION_KEYS, GRANTABLE_ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
@@ -132,13 +132,18 @@ export async function lockPackages(tx: Transaction, packageIds: readonly number[
     .for("no key update");
 }
 
-/** Paketi za filtere i kopiranje akcija; bez paketa koji imaju svi. */
+/** Paketi za filtere i kopiranje akcija; bez paketa koji imaju svi. Paketi uloga su prvi, kao u listi paketa. */
 export async function findPackageOptions(executor: DbExecutor) {
   return executor
     .select({ id: packages.id, name: packages.name, systemKey: packages.systemKey })
     .from(packages)
-    .where(and(isNotDeleted(packages.deletedAt), isNull(packages.systemKey)))
-    .orderBy(packages.name);
+    .where(
+      and(
+        isNotDeleted(packages.deletedAt),
+        or(isNull(packages.systemKey), ne(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE)),
+      ),
+    )
+    .orderBy(sql`${packages.systemKey} IS NULL`, packages.name);
 }
 
 /** Nazivi i obrisanih paketa: historija pristupa ih i dalje pominje. */

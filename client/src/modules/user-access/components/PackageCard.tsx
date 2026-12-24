@@ -1,14 +1,21 @@
 import { useTranslation } from "react-i18next";
+import type { PackageWithActions } from "@shared/api/accessContract";
+import { isTeamRolePackage } from "@shared/constants/package.const";
 import { ICON_BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { CloseIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { isForEveryone, type AssignedPackage } from "../packageAccess";
+import { isForEveryone } from "../packageAccess";
 
-/** Paket osobe: zelena je dodijeljen, žuta je paket koji imaju svi. */
-export function PackageCard({ item, onRemove }: { item: AssignedPackage; onRemove?: () => void }) {
+/** Paket osobe: zelena je dodijeljen, žuta je paket koji osoba ima bez dodjele (imaju ga svi ili dolazi s ulogom u timu). */
+export function PackageCard({ item, onRemove }: { item: PackageWithActions; onRemove?: () => void }) {
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
-  const isAutomatic = isForEveryone(item);
-  const notes = [t("package.actionCount", { count: item.actions.length }), ...(isAutomatic ? [t("package.everyone")] : [])];
+  const origin = isForEveryone(item)
+    ? t("package.everyone")
+    : isTeamRolePackage(item.systemKey)
+      ? t("package.teamRole")
+      : null;
+  const isAutomatic = origin !== null;
+  const notes = [t("package.actionCount", { count: item.actions.length }), ...(isAutomatic ? [origin] : [])];
 
   return (
     <li

@@ -74,7 +74,7 @@ export function EditUserAccessDialog({ person, onSaved, onClose }: EditUserAcces
           <div>
             <Alert tone="error">{errorOf("packageIds")}</Alert>
             <PackagePicker
-              forEveryone={details.data.packages.filter(isForEveryone)}
+              automatic={[...details.data.packages.filter(isForEveryone), ...details.data.teamRolePackages]}
               assignable={details.data.assignablePackages}
               selectedIds={packageIds}
               onChange={(changed) => form.setValue("packageIds", changed)}

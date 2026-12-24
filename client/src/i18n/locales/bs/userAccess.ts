@@ -2,7 +2,6 @@ export const userAccess = {
   field: {
     person: "Osoba",
     packages: "Paketi",
-    directActionCount: "Pojedinačne akcije",
     operations: "Radnje",
   },
   filter: {
@@ -18,6 +17,7 @@ export const userAccess = {
   },
   package: {
     everyone: "Imaju ga svi",
+    teamRole: "Kroz ulogu u timu banke",
     actionCount: "Akcija: {{count}}",
     choose: "Izaberi paket",
     add: "Dodaj",

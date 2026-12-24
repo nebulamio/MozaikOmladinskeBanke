@@ -6,7 +6,7 @@ import type { UserListQuery } from "@shared/validation/user.schema";
 import { db, type Transaction } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { assertNotOwnAccount } from "../access/accessRules.service";
-import { findPackagesOfUsers } from "../access/people.repository";
+import { findHeldPackagesOfUsers } from "../access/people.repository";
 import { deleteUserAuthCodes } from "../auth/authCode.repository";
 import { deleteUserSessions } from "../auth/session.repository";
 import { lockAccount, type Account } from "../auth/user.repository";
@@ -29,7 +29,7 @@ export async function listUsers(query: UserListQuery): Promise<ListResponse<User
 }
 
 export async function getUserDetails(userId: number): Promise<UserDetails> {
-  const [row, packagesByUser] = await Promise.all([findUserDetails(db, userId), findPackagesOfUsers(db, [userId])]);
+  const [row, packagesByUser] = await Promise.all([findUserDetails(db, userId), findHeldPackagesOfUsers(db, [userId])]);
   if (!row) throw userNotFound();
   return {
     ...row,

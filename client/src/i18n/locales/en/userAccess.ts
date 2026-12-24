@@ -4,7 +4,6 @@ export const userAccess: typeof bs = {
   field: {
     person: "Person",
     packages: "Packages",
-    directActionCount: "Individual actions",
     operations: "Operations",
   },
   filter: {
@@ -20,6 +19,7 @@ export const userAccess: typeof bs = {
   },
   package: {
     everyone: "Everyone has it",
+    teamRole: "Through a bank team role",
     actionCount: "Actions: {{count}}",
     choose: "Choose a package",
     add: "Add",
