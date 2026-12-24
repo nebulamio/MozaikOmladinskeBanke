@@ -29,7 +29,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [location]);
 
   return (
-    <div className={`flex min-h-dvh flex-col pb-[var(--cookie-banner-height,0px)] ${isInMySpace ? "bg-canvas" : ""}`}>
+    <div className={`flex min-h-dvh flex-col ${isInMySpace ? "bg-canvas" : ""}`}>
       {/* Prvo u redoslijedu, da se do njega tastaturom dođe odmah. */}
       <CookieBanner />
       <AppHeader

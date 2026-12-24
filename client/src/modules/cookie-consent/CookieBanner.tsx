@@ -9,7 +9,7 @@ import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { useCookieConsent } from "./CookieConsentContext";
 import { ALL_DENIED, ALL_GRANTED, CONSENT_CATEGORIES } from "./cookieConsent.const";
 
-/** Visina obavještenja; za toliko stranica dobija mjesta na dnu (`index.css`, `AppLayout`), da ništa ne ostane ispod njega. */
+/** Visina obavještenja: ono lebdi i ne širi stranicu, a polje u fokusu se skrola iznad njega (`index.css`). */
 const HEIGHT_VARIABLE = "--cookie-banner-height";
 
 /** Otvoreno dok osoba ne izabere, a poslije samo kad sama otvori postavke. */
