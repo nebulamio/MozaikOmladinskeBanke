@@ -18,8 +18,7 @@ interface ColumnSort {
   toggleLabel: string;
 }
 
-const SORT_BUTTON_STYLE =
-  "inline-flex min-h-touch items-center gap-1 font-semibold text-muted";
+const SORT_BUTTON_STYLE = "inline-flex min-h-touch items-center gap-1 font-semibold text-muted md:min-h-6";
 
 function SortButton({ header, sort, className }: { header: string; sort: ColumnSort; className: string }) {
   const Icon = sort.isAscending ? ArrowUpIcon : ArrowDownIcon;
