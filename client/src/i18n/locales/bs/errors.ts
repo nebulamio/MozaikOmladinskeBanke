@@ -56,6 +56,7 @@ export const errors = {
   [ErrorKey.PACKAGE.NOT_FOUND]: "Paket ne postoji. Osvježi listu.",
   [ErrorKey.PACKAGE.NAME_TAKEN]: "Paket s ovim nazivom već postoji. Upiši drugi naziv.",
   [ErrorKey.PACKAGE.IN_USE]: "Paket je dodijeljen osobama. Prvo ga ukloni svima koji ga imaju.",
+  [ErrorKey.PACKAGE.ROLE_ACTION_NOT_ALLOWED]: "Paket uloge prima samo akcije koje važe po banci i godini.",
   [ErrorKey.PACKAGE.SYSTEM_LOCKED]: "Ovaj paket pravi aplikacija i ne može se mijenjati na ovaj način.",
   [ErrorKey.VALIDATION.PACKAGE_NAME_REQUIRED]: "Upiši naziv paketa.",
   [ErrorKey.VALIDATION.PACKAGE_NAME_TOO_LONG]: "Naziv paketa je predug. Skrati ga.",

@@ -71,6 +71,11 @@ export interface CatalogScreen {
   otherActions: readonly ActionKey[];
   /** Ekran i akcije ima samo system admin; ne mogu se staviti u paket ni dodijeliti osobi. */
   isSystemAdminOnly: boolean;
+  /**
+   * Akcije ekrana važe po banci i godini (ekrani odbora: prijave, bodovanje, finansije banke).
+   * Samo njih prima paket uloge u timu, jer bi akcija bez opsega kroz ulogu važila za sve banke.
+   */
+  isBankScoped?: boolean;
 }
 
 export interface CatalogModule {
@@ -183,6 +188,12 @@ export const GRANTABLE_CATALOG: readonly CatalogModule[] = ACCESS_CATALOG.map(({
   screens: screens.filter(({ isSystemAdminOnly }) => !isSystemAdminOnly),
 })).filter(({ screens }) => screens.length > 0);
 
+/** Dio kataloga koji prima paket uloge u timu banke; prazan dok ne dođe prvi ekran s opsegom banke. */
+export const TEAM_ROLE_CATALOG: readonly CatalogModule[] = GRANTABLE_CATALOG.map(({ module, screens }) => ({
+  module,
+  screens: screens.filter(({ isBankScoped }) => isBankScoped),
+})).filter(({ screens }) => screens.length > 0);
+
 const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
 
 /** Ekran kojem akcija pripada. */
@@ -195,6 +206,10 @@ export function screenOf(action: ActionKey): ScreenKey | undefined {
 export function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
   return screens.flatMap(({ viewAction, otherActions }) => [viewAction, ...otherActions]);
 }
+
+const TEAM_ROLE_ACTION_KEYS: readonly ActionKey[] = actionsOf(TEAM_ROLE_CATALOG.flatMap(({ screens }) => screens));
+
+export const isTeamRoleAction = (action: ActionKey): boolean => TEAM_ROLE_ACTION_KEYS.includes(action);
 
 /** Redoslijed kao u katalogu. */
 export const ACTION_KEYS: readonly ActionKey[] = actionsOf(CATALOG_SCREENS);

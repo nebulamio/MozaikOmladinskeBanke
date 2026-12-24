@@ -14,6 +14,12 @@ export const SYSTEM_PACKAGE = {
 } as const;
 export type SystemPackageKey = (typeof SYSTEM_PACKAGE)[keyof typeof SYSTEM_PACKAGE];
 
+const TEAM_ROLE_PACKAGES: readonly string[] = Object.values(TEAM_ROLE);
+
+/** Paket koji osoba dobija ulogom u timu banke, pa važi samo za tu banku i godinu. */
+export const isTeamRolePackage = (systemKey: SystemPackageKey | null): boolean =>
+  systemKey !== null && TEAM_ROLE_PACKAGES.includes(systemKey);
+
 /** Naziv je podatak u bazi, kao i kod paketa koje pravi admin. */
 export const SYSTEM_PACKAGE_NAME: Record<SystemPackageKey, string> = {
   [SYSTEM_PACKAGE.USER_ZONE]: "Korisnička zona",

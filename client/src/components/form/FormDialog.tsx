@@ -25,6 +25,11 @@ export function FormDialog(props: FormDialogProps) {
   const { t } = useTranslation();
   const formId = useId();
 
+  // Dok slanje traje, prozor ostaje otvoren: inače bi ishod stigao kad forme više nema.
+  function closeWhenIdle(): void {
+    if (!isPending) onClose();
+  }
+
   function submitWhenLoaded(event: FormEvent): void {
     if (isLoading) return event.preventDefault();
     void onSubmit(event);
@@ -35,11 +40,12 @@ export function FormDialog(props: FormDialogProps) {
       title={title}
       eyebrow={eyebrow}
       layout="panel"
-      onClose={onClose}
+      onClose={closeWhenIdle}
+      isCloseDisabled={isPending}
       footer={
         <>
           {footerNote}
-          <button type="button" onClick={onClose} className={BUTTON_STYLE.secondary}>
+          <button type="button" onClick={closeWhenIdle} aria-disabled={isPending} className={BUTTON_STYLE.secondary}>
             {t("dialog.cancel")}
           </button>
           <button

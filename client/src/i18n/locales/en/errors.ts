@@ -56,6 +56,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.PACKAGE.NOT_FOUND]: "The package does not exist. Refresh the list.",
   [ErrorKey.PACKAGE.NAME_TAKEN]: "A package with this name already exists. Enter a different name.",
   [ErrorKey.PACKAGE.IN_USE]: "The package is assigned to people. Remove it from everyone who has it first.",
+  [ErrorKey.PACKAGE.ROLE_ACTION_NOT_ALLOWED]: "A role package accepts only actions that apply per bank and year.",
   [ErrorKey.PACKAGE.SYSTEM_LOCKED]: "This package is created by the application and cannot be changed this way.",
   [ErrorKey.VALIDATION.PACKAGE_NAME_REQUIRED]: "Enter the package name.",
   [ErrorKey.VALIDATION.PACKAGE_NAME_TOO_LONG]: "The package name is too long. Shorten it.",

@@ -53,7 +53,7 @@ function matchesProfile(
 }
 
 function matchesFilters(executor: DbExecutor, query: UserListQuery): SQL | undefined {
-  const { q, state, packageId, registeredFrom, registeredTo } = query;
+  const { q, state, packageId, registeredFrom, registeredTo, lastLoginFrom, lastLoginTo } = query;
   return and(
     isNotDeleted(users.deletedAt),
     q ? matchesSearch(q) : undefined,
@@ -61,6 +61,7 @@ function matchesFilters(executor: DbExecutor, query: UserListQuery): SQL | undef
     packageId === undefined ? undefined : holdsPackage(executor, packageId),
     matchesProfile(executor, query),
     isWithinDays(users.createdAt, registeredFrom, registeredTo),
+    isWithinDays(users.lastLoginAt, lastLoginFrom, lastLoginTo),
   );
 }
 

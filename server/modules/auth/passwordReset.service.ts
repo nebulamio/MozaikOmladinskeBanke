@@ -13,8 +13,14 @@ import { CODE_CHECK, consumeAuthCode, consumeResetLinkToken, parseResetLinkToken
 import { sendAuthCode } from "./authCodeEmail";
 import { codeInvalid, resetLinkInvalid } from "./authErrors";
 import { deleteUserSessions } from "./session.repository";
-import { findAccountByEmail, lockAccount, markEmailVerified, updatePassword, type Account } from "./user.repository";
-import { syncVerifiedContact } from "./verifiedContact";
+import {
+  discardUnverifiedRegistration,
+  findAccountByEmail,
+  lockAccount,
+  markEmailVerified,
+  updatePassword,
+  type Account,
+} from "./user.repository";
 
 /** Odgovor i njegovo trajanje su isti za svaki email; račun se traži tek poslije odgovora. */
 export async function requestPasswordReset(email: string, context: RequestContext): Promise<void> {
@@ -62,19 +68,19 @@ async function setNewPassword(
   passwordHash: string,
   consumeProof: (tx: Transaction, account: Account) => Promise<boolean>,
 ): Promise<boolean> {
-  const isNewlyVerified = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const account = await lockAccount(tx, userId);
-    if (!account || account.status !== USER_STATUS.ACTIVE) return null;
-    if (!(await consumeProof(tx, account))) return null;
+    if (!account || account.status !== USER_STATUS.ACTIVE) return false;
+    if (!(await consumeProof(tx, account))) return false;
+
+    // Registraciju s ovim emailom mogao je započeti neko drugi; vlasnik emaila podatke upisuje sam, na „Dopuni podatke“.
+    if (account.emailVerifiedAt === null) await discardUnverifiedRegistration(tx, account.id);
 
     await updatePassword(tx, account.id, passwordHash);
     // Dokaz je stigao na taj email, pa je i email potvrđen.
     await markEmailVerified(tx, account.id);
     await deleteUserAuthCodes(tx, account.id);
     await deleteUserSessions(tx, account.id);
-    return account.emailVerifiedAt === null;
+    return true;
   });
-  if (isNewlyVerified === null) return false;
-  if (isNewlyVerified) syncVerifiedContact(userId);
-  return true;
 }

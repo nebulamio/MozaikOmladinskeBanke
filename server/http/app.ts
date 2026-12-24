@@ -1,3 +1,4 @@
+import compression from "compression";
 import express, { type Express, type RequestHandler } from "express";
 import { API_PREFIX, API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { env } from "../config/env";
@@ -31,7 +32,7 @@ const noStore: RequestHandler = (_req, res, next) => {
 };
 
 /**
- * Redoslijed je ugovor: zaglavlja → provjera porijekla → JSON → API rute → API 404 → klijent → handler grešaka.
+ * Redoslijed je ugovor: zaglavlja → kompresija → provjera porijekla → JSON → API rute → API 404 → klijent → handler grešaka.
  * Rute modula idu kroz `mountRoutes` prije `apiNotFound`.
  */
 export async function createApp(options: {
@@ -42,6 +43,7 @@ export async function createApp(options: {
   app.disable("x-powered-by");
   app.set("trust proxy", env.TRUSTED_PROXY_HOPS);
   app.use(securityHeaders(options.isProduction));
+  app.use(compression());
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin);
   app.use(

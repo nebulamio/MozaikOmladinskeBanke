@@ -1,15 +1,18 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
-import { BankPeoplePage } from "../modules/banks/team/BankPeoplePage";
-import { BanksPage } from "../modules/banks/BanksPage";
-import { NotificationLogPage } from "../modules/notifications/NotificationLogPage";
-import { NotificationTemplatesPage } from "../modules/notifications/NotificationTemplatesPage";
-import { PackagesPage } from "../modules/packages/PackagesPage";
-import { LegalPagesPage, PublicPagesPage } from "../modules/public-pages/PublicPagesPage";
-import { UserAccessPage } from "../modules/user-access/UserAccessPage";
-import { UserBanksPage } from "../modules/user-banks/UserBanksPage";
-import { UsersPage } from "../modules/users/UsersPage";
 import { SCREEN_ROUTE } from "./clientRoutes.const";
+
+// Svaki ekran je zaseban fajl u buildu: osoba preuzima samo ekrane koje otvori.
+const BankPeoplePage = lazy(() => import("../modules/banks/team/BankPeoplePage").then((module) => ({ default: module.BankPeoplePage })));
+const BanksPage = lazy(() => import("../modules/banks/BanksPage").then((module) => ({ default: module.BanksPage })));
+const NotificationLogPage = lazy(() => import("../modules/notifications/NotificationLogPage").then((module) => ({ default: module.NotificationLogPage })));
+const NotificationTemplatesPage = lazy(() => import("../modules/notifications/NotificationTemplatesPage").then((module) => ({ default: module.NotificationTemplatesPage })));
+const PackagesPage = lazy(() => import("../modules/packages/PackagesPage").then((module) => ({ default: module.PackagesPage })));
+const LegalPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.LegalPagesPage })));
+const PublicPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.PublicPagesPage })));
+const UserAccessPage = lazy(() => import("../modules/user-access/UserAccessPage").then((module) => ({ default: module.UserAccessPage })));
+const UserBanksPage = lazy(() => import("../modules/user-banks/UserBanksPage").then((module) => ({ default: module.UserBanksPage })));
+const UsersPage = lazy(() => import("../modules/users/UsersPage").then((module) => ({ default: module.UsersPage })));
 
 /** Svaki ekran iz kataloga ima adresu i stranicu; meni i rute se prave odavde. */
 export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType }> = {

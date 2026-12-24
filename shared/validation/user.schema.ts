@@ -13,6 +13,8 @@ export const userListQuerySchema = listQuerySchema.extend({
   birthYearTo: birthYearParam,
   registeredFrom: dateParam,
   registeredTo: dateParam,
+  lastLoginFrom: dateParam,
+  lastLoginTo: dateParam,
 });
 export type UserListQuery = z.infer<typeof userListQuerySchema>;
 

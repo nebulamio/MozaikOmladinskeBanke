@@ -54,6 +54,7 @@ export const access: typeof bsAccess = {
     title: "Screens and actions",
     actionCount: "Actions: {{count}}",
     empty: "There are no screens that can be assigned yet.",
+    roleEmpty: "A role package accepts only actions that apply per bank and year. There are no such actions yet.",
     fromPackage: "From a package",
     individual: "Individual",
     noAccess: "No access",

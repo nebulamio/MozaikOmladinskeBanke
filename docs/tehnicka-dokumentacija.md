@@ -17,6 +17,12 @@ Klijent i server rade na istoj adresi. U razvoju Express pokreće Vite, a u prod
 
 Pokretanje i komande: `README.md`.
 
+### Testovi i CI
+
+`npm test` pokreće testove iz `tests/` Node-ovim pokretačem testova (kroz `tsx`, bez dodatne biblioteke). Za sada pokrivaju čista pravila iz `shared/`: tim banke, katalog pristupa i granice plavog granta.
+
+CI (`.github/workflows/ci.yml`) na svakom pull requestu i na `main` radi: `check`, `test`, `build`, pa nad praznom Postgres 16 bazom `drizzle-kit check`, redoslijed migracija (`scripts/check-migration-order.mjs`: rastući red, a nova migracija mora biti novija od svih na `main`), sve migracije, seed i provjeru da `db:generate` ne pravi novu migraciju (šema u kodu i migracije se slažu). Redoslijed se provjerava zato što Drizzle primjenjuje samo migracije novije od zadnje primijenjene: migracija starijeg datuma, spojena s druge grane, na bazi koja je otišla dalje bi se tiho preskočila.
+
 ### Slojevi servera
 
 `routes` → `controller` → `service` → `repository`. Controller parsira ulaz i šalje odgovor, servis drži pravila i transakcije, repozitorij samo upite. Servisi i repozitoriji ne znaju za Express.
@@ -182,7 +188,7 @@ Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRout
 
 ### Redoslijed obrade zahtjeva
 
-Sigurnosna zaglavlja → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
+Sigurnosna zaglavlja → kompresija odgovora → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
 
 ### Zahtjev koji mijenja podatke
 
@@ -242,6 +248,7 @@ Račun koji nema red u `user_profiles` (uvezen iz starog sistema ili ga je napra
 - Kod ima 8 cifara i važi 15 minuta.
 - Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
 - **Link od system admina** (`userPasswordReset.service.ts`): adresa `/nova-lozinka#link=<ID osobe>.<token>`. Token ima 256 nasumičnih bita, u bazi je samo njegov heš (`auth_codes`, namjena `password_reset_link`) i važi 24 sata. Stoji iza `#`, pa ga browser ne šalje serveru. Troši se jednom; novi link, promjena emaila, suspenzija i brisanje gase raniji. Pogrešan token se ne broji, jer se ne može pogoditi, a brojanje bi svakome dalo da poništi tuđi link. Šalje se samo aktivnom računu; trenutna lozinka i prijave ostaju dok osoba ne postavi novu.
+- Ako email do tada nije bio potvrđen, brišu se lični podaci i prihvatanje uslova iz registracije (`discardUnverifiedRegistration`): registraciju s tuđim emailom mogao je započeti bilo ko. Vlasnik emaila ih upisuje sam, na „Dopuni podatke“, i tek tada postaje Brevo kontakt.
 
 ### Sesije
 
@@ -262,6 +269,8 @@ Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije
 Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Dodjela uloge na banci dolazi s modulom Banke; do tada ove pakete niko nema.
 
 System admin je izvan ovoga (ispod). Svaka druga osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
+Paket uloge važi samo za banku i godinu u kojoj osoba ima ulogu, pa prima samo akcije ekrana označenih u katalogu s `isBankScoped` (`TEAM_ROLE_CATALOG`, `isTeamRoleAction`). Drugu akciju server odbija (`PACKAGE_ROLE_ACTION_NOT_ALLOWED`), a forma paketa je ne nudi. Takvog ekrana još nema, pa su paketi uloga prazni. Oznaku dobija prvi ekran čije rute provjeravaju banku i godinu; s njim dolazi i provjera opsega u `can()`.
+
 
 Pri startu servera katalog se upiše u `access_actions` i naprave se sistemski paketi koji nedostaju („Korisnička zona“ i 4 paketa uloga).
 
@@ -281,7 +290,7 @@ Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli
 
 - Pakete, pristup osoba i stanje računa mijenja samo system admin.
 - Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
-- Sistemskim paketima se mijenjaju samo akcije.
+- Sistemskim paketima se mijenjaju samo akcije; paketu uloge samo akcije s opsegom banke.
 - System admin je samo jedan i pravi ga isključivo seed. Aplikacija oznaku ne može ni dati ni oduzeti, a admin ne može suspendovati sebe.
 - Paket koji neko ima se ne može obrisati.
 
@@ -322,6 +331,9 @@ Migracija nije potrebna.
 - Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
 - Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
+- Ekrani iz kataloga se učitavaju tek kad se otvore (`lazy` u `app/screens.const.ts`); grešku pri otvaranju ekrana (npr. kod se nije preuzeo) hvata `ScreenLoadBoundary` i nudi ponovni pokušaj. U produkciji server komprimuje odgovore, a fajlovi iz `/assets` (ime nosi otisak sadržaja) se u browseru čuvaju godinu dana.
+- Forma u prozoru (`FormDialog`) se ne zatvara dok slanje traje. Enter u pretrazi i u polju bloka stranice ne šalje formu (`preventEnterSubmit`).
+- Svaki `Dialog` ima svoju oblast za najave čitaču ekrana, jer čitač ne čita ostatak stranice dok je prozor otvoren. Poruka poslije radnje (`Alert`) se dovodi u vidljivi dio ekrana.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
@@ -332,7 +344,7 @@ Migracija nije potrebna.
 
 Ekran je samo za system admina (`client/src/modules/users/`, `server/modules/users/`). Svaka radnja ima svoju akciju u katalogu, a vlastiti račun se ovdje ne može mijenjati, suspendovati ni obrisati.
 
-- **Lista:** pretraga po imenu, emailu ili tačnom ID-u; filteri stanje, paket, spol, godište od–do i datum registracije; kolona „Zadnja prijava“.
+- **Lista:** pretraga po imenu, emailu ili tačnom ID-u; filteri stanje, paket, spol, godište od–do, datum registracije od–do i zadnja prijava od–do.
 - **Novi račun** (`userAccount.service.ts`): ime, prezime, email i privremena lozinka koju admin sam prenosi osobi. Račun je odmah aktivan i potvrđen, bez ličnih podataka i bez prihvaćenih uslova, kao u starom sistemu.
 - **Izmjena:** ime, prezime, email i lični podaci, ako ih račun ima. Upisuje se samo stvarna promjena, a u historiji ostaju nazivi promijenjenih polja, bez vrijednosti. Promjena emaila briše kodove i sve prijave osobe i mijenja kontakt u Brevu (stari se uklanja).
 - **Brisanje** (`userDeletion.service.ts`) se ne može poništiti. U jednoj transakciji: brišu se sesije, kodovi, lični podaci i sve dodjele (paketi, akcije, banke, timovi); u dnevnicima aktivnosti, sigurnosnih događaja i emailova i u porukama podršci (i onim poslanim bez prijave s istog emaila) nestaju adresa, IP, uređaj, naslov i tekst emaila; račun dobija ime „Deleted User“, email `deleted_<id>@deleted.local` i `deleted_at`. Red ostaje radi historije, a email se može ponovo registrovati. Šta je račun imao ostaje u `access_audit` (`user_deleted`). Kontakt potvrđenog računa se uklanja iz Breva. Tekst i slike poruka podršci ostaju. Modul koji doda tabelu s ličnim podacima dodaje svoj korak u `anonymiseUser`.

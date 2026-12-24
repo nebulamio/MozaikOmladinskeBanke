@@ -44,6 +44,8 @@ export const ErrorKey = {
     NAME_TAKEN: "PACKAGE_NAME_TAKEN",
     IN_USE: "PACKAGE_IN_USE",
     SYSTEM_LOCKED: "PACKAGE_SYSTEM_LOCKED",
+    /** Paket uloge prima samo akcije koje važe po banci i godini. */
+    ROLE_ACTION_NOT_ALLOWED: "PACKAGE_ROLE_ACTION_NOT_ALLOWED",
   },
   BANK: {
     NOT_FOUND: "BANK_NOT_FOUND",

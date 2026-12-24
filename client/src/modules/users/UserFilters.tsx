@@ -74,6 +74,12 @@ export function UserFilters({ filters, onChange, action }: UserFiltersProps) {
           to={filters.registeredTo}
           onChange={({ from, to }) => onChange({ registeredFrom: from, registeredTo: to })}
         />
+        <DateRangeFilter
+          label={t("field.lastLoginAt")}
+          from={filters.lastLoginFrom}
+          to={filters.lastLoginTo}
+          onChange={({ from, to }) => onChange({ lastLoginFrom: from, lastLoginTo: to })}
+        />
       </FilterBar>
       {isYearReversed && (
         <p role="alert" className="px-3.5 pt-2.5 text-hint font-medium text-danger">

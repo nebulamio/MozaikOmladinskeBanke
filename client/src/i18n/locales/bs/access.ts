@@ -53,6 +53,7 @@ export const access = {
     title: "Ekrani i akcije",
     actionCount: "Akcija: {{count}}",
     empty: "Još nema ekrana koji se mogu dodijeliti.",
+    roleEmpty: "Paket uloge prima samo akcije koje važe po banci i godini. Takvih akcija još nema.",
     fromPackage: "Iz paketa",
     individual: "Pojedinačno",
     noAccess: "Nema pristupa",

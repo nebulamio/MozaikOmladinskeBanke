@@ -134,6 +134,13 @@
       "when": 1798049786899,
       "tag": "20261223181626_korisnici_saglasnosti",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798104944692,
+      "tag": "20261224093544_korisnici_indeks_prezime",
+      "breakpoints": true
     }
   ]
 }

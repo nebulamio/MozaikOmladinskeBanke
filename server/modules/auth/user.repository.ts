@@ -112,6 +112,15 @@ export async function markEmailVerified(executor: DbExecutor, userId: number): P
     .where(eq(users.id, userId));
 }
 
+/**
+ * Lične podatke i prihvatanje uslova računa s nepotvrđenim emailom mogao je upisati bilo ko ko zna taj email.
+ * Kad vlasnik emaila preuzme račun, upisuje ih sam.
+ */
+export async function discardUnverifiedRegistration(tx: Transaction, userId: number): Promise<void> {
+  await tx.delete(userProfiles).where(eq(userProfiles.userId, userId));
+  await tx.update(users).set({ termsAcceptedAt: null, privacyAcceptedAt: null, updatedBy: userId }).where(eq(users.id, userId));
+}
+
 /** System admin može biti samo jedan; istovremen drugi upis odbija jedinstveni indeks. */
 export async function hasSystemAdmin(executor: DbExecutor): Promise<boolean> {
   return (await executor.$count(users, eq(users.isSystemAdmin, true))) > 0;

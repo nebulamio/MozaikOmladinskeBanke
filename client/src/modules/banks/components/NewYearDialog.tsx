@@ -96,8 +96,7 @@ function NewYearForm({ bank, year, details, copiedFrom, onCreated, onClose }: Ne
         onSubmit={yearForm.submit}
         isPending={yearForm.isPending}
         alertMessage={yearForm.alertMessage}
-        // Godina se već upisuje, pa se panel zatvara tek kad server odgovori.
-        onClose={() => !yearForm.isPending && leave(onClose)}
+        onClose={() => leave(onClose)}
       >
         <PageNotice tone="info">
           {copiedFrom === undefined ? t("year.empty") : t("year.copiedFrom", { year: copiedFrom })}

@@ -48,6 +48,10 @@ export const users = pgTable(
     uniqueIndex(USERS_EMAIL_UNIQUE).on(table.email).where(isNotDeleted(table.deletedAt)),
     // Lista korisnika: najnoviji prvo i filter po datumu registracije.
     index("users_created_at_id_idx").on(table.createdAt, table.id).where(isNotDeleted(table.deletedAt)),
+    // Liste osoba (pristup, banke, tim) idu po prezimenu i imenu.
+    index("users_last_name_first_name_id_idx")
+      .on(table.lastName, table.firstName, table.id)
+      .where(isNotDeleted(table.deletedAt)),
     // System admin je samo jedan i uvijek se može prijaviti.
     uniqueIndex("users_system_admin_unique").on(table.isSystemAdmin).where(sql`${table.isSystemAdmin}`),
     check(

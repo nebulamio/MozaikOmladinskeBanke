@@ -1,14 +1,14 @@
-import { inCatalogOrder, type ActionKey } from "@shared/access/catalog";
+import { inCatalogOrder, isTeamRoleAction, type ActionKey } from "@shared/access/catalog";
 import type { CreatedPackage, PackageDetails, PackageListItem } from "@shared/api/accessContract";
 import type { ListResponse } from "@shared/api/listContract";
 import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
-import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
+import { isTeamRolePackage, SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import { PACKAGES_NAME_UNIQUE } from "@shared/schema/access.table";
 import type { PackageInput, PackageListQuery } from "@shared/validation/access.schema";
 import { db, type DbExecutor, type Transaction } from "../../db/client";
 import { isUniqueViolation } from "../../db/dbError";
 import { insertAccessAudit } from "../access/accessAudit.repository";
-import { packageNotFound, packageSystemLocked } from "../access/accessErrors";
+import { packageNotFound, packageRoleActionNotAllowed, packageSystemLocked } from "../access/accessErrors";
 import { lockPackageForChange } from "../access/accessRules.service";
 import {
   addPackageActions,
@@ -73,6 +73,8 @@ export function updatePackage(actorId: number, packageId: number, { name, action
   return changeWithUniqueName(async (tx) => {
     const locked = await lockPackageForChange(tx, packageId);
     if (locked.systemKey !== null && locked.name !== name) throw packageSystemLocked();
+    // Akcija bez opsega banke bi kroz ulogu u timu važila za sve banke.
+    if (isTeamRolePackage(locked.systemKey) && !actions.every(isTeamRoleAction)) throw packageRoleActionNotAllowed();
 
     const current = await findActions(tx, packageId);
     const added = actions.filter((action) => !current.includes(action));

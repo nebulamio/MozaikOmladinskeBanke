@@ -2,6 +2,7 @@ import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SEARCH_MAX_LENGTH } from "@shared/constants/list.const";
 import { INPUT_STYLE } from "../form/inputStyles";
+import { preventEnterSubmit } from "../form/preventEnterSubmit";
 import { useDelayedText } from "../form/useDelayedText";
 import { SearchIcon } from "../ui/icons";
 
@@ -41,6 +42,7 @@ export function SearchFilter({ placeholder, onChange }: SearchFilterProps) {
         placeholder={placeholder}
         maxLength={SEARCH_MAX_LENGTH}
         onChange={(event) => schedule(event.target.value)}
+        onKeyDown={preventEnterSubmit}
         className={`${FILTER_STYLE} pl-9`}
       />
     </div>
