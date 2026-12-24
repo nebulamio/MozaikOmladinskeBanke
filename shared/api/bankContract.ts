@@ -1,7 +1,7 @@
 import type { BankStatus, MunicipalityType } from "../constants/bank.const";
 import type { TeamRole } from "../constants/teamRole.const";
 import type { BankYearBudget, BankYearDetails } from "../validation/bankYear.schema";
-import type { CurrentUser } from "./authContract";
+import type { Person } from "./authContract";
 
 export interface BankListItem {
   id: number;
@@ -15,7 +15,7 @@ export interface BankListItem {
   team: BankListTeamMember[];
 }
 
-export type BankListTeamMember = Pick<CurrentUser, "id" | "firstName" | "lastName">;
+export type BankListTeamMember = Pick<Person, "id" | "firstName" | "lastName">;
 
 export interface BankDetails extends Omit<BankListItem, "years" | "team"> {
   foundedYear: number | null;
@@ -47,7 +47,7 @@ export interface BankOption {
 }
 
 // Tim i Ljudi
-export interface BankTeamMember extends CurrentUser {
+export interface BankTeamMember extends Person {
   teamRole: TeamRole;
 }
 
@@ -58,7 +58,7 @@ export interface TeamAssignment {
 }
 
 /** Osoba i njene banke u jednoj godini. */
-export interface BankPerson extends CurrentUser {
+export interface BankPerson extends Person {
   /** Samo osoba s aktivnim računom može u tim. */
   isActive: boolean;
   assignments: TeamAssignment[];

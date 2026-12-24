@@ -4,11 +4,11 @@ import type { AccessAuditType } from "../constants/accessAudit.const";
 import type { TeamRole } from "../constants/teamRole.const";
 import type { AccountState, Gender } from "../constants/user.const";
 import type { UserField } from "../constants/user.const";
-import type { CurrentUser } from "./authContract";
+import type { Person } from "./authContract";
 
 /** Jedini izvor za sidebar i dugmad na klijentu. */
 export interface MyAccess {
-  user: CurrentUser;
+  user: Person;
   isSystemAdmin: boolean;
   actions: ActionKey[];
   screens: ScreenKey[];
@@ -21,7 +21,7 @@ export interface PackageOption {
 }
 
 // Korisnici
-export interface UserListItem extends CurrentUser {
+export interface UserListItem extends Person {
   state: AccountState;
   isSystemAdmin: boolean;
   /** Dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
@@ -51,7 +51,7 @@ export interface AccessHistoryItem {
   type: AccessAuditType;
   createdAt: string;
   /** `null`: izmjena nije došla od prijavljene osobe (npr. uvoz). */
-  actor: Pick<CurrentUser, "firstName" | "lastName"> | null;
+  actor: Pick<Person, "firstName" | "lastName"> | null;
   packages: AccessChange<string>;
   actions: AccessChange<ActionKey>;
   banks: AccessChange<string>;
@@ -78,13 +78,13 @@ export interface CreatedPackage {
 }
 
 // Osobe i ekrani
-export interface UserAccessListItem extends CurrentUser {
+export interface UserAccessListItem extends Person {
   packages: PackageOption[];
   directActionCount: number;
 }
 
 export interface UserAccessDetails {
-  user: CurrentUser;
+  user: Person;
   /** Dodijeljeni paketi s akcijama, da se vidi odakle dolazi koje pravo; uključuje i paket koji imaju svi. */
   packages: (PackageOption & { actions: ActionKey[] })[];
   directActions: ActionKey[];

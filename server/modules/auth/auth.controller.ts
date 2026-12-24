@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import type { CurrentUser, RegisterResponse } from "@shared/api/authContract";
 import {
+  completeProfileSchema,
   emailOnlySchema,
   loginSchema,
   registerSchema,
@@ -14,6 +15,7 @@ import { getRequestContext } from "../../http/requestContext";
 import { clearSessionCookie, readSessionCookie, setSessionCookie } from "../../http/sessionCookie";
 import { resendVerification, verifyEmail, type SignedIn } from "./emailVerification.service";
 import { login } from "./login.service";
+import { completeProfile } from "./profileCompletion.service";
 import { requestPasswordReset, resetPassword, resetPasswordByLink } from "./passwordReset.service";
 import { register } from "./registration.service";
 import { endSession, type AuthenticatedSession } from "./session.service";
@@ -52,6 +54,11 @@ export async function handleLogout(req: Request, res: Response): Promise<void> {
 
 export async function handleMe(_req: Request, res: Response, session: AuthenticatedSession): Promise<void> {
   const body: CurrentUser = session.user;
+  res.json(body);
+}
+
+export async function handleCompleteProfile(req: Request, res: Response, session: AuthenticatedSession): Promise<void> {
+  const body: CurrentUser = await completeProfile(session.user.id, parseInput(completeProfileSchema, req.body));
   res.json(body);
 }
 

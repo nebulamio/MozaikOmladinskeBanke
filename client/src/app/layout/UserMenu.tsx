@@ -5,7 +5,7 @@ import { Avatar } from "../../components/ui/Avatar";
 import { Popover } from "../../components/ui/Popover";
 import { fullName } from "../../modules/access/fullName";
 import { SignOutButton } from "../../modules/auth/components/SignOutButton";
-import { CLIENT_ROUTE } from "../clientRoutes.const";
+import { CLIENT_ROUTE, isPublicRoute } from "../clientRoutes.const";
 
 const LINKS = [
   { path: CLIENT_ROUTE.PROFILE, label: "nav.profile" },
@@ -18,6 +18,8 @@ const LINKS = [
 export function UserMenu({ user, isSystemAdmin }: { user: CurrentUser; isSystemAdmin: boolean }) {
   const { t } = useTranslation();
   const name = fullName(user);
+  // Dok osoba ne dopuni lične podatke, otvaraju joj se samo javne stranice.
+  const links = user.mustCompleteProfile ? LINKS.filter(({ path }) => isPublicRoute(path)) : LINKS;
 
   return (
     <Popover
@@ -45,7 +47,7 @@ export function UserMenu({ user, isSystemAdmin }: { user: CurrentUser; isSystemA
             )}
           </div>
           <ul className="py-1">
-            {LINKS.map(({ path, label }) => (
+            {links.map(({ path, label }) => (
               <li key={path}>
                 <Link href={path} onClick={close} className="flex min-h-touch items-center px-4 hover:bg-row">
                   {t(label)}

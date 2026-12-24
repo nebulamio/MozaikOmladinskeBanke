@@ -16,7 +16,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { data: access } = useMyAccess();
   const isSystemAdmin = Boolean(user && access?.isSystemAdmin);
   const screens = user && access ? access.screens : [];
-  const isInMySpace = Boolean(user) && !isPublicRoute(location);
+  // Dok osoba ne dopuni lične podatke, meni aplikacije joj ne treba: ništa iz njega ne bi radilo.
+  const isInMySpace = Boolean(user) && !user?.mustCompleteProfile && !isPublicRoute(location);
   const returnPath = useReturnPath(isInMySpace);
 
   useServerCanonical(location);

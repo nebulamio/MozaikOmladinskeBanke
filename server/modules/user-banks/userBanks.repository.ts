@@ -1,5 +1,5 @@
 import { and, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import type { UserBanks } from "@shared/api/userBanksContract";
 import { bankTeam, banks, userBanks, users } from "@shared/schema/index";
 import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
@@ -22,7 +22,7 @@ function hasBank(executor: DbExecutor, bankId: number, year: number): SQL | unde
 export async function findPeoplePage(
   executor: DbExecutor,
   { page, pageSize, q, year, bank }: UserBanksListQuery,
-): Promise<{ people: CurrentUser[]; total: number }> {
+): Promise<{ people: Person[]; total: number }> {
   const where = and(
     canHaveAccess,
     q ? matchesPerson(q) : undefined,

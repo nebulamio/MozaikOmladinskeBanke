@@ -17,6 +17,8 @@ export const errors = {
   [ErrorKey.AUTH.EMAIL_TAKEN]: "Račun s ovim emailom već postoji. Prijavi se ili promijeni lozinku.",
   [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "S ovog email domena registracija nije moguća. Upiši drugi email.",
   [ErrorKey.AUTH.RESET_LINK_INVALID]: "Link nije ispravan ili je istekao. Zatraži novu lozinku ponovo.",
+  [ErrorKey.AUTH.PROFILE_INCOMPLETE]: "Prvo dopuni svoje podatke.",
+  [ErrorKey.AUTH.PROFILE_ALREADY_COMPLETE]: "Podaci su već dopunjeni. Osvježi stranicu.",
   [ErrorKey.AUTH.CODE_INVALID]: "Kod nije ispravan ili je istekao. Provjeri kod ili zatraži novi.",
   [ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED]: "Previše pogrešnih unosa. Sačekaj {{verifyWaitMinutes}} minuta, pa zatraži novi kod.",
 

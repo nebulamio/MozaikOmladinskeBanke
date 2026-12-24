@@ -3,6 +3,7 @@ import { users, userSessions } from "@shared/schema/index";
 import { SESSION_IDLE_TTL_DAYS, SESSION_TOUCH_INTERVAL_MINUTES } from "@shared/constants/session.const";
 import { db, type DbExecutor } from "../../db/client";
 import { daysInterval, minutesInterval } from "../../db/interval";
+import { mustCompleteProfile } from "./user.repository";
 
 /** Apsolutni rok ili neaktivnost; isto pravilo koriste provjera zahtjeva i čišćenje. */
 export const isSessionExpired = sql<boolean>`(${userSessions.expiresAt} <= now()
@@ -40,7 +41,13 @@ export async function findSessionWithUser(tokenHash: string) {
       needsTouch: sql<boolean>`${userSessions.lastSeenAt} < now() - ${minutesInterval(SESSION_TOUCH_INTERVAL_MINUTES)}`,
       status: users.status,
       deletedAt: users.deletedAt,
-      user: { id: users.id, email: users.email, firstName: users.firstName, lastName: users.lastName },
+      user: {
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        mustCompleteProfile,
+      },
     })
     .from(userSessions)
     .innerJoin(users, eq(users.id, userSessions.userId))

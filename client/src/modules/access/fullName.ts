@@ -1,3 +1,3 @@
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 
-export const fullName = ({ firstName, lastName }: Pick<CurrentUser, "firstName" | "lastName">) => `${firstName} ${lastName}`;
+export const fullName = ({ firstName, lastName }: Pick<Person, "firstName" | "lastName">) => `${firstName} ${lastName}`;

@@ -17,6 +17,8 @@ export const errors: typeof bsErrors = {
   [ErrorKey.AUTH.EMAIL_TAKEN]: "An account with this email already exists. Sign in or change your password.",
   [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "Registration is not possible from this email domain. Enter a different email.",
   [ErrorKey.AUTH.RESET_LINK_INVALID]: "The link is incorrect or has expired. Request a new password again.",
+  [ErrorKey.AUTH.PROFILE_INCOMPLETE]: "Complete your details first.",
+  [ErrorKey.AUTH.PROFILE_ALREADY_COMPLETE]: "Your details are already complete. Refresh the page.",
   [ErrorKey.AUTH.CODE_INVALID]: "The code is incorrect or has expired. Check the code or request a new one.",
   [ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED]: "Too many incorrect entries. Wait {{verifyWaitMinutes}} minutes, then request a new code.",
 

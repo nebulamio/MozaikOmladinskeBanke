@@ -26,9 +26,9 @@ export async function can(userId: number, anyOf: readonly ActionKey[]): Promise<
   return anyOf.some((action) => actions.includes(action));
 }
 
-export async function getMyAccess(user: CurrentUser): Promise<MyAccess> {
-  const { isAdmin, actions } = await findActions(user.id);
-  return { user, isSystemAdmin: isAdmin, actions: [...actions], screens: visibleScreens(actions) };
+export async function getMyAccess({ id, email, firstName, lastName }: CurrentUser): Promise<MyAccess> {
+  const { isAdmin, actions } = await findActions(id);
+  return { user: { id, email, firstName, lastName }, isSystemAdmin: isAdmin, actions: [...actions], screens: visibleScreens(actions) };
 }
 
 export function listPackageOptions(): Promise<PackageOption[]> {

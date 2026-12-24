@@ -113,11 +113,12 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | Ruta | Pristup | Uspjeh |
 |---|---|---|
 | `POST /api/auth/register` | javna | 201 `{ email }` |
-| `POST /api/auth/verify-email` | javna | 200 osoba + kolačić sesije |
+| `POST /api/auth/verify-email` | javna | 200 prijavljena osoba + kolačić sesije |
 | `POST /api/auth/verify-email/resend` | javna | 204 |
-| `POST /api/auth/login` | javna | 200 osoba + kolačić sesije |
+| `POST /api/auth/login` | javna | 200 prijavljena osoba + kolačić sesije |
 | `POST /api/auth/logout` | javna | 204, i kad sesije nema |
-| `GET /api/auth/me` | prijavljena osoba | 200 osoba |
+| `GET /api/auth/me` | prijavljena osoba, i prije dopune podataka | 200 prijavljena osoba |
+| `POST /api/auth/profile` | prijavljena osoba bez ličnih podataka | 200 prijavljena osoba; 409 ako su podaci već dopunjeni |
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
 | `POST /api/auth/password/reset-link` | javna | 204; nova lozinka preko linka koji je poslao system admin |
@@ -173,11 +174,11 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/notification-emails` | `dnevnik-slanja.pregled` | 200 lista bez teksta emaila; filteri `action`, `status`, `createdFrom`, `createdTo`, a `q` traži ime i email |
 | `GET /api/notification-emails/:id` | `dnevnik-slanja.pregled` | 200 email s tekstom i greškom pri slanju; 404 `NOTIFICATION_EMAIL_NOT_FOUND` |
 
-Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
+Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`Person`), a „prijavljena osoba“ uz to nosi `mustCompleteProfile` (`CurrentUser`); oba su u `shared/api/authContract.ts`.
 
 ### Nova ruta
 
-Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRoute` ili `publicRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
+Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRoute`, `sessionRoute` (radi i dok osoba nije dopunila lične podatke) ili `publicRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
 
 ### Redoslijed obrade zahtjeva
 
@@ -225,6 +226,15 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 - Nepostojeći račun i pogrešna lozinka imaju isti odgovor i isto trajanje.
 - Da je račun suspendovan ili nepotvrđen vidi se tek uz tačnu lozinku.
 - Nepotvrđenom računu se šalje novi kod, osim ako je dostignuta neka od granica za slanje.
+
+### Dopuna podataka
+
+Račun koji nema red u `user_profiles` (uvezen iz starog sistema ili ga je napravio system admin) mora dopuniti lične podatke; system admin je izuzet.
+
+- Uslov je jedan SQL izraz (`mustCompleteProfile` u `auth/user.repository.ts`) i čita se uz sesiju, pa svaki zahtjev zna stanje bez dodatnog upita.
+- Dok podaci nisu dopunjeni, `actionRoute` i `authenticatedRoute` vraćaju 403 `AUTH_PROFILE_INCOMPLETE`. Rade samo `sessionRoute` rute (`/api/auth/me`, `/api/auth/profile`), javne rute i odjava.
+- `POST /api/auth/profile` prima ime, prezime, telefon, grad, datum rođenja, spol, grupe i prihvatanje uslova, s istim pravilima kao registracija (`completeProfileSchema`). Upisuje profil, potvrđeno ime i datume prihvatanja uslova ako ih nema, pa osobu šalje u Brevo kao kontakt.
+- Na klijentu `ProfileGate` vodi na `/dopuni-podatke` sa svake stranice osim javnih i stranice za novu lozinku preko linka; do dopune nema menija ni čitanja prava.
 
 ### Nova lozinka
 

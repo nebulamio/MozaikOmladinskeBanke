@@ -1,5 +1,5 @@
 import { and, eq, exists, inArray, not, sql, type SQL } from "drizzle-orm";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import type { PackageOption } from "@shared/api/accessContract";
 import { isNotDeleted } from "@shared/schema/audit";
 import { packages, userPackages, users } from "@shared/schema/index";
@@ -18,7 +18,7 @@ export const personColumns = {
 /** System adminu se ništa ne dodjeljuje, pa ga u dodjeli pristupa i banaka nema. */
 export const canHaveAccess = and(isNotDeleted(users.deletedAt), not(users.isSystemAdmin));
 
-export async function findPerson(executor: DbExecutor, userId: number): Promise<CurrentUser | undefined> {
+export async function findPerson(executor: DbExecutor, userId: number): Promise<Person | undefined> {
   const [person] = await executor
     .select(personColumns)
     .from(users)

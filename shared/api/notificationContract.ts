@@ -1,6 +1,6 @@
 import type { NotificationAction, NotificationEmailStatus } from "../constants/notification.const";
 import type { TemplateTextInput } from "../validation/notification.schema";
-import type { CurrentUser } from "./authContract";
+import type { Person } from "./authContract";
 
 export interface NotificationTemplateListItem {
   id: number;
@@ -29,7 +29,7 @@ export interface EmailPreview {
 export interface NotificationEmailListItem {
   id: number;
   action: NotificationAction;
-  person: CurrentUser;
+  person: Person;
   /** Adresa na koju je poslano; osoba danas može imati drugu. */
   email: string;
   subject: string;

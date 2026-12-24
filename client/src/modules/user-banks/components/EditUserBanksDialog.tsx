@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { SCREEN } from "@shared/access/catalog";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import { userBanksSchema, type UserBanksInput } from "@shared/validation/userBanks.schema";
 import { queryKeys } from "../../../api/queryKeys";
 import { FormDialog } from "../../../components/form/FormDialog";
@@ -19,7 +19,7 @@ import { fetchUserBanks, updateUserBanks } from "../userBanks.api";
 import { BankPicker } from "./BankPicker";
 
 interface EditUserBanksDialogProps {
-  person: CurrentUser;
+  person: Person;
   year: number;
   /** Dugme ostaje zauzeto dok se lista ne osvježi. */
   onSaved: () => Promise<void>;

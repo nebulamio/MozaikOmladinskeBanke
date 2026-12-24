@@ -56,6 +56,10 @@ export const auth = {
     hasAccount: "Već imaš račun?",
     signIn: "Prijavi se",
   },
+  completeProfile: {
+    title: "Dopuni podatke",
+    submit: "Sačuvaj",
+  },
   signIn: {
     title: "Prijava",
     submit: "Prijavi se",

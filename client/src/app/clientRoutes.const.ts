@@ -11,6 +11,8 @@ export const CLIENT_ROUTE = {
   SIGN_IN: "/prijava",
   REGISTER: "/registracija",
   VERIFY_EMAIL: "/potvrda-emaila",
+  /** Jedini ekran koji radi dok račun nema lične podatke. */
+  COMPLETE_PROFILE: "/dopuni-podatke",
   FORGOT_PASSWORD: "/zaboravljena-lozinka",
   NEW_PASSWORD: NEW_PASSWORD_PATH,
   TERMS_OF_USE: PUBLIC_PAGE_PATH[PUBLIC_PAGE.TERMS_OF_USE],

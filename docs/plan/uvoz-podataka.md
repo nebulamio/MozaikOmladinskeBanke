@@ -26,7 +26,7 @@ Staro stanje je provjereno u kodu na `development`, commit `5c416e3e0` (23.12.20
 - Podaci ostalih osoba se ne pregledaju i ne analiziraju. Isti filter ide u svaki upit nad kopijom stare baze, i u brojanje problema.
 - Ostali računi će vjerovatno postati obrisani (nije konačno, vidi „Još otvoreno“).
 
-Pravila ispod važe za osobe koje gledamo: ništa se ne izmišlja (nema 1. januara ni „nepoznato“), a osoba sama dopuni šta fali pri prvoj prijavi. Sve promjene šeme i ekran prave se tek uz uvoz.
+Pravila ispod važe za osobe koje gledamo: ništa se ne izmišlja (nema 1. januara ni „nepoznato“), a osoba sama dopuni šta fali pri prvoj prijavi. Promjene šeme i popunjavanje postojećim podacima prave se tek uz uvoz; ekran za račune bez profila je napravljen ranije (vidi „Aplikacija“).
 
 ### Nepotpuni profili
 
@@ -41,6 +41,7 @@ U starom `individual_profiles` telefon, grad, godina rođenja, spol i grupe mogu
 **Aplikacija**
 - Poslije prijave se otvara „Dopuni podatke“, s popunjenim postojećim podacima i istim pravilima kao u registraciji (ista zod shema).
 - Dok se podaci ne dopune, server dozvoljava samo taj ekran i odjavu.
+- **Napravljeno 24.12.2026** za račun bez profila (probno uvezeni računi i računi koje pravi system admin): ekran, zabrana na serveru i upis. Popunjavanje postojećim podacima, `completed_at` i `birth_year` dolaze s konačnim uvozom, jer do tada nema djelimičnih profila.
 
 ### Ostalo
 

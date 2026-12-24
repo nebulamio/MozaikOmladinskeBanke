@@ -11,6 +11,8 @@ export const API_ROUTES = {
     LOGIN: `${AUTH_PREFIX}/login`,
     LOGOUT: `${AUTH_PREFIX}/logout`,
     ME: `${AUTH_PREFIX}/me`,
+    /** Dopuna ličnih podataka računa koji ih nema. */
+    PROFILE: `${AUTH_PREFIX}/profile`,
     VERIFY_EMAIL: `${AUTH_PREFIX}/verify-email`,
     RESEND_VERIFICATION: `${AUTH_PREFIX}/verify-email/resend`,
     FORGOT_PASSWORD: `${AUTH_PREFIX}/password/forgot`,

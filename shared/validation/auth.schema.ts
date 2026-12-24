@@ -90,6 +90,8 @@ export const passwordsMatch = {
   },
 };
 
+const termsAcceptedField = z.literal(true, { error: KEY.TERMS_REQUIRED });
+
 /** Ime i prezime; ista pravila u registraciji i u Postavkama. */
 export const personNameShape = {
   firstName: requiredText(KEY.FIRST_NAME_REQUIRED, KEY.NAME_TOO_LONG, USER_NAME_MAX_LENGTH),
@@ -111,10 +113,19 @@ export const registerSchema = z
     ...passwordPairShape,
     ...personalDataShape,
     socialCategories: socialCategoriesField,
-    termsAccepted: z.literal(true, { error: KEY.TERMS_REQUIRED }),
+    termsAccepted: termsAcceptedField,
   })
   .refine(passwordsMatch.check, passwordsMatch.params);
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/** Dopuna računa bez ličnih podataka: ista pravila kao u registraciji, bez emaila i lozinke. */
+export const completeProfileSchema = z.object({
+  ...personNameShape,
+  ...personalDataShape,
+  socialCategories: socialCategoriesField,
+  termsAccepted: termsAcceptedField,
+});
+export type CompleteProfileInput = z.infer<typeof completeProfileSchema>;
 
 /** Lozinka kakvu je osoba već postavila: pravila važe pri postavljanju, ovdje samo da je upisana. */
 export const currentPasswordField = z

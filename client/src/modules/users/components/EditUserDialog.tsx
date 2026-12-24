@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { SCREEN } from "@shared/access/catalog";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import type { UserDetails } from "@shared/api/accessContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { updateUserSchema, type UpdateUserInput } from "@shared/validation/user.schema";
@@ -20,7 +20,7 @@ import { UserNameFields } from "./UserNameFields";
 import { UserPersonalFields } from "./UserPersonalFields";
 
 interface EditUserDialogProps {
-  user: CurrentUser;
+  user: Person;
   onSaved: (name: string) => void;
   onClose: () => void;
 }

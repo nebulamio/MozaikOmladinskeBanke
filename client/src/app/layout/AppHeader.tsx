@@ -54,7 +54,8 @@ export function AppHeader({ screens, isSystemAdmin, isInMySpace, returnPath }: A
                 />
               </>
             ) : (
-              <BackToMySpace path={returnPath} />
+              // Dok osoba ne dopuni lične podatke, svog prostora još nema.
+              !user.mustCompleteProfile && <BackToMySpace path={returnPath} />
             )}
             <UserMenu user={user} isSystemAdmin={isSystemAdmin} />
           </>

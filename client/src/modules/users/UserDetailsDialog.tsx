@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SCREEN } from "@shared/access/catalog";
 import type { UserDetails } from "@shared/api/accessContract";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import { PASSWORD_RESET_LINK_TTL_HOURS } from "@shared/constants/authCode.const";
 import { ACCOUNT_STATE } from "@shared/constants/user.const";
 import { getApiErrorMessage } from "../../api/getApiErrorMessage";
@@ -40,7 +40,7 @@ const BUTTON_STYLE_BY_ACTION: Record<AccountAction, string> = {
 };
 
 interface UserDetailsDialogProps {
-  user: CurrentUser;
+  user: Person;
   /** Račun je obrisan, pa se panel zatvara. */
   onDeleted: (name: string) => void;
   onClose: () => void;

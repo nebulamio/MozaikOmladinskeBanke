@@ -1,4 +1,4 @@
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import type { ListResponse } from "@shared/api/listContract";
 import type { UserBanks } from "@shared/api/userBanksContract";
 import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
@@ -27,7 +27,7 @@ export async function getUserBanks(userId: number, year: number): Promise<UserBa
   return found;
 }
 
-async function withBanks(people: readonly CurrentUser[], year: number): Promise<UserBanks[]> {
+async function withBanks(people: readonly Person[], year: number): Promise<UserBanks[]> {
   const userIds = people.map(({ id }) => id);
   const [assigned, team] = await Promise.all([
     findBanksOfUsers(db, userIds, year),

@@ -57,6 +57,10 @@ export const auth: typeof bsAuth = {
     hasAccount: "Already have an account?",
     signIn: "Sign in",
   },
+  completeProfile: {
+    title: "Complete your details",
+    submit: "Save",
+  },
   signIn: {
     title: "Sign in",
     submit: "Sign in",

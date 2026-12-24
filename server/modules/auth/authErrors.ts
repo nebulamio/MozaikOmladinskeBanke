@@ -26,5 +26,11 @@ export const codeInvalid = () =>
 export const resetLinkInvalid = () =>
   new AppError("Reset link is invalid or expired", HTTP_STATUS.BAD_REQUEST, ErrorKey.AUTH.RESET_LINK_INVALID);
 
+export const profileIncomplete = () =>
+  new AppError("Profile is not completed", HTTP_STATUS.FORBIDDEN, ErrorKey.AUTH.PROFILE_INCOMPLETE);
+
+export const profileAlreadyComplete = () =>
+  new AppError("Profile is already completed", HTTP_STATUS.CONFLICT, ErrorKey.AUTH.PROFILE_ALREADY_COMPLETE);
+
 export const codeAttemptsExceeded = () =>
   new AppError("Too many wrong codes", HTTP_STATUS.BAD_REQUEST, ErrorKey.AUTH.CODE_ATTEMPTS_EXCEEDED);

@@ -20,6 +20,9 @@ export const ErrorKey = {
     CODE_ATTEMPTS_EXCEEDED: "AUTH_CODE_ATTEMPTS_EXCEEDED",
     /** Jedan ključ za neispravan, iskorišten i istekao link. */
     RESET_LINK_INVALID: "AUTH_RESET_LINK_INVALID",
+    /** Osoba prvo mora dopuniti lične podatke. */
+    PROFILE_INCOMPLETE: "AUTH_PROFILE_INCOMPLETE",
+    PROFILE_ALREADY_COMPLETE: "AUTH_PROFILE_ALREADY_COMPLETE",
   },
   ACCESS: {
     FORBIDDEN: "ACCESS_FORBIDDEN",

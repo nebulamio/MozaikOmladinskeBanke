@@ -1,10 +1,10 @@
 import { useId, type ReactNode } from "react";
-import type { UseFormRegister } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { FieldError, RequiredLabel } from "../../../components/form/FieldLabel";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import type { RegisterFormInput } from "../registerForm";
+import type { TermsFormInput } from "../registerForm";
 
 /** Otvara se u novoj kartici, da se ne izgubi popunjena forma. */
 function LegalLink({ href, children }: { href: string; children?: ReactNode }) {
@@ -17,14 +17,10 @@ function LegalLink({ href, children }: { href: string; children?: ReactNode }) {
   );
 }
 
-interface TermsFieldProps {
-  /** Polje se registruje ovdje, poslije polja iznad: tim redom se traži prvo neispravno polje za fokus. */
-  register: UseFormRegister<RegisterFormInput>;
-  error?: string;
-}
-
-export function TermsField({ register, error }: TermsFieldProps) {
+/** Polje se registruje ovdje, poslije polja iznad: tim redom se traži prvo neispravno polje za fokus. */
+export function TermsField({ error }: { error?: string }) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
+  const { register } = useFormContext<TermsFormInput>();
   const id = useId();
   const errorId = `${id}-error`;
 

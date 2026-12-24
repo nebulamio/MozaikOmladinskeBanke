@@ -2,6 +2,7 @@ import type { CurrentUser, RegisterResponse } from "@shared/api/authContract";
 import { API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import type {
+  CompleteProfileInput,
   LoginInput,
   RegisterInput,
   ResetPasswordByLinkInput,
@@ -29,4 +30,5 @@ export const requestPasswordReset = (email: string) => apiPostAction(API_ROUTES.
 export const resetPassword = (input: ResetPasswordInput) => apiPostAction(API_ROUTES.AUTH.RESET_PASSWORD, input);
 export const resetPasswordByLink = (input: ResetPasswordByLinkInput) =>
   apiPostAction(API_ROUTES.AUTH.RESET_PASSWORD_BY_LINK, input);
+export const completeProfile = (input: CompleteProfileInput) => apiPost<CurrentUser>(API_ROUTES.AUTH.PROFILE, input);
 export const signOut = () => apiPostAction(API_ROUTES.AUTH.LOGOUT);
