@@ -42,7 +42,7 @@ export async function createApp(options: {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", env.TRUSTED_PROXY_HOPS);
-  app.use(securityHeaders(options.isProduction));
+  app.use(securityHeaders({ isProduction: options.isProduction, hasTagManager: env.APP_GTM_ID !== undefined }));
   app.use(compression());
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin);

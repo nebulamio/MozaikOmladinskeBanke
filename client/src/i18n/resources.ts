@@ -1,6 +1,7 @@
 import { LOCALES, type Locale } from "@shared/constants/locale.const";
 import { auth as bsAuth } from "./locales/bs/auth";
 import { common as bsCommon } from "./locales/bs/common";
+import { cookieConsent as bsCookieConsent } from "./locales/bs/cookieConsent";
 import { errors as bsErrors } from "./locales/bs/errors";
 import { help as bsHelp } from "./locales/bs/help";
 import { legal as bsLegal } from "./locales/bs/legal";
@@ -14,6 +15,7 @@ import { userBanks as bsUserBanks } from "./locales/bs/userBanks";
 import { users as bsUsers } from "./locales/bs/users";
 import { auth as enAuth } from "./locales/en/auth";
 import { common as enCommon } from "./locales/en/common";
+import { cookieConsent as enCookieConsent } from "./locales/en/cookieConsent";
 import { errors as enErrors } from "./locales/en/errors";
 import { help as enHelp } from "./locales/en/help";
 import { legal as enLegal } from "./locales/en/legal";
@@ -42,6 +44,7 @@ const bs = {
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
   [I18N_NAMESPACE.HELP]: bsHelp,
   [I18N_NAMESPACE.NOTIFICATIONS]: bsNotifications,
+  [I18N_NAMESPACE.COOKIE_CONSENT]: bsCookieConsent,
 } satisfies Record<I18nNamespace, object>;
 
 /** Oblik izvornog kataloga; iz njega i18next izvodi tipove ključeva. */
@@ -64,5 +67,6 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
     [I18N_NAMESPACE.HELP]: enHelp,
     [I18N_NAMESPACE.NOTIFICATIONS]: enNotifications,
+    [I18N_NAMESPACE.COOKIE_CONSENT]: enCookieConsent,
   },
 };

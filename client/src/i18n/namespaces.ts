@@ -13,6 +13,7 @@ export const I18N_NAMESPACE = {
   PUBLIC_PAGES: "publicPages",
   HELP: "help",
   NOTIFICATIONS: "notifications",
+  COOKIE_CONSENT: "cookieConsent",
 } as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACE)[keyof typeof I18N_NAMESPACE];

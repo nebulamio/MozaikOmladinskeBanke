@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NODE_ENVS } from "@shared/constants/environment.const";
+import { TAG_MANAGER_ID_PATTERN } from "@shared/constants/tagManager.const";
 import { databaseEnvSchema } from "./database-env";
 import { loadEnvFile } from "./load-env-file";
 import { parseEnv } from "./parse-env";
@@ -25,6 +26,8 @@ const envSchema = databaseEnvSchema
     TRUSTED_PROXY_HOPS: z.string().regex(/^\d+$/).transform(Number),
     /** Samo na pravoj adresi: bez ovoga pretraživači ne smiju upisati nijednu stranicu, da test ne završi na Googleu. */
     ALLOW_SEARCH_INDEXING: optionalText.pipe(z.stringbool().optional()),
+    /** Google Tag Manager; bez njega se ne učitava nijedan alat za analitiku i marketing. */
+    APP_GTM_ID: optionalText.pipe(z.string().regex(TAG_MANAGER_ID_PATTERN).optional()),
     HMAC_SECRET: z.string().min(HMAC_SECRET_MIN_LENGTH),
     BREVO_API_KEY: optionalText,
     BREVO_CONTACT_LIST_ID: optionalText

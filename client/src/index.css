@@ -126,6 +126,8 @@
   /* Polje koje dobije fokus ne smije ostati ispod headera. */
   html {
     scroll-padding-top: calc(var(--spacing-header) + 1.5rem);
+    /* Ni ispod obavještenja o kolačićima, dok je otvoreno. */
+    scroll-padding-bottom: calc(var(--cookie-banner-height, 0px) + 1.5rem);
   }
 
   body {

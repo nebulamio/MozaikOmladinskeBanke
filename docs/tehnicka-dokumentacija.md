@@ -55,6 +55,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `DATABASE_URL` | da | Postgres baza |
 | `APP_ORIGIN` | da | adresa aplikacije u browseru; zahtjev koji mijenja podatke mora doći s nje |
 | `ALLOW_SEARCH_INDEXING` | ne | `true` samo na pravoj adresi: pretraživači smiju upisati javne stranice. Prazno = nijednu |
+| `APP_GTM_ID` | ne | ID Google Tag Managera (`GTM-…`). Prazno = ne učitava se nijedan alat za analitiku i marketing |
 | `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
 | `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
@@ -410,6 +411,19 @@ Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisu
 - Landing nosi i podatke o organizaciji i sajtu (JSON-LD).
 - Kad baza ne odgovara, stranica se šalje s početnim naslovom i opisom.
 - Naslov kartice browsera klijent računa istom funkcijom (`shared/pages/pageTitle.ts`). `canonical` se briše pri prelasku na drugi ekran (`useServerCanonical`).
+
+### Kolačići i analitika
+
+Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja okruglim dugmetom u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti.
+
+- **Izbor** stoji 180 dana u kolačiću `mozaik_consent` na uređaju; u bazu se ne upisuje. Povećanje `CONSENT_VERSION` poništava sve izbore i ponovo otvara obavještenje.
+- **Google Tag Manager** se učitava tek kad osoba dozvoli analitičke ili marketinške kolačiće. Vanjski alati dolaze samo kroz njega. ID je u `APP_GTM_ID`, a server ga upisuje u `<head>` (`server/http/clientPage.ts`).
+- **Alati** u kontejneru starog sistema (pregledan 24.12.2026): Google Analytics i Meta piksel; Clarityja nema, iako ga navode obavještenje i Politika privatnosti. Meta piksel tamo nema uslov za saglasnost, pa ga bez marketinške aplikacija blokira (`gtm.blocklist`).
+- **Događaji:** `cookie_consent_update` (izbor), `page_view` (otvorena stranica) i `user_identified` (ID prijavljene osobe), s istim imenima kao u starom sistemu.
+- **Potvrda domena za Metu** (`facebook-domain-verification`) stoji u `client/index.html`, s istom vrijednošću kao u starom sistemu.
+- **Nova lozinka** (`/nova-lozinka`): link iz emaila nosi token, pa se na toj adresi Tag Manager ne učitava i ona mu se ne javlja. Token se odmah sklanja iz adrese u stanje historije browsera (`NewPasswordRoute`), pa ga nema u adresi ni kad se osoba vrati dugmetom Nazad.
+- **Promjena izbora** briše kolačiće nedozvoljenih alata (`TOOL_COOKIE_PREFIXES`). Ako je Tag Manager već učitan, stranica se osvježi, jer se učitani alati ne mogu ugasiti. Izbor odmah važi i u ostalim otvorenim tabovima.
+- **Novi alat u Tag Manageru** radi u produkciji tek kad se njegove adrese dodaju u CSP (`server/http/securityHeaders.ts`). Oznake s vlastitim HTML-om ili JavaScriptom CSP odbija.
 
 ### Pomoć i poruke podršci
 
