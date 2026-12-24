@@ -79,6 +79,7 @@ export const common = {
     leaveConfirm: "Odbaci izmjene",
   },
   list: {
+    search: "Pretraga",
     from: "Od",
     to: "Do",
     dateRangeReversed: "Datum „Od“ je poslije datuma „Do“.",

@@ -1,27 +1,35 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ACCOUNT_STATE } from "@shared/constants/user.const";
-import type { UserListQuery } from "@shared/validation/access.schema";
-import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter } from "../../components/list/filters";
+import { ACCOUNT_STATE, GENDER } from "@shared/constants/user.const";
+import type { UserListQuery } from "@shared/validation/user.schema";
+import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter, SelectRangeFilter } from "../../components/list/filters";
 import { ListAlert } from "../../components/list/ListAlert";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { usePackageOptions } from "../access/usePackageOptions";
+import { getYearOptions } from "../auth/components/BirthDateSelects";
 
 export type UserListFilters = Omit<UserListQuery, "page" | "pageSize">;
 
 const ACCOUNT_STATES = Object.values(ACCOUNT_STATE);
+const GENDERS = Object.values(GENDER);
+
+const toYear = (value: string | undefined) => (value === undefined ? undefined : Number(value));
 
 interface UserFiltersProps {
   filters: Partial<UserListFilters>;
   onChange: (changed: Partial<UserListFilters>) => void;
+  /** Glavna radnja ekrana. */
+  action?: ReactNode;
 }
 
-export function UserFilters({ filters, onChange }: UserFiltersProps) {
+export function UserFilters({ filters, onChange, action }: UserFiltersProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
   const { data: packages = [], error } = usePackageOptions();
+  const years = getYearOptions();
 
   return (
     <>
-      <FilterBar>
+      <FilterBar action={action}>
         <SearchFilter placeholder={t("filter.search")} onChange={(q) => onChange({ q })} />
         <SelectFilter
           label={t("field.state")}
@@ -37,11 +45,32 @@ export function UserFilters({ filters, onChange }: UserFiltersProps) {
           value={filters.packageId?.toString()}
           onChange={(value) => onChange({ packageId: value === undefined ? undefined : Number(value) })}
         />
+        <SelectFilter
+          label={t("field.gender")}
+          emptyLabel={t("filter.allGenders")}
+          options={GENDERS.map((gender) => ({ value: gender, label: t(`gender.${gender}`) }))}
+          value={filters.gender}
+          onChange={(value) => onChange({ gender: GENDERS.find((gender) => gender === value) })}
+        />
+        <SelectRangeFilter
+          label={t("filter.birthYear")}
+          reversedText={t("filter.birthYearReversed")}
+          options={years}
+          from={filters.birthYearFrom?.toString()}
+          to={filters.birthYearTo?.toString()}
+          onChange={({ from, to }) => onChange({ birthYearFrom: toYear(from), birthYearTo: toYear(to) })}
+        />
         <DateRangeFilter
           label={t("field.createdAt")}
           from={filters.registeredFrom}
           to={filters.registeredTo}
           onChange={({ from, to }) => onChange({ registeredFrom: from, registeredTo: to })}
+        />
+        <DateRangeFilter
+          label={t("field.lastLoginAt")}
+          from={filters.lastLoginFrom}
+          to={filters.lastLoginTo}
+          onChange={({ from, to }) => onChange({ lastLoginFrom: from, lastLoginTo: to })}
         />
       </FilterBar>
       <ListAlert error={error} />

@@ -14,6 +14,7 @@ export const I18N_NAMESPACE = {
   HELP: "help",
   SUPPORT: "support",
   NOTIFICATIONS: "notifications",
+  COOKIE_CONSENT: "cookieConsent",
 } as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACE)[keyof typeof I18N_NAMESPACE];

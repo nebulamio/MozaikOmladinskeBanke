@@ -1,14 +1,14 @@
 import { CONTENT_ICON } from "@shared/constants/pageBlock.const";
-import type { LandingContent } from "@shared/validation/pageContent.schema";
+import type { InitialContent, LandingContent } from "@shared/validation/pageContent.schema";
+import { PUBLIC_PAGE_TEXTS } from "@shared/i18n/publicPageTexts";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { createCard } from "../../../modules/public-pages/content/createCard";
 
 /** Tekst početne stranice iz starog sistema (`/ob`); važi dok je neko u editoru ne sačuva. */
-const landing: LandingContent = {
+const landing: InitialContent<LandingContent> = {
   hero: {
     title: "Razvijaj vještine budućnosti kroz doprinos zajednici ili razvoj inovativnog biznisa",
-    subtitle:
-      "Bilo da vodiš projekat ili razvijaš vlastiti biznis, tvoj rad i rezultati će biti vidljivi, a vještine verifikovane",
+    subtitle: PUBLIC_PAGE_TEXTS.bs.landingSubtitle,
     button: { label: "Počni skills journey", link: CLIENT_ROUTE.SIGN_IN },
     statsTitle: "Mozaik omladinske banke kroz brojke:",
     stats: [
@@ -61,10 +61,7 @@ const landing: LandingContent = {
 export const publicPages = {
   page: {
     landing: "Landing (početna za posjetioce)",
-    "terms-of-use": "Uslovi korištenja",
-    "privacy-policy": "Politika privatnosti",
-    "payment-security": "Sigurnost plaćanja",
-    results: "Naši rezultati",
+    ...PUBLIC_PAGE_TEXTS.bs.name,
   },
   underConstruction: "Stranica u izradi.",
   list: {
@@ -230,6 +227,12 @@ export const publicPages = {
     uploading: "Slika se učitava…",
     uploaded: "Slika je dodana.",
   },
+  share: {
+    button: "Podijeli",
+    copy: "Kopiraj link",
+    copied: "Kopirano!",
+    copyFailed: "Link nije kopiran. Kopiraj adresu iz browsera.",
+  },
   link: {
     newTab: "otvara se u novom tabu",
   },
@@ -304,6 +307,19 @@ export const publicPages = {
       leaf: "List",
       "trash-2": "Koš",
     },
+  },
+  seo: {
+    title: "SEO podaci",
+    search: "Pretraživači",
+    searchTitle: "Naslov u pretraživaču",
+    searchDescription: "Opis u pretraživaču",
+    social: "Društvene mreže",
+    socialTitle: "Naslov na društvenim mrežama",
+    socialDescription: "Opis na društvenim mrežama",
+    image: "Slika na društvenim mrežama",
+    removeImage: "Ukloni sliku",
+    imageRemoved: "Slika je uklonjena.",
+    leaveText: "Ako odustaneš, izmjene SEO podataka se gube.",
   },
   editor: {
     title: "Uređivanje stranice",

@@ -1,5 +1,5 @@
 import { API_ROUTES } from "@shared/constants/apiRoutes.const";
-import { authenticatedRoute, publicRoute, type RouteDefinition } from "../../http/route";
+import { publicRoute, sessionRoute, type RouteDefinition } from "../../http/route";
 import * as controller from "./auth.controller";
 
 export const authRoutes: readonly RouteDefinition[] = [
@@ -10,5 +10,7 @@ export const authRoutes: readonly RouteDefinition[] = [
   publicRoute("post", API_ROUTES.AUTH.LOGOUT, controller.handleLogout),
   publicRoute("post", API_ROUTES.AUTH.FORGOT_PASSWORD, controller.handleForgotPassword),
   publicRoute("post", API_ROUTES.AUTH.RESET_PASSWORD, controller.handleResetPassword),
-  authenticatedRoute("get", API_ROUTES.AUTH.ME, controller.handleMe),
+  publicRoute("post", API_ROUTES.AUTH.RESET_PASSWORD_BY_LINK, controller.handleResetPasswordByLink),
+  sessionRoute("get", API_ROUTES.AUTH.ME, controller.handleMe),
+  sessionRoute("post", API_ROUTES.AUTH.PROFILE, controller.handleCompleteProfile),
 ];

@@ -1,15 +1,17 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-interface HeaderPopoverProps {
+interface PopoverProps {
   label: string;
   buttonClassName: string;
+  /** Širina kartice od `sm` naviše; na telefonu je široka koliko i prvi pozicionirani okvir. */
+  panelClassName?: string;
   /** Sadržaj dugmeta. */
   trigger: ReactNode;
   children: (close: () => void) => ReactNode;
 }
 
-/** Dugme u headeru koje otvara karticu; zatvara je Escape, klik ili prelazak tastaturom izvan nje. */
-export function HeaderPopover({ label, buttonClassName, trigger, children }: HeaderPopoverProps) {
+/** Dugme koje otvara karticu; zatvara je Escape, klik ili prelazak tastaturom izvan nje. */
+export function Popover({ label, buttonClassName, panelClassName = "sm:w-80", trigger, children }: PopoverProps) {
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -56,7 +58,7 @@ export function HeaderPopover({ label, buttonClassName, trigger, children }: Hea
       <div
         id={panelId}
         hidden={!isOpen}
-        className="absolute top-full mt-2 overflow-hidden rounded-panel border border-divider bg-card shadow-raised [&_:focus-visible]:-outline-offset-2 max-sm:inset-x-3 sm:right-0 sm:w-80"
+        className={`absolute top-full mt-2 overflow-hidden rounded-panel border border-divider bg-card shadow-raised [&_:focus-visible]:-outline-offset-2 max-sm:inset-x-3 sm:right-0 ${panelClassName}`}
       >
         {children(close)}
       </div>

@@ -1,6 +1,6 @@
 import { CONTENT_ICON, ICON_POSITION } from "@shared/constants/pageBlock.const";
 import type { PageCard } from "@shared/validation/pageBlock.schema";
-import type { BlockPageContent } from "@shared/validation/pageContent.schema";
+import type { BlockPageContent, InitialContent } from "@shared/validation/pageContent.schema";
 import { createCard } from "../../../modules/public-pages/content/createCard";
 import { BANK_LOGOS_AFTER_BLOCK_ID } from "../../../modules/legal/legalPages.const";
 import { paragraph, toCardsBlock, toSubheadingBlock, toTextBlock, toTitleBlock } from "../../../modules/legal/legalToBlocks";
@@ -19,7 +19,7 @@ const card = (icon: string, iconColor: string, title: string, description: strin
 });
 
 // Tekst je prenesen iz stare aplikacije bez izmjena; mijenja ga samo Fondacija Mozaik.
-export const paymentSecurity: BlockPageContent = {
+export const paymentSecurity: InitialContent<BlockPageContent> = {
   blocks: [
     toTitleBlock("title", "Sigurnost plaćanja"),
     toTextBlock("intro", paragraphs("Informacije o sigurnosti transakcija i zaštiti podataka")),

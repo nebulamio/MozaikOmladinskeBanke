@@ -28,10 +28,9 @@ export const labelText = requiredText(KEY.TEXT_REQUIRED, KEY.TEXT_TOO_LONG, PAGE
 export const titleText = requiredText(KEY.TEXT_REQUIRED, KEY.TEXT_TOO_LONG, PAGE_TEXT_MAX_LENGTH.TITLE);
 const longText = requiredText(KEY.TEXT_REQUIRED, KEY.TEXT_TOO_LONG, PAGE_TEXT_MAX_LENGTH.DESCRIPTION);
 /** Smije ostati prazan; tada se na stranici ne prikazuje. */
-export const optionalText = z
-  .string()
-  .overwrite(cleanText)
-  .max(PAGE_TEXT_MAX_LENGTH.DESCRIPTION, { error: KEY.TEXT_TOO_LONG });
+export const optionalTextUpTo = (maxLength: number) =>
+  z.string().overwrite(cleanText).max(maxLength, { error: KEY.TEXT_TOO_LONG });
+export const optionalText = optionalTextUpTo(PAGE_TEXT_MAX_LENGTH.DESCRIPTION);
 
 /** Dimenzije stoje uz id, da stranica rezerviše mjesto prije nego što se slika učita. */
 export const pageImageSchema = z.object({

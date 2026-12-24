@@ -12,11 +12,13 @@ export const notifications = {
   action: {
     [NOTIFICATION_ACTION.ACCOUNT_VERIFICATION]: "Registracija – verifikacija email adrese",
     [NOTIFICATION_ACTION.PASSWORD_RESET_REQUESTED]: "Zaboravljena lozinka – kod za reset",
+    [NOTIFICATION_ACTION.PASSWORD_RESET_BY_ADMIN]: "Admin resetuje lozinku korisnika",
   } satisfies Record<NotificationAction, string>,
   variable: {
     [NOTIFICATION_VARIABLE.RECIPIENT_NAME]: "Ime i prezime",
     [NOTIFICATION_VARIABLE.VERIFICATION_CODE]: "Kod za potvrdu",
     [NOTIFICATION_VARIABLE.RESET_CODE]: "Kod za novu lozinku",
+    [NOTIFICATION_VARIABLE.RESET_LINK]: "Link za novu lozinku",
     [NOTIFICATION_VARIABLE.PLATFORM_NAME]: "Ime platforme",
   } satisfies Record<NotificationVariable, string>,
   status: {

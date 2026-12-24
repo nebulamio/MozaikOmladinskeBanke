@@ -1,11 +1,14 @@
 import type { ActionKey, ScreenKey } from "../access/catalog";
 import type { SystemPackageKey } from "../constants/package.const";
+import type { AccessAuditType } from "../constants/accessAudit.const";
+import type { TeamRole } from "../constants/teamRole.const";
 import type { AccountState, Gender } from "../constants/user.const";
-import type { CurrentUser } from "./authContract";
+import type { UserField } from "../constants/user.const";
+import type { Person } from "./authContract";
 
 /** Jedini izvor za sidebar i dugmad na klijentu. */
 export interface MyAccess {
-  user: CurrentUser;
+  user: Person;
   isSystemAdmin: boolean;
   actions: ActionKey[];
   screens: ScreenKey[];
@@ -18,18 +21,45 @@ export interface PackageOption {
 }
 
 // Korisnici
-export interface UserListItem extends CurrentUser {
+export interface UserListItem extends Person {
   state: AccountState;
   isSystemAdmin: boolean;
   /** Dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
   packages: PackageOption[];
   createdAt: string;
+  lastLoginAt: string | null;
 }
 
 export interface UserDetails extends UserListItem {
-  lastLoginAt: string | null;
   /** System admin iz seeda nema profil. */
   profile: { phone: string; city: string; birthDate: string; gender: Gender } | null;
+}
+
+export interface CreatedUser {
+  id: number;
+}
+
+/** Šta je jednom izmjenom dodano, a šta uklonjeno. */
+export interface AccessChange<T> {
+  added: T[];
+  removed: T[];
+}
+
+/** Jedna izmjena pristupa ili stanja računa osobe. Nazivi paketa i banaka su oni koji važe danas. */
+export interface AccessHistoryItem {
+  id: number;
+  type: AccessAuditType;
+  createdAt: string;
+  /** `null`: izmjena nije došla od prijavljene osobe (npr. uvoz). */
+  actor: Pick<Person, "firstName" | "lastName"> | null;
+  packages: AccessChange<string>;
+  actions: AccessChange<ActionKey>;
+  banks: AccessChange<string>;
+  /** Godina na koju se odnose banke. */
+  year: number | null;
+  teamRole: TeamRole | null;
+  /** Polja promijenjena izmjenom podataka. */
+  fields: UserField[];
 }
 
 // Paketi
@@ -48,13 +78,13 @@ export interface CreatedPackage {
 }
 
 // Osobe i ekrani
-export interface UserAccessListItem extends CurrentUser {
+export interface UserAccessListItem extends Person {
   packages: PackageOption[];
   directActionCount: number;
 }
 
 export interface UserAccessDetails {
-  user: CurrentUser;
+  user: Person;
   /** Dodijeljeni paketi s akcijama, da se vidi odakle dolazi koje pravo; uključuje i paket koji imaju svi. */
   packages: (PackageOption & { actions: ActionKey[] })[];
   directActions: ActionKey[];

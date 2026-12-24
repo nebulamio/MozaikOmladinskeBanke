@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 const AnnounceContext = createContext<(message: string) => void>(() => undefined);
 
 /**
- * Jedna oblast za čitač ekrana, prisutna od starta aplikacije. Poruka koja se pojavi zajedno s ekranom
+ * Oblast za čitač ekrana, prisutna od starta aplikacije i od otvaranja svakog prozora. Poruka koja se pojavi zajedno s ekranom
  * inače ostaje neprimijećena, jer čitač javlja samo izmjenu oblasti koja je već postojala.
  */
 export function AnnouncerProvider({ children }: { children: ReactNode }) {

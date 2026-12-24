@@ -5,11 +5,13 @@ export const notifications: typeof bsNotifications = {
   action: {
     [NOTIFICATION_ACTION.ACCOUNT_VERIFICATION]: "Registration – email address verification",
     [NOTIFICATION_ACTION.PASSWORD_RESET_REQUESTED]: "Forgotten password – reset code",
+    [NOTIFICATION_ACTION.PASSWORD_RESET_BY_ADMIN]: "Admin resets a user's password",
   },
   variable: {
     [NOTIFICATION_VARIABLE.RECIPIENT_NAME]: "Full name",
     [NOTIFICATION_VARIABLE.VERIFICATION_CODE]: "Verification code",
     [NOTIFICATION_VARIABLE.RESET_CODE]: "New password code",
+    [NOTIFICATION_VARIABLE.RESET_LINK]: "New password link",
     [NOTIFICATION_VARIABLE.PLATFORM_NAME]: "Platform name",
   },
   status: {

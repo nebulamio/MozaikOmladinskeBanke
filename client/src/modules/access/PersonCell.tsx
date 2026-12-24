@@ -1,9 +1,9 @@
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import { Avatar } from "../../components/ui/Avatar";
 import { fullName } from "./fullName";
 
 /** Inicijali, ime i email u redu liste. */
-export function PersonCell({ person }: { person: CurrentUser }) {
+export function PersonCell({ person }: { person: Person }) {
   return (
     <div className="flex items-center gap-3">
       <Avatar firstName={person.firstName} lastName={person.lastName} />

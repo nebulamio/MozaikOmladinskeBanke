@@ -11,17 +11,26 @@ export const API_ROUTES = {
     LOGIN: `${AUTH_PREFIX}/login`,
     LOGOUT: `${AUTH_PREFIX}/logout`,
     ME: `${AUTH_PREFIX}/me`,
+    /** Dopuna ličnih podataka računa koji ih nema. */
+    PROFILE: `${AUTH_PREFIX}/profile`,
     VERIFY_EMAIL: `${AUTH_PREFIX}/verify-email`,
     RESEND_VERIFICATION: `${AUTH_PREFIX}/verify-email/resend`,
     FORGOT_PASSWORD: `${AUTH_PREFIX}/password/forgot`,
     RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
+    /** Nova lozinka preko linka koji je poslao system admin. */
+    RESET_PASSWORD_BY_LINK: `${AUTH_PREFIX}/password/reset-link`,
   },
   MY_ACCESS: `${API_PREFIX}/moj-pristup`,
   USERS: {
+    /** GET lista, POST novi račun. */
     LIST: `${API_PREFIX}/users`,
+    /** GET detalji, PUT izmjena podataka, DELETE brisanje s anonimizacijom. */
     DETAILS: `${API_PREFIX}/users/:id`,
     SUSPEND: `${API_PREFIX}/users/:id/suspend`,
     ACTIVATE: `${API_PREFIX}/users/:id/activate`,
+    /** Šalje osobi link za novu lozinku. */
+    PASSWORD_RESET: `${API_PREFIX}/users/:id/password-reset`,
+    ACCESS_HISTORY: `${API_PREFIX}/users/:id/access-history`,
     /** Pristup jedne osobe; GET čita, PUT upisuje cijelo novo stanje. */
     ACCESS: `${API_PREFIX}/users/:id/access`,
     /** Banke jedne osobe u jednoj godini; GET čita, PUT upisuje cijelo novo stanje. */

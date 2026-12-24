@@ -22,10 +22,11 @@ Bez `BREVO_API_KEY` se u razvoju ne šalje nijedan email: kod se ispiše u konzo
 |---|---|
 | `npm run dev` | server + Vite (HMR) na jednom portu |
 | `npm run check` | tsc za server, klijent i shared (svaki sa svojim tipovima) |
+| `npm test` | testovi iz `tests/` |
 | `npm run build` | klijent u `dist/public`, server u `dist/index.js` |
 | `npm start` | pokreće build u produkcijskom načinu |
 | `npm run db:generate -- --name <opis>` | nova migracija iz `shared/schema/` |
 | `npm run db:migrate` | primijeni migracije na bazu iz `.env` |
 | `npm run db:seed` | početni podaci; ponovno pokretanje ništa ne duplira |
 
-Na svakom PR-u CI pokreće `check` i `build`.
+Na svakom PR-u CI pokreće `check`, `test` i `build`, pa na praznoj bazi provjerava migracije i seed.

@@ -9,7 +9,7 @@ import {
 } from "@shared/constants/notification.const";
 import type { TemplateTextInput } from "@shared/validation/notification.schema";
 import { wrapInLayout } from "./emailLayout";
-import { escapeHtml } from "./escapeHtml";
+import { escapeHtml } from "../../lib/escapeHtml";
 import { senderName } from "./senderName";
 
 export type TemplateValues = Partial<Record<SuppliedVariable, string>>;

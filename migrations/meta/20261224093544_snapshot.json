@@ -1,6 +1,6 @@
 {
-  "id": "50be5599-0792-490b-ba15-036deba492d5",
-  "prevId": "9b56c8d9-546f-4812-aab9-f8a58ff36fd0",
+  "id": "13d8213b-99c3-4115-a6ea-6680b3d52697",
+  "prevId": "4523ccd5-4d2e-45ab-a5ec-2c3756323d1c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -89,7 +89,29 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "access_audit_user_id_id_idx": {
+          "name": "access_audit_user_id_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "access_audit_actor_id_users_id_fk": {
           "name": "access_audit_actor_id_users_id_fk",
@@ -137,7 +159,7 @@
       "checkConstraints": {
         "access_audit_type_check": {
           "name": "access_audit_type_check",
-          "value": "\"access_audit\".\"type\" = ANY (ARRAY['package_created', 'package_updated', 'package_deleted', 'user_access_changed', 'user_banks_changed', 'bank_team_added', 'bank_team_removed', 'user_suspended', 'user_activated']::text[])"
+          "value": "\"access_audit\".\"type\" = ANY (ARRAY['package_created', 'package_updated', 'package_deleted', 'user_access_changed', 'user_banks_changed', 'bank_team_added', 'bank_team_removed', 'user_created', 'user_updated', 'user_password_reset_sent', 'user_deleted', 'user_suspended', 'user_activated']::text[])"
         },
         "access_audit_subject_check": {
           "name": "access_audit_subject_check",
@@ -349,7 +371,7 @@
       "checkConstraints": {
         "auth_codes_purpose_check": {
           "name": "auth_codes_purpose_check",
-          "value": "\"auth_codes\".\"purpose\" = ANY (ARRAY['email_verification', 'password_reset']::text[])"
+          "value": "\"auth_codes\".\"purpose\" = ANY (ARRAY['email_verification', 'password_reset', 'password_reset_link']::text[])"
         },
         "auth_codes_failed_attempts_check": {
           "name": "auth_codes_failed_attempts_check",
@@ -1503,7 +1525,7 @@
       "checkConstraints": {
         "notification_emails_action_check": {
           "name": "notification_emails_action_check",
-          "value": "\"notification_emails\".\"action\" = ANY (ARRAY['account_verification', 'password_reset_requested']::text[])"
+          "value": "\"notification_emails\".\"action\" = ANY (ARRAY['account_verification', 'password_reset_requested', 'password_reset_by_admin']::text[])"
         },
         "notification_emails_status_check": {
           "name": "notification_emails_status_check",
@@ -1752,7 +1774,7 @@
       "checkConstraints": {
         "notification_templates_action_check": {
           "name": "notification_templates_action_check",
-          "value": "\"notification_templates\".\"action\" = ANY (ARRAY['account_verification', 'password_reset_requested']::text[])"
+          "value": "\"notification_templates\".\"action\" = ANY (ARRAY['account_verification', 'password_reset_requested', 'password_reset_by_admin']::text[])"
         }
       },
       "isRLSEnabled": false
@@ -2296,173 +2318,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.support_ticket_events": {
-      "name": "support_ticket_events",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "support_ticket_events_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "ticket_id": {
-          "name": "ticket_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "old_value": {
-          "name": "old_value",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_value": {
-          "name": "new_value",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "old_assignee_id": {
-          "name": "old_assignee_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_assignee_id": {
-          "name": "new_assignee_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "actor_id": {
-          "name": "actor_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "support_ticket_events_ticket_id_idx": {
-          "name": "support_ticket_events_ticket_id_idx",
-          "columns": [
-            {
-              "expression": "ticket_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "support_ticket_events_ticket_id_support_tickets_id_fk": {
-          "name": "support_ticket_events_ticket_id_support_tickets_id_fk",
-          "tableFrom": "support_ticket_events",
-          "tableTo": "support_tickets",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "support_ticket_events_old_assignee_id_users_id_fk": {
-          "name": "support_ticket_events_old_assignee_id_users_id_fk",
-          "tableFrom": "support_ticket_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "old_assignee_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "support_ticket_events_new_assignee_id_users_id_fk": {
-          "name": "support_ticket_events_new_assignee_id_users_id_fk",
-          "tableFrom": "support_ticket_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "new_assignee_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "support_ticket_events_actor_id_users_id_fk": {
-          "name": "support_ticket_events_actor_id_users_id_fk",
-          "tableFrom": "support_ticket_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "actor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "support_ticket_events_type_check": {
-          "name": "support_ticket_events_type_check",
-          "value": "\"support_ticket_events\".\"type\" = ANY (ARRAY['status', 'priority', 'assignment', 'notes']::text[])"
-        },
-        "support_ticket_events_values_check": {
-          "name": "support_ticket_events_values_check",
-          "value": "CASE \"support_ticket_events\".\"type\"\n        WHEN 'status'\n          THEN (num_nonnulls(\"support_ticket_events\".\"old_value\", \"support_ticket_events\".\"new_value\") = 2 AND \"support_ticket_events\".\"old_value\" = ANY (ARRAY['open', 'resolved']::text[]) AND \"support_ticket_events\".\"new_value\" = ANY (ARRAY['open', 'resolved']::text[]) AND \"support_ticket_events\".\"old_value\" <> \"support_ticket_events\".\"new_value\")\n        WHEN 'priority'\n          THEN (num_nonnulls(\"support_ticket_events\".\"old_value\", \"support_ticket_events\".\"new_value\") = 2 AND \"support_ticket_events\".\"old_value\" = ANY (ARRAY['low', 'normal', 'high', 'urgent']::text[]) AND \"support_ticket_events\".\"new_value\" = ANY (ARRAY['low', 'normal', 'high', 'urgent']::text[]) AND \"support_ticket_events\".\"old_value\" <> \"support_ticket_events\".\"new_value\")\n        ELSE num_nonnulls(\"support_ticket_events\".\"old_value\", \"support_ticket_events\".\"new_value\") = 0 END"
-        },
-        "support_ticket_events_assignees_check": {
-          "name": "support_ticket_events_assignees_check",
-          "value": "CASE WHEN \"support_ticket_events\".\"type\" = 'assignment'\n        THEN \"support_ticket_events\".\"old_assignee_id\" IS DISTINCT FROM \"support_ticket_events\".\"new_assignee_id\"\n        ELSE num_nonnulls(\"support_ticket_events\".\"old_assignee_id\", \"support_ticket_events\".\"new_assignee_id\") = 0 END"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.support_tickets": {
       "name": "support_tickets",
       "schema": "",
@@ -2514,39 +2369,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'open'"
-        },
-        "priority": {
-          "name": "priority",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'normal'"
-        },
-        "assigned_to": {
-          "name": "assigned_to",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "internal_notes": {
-          "name": "internal_notes",
-          "type": "varchar(5000)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notes_version": {
-          "name": "notes_version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -2555,44 +2377,7 @@
           "default": "now()"
         }
       },
-      "indexes": {
-        "support_tickets_status_created_at_idx": {
-          "name": "support_tickets_status_created_at_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "support_tickets_assigned_to_idx": {
-          "name": "support_tickets_assigned_to_idx",
-          "columns": [
-            {
-              "expression": "assigned_to",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "support_tickets_user_id_users_id_fk": {
           "name": "support_tickets_user_id_users_id_fk",
@@ -2606,41 +2391,12 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "support_tickets_assigned_to_users_id_fk": {
-          "name": "support_tickets_assigned_to_users_id_fk",
-          "tableFrom": "support_tickets",
-          "tableTo": "users",
-          "columnsFrom": [
-            "assigned_to"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "support_tickets_status_check": {
-          "name": "support_tickets_status_check",
-          "value": "\"support_tickets\".\"status\" = ANY (ARRAY['open', 'resolved']::text[])"
-        },
-        "support_tickets_priority_check": {
-          "name": "support_tickets_priority_check",
-          "value": "\"support_tickets\".\"priority\" = ANY (ARRAY['low', 'normal', 'high', 'urgent']::text[])"
-        },
-        "support_tickets_internal_notes_not_blank_check": {
-          "name": "support_tickets_internal_notes_not_blank_check",
-          "value": "btrim(\"support_tickets\".\"internal_notes\") <> ''"
-        },
-        "support_tickets_notes_version_check": {
-          "name": "support_tickets_notes_version_check",
-          "value": "\"support_tickets\".\"notes_version\" >= 1"
-        },
         "support_tickets_category_check": {
           "name": "support_tickets_category_check",
           "value": "\"support_tickets\".\"category\" = ANY (ARRAY['general', 'technical', 'profile', 'grants', 'billing', 'donations']::text[])"
@@ -3307,13 +3063,13 @@
           "name": "terms_accepted_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "privacy_accepted_at": {
           "name": "privacy_accepted_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "last_login_at": {
           "name": "last_login_at",
@@ -3389,6 +3145,34 @@
           "columns": [
             {
               "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"users\".\"deleted_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_last_name_first_name_id_idx": {
+          "name": "users_last_name_first_name_id_idx",
+          "columns": [
+            {
+              "expression": "last_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "first_name",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3491,6 +3275,10 @@
         "users_status_check": {
           "name": "users_status_check",
           "value": "\"users\".\"status\" = ANY (ARRAY['active', 'suspended']::text[])"
+        },
+        "users_consents_together_check": {
+          "name": "users_consents_together_check",
+          "value": "(\"users\".\"terms_accepted_at\" IS NULL) = (\"users\".\"privacy_accepted_at\" IS NULL)"
         }
       },
       "isRLSEnabled": false

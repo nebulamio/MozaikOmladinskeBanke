@@ -62,10 +62,6 @@
 }
 
 /* Prelazi boja iz prototipa. Tekst preko njih ima kontrast najmanje 4,5:1. */
-@utility bg-primary {
-  background-image: linear-gradient(100deg, var(--color-brand-strong), #2274a5 78%, var(--color-accent) 150%);
-}
-
 @utility bg-tile-solid {
   background-image: linear-gradient(135deg, #5aa6d6, var(--color-brand));
 }
@@ -130,6 +126,8 @@
   /* Polje koje dobije fokus ne smije ostati ispod headera. */
   html {
     scroll-padding-top: calc(var(--spacing-header) + 1.5rem);
+    /* Ni ispod obavještenja o kolačićima, dok je otvoreno. */
+    scroll-padding-bottom: calc(var(--cookie-banner-height, 0px) + 1.5rem);
   }
 
   body {

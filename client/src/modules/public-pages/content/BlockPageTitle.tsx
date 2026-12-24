@@ -1,16 +1,15 @@
 import { useEffect } from "react";
-import { APP_NAME } from "@shared/constants/app.const";
-import { BLOCK_TYPE } from "@shared/constants/pageBlock.const";
+import { getBlockPageTitle, getTabTitle } from "@shared/pages/pageTitle";
 import type { PageBlock } from "@shared/validation/pageBlock.schema";
+import type { PageSeo } from "@shared/validation/pageSeo.schema";
 import { usePageValue } from "../editor/PageContentContext";
 
-/** Stranica od blokova: naslov kartice preglednika prati prvi vidljivi blok „Naslov“. */
+/** Stranica od blokova: naslov kartice browsera je onaj iz SEO podataka, inače prati prvi vidljivi blok „Naslov“. */
 export function BlockPageTitle({ fallback }: { fallback: string }) {
   const blocks = usePageValue<PageBlock[]>("blocks");
-  const [heading] = blocks.flatMap(({ type, data, isHidden }) => (type === BLOCK_TYPE.HEADING && !isHidden ? [data.text] : []));
-  const title = heading || fallback;
+  const title = getTabTitle(usePageValue<PageSeo>("seo"), getBlockPageTitle(blocks, fallback));
   useEffect(() => {
-    document.title = `${title} | ${APP_NAME}`;
+    document.title = title;
   }, [title]);
   return null;
 }

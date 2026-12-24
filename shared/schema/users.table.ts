@@ -34,8 +34,9 @@ export const users = pgTable(
     passwordHash: text("password_hash").notNull(),
     status: text("status").$type<UserStatus>().notNull().default(USER_STATUS.ACTIVE),
     emailVerifiedAt: timestamptz("email_verified_at"),
-    termsAcceptedAt: timestamptz("terms_accepted_at").notNull(),
-    privacyAcceptedAt: timestamptz("privacy_accepted_at").notNull(),
+    /** Prazno: račun je napravio system admin, pa osoba uslove nije sama prihvatila. */
+    termsAcceptedAt: timestamptz("terms_accepted_at"),
+    privacyAcceptedAt: timestamptz("privacy_accepted_at"),
     lastLoginAt: timestamptz("last_login_at"),
     /** Upisuje je samo seed. Ta osoba ima ekrane system admina; paketi i pojedinačne akcije na nju ne utiču. */
     isSystemAdmin: boolean("is_system_admin").notNull().default(false),
@@ -47,6 +48,10 @@ export const users = pgTable(
     uniqueIndex(USERS_EMAIL_UNIQUE).on(table.email).where(isNotDeleted(table.deletedAt)),
     // Lista korisnika: najnoviji prvo i filter po datumu registracije.
     index("users_created_at_id_idx").on(table.createdAt, table.id).where(isNotDeleted(table.deletedAt)),
+    // Liste osoba (pristup, banke, tim) idu po prezimenu i imenu.
+    index("users_last_name_first_name_id_idx")
+      .on(table.lastName, table.firstName, table.id)
+      .where(isNotDeleted(table.deletedAt)),
     // System admin je samo jedan i uvijek se može prijaviti.
     uniqueIndex("users_system_admin_unique").on(table.isSystemAdmin).where(sql`${table.isSystemAdmin}`),
     check(
@@ -59,6 +64,11 @@ export const users = pgTable(
     check("users_first_name_not_blank_check", isNotBlank(table.firstName)),
     check("users_last_name_not_blank_check", isNotBlank(table.lastName)),
     check("users_status_check", isOneOf(table.status, Object.values(USER_STATUS))),
+    // Uslovi i privatnost se prihvataju zajedno: ili oba datuma, ili nijedan (račun koji je napravio system admin).
+    check(
+      "users_consents_together_check",
+      sql`(${table.termsAcceptedAt} IS NULL) = (${table.privacyAcceptedAt} IS NULL)`,
+    ),
   ],
 );
 

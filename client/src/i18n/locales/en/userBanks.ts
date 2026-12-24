@@ -27,6 +27,5 @@ export const userBanks: typeof bs = {
     fromTeam: "From a team",
     empty: "No bank has this year yet.",
   },
-  allBanks: "All banks ({{count}})",
   saved: "Banks for {{year}} saved: {{name}}",
 };

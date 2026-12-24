@@ -9,9 +9,11 @@ interface EmailFieldProps {
   registration: UseFormRegisterReturn;
   error?: string;
   className?: string;
+  /** Forma za tuđi račun je isključuje, da browser ne ponudi email prijavljene osobe. */
+  autoComplete?: "email" | "off";
 }
 
-export function EmailField({ registration, error, className }: EmailFieldProps) {
+export function EmailField({ registration, error, className, autoComplete = "email" }: EmailFieldProps) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   return (
     <Field label={t("field.email")} error={error} className={className}>
@@ -19,7 +21,7 @@ export function EmailField({ registration, error, className }: EmailFieldProps) 
         <TextInput
           {...field}
           type="email"
-          autoComplete="email"
+          autoComplete={autoComplete}
           autoCapitalize="none"
           maxLength={EMAIL_MAX_LENGTH}
           {...registration}

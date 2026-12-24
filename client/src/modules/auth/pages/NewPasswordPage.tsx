@@ -82,7 +82,7 @@ function NewPasswordForm({ email, onDone }: { email: string; onDone: () => void 
   );
 }
 
-function PasswordChanged() {
+export function PasswordChanged() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   return (
     <PageCard title={t("reset.doneTitle")} width="form">

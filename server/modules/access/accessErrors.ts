@@ -16,5 +16,12 @@ export const packageNotFound = () =>
 export const packageSystemLocked = () =>
   new AppError("System package cannot be changed", HTTP_STATUS.CONFLICT, ErrorKey.PACKAGE.SYSTEM_LOCKED);
 
+export const packageRoleActionNotAllowed = () =>
+  new AppError(
+    "Team role package accepts only bank-scoped actions",
+    HTTP_STATUS.BAD_REQUEST,
+    ErrorKey.PACKAGE.ROLE_ACTION_NOT_ALLOWED,
+  );
+
 export const packageUnknown = () =>
   new AppError("Unknown package", HTTP_STATUS.BAD_REQUEST, ErrorKey.VALIDATION.PACKAGE_UNKNOWN);

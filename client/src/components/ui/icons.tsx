@@ -206,6 +206,17 @@ export function NumberListIcon({ className }: { className?: string }) {
   );
 }
 
+export function ShareIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+    </Icon>
+  );
+}
+
 export function LinkIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
@@ -219,6 +230,15 @@ export function BuildingIcon({ className }: { className?: string }) {
     <Icon className={className}>
       <rect x="5" y="3" width="14" height="18" rx="1" />
       <path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5" />
+    </Icon>
+  );
+}
+
+export function CookieIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+      <path d="M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01" />
     </Icon>
   );
 }

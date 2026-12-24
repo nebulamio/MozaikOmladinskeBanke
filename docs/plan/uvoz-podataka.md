@@ -26,7 +26,7 @@ Staro stanje je provjereno u kodu na `development`, commit `5c416e3e0` (23.12.20
 - Podaci ostalih osoba se ne pregledaju i ne analiziraju. Isti filter ide u svaki upit nad kopijom stare baze, i u brojanje problema.
 - Ostali računi će vjerovatno postati obrisani (nije konačno, vidi „Još otvoreno“).
 
-Pravila ispod važe za osobe koje gledamo: ništa se ne izmišlja (nema 1. januara ni „nepoznato“), a osoba sama dopuni šta fali pri prvoj prijavi. Sve promjene šeme i ekran prave se tek uz uvoz.
+Pravila ispod važe za osobe koje gledamo: ništa se ne izmišlja (nema 1. januara ni „nepoznato“), a osoba sama dopuni šta fali pri prvoj prijavi. Promjene šeme i popunjavanje postojećim podacima prave se tek uz uvoz; ekran za račune bez profila je napravljen ranije (vidi „Aplikacija“).
 
 ### Nepotpuni profili
 
@@ -41,6 +41,7 @@ U starom `individual_profiles` telefon, grad, godina rođenja, spol i grupe mogu
 **Aplikacija**
 - Poslije prijave se otvara „Dopuni podatke“, s popunjenim postojećim podacima i istim pravilima kao u registraciji (ista zod shema).
 - Dok se podaci ne dopune, server dozvoljava samo taj ekran i odjavu.
+- **Napravljeno 24.12.2026** za račun bez profila (probno uvezeni računi i računi koje pravi system admin): ekran, zabrana na serveru i upis. Popunjavanje postojećim podacima, `completed_at` i `birth_year` dolaze s konačnim uvozom, jer do tada nema djelimičnih profila.
 
 ### Ostalo
 
@@ -175,6 +176,21 @@ Od jednog starog reda nastaju do dva: narandžasti i plavi.
 - Samo osobe koje gledamo (dio 2). Tekst iz `position` se ne prenosi.
 - Dodjela za godinu koju banka nema: napravi se prazna godina i upiše u izvještaj.
 - Asistent, koordinator ili savjetnik u dvije banke iste godine: nova baza to odbija, pa admin bira banku.
+
+### Probni uvoz osoba i timova u lokalnu bazu (24.12.2026)
+
+Služi samo za probu timova na lokalnoj bazi; konačni uvoz osoba (dio 2) ga ne koristi.
+
+1. Na staroj bazi pokrenuti `server/import/people/export.sql` i rezultat sačuvati izvan projekta. Upit ne izvozi pravi email, telefon, datum rođenja, spol ni lozinku; email je `osoba-<stari ID>@example.com`.
+2. Proba, bez upisa: `npm run import:people -- ~/mob-uvoz/ljudi.json`
+3. Upis: u `.env` upisati `IMPORT_TEST_PASSWORD`, pa `npm run import:people -- ~/mob-uvoz/ljudi.json --upisi`
+
+- Osoba se upisuje kao račun koji napravi system admin: aktivan i potvrđen, bez ličnih podataka i bez prihvaćenih uslova. Svi dobijaju istu testnu lozinku. Ime se dijeli po pravilu iz dijela 2.
+- Osoba se prepoznaje po testnom emailu, pa ponovni uvoz ništa ne duplira i ne mijenja postojeće redove. Račun obrisan u novom sistemu i dodjela uklonjena iz tima se ponovnim uvozom vraćaju. Skripta odbija fajl u kojem email nije testni.
+- Dodjela se odbija ako banka nije uvezena, ako je godina izvan dozvoljenog raspona, ako osoba iste godine ima više uloga, ili ako je kao asistent, koordinator ili savjetnik iste godine u više banaka (u zadnja dva slučaja se ne uvozi nijedna od tih dodjela).
+- Radi samo na lokalnoj bazi i nikad uz `NODE_ENV=production`.
+- Uvoz ne upisuje `access_audit`.
+- U konzolu idu samo brojevi; spisak s imenima je u `izvjestaj-ljudi.txt`, uz fajl izvoza.
 
 ### Šta može zapeti
 

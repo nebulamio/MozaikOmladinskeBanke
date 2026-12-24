@@ -4,6 +4,7 @@ import {
   actionsOf,
   withViewActions,
   type ActionKey,
+  type CatalogModule,
   type CatalogScreen,
 } from "@shared/access/catalog";
 import { CheckIcon, ChevronIcon } from "../../components/ui/icons";
@@ -16,10 +17,15 @@ interface ActionPickerProps {
   onChange: (actions: ActionKey[]) => void;
   /** Akcije koje su uključene i ne mogu se isključiti, s nazivima paketa iz kojih dolaze. */
   lockedBy?: ReadonlyMap<ActionKey, readonly string[]>;
+  /** Dio kataloga koji se nudi; bez njega sve što se može dodijeliti. */
+  catalog?: readonly CatalogModule[];
+  /** Poruka kad ponuđeni dio kataloga nema nijedan ekran. */
+  emptyText?: string;
 }
 
 /** Izbor akcija koje se mogu dodijeliti, po modulu i ekranu. Pregled se uključuje sam uz drugu akciju, a njegovo gašenje gasi cijeli ekran. */
-export function ActionPicker({ selected, onChange, lockedBy }: ActionPickerProps) {
+export function ActionPicker(props: ActionPickerProps) {
+  const { selected, onChange, lockedBy, catalog = GRANTABLE_CATALOG, emptyText } = props;
   const { t } = useTranslation(I18N_NAMESPACE.ACCESS);
 
   function toggle({ viewAction, otherActions }: CatalogScreen, action: ActionKey, isOn: boolean): void {
@@ -36,10 +42,10 @@ export function ActionPicker({ selected, onChange, lockedBy }: ActionPickerProps
   return (
     <section>
       <SectionTitle>{t("picker.title")}</SectionTitle>
-      {GRANTABLE_CATALOG.length === 0 && <p className="text-muted">{t("picker.empty")}</p>}
-      {GRANTABLE_CATALOG.length > 0 && lockedBy && <Legend />}
+      {catalog.length === 0 && <p className="text-muted">{emptyText ?? t("picker.empty")}</p>}
+      {catalog.length > 0 && lockedBy && <Legend />}
       <div className="space-y-3">
-        {GRANTABLE_CATALOG.map(({ module, screens }) => (
+        {catalog.map(({ module, screens }) => (
           <details key={module} open className="group rounded-panel border border-divider">
             <summary className="flex min-h-touch cursor-pointer list-none items-center gap-3 rounded-panel px-4 font-heading font-bold [&::-webkit-details-marker]:hidden">
               <ChevronIcon className="size-4 transition-transform group-open:rotate-90" />

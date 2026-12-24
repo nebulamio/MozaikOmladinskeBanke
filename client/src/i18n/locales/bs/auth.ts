@@ -56,6 +56,10 @@ export const auth = {
     hasAccount: "Već imaš račun?",
     signIn: "Prijavi se",
   },
+  completeProfile: {
+    title: "Dopuni podatke",
+    submit: "Sačuvaj",
+  },
   signIn: {
     title: "Prijava",
     submit: "Prijavi se",
@@ -87,6 +91,8 @@ export const auth = {
     submit: "Sačuvaj lozinku",
     notReceived: "Nije stigao kod?",
     requestNew: "Zatraži novi kod",
+    linkExpired: "Link više ne važi?",
+    requestCode: "Zatraži kod za novu lozinku",
     doneTitle: "Lozinka je promijenjena",
     doneText: "Sve prijave na tom računu su odjavljene.",
     signIn: "Prijavi se",

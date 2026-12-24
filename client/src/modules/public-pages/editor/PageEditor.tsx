@@ -14,6 +14,7 @@ import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { EditorBar } from "./EditorBar";
+import { SeoButton } from "./SeoButton";
 import { INVALID_BLOCK_SELECTOR } from "./editorStyles";
 import { PageEditProvider } from "./PageContentContext";
 import { useUnsavedChanges } from "./useUnsavedChanges";
@@ -84,6 +85,7 @@ export function PageEditor(props: PageEditorProps) {
         className="[&_:is(input,textarea,select,button,a,label,[role=alert],[contenteditable])]:scroll-mt-32"
       >
         <EditorBar title={t("editor.title")} isEditing>
+          <SeoButton pageKey={pageKey} />
           <button
             type="button"
             aria-disabled={isPending}

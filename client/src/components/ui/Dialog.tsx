@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ICON_BUTTON_STYLE } from "./buttonStyles";
+import { AnnouncerProvider } from "./Announcer";
 import { CloseIcon } from "./icons";
 
 const BELOW_HEADER = "top-header bottom-0 h-auto max-h-none backdrop:top-header";
@@ -30,13 +31,15 @@ interface DialogProps {
   eyebrow?: string;
   layout: keyof typeof LAYOUT_STYLE;
   onClose: () => void;
+  /** Zatvaranje trenutno ne radi, npr. dok traje slanje forme. */
+  isCloseDisabled?: boolean;
   children: ReactNode;
   /** Dugmad koja ostaju vidljiva dok se sadržaj skrola. */
   footer?: ReactNode;
 }
 
 /** Otvoren je dok je u DOM-u. `<dialog>` sam drži fokus unutra, zatvara se na Escape i vraća fokus na dugme. */
-export function Dialog({ title, eyebrow, layout, onClose, children, footer }: DialogProps) {
+export function Dialog({ title, eyebrow, layout, onClose, isCloseDisabled = false, children, footer }: DialogProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -85,12 +88,21 @@ export function Dialog({ title, eyebrow, layout, onClose, children, footer }: Di
             {title}
           </h2>
         </div>
-        <button type="button" onClick={onClose} aria-label={t("dialog.close")} className={ICON_BUTTON_STYLE}>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("dialog.close")}
+          aria-disabled={isCloseDisabled}
+          className={ICON_BUTTON_STYLE}
+        >
           <CloseIcon />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
-      {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-divider px-4 py-3">{footer}</div>}
+      {/* Dok je prozor otvoren, čitač ekrana ne čita ostatak stranice, pa prozor ima svoju oblast za najave. */}
+      <AnnouncerProvider>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-divider px-4 py-3">{footer}</div>}
+      </AnnouncerProvider>
     </dialog>
   );
 }

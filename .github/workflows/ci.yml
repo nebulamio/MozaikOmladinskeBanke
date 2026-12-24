@@ -11,6 +11,23 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mob
+          POSTGRES_PASSWORD: mob
+          POSTGRES_DB: mob_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mob -d mob_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Baza postoji samo dok traje ovaj posao.
+      DATABASE_URL: postgres://mob:mob@localhost:5432/mob_ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,4 +36,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm test
       - run: npm run build
+      - name: Migracije su u redu i idu rastućim redom
+        run: |
+          git fetch origin main --depth=1
+          npx drizzle-kit check && node scripts/check-migration-order.mjs
+      - name: Migracije i seed prolaze na praznoj bazi
+        run: npm run db:migrate && npm run db:seed
+        env:
+          # Vrijednosti samo za seed u ovom koraku; nijedna nije tajna niti se koristi drugdje.
+          NODE_ENV: development
+          HOST: 127.0.0.1
+          PORT: 5000
+          APP_ORIGIN: http://localhost:5000
+          TRUSTED_PROXY_HOPS: 0
+          HMAC_SECRET: samo-za-ci-nije-tajna-0123456789abcdef
+          SYSTEM_ADMIN_EMAIL: ci.admin@example.com
+          SYSTEM_ADMIN_PASSWORD: Ci-proba-12345!
+      - name: Šema u kodu nema izmjenu bez migracije
+        run: |
+          npm run db:generate
+          test -z "$(git status --porcelain migrations)" || { git status --short migrations; exit 1; }

@@ -17,6 +17,12 @@ Klijent i server rade na istoj adresi. U razvoju Express pokreće Vite, a u prod
 
 Pokretanje i komande: `README.md`.
 
+### Testovi i CI
+
+`npm test` pokreće testove iz `tests/` Node-ovim pokretačem testova (kroz `tsx`, bez dodatne biblioteke). Za sada pokrivaju čista pravila iz `shared/`: tim banke, katalog pristupa i granice plavog granta.
+
+CI (`.github/workflows/ci.yml`) na svakom pull requestu i na `main` radi: `check`, `test`, `build`, pa nad praznom Postgres 16 bazom `drizzle-kit check`, redoslijed migracija (`scripts/check-migration-order.mjs`: rastući red, a nova migracija mora biti novija od svih na `main`), sve migracije, seed i provjeru da `db:generate` ne pravi novu migraciju (šema u kodu i migracije se slažu). Redoslijed se provjerava zato što Drizzle primjenjuje samo migracije novije od zadnje primijenjene: migracija starijeg datuma, spojena s druge grane, na bazi koja je otišla dalje bi se tiho preskočila.
+
 ### Slojevi servera
 
 `routes` → `controller` → `service` → `repository`. Controller parsira ulaz i šalje odgovor, servis drži pravila i transakcije, repozitorij samo upite. Servisi i repozitoriji ne znaju za Express.
@@ -35,7 +41,7 @@ Pokretanje i komande: `README.md`.
 | `audit-log/` | dnevnik aktivnosti i sigurnosni događaji |
 | `jobs/` | čišćenje zapisa |
 | `seed/` | početni podaci |
-| `import/` | uvoz iz starog sistema; za sada banke (`docs/plan/uvoz-podataka.md`, dio 4) |
+| `import/` | uvoz iz starog sistema: banke, te probni uvoz osoba i timova za lokalnu bazu (`docs/plan/uvoz-podataka.md`, dio 4) |
 | `config/`, `db/`, `errors/`, `lib/` | podešavanja, baza, greške, poslovi u pozadini |
 
 ## 2. Podešavanja (`.env`)
@@ -48,6 +54,8 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `HOST`, `PORT` | da | gdje server sluša |
 | `DATABASE_URL` | da | Postgres baza |
 | `APP_ORIGIN` | da | adresa aplikacije u browseru; zahtjev koji mijenja podatke mora doći s nje |
+| `ALLOW_SEARCH_INDEXING` | ne | `true` samo na pravoj adresi: pretraživači smiju upisati javne stranice. Prazno = nijednu |
+| `APP_GTM_ID` | ne | ID Google Tag Managera (`GTM-…`). Prazno = ne učitava se nijedan alat za analitiku i marketing |
 | `TRUSTED_PROXY_HOPS` | da | broj proxyja ispred servera (lokalno 0). Pogrešan broj znači pogrešan IP u ograničenju pokušaja |
 | `HMAC_SECRET` | da | najmanje 32 znaka; tajna za kodove i ključeve brojača. Promjena poništava sve poslane kodove |
 | `BREVO_API_KEY` | u produkciji | slanje emailova. Bez njega se u razvoju kod ispiše u konzoli servera |
@@ -55,6 +63,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `FILE_STORAGE_DIR` | ne | folder za učitane slike; prazno znači `uploads` u folderu aplikacije |
 | `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
 | `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
+| `IMPORT_TEST_PASSWORD` | samo za `import:people --upisi` | zajednička lozinka uvezenih testnih računa |
 
 **Prije puštanja u rad:** `BREVO_CONTACT_LIST_ID` treba upisati prije prvih pravih registracija. Ko potvrdi email dok je lista prazna, ne upisuje se naknadno. Na testnom okruženju lista ostaje prazna.
 
@@ -66,7 +75,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 
 | Tabela | Šta čuva |
 |---|---|
-| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave; `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
+| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave (uslovi i privatnost su oba upisana ili oba prazna; prazni su kod računa koji je napravio system admin); `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
@@ -93,7 +102,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `support_tickets` | poruke iz obrasca „Kontaktiraj nas“: pošiljalac (osoba ili samo email), kategorija, naslov, tekst; uz to rad na poruci: status, prioritet, dodijeljena osoba, interne napomene i verzija napomena |
 | `support_ticket_attachments` | slike uz poruku, najviše 3; fajl je u skladištu pod ključem `support-<id>` |
 | `support_ticket_events` | historija rada na poruci: promjena statusa, prioriteta, dodjele i napomena (bez teksta napomena), ko i kada; samo upis |
-| `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije; čuva se trajno |
+| `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije, te kreiranje, izmjena i brisanje računa i poslani link za lozinku; čuva se trajno. Oblik `details` za vrste koje historija čita je u `server/modules/access/accessAuditDetails.ts` i važi i za upis |
 
 ### Ko je i kada mijenjao
 
@@ -114,19 +123,26 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | Ruta | Pristup | Uspjeh |
 |---|---|---|
 | `POST /api/auth/register` | javna | 201 `{ email }` |
-| `POST /api/auth/verify-email` | javna | 200 osoba + kolačić sesije |
+| `POST /api/auth/verify-email` | javna | 200 prijavljena osoba + kolačić sesije |
 | `POST /api/auth/verify-email/resend` | javna | 204 |
-| `POST /api/auth/login` | javna | 200 osoba + kolačić sesije |
+| `POST /api/auth/login` | javna | 200 prijavljena osoba + kolačić sesije |
 | `POST /api/auth/logout` | javna | 204, i kad sesije nema |
-| `GET /api/auth/me` | prijavljena osoba | 200 osoba |
+| `GET /api/auth/me` | prijavljena osoba, i prije dopune podataka | 200 prijavljena osoba |
+| `POST /api/auth/profile` | prijavljena osoba bez ličnih podataka | 200 prijavljena osoba; 409 ako su podaci već dopunjeni |
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
+| `POST /api/auth/password/reset-link` | javna | 204; nova lozinka preko linka koji je poslao system admin |
 
 | `GET /api/moj-pristup` | prijavljena osoba | 200 osoba, akcije i ekrani |
 | `GET /api/package-options` | pregled bilo kojeg od tri admin ekrana | 200 paketi za izbor |
 | `GET /api/users` | `korisnici.pregled` | 200 lista |
 | `GET /api/users/:id` | `korisnici.pregled` | 200 detalji |
 | `POST /api/users/:id/suspend`, `/activate` | `korisnici.suspenduj` | 204 |
+| `POST /api/users` | `korisnici.kreiraj` | 201 `{ id }` |
+| `PUT /api/users/:id` | `korisnici.uredi` | 204 |
+| `POST /api/users/:id/password-reset` | `korisnici.reset-lozinke` | 204; 409 ako email nije otišao |
+| `DELETE /api/users/:id` | `korisnici.obrisi` | 204 |
+| `GET /api/users/:id/access-history` | `korisnici.pregled` | 200 lista |
 | `GET /api/packages` | `paketi.pregled` | 200 lista |
 | `GET /api/packages/:id` | `paketi.pregled` | 200 detalji |
 | `POST /api/packages` | `paketi.uredi` | 201 `{ id }` |
@@ -179,15 +195,15 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/notification-emails` | `dnevnik-slanja.pregled` | 200 lista bez teksta emaila; filteri `action`, `status`, `createdFrom`, `createdTo`, a `q` traži ime i email |
 | `GET /api/notification-emails/:id` | `dnevnik-slanja.pregled` | 200 email s tekstom i greškom pri slanju; 404 `NOTIFICATION_EMAIL_NOT_FOUND` |
 
-Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`shared/api/authContract.ts`).
+Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`Person`), a „prijavljena osoba“ uz to nosi `mustCompleteProfile` (`CurrentUser`); oba su u `shared/api/authContract.ts`.
 
 ### Nova ruta
 
-Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRoute` ili `publicRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
+Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRoute`, `sessionRoute` (radi i dok osoba nije dopunila lične podatke) ili `publicRoute` (`server/http/route.ts`) i dodaje u listu ruta modula. Pristup je dio definicije i provjerava se na jednom mjestu, u `mountRoutes`.
 
 ### Redoslijed obrade zahtjeva
 
-Sigurnosna zaglavlja → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
+Sigurnosna zaglavlja → kompresija odgovora → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
 
 ### Zahtjev koji mijenja podatke
 
@@ -232,11 +248,22 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 - Da je račun suspendovan ili nepotvrđen vidi se tek uz tačnu lozinku.
 - Nepotvrđenom računu se šalje novi kod, osim ako je dostignuta neka od granica za slanje.
 
+### Dopuna podataka
+
+Račun koji nema red u `user_profiles` (uvezen iz starog sistema ili ga je napravio system admin) mora dopuniti lične podatke; system admin je izuzet.
+
+- Uslov je jedan SQL izraz (`mustCompleteProfile` u `auth/user.repository.ts`) i čita se uz sesiju, pa svaki zahtjev zna stanje bez dodatnog upita.
+- Dok podaci nisu dopunjeni, `actionRoute` i `authenticatedRoute` vraćaju 403 `AUTH_PROFILE_INCOMPLETE`. Rade samo `sessionRoute` rute (`/api/auth/me`, `/api/auth/profile`), javne rute i odjava.
+- `POST /api/auth/profile` prima ime, prezime, telefon, grad, datum rođenja, spol, grupe i prihvatanje uslova, s istim pravilima kao registracija (`completeProfileSchema`). Upisuje profil, potvrđeno ime i datume prihvatanja uslova ako ih nema, pa osobu šalje u Brevo kao kontakt.
+- Na klijentu `ProfileGate` vodi na `/dopuni-podatke` sa svake stranice osim javnih i stranice za novu lozinku preko linka; do dopune nema menija ni čitanja prava.
+
 ### Nova lozinka
 
 - Zahtjev za kod uvijek odgovara isto, postojao račun ili ne.
 - Kod ima 8 cifara i važi 15 minuta.
 - Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
+- Ako email do tada nije bio potvrđen, brišu se lični podaci i prihvatanje uslova iz registracije (`discardUnverifiedRegistration`): registraciju s tuđim emailom mogao je započeti bilo ko. Vlasnik emaila ih upisuje sam, na „Dopuni podatke“, i tek tada postaje Brevo kontakt.
+- **Link od system admina** (`userPasswordReset.service.ts`): adresa `/nova-lozinka#link=<ID osobe>.<token>`. Token ima 256 nasumičnih bita, u bazi je samo njegov heš (`auth_codes`, namjena `password_reset_link`) i važi 24 sata. Stoji iza `#`, pa ga browser ne šalje serveru. Troši se jednom; novi link, promjena emaila, suspenzija i brisanje gase raniji. Pogrešan token se ne broji, jer se ne može pogoditi, a brojanje bi svakome dalo da poništi tuđi link. Šalje se samo aktivnom računu; trenutna lozinka i prijave ostaju dok osoba ne postavi novu.
 
 ### Sesije
 
@@ -255,6 +282,8 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Kod provjerava akciju, nikad ulogu.
 
 Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Dodjela uloge na banci dolazi s modulom Banke; do tada ove pakete niko nema.
+
+Paket uloge važi samo za banku i godinu u kojoj osoba ima ulogu, pa prima samo akcije ekrana označenih u katalogu s `isBankScoped` (`TEAM_ROLE_CATALOG`, `isTeamRoleAction`). Drugu akciju server odbija (`PACKAGE_ROLE_ACTION_NOT_ALLOWED`), a forma paketa je ne nudi. Takvog ekrana još nema, pa su paketi uloga prazni. Oznaku dobija prvi ekran čije rute provjeravaju banku i godinu; s njim dolazi i provjera opsega u `can()`.
 
 System admin je izvan ovoga (ispod). Svaka druga osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
 
@@ -276,7 +305,7 @@ Zajednička pravila su u `server/modules/access/accessRules.service.ts` i moduli
 
 - Pakete, pristup osoba i stanje računa mijenja samo system admin.
 - Ni system admin ne mijenja vlastiti pristup. Vlastiti račun niko ne suspenduje.
-- Sistemskim paketima se mijenjaju samo akcije.
+- Sistemskim paketima se mijenjaju samo akcije; paketu uloge samo akcije s opsegom banke.
 - System admin je samo jedan i pravi ga isključivo seed. Aplikacija oznaku ne može ni dati ni oduzeti, a admin ne može suspendovati sebe.
 - Paket koji neko ima se ne može obrisati.
 
@@ -309,6 +338,7 @@ Migracija nije potrebna.
 
 - Adrese stranica su na bosanskom i iste za sve jezike.
 - Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
+- Filteri liste su u `FilterBar` (`components/list/filters.tsx`): mreža jednakih kolona s natpisom iznad svakog polja. Pretraga i rasponi (`SelectRangeFilter`, `DateRangeFilter`) zauzimaju dvije kolone, a glavna radnja ekrana je gore desno.
 - Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
 - Svaki poziv servera ide kroz TanStack Query (`useQuery`, `useMutation`), i iz forme, jer se 401, 403 i „ne postoji“ obrađuju na jednom mjestu (`app/queryClient.ts`). Forme računa prije prijave su izuzetak.
 - Kad paket, osoba ili banka više ne postoji, liste se same osvježe.
@@ -316,12 +346,25 @@ Migracija nije potrebna.
 - 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
 - Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
 - Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
+- Ekrani iz kataloga se učitavaju tek kad se otvore (`lazy` u `app/screens.const.ts`); grešku pri otvaranju ekrana (npr. kod se nije preuzeo) hvata `ScreenLoadBoundary` i nudi ponovni pokušaj. U produkciji server komprimuje odgovore, a fajlovi iz `/assets` (ime nosi otisak sadržaja) se u browseru čuvaju godinu dana.
+- Forma u prozoru (`FormDialog`) se ne zatvara dok slanje traje. Enter u pretrazi i u polju bloka stranice ne šalje formu (`preventEnterSubmit`).
+- Svaki `Dialog` ima svoju oblast za najave čitaču ekrana, jer čitač ne čita ostatak stranice dok je prozor otvoren. Poruka poslije radnje (`Alert`) se dovodi u vidljivi dio ekrana.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
-- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu. Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu, osim alata u dijelu 11 Politike („Kolačići i analitika“). Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+
+### Korisnici
+
+Ekran je samo za system admina (`client/src/modules/users/`, `server/modules/users/`). Svaka radnja ima svoju akciju u katalogu, a vlastiti račun se ovdje ne može mijenjati, suspendovati ni obrisati.
+
+- **Lista:** pretraga po imenu, emailu ili tačnom ID-u; filteri stanje, paket, spol, godište od–do, datum registracije od–do i zadnja prijava od–do.
+- **Novi račun** (`userAccount.service.ts`): ime, prezime, email i privremena lozinka koju admin sam prenosi osobi. Račun je odmah aktivan i potvrđen, bez ličnih podataka i bez prihvaćenih uslova, kao u starom sistemu.
+- **Izmjena:** ime, prezime, email i lični podaci, ako ih račun ima. Upisuje se samo stvarna promjena, a u historiji ostaju nazivi promijenjenih polja, bez vrijednosti. Promjena emaila briše kodove i sve prijave osobe i mijenja kontakt u Brevu (stari se uklanja).
+- **Brisanje** (`userDeletion.service.ts`) se ne može poništiti. U jednoj transakciji: brišu se sesije, kodovi, lični podaci i sve dodjele (paketi, akcije, banke, timovi); u dnevnicima aktivnosti, sigurnosnih događaja i emailova i u porukama podršci (i onim poslanim bez prijave s istog emaila) nestaju adresa, IP, uređaj, naslov i tekst emaila; račun dobija ime „Deleted User“, email `deleted_<id>@deleted.local` i `deleted_at`. Red ostaje radi historije, a email se može ponovo registrovati. Šta je račun imao ostaje u `access_audit` (`user_deleted`). Kontakt potvrđenog računa se uklanja iz Breva. Tekst i slike poruka podršci ostaju. Modul koji doda tabelu s ličnim podacima dodaje svoj korak u `anonymiseUser`.
+- **Historija pristupa** u panelu osobe čita `access_audit` te osobe, najnovije prvo, s nazivima paketa i banaka. Historija obrisanog računa se ne prikazuje.
 
 ### Banke
 
@@ -346,7 +389,7 @@ Kartica „Tim“ u panelu godine i ekran „Ljudi“ (`/banke-ljudi`) čitaju i
 
 ### Osobe i banke
 
-Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje banke bez uloge i piše u `user_banks`. Banke iz tima se vide s ulogom, ali se ovdje ne mijenjaju; ista banka može biti i dodijeljena i iz tima.
+Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje banke bez uloge i piše u `user_banks`. Lista prikazuje samo broj dodijeljenih banaka i ulogu osobe u timu, a koje su to banke vidi se kroz olovku. Banke iz tima se ovdje ne mijenjaju; ista banka može biti i dodijeljena i iz tima.
 
 - Čuva se cijelo novo stanje jedne godine, a upisuje se samo razlika. „Izaberi sve banke“ uzima banke koje tada imaju tu godinu; banka dodana poslije se dodjeljuje posebno.
 - Red sam ne daje pravo. Na kojim bankama važe akcije osobe računaće helper za opseg, uz prvu akciju koja važi po banci; do tada dodjela ne mijenja šta osoba vidi.
@@ -363,14 +406,39 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
-- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Članaka, SEO podataka i dijeljenja još nema.
+- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Dugme „Podijeli“ (`content/SharePageButton.tsx`) vodi na Facebook, LinkedIn i X ili kopira link; u uređivanju se ne prikazuje. Članaka još nema.
 - **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
 - **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.
 - **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje taba pita browser. „Sačuvaj“ čeka dok se slika šalje.
 - **Dvije osobe istovremeno:** `PUT` nosi verziju od koje je uređivanje krenulo. Ako je neko drugi u međuvremenu sačuvao, server vraća 409, a osobi ostaje njen tekst na ekranu.
 
-Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, adrese u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
+Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, javna adresa u `PUBLIC_PAGE_PATH`, naziv u `PUBLIC_PAGE_TEXTS`, adresa za uređivanje u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
+
+### SEO javnih stranica
+
+Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisuje server u `index.html` prije slanja, svakom posjetiocu isto (`server/http/clientPage.ts`, `server/modules/public-pages/head/`). Društvene mreže ne pokreću JavaScript, pa ih klijent ne može dopisati. Build zato šablon stranice stavlja u `dist/index.html`, izvan javnih fajlova.
+
+- **Uređivanje:** dugme „SEO podaci“ u traci uređivanja, s istim pravom kao stranica. Podaci su polje `seo` u sadržaju stranice (`shared/validation/pageSeo.schema.ts`) i čuvaju se s njom. Nijedno polje nije obavezno.
+- **Prazna polja:** naslov je prvi vidljivi blok „Naslov“, pa naziv stranice; landing nosi naziv platforme, a opis mu je podnaslov. Ostale stranice bez opisa nemaju oznaku opisa. Podaci za društvene mreže preuzimaju one za pretraživače, a bez slike se prikazuje znak platforme.
+- **Pretraživači:** javne stranice se smiju upisati samo kad je `ALLOW_SEARCH_INDEXING=true` u `.env`. Bez toga, i uvijek za ostale adrese, stoji `noindex, nofollow`. Na pravom serveru se mora uključiti, a na testnom ostaje prazno.
+- **Adrese** u oznakama se prave od `APP_ORIGIN`.
+- Landing nosi i podatke o organizaciji i sajtu (JSON-LD).
+- Kad baza ne odgovara, stranica se šalje s početnim naslovom i opisom.
+- Naslov kartice browsera klijent računa istom funkcijom (`shared/pages/pageTitle.ts`). `canonical` se briše pri prelasku na drugi ekran (`useServerCanonical`).
+
+### Kolačići i analitika
+
+Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja okruglim dugmetom u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti.
+
+- **Izbor** stoji 180 dana u kolačiću `mozaik_consent` na uređaju; u bazu se ne upisuje. Povećanje `CONSENT_VERSION` poništava sve izbore i ponovo otvara obavještenje.
+- **Google Tag Manager** se učitava tek kad osoba dozvoli analitičke ili marketinške kolačiće. Vanjski alati dolaze samo kroz njega. ID je u `APP_GTM_ID`, a server ga upisuje u `<head>` (`server/http/clientPage.ts`).
+- **Alati** u kontejneru starog sistema (pregledan 24.12.2026): Google Analytics i Meta piksel; Clarityja nema. Obavještenje i početni tekst Politike privatnosti navode samo ta dva alata, pa se od starog teksta razlikuju. Meta piksel tamo nema uslov za saglasnost, pa ga bez marketinške aplikacija blokira (`gtm.blocklist`).
+- **Događaji:** `cookie_consent_update` (izbor), `page_view` (otvorena stranica) i `user_identified` (ID prijavljene osobe), s istim imenima kao u starom sistemu.
+- **Potvrda domena za Metu** (`facebook-domain-verification`) stoji u `client/index.html`, s istom vrijednošću kao u starom sistemu.
+- **Nova lozinka** (`/nova-lozinka`): link iz emaila nosi token, pa se na toj adresi Tag Manager ne učitava i ona mu se ne javlja. Token se odmah sklanja iz adrese u stanje historije browsera (`NewPasswordRoute`), pa ga nema u adresi ni kad se osoba vrati dugmetom Nazad.
+- **Promjena izbora** briše kolačiće nedozvoljenih alata (`TOOL_COOKIE_PREFIXES`). Ako je Tag Manager već učitan, stranica se osvježi, jer se učitani alati ne mogu ugasiti. Izbor odmah važi i u ostalim otvorenim tabovima.
+- **Novi alat u Tag Manageru** radi u produkciji tek kad se njegove adrese dodaju u CSP (`server/http/securityHeaders.ts`). Oznake s vlastitim HTML-om ili JavaScriptom CSP odbija.
 
 ### Pomoć i poruke podršci
 
@@ -430,7 +498,7 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 
 - Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
 - Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
-- Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ su samo za system admina (`client/src/modules/notifications/`). Email se prikazuje u `iframe` bez skripti.
+- Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ (`client/src/modules/notifications/`) su modul „Notifikacijski centar“. Dodjeljuje ih system admin, kroz paket ili pojedinačno; sam ih nema. Email se prikazuje u `iframe` bez skripti.
 - Tekst šablona mora sadržavati kod, naslov ga ne smije sadržavati, a dozvoljene su samo varijable te akcije (`shared/validation/notification.schema.ts`, ista shema na serveru i u formi). Server iz teksta briše skripte, slike i sve što nije u `TEMPLATE_HTML_TAGS` i `TEMPLATE_HTML_ATTRIBUTES`. Link mora biti puna adresa (`emailLinkSchema`), a varijabla smije stajati samo u tekstu, ne u linku.
 - Ime platforme je u šablonima varijabla `{{platformName}}`: slanje upisuje `APP_SENDER_NAME`, pa promjena (uz ponovni start servera) važi i za uređene šablone.
 - „Vrati početni tekst“ samo popuni formu; upisuje se tek na „Sačuvaj“.

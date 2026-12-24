@@ -1,23 +1,27 @@
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
-import { PUBLIC_PAGE, type PublicPageKey } from "@shared/constants/publicPage.const";
+import { NEW_PASSWORD_PATH } from "@shared/constants/passwordResetLink.const";
+import { normalizePath } from "@shared/pages/normalizePath";
+import { PUBLIC_PAGE, PUBLIC_PAGE_PATH, type PublicPageKey } from "@shared/constants/publicPage.const";
 
 export const CLIENT_ROUTE = {
   /** Javna početna; vide je i posjetilac i prijavljena osoba. */
-  LANDING: "/",
+  LANDING: PUBLIC_PAGE_PATH[PUBLIC_PAGE.LANDING],
   /** Početna prijavljene osobe. */
   HOME: "/pocetna",
   SIGN_IN: "/prijava",
   REGISTER: "/registracija",
   VERIFY_EMAIL: "/potvrda-emaila",
+  /** Jedini ekran koji radi dok račun nema lične podatke. */
+  COMPLETE_PROFILE: "/dopuni-podatke",
   FORGOT_PASSWORD: "/zaboravljena-lozinka",
-  NEW_PASSWORD: "/nova-lozinka",
-  TERMS_OF_USE: "/uslovi-koristenja",
-  PRIVACY_POLICY: "/politika-privatnosti",
-  PAYMENT_SECURITY: "/sigurnost-placanja",
+  NEW_PASSWORD: NEW_PASSWORD_PATH,
+  TERMS_OF_USE: PUBLIC_PAGE_PATH[PUBLIC_PAGE.TERMS_OF_USE],
+  PRIVACY_POLICY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PRIVACY_POLICY],
+  PAYMENT_SECURITY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PAYMENT_SECURITY],
   YOUTH_BANKS: "/omladinske-banke",
   CALLS: "/pozivi",
   SUPPORT_PROJECTS: "/podrzi-projekte",
-  RESULTS: "/nasi-rezultati",
+  RESULTS: PUBLIC_PAGE_PATH[PUBLIC_PAGE.RESULTS],
   CALENDAR: "/kalendar",
   NOTIFICATIONS: "/obavjestenja",
   MESSAGES: "/poruke",
@@ -67,9 +71,7 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
 
 /** Javna stranica: prijavljena osoba je vidi kao posjetilac, bez menija aplikacije. */
 export function isPublicRoute(location: string): boolean {
-  // Ruter ne razlikuje velika i mala slova ni kosu crtu na kraju, pa ne smije ni ova provjera.
-  const route = location.toLowerCase().replace(/\/$/, "");
-  return PUBLIC_ROUTES.has(route || CLIENT_ROUTE.LANDING);
+  return PUBLIC_ROUTES.has(normalizePath(location));
 }
 
 /** Adresa ekrana ili stranice ispod njega. */

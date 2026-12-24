@@ -12,13 +12,16 @@ import { SCREEN_PAGE } from "./app/screens.const";
 import { AnnouncerProvider } from "./components/ui/Announcer";
 import { ScreenRoute } from "./modules/access/ScreenRoute";
 import { GuestRoute } from "./modules/auth/GuestRoute";
+import { CompleteProfilePage } from "./modules/auth/pages/CompleteProfilePage";
+import { ProfileGate } from "./modules/auth/ProfileGate";
 import { ForgotPasswordPage } from "./modules/auth/pages/ForgotPasswordPage";
-import { NewPasswordPage } from "./modules/auth/pages/NewPasswordPage";
+import { NewPasswordRoute } from "./modules/auth/pages/NewPasswordRoute";
 import { RegisterPage } from "./modules/auth/pages/RegisterPage";
 import { SignInPage } from "./modules/auth/pages/SignInPage";
 import { VerifyEmailPage } from "./modules/auth/pages/VerifyEmailPage";
 import { SignedInRoute } from "./modules/auth/SignedInRoute";
 import { PendingVerificationProvider } from "./modules/auth/PendingVerificationContext";
+import { CookieConsentProvider } from "./modules/cookie-consent/CookieConsentContext";
 import { HelpPage } from "./modules/help/HelpPage";
 import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
@@ -43,52 +46,61 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <PendingVerificationProvider>
         <AnnouncerProvider>
-          <AppLayout>
-            <Switch>
-              <Route path={CLIENT_ROUTE.LANDING} component={LandingPage} />
-              <Route path={CLIENT_ROUTE.HOME}>
-                <SignedInRoute>
-                  <HomePage />
-                </SignedInRoute>
-              </Route>
-              <Route path={CLIENT_ROUTE.SIGN_IN}>{guestOnly(SignInPage)}</Route>
-              <Route path={CLIENT_ROUTE.REGISTER}>{guestOnly(RegisterPage)}</Route>
-              <Route path={CLIENT_ROUTE.VERIFY_EMAIL}>{guestOnly(VerifyEmailPage)}</Route>
-              <Route path={CLIENT_ROUTE.FORGOT_PASSWORD}>{guestOnly(ForgotPasswordPage)}</Route>
-              <Route path={CLIENT_ROUTE.NEW_PASSWORD}>{guestOnly(NewPasswordPage)}</Route>
-              {LEGAL_PAGE_KEYS.map((page) => (
-                <Route key={page} path={PUBLIC_PAGE_ROUTE[page].view}>
-                  <LegalPage pageKey={page} />
-                </Route>
-              ))}
-              <Route path={CLIENT_ROUTE.HELP} component={HelpPage} />
-              <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.RESULTS].view} component={ResultsPage} />
-              {Object.values(SCREEN).map((screen) => {
-                const { path, Page } = SCREEN_PAGE[screen];
-                return (
-                  <Route key={screen} path={path}>
-                    <ScreenRoute screen={screen}>
-                      <Page />
+          <CookieConsentProvider>
+            <AppLayout>
+              <ProfileGate>
+                <Switch>
+                  <Route path={CLIENT_ROUTE.LANDING} component={LandingPage} />
+                  <Route path={CLIENT_ROUTE.HOME}>
+                    <SignedInRoute>
+                      <HomePage />
+                    </SignedInRoute>
+                  </Route>
+                  <Route path={CLIENT_ROUTE.COMPLETE_PROFILE}>
+                    <SignedInRoute>
+                      <CompleteProfilePage />
+                    </SignedInRoute>
+                  </Route>
+                  <Route path={CLIENT_ROUTE.SIGN_IN}>{guestOnly(SignInPage)}</Route>
+                  <Route path={CLIENT_ROUTE.REGISTER}>{guestOnly(RegisterPage)}</Route>
+                  <Route path={CLIENT_ROUTE.VERIFY_EMAIL}>{guestOnly(VerifyEmailPage)}</Route>
+                  <Route path={CLIENT_ROUTE.FORGOT_PASSWORD}>{guestOnly(ForgotPasswordPage)}</Route>
+                  <Route path={CLIENT_ROUTE.NEW_PASSWORD} component={NewPasswordRoute} />
+                  {LEGAL_PAGE_KEYS.map((page) => (
+                    <Route key={page} path={PUBLIC_PAGE_ROUTE[page].view}>
+                      <LegalPage pageKey={page} />
+                    </Route>
+                  ))}
+                  <Route path={CLIENT_ROUTE.HELP} component={HelpPage} />
+                  <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.RESULTS].view} component={ResultsPage} />
+                  {Object.values(SCREEN).map((screen) => {
+                    const { path, Page } = SCREEN_PAGE[screen];
+                    return (
+                      <Route key={screen} path={path}>
+                        <ScreenRoute screen={screen}>
+                          <Page />
+                        </ScreenRoute>
+                      </Route>
+                    );
+                  })}
+                  <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING].edit}>
+                    <ScreenRoute screen={SCREEN.PUBLIC_PAGES}>
+                      <LandingEditPage />
                     </ScreenRoute>
                   </Route>
-                );
-              })}
-              <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING].edit}>
-                <ScreenRoute screen={SCREEN.PUBLIC_PAGES}>
-                  <LandingEditPage />
-                </ScreenRoute>
-              </Route>
-              {PLACEHOLDER_PAGES.map(({ path, label }) => {
-                const page = <PlaceholderPage title={t(label)} />;
-                return (
-                  <Route key={path} path={path}>
-                    {isPublicRoute(path) ? page : <SignedInRoute>{page}</SignedInRoute>}
-                  </Route>
-                );
-              })}
-              <Route component={NotFoundPage} />
-            </Switch>
-          </AppLayout>
+                  {PLACEHOLDER_PAGES.map(({ path, label }) => {
+                    const page = <PlaceholderPage title={t(label)} />;
+                    return (
+                      <Route key={path} path={path}>
+                        {isPublicRoute(path) ? page : <SignedInRoute>{page}</SignedInRoute>}
+                      </Route>
+                    );
+                  })}
+                  <Route component={NotFoundPage} />
+                </Switch>
+              </ProfileGate>
+            </AppLayout>
+          </CookieConsentProvider>
         </AnnouncerProvider>
       </PendingVerificationProvider>
     </QueryClientProvider>

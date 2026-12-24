@@ -1,6 +1,7 @@
 import type { BankInput } from "@shared/validation/bank.schema";
 import { db, type Transaction } from "../../db/client";
 import type { BankYearKey } from "../../modules/banks/bankYears.repository";
+import { DryRunRollback } from "../importFile";
 import { budgetCents, convertBank, convertYear } from "./convertBank";
 import {
   findExistingYear,
@@ -26,8 +27,6 @@ export interface ImportReport {
   rejected: string[];
   notes: string[];
 }
-
-class DryRunRollback extends Error {}
 
 /**
  * Sve ide u jednoj transakciji. Proba radi isti upis, s istim pravilima baze, pa ga poništi.

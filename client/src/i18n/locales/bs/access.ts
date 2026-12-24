@@ -3,11 +3,11 @@ export const access = {
   module: {
     "omladinske-banke": "Omladinske banke",
     sadrzaj: "Sadržaj",
+    "notifikacijski-centar": "Notifikacijski centar",
     administracija: "Administracija",
   },
   group: {
     "uloge-prava": "Uloge i prava",
-    obavijesti: "Notifikacijski centar",
   },
   screen: {
     banke: "Banke",
@@ -34,12 +34,19 @@ export const access = {
       pregled: "Pregled osoba u timovima banaka",
       dodijeli: "Dodavanje osoba u tim banke i uklanjanje iz tima",
     },
-    korisnici: { pregled: "Pregled", suspenduj: "Suspenzija i aktivacija" },
+    korisnici: {
+      pregled: "Pregled osoba, njihovih podataka i historije pristupa",
+      kreiraj: "Kreiranje računa za novu osobu",
+      uredi: "Izmjena imena, emaila i ličnih podataka osobe",
+      suspenduj: "Suspenzija i aktivacija",
+      "reset-lozinke": "Slanje linka za novu lozinku",
+      obrisi: "Brisanje računa uz anonimizaciju podataka",
+    },
     paketi: { pregled: "Pregled", uredi: "Uređivanje" },
     "osobe-banke": { pregled: "Pregled", dodijeli: "Dodjela banaka" },
     "osobe-ekrani": { pregled: "Pregled", dodijeli: "Dodjela pristupa" },
-    "sabloni-obavijesti": { pregled: "Pregled šablona emailova", uredi: "Izmjena naslova i teksta šablona" },
-    "dnevnik-slanja": { pregled: "Pregled poslanih i neuspjelih emailova" },
+    "sabloni-obavijesti": { pregled: "Pregled šablona emailova", uredi: "Izmjena naslova i teksta emailova koje sistem šalje" },
+    "dnevnik-slanja": { pregled: "Pregled poslanih i neuspjelih emailova, s imenima i adresama primalaca" },
     "javne-stranice": { uredi: "Uređivanje sadržaja javnih stranica" },
     "pravne-stranice": { uredi: "Uređivanje pravnih stranica (uslovi, privatnost, sigurnost plaćanja)" },
     podrska: {
@@ -55,6 +62,7 @@ export const access = {
     title: "Ekrani i akcije",
     actionCount: "Akcija: {{count}}",
     empty: "Još nema ekrana koji se mogu dodijeliti.",
+    roleEmpty: "Paket uloge prima samo akcije koje važe po banci i godini. Takvih akcija još nema.",
     fromPackage: "Iz paketa",
     individual: "Pojedinačno",
     noAccess: "Nema pristupa",

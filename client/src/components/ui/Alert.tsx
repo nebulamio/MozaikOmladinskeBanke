@@ -17,11 +17,11 @@ function Message({ tone, children }: { tone: Tone; children: ReactNode }) {
 export function Alert({ tone, children }: { tone: Tone; children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null);
 
-  // Greška iznad duge forme inače ostane van ekrana. Kad je fokus na neispravnom polju, prednost ima polje.
+  // Poruka iznad duge forme inače ostane van ekrana. Kad je fokus na neispravnom polju, prednost ima polje.
   useEffect(() => {
-    if (!children || tone !== "error" || document.activeElement?.matches("[aria-invalid=true]")) return;
+    if (!children || document.activeElement?.matches("[aria-invalid=true]")) return;
     container.current?.scrollIntoView({ block: "nearest" });
-  }, [children, tone]);
+  }, [children]);
 
   return (
     <div ref={container} role={tone === "error" ? "alert" : "status"}>{children && <Message tone={tone}>{children}</Message>}</div>

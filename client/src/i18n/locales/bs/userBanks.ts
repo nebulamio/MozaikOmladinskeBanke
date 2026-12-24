@@ -25,6 +25,5 @@ export const userBanks = {
     fromTeam: "Iz tima",
     empty: "Nijedna banka još nema ovu godinu.",
   },
-  allBanks: "Sve banke ({{count}})",
   saved: "Banke za {{year}}. godinu su sačuvane: {{name}}",
 };

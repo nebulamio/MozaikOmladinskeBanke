@@ -1,12 +1,12 @@
 import type { ControllerRenderProps } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { AUTH_CODE_LENGTH, type AuthCodePurpose } from "@shared/constants/authCode.const";
+import { AUTH_CODE_LENGTH, type TypedCodePurpose } from "@shared/constants/authCode.const";
 import { CodeInput } from "../../../components/form/CodeInput";
 import { FieldGroup } from "../../../components/form/FieldGroup";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 
 interface CodeFieldProps {
-  purpose: AuthCodePurpose;
+  purpose: TypedCodePurpose;
   field: Pick<ControllerRenderProps, "ref" | "onChange"> & { value: string };
   error?: string;
 }

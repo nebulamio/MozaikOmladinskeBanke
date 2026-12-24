@@ -1,5 +1,5 @@
 import { and, eq, exists, inArray, isNotNull, not, sql, type SQL } from "drizzle-orm";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import type { PackageOption } from "@shared/api/accessContract";
 import { USER_STATUS } from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
@@ -22,7 +22,7 @@ export const canHaveAccess = and(isNotDeleted(users.deletedAt), not(users.isSyst
 /** Račun kojim se osoba može prijaviti: aktivan i s potvrđenim emailom. */
 export const isActiveAccount = sql<boolean>`(${users.status} = ${USER_STATUS.ACTIVE} AND ${isNotNull(users.emailVerifiedAt)})`;
 
-export async function findPerson(executor: DbExecutor, userId: number): Promise<CurrentUser | undefined> {
+export async function findPerson(executor: DbExecutor, userId: number): Promise<Person | undefined> {
   const [person] = await executor
     .select(personColumns)
     .from(users)

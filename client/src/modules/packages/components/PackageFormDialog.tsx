@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { SCREEN, visibleScreens } from "@shared/access/catalog";
+import { SCREEN, TEAM_ROLE_CATALOG, visibleScreens } from "@shared/access/catalog";
 import { PACKAGE_NAME_MAX_LENGTH } from "@shared/constants/package.const";
 import { Field } from "../../../components/form/Field";
 import { FormDialog } from "../../../components/form/FormDialog";
@@ -23,13 +23,16 @@ interface PackageFormDialogProps {
   isLoading: boolean;
   /** Stoji umjesto izbora akcija dok ih nema. */
   fallback: ReactNode;
+  /** Paket uloge u timu: nude se samo akcije koje važe po banci i godini. */
+  isTeamRole?: boolean;
   /** Sadržaj između naziva i akcija. */
   children?: ReactNode;
   onClose: () => void;
 }
 
 export function PackageFormDialog(props: PackageFormDialogProps) {
-  const { title, packageForm, isNameReadOnly = false, nameNote, isLoading, fallback, children, onClose } = props;
+  const { title, packageForm, isNameReadOnly = false, isTeamRole = false, nameNote, isLoading, fallback, children, onClose } = props;
+  const { t: tAccess } = useTranslation(I18N_NAMESPACE.ACCESS);
   const { t } = useTranslation(I18N_NAMESPACE.PACKAGES);
   const { title: screenTitle } = useScreenTexts(SCREEN.PACKAGES);
   const { form, submit, errorOf, isPending, alertMessage } = packageForm;
@@ -75,7 +78,12 @@ export function PackageFormDialog(props: PackageFormDialogProps) {
       ) : (
         <div>
           <Alert tone="error">{errorOf("actions")}</Alert>
-          <ActionPicker selected={actions} onChange={(changed) => form.setValue("actions", changed)} />
+          <ActionPicker
+            selected={actions}
+            onChange={(changed) => form.setValue("actions", changed)}
+            catalog={isTeamRole ? TEAM_ROLE_CATALOG : undefined}
+            emptyText={isTeamRole ? tAccess("picker.roleEmpty") : undefined}
+          />
         </div>
       )}
     </FormDialog>

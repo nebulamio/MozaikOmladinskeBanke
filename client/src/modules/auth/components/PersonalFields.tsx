@@ -1,27 +1,26 @@
-import { useController, type UseFormReturn } from "react-hook-form";
+import { useController, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { CITY_MAX_LENGTH, GENDER } from "@shared/constants/user.const";
-import type { RegisterInput } from "@shared/validation/auth.schema";
 import { normalizePhone } from "@shared/validation/phone";
 import { Field } from "../../../components/form/Field";
 import { FieldGroup } from "../../../components/form/FieldGroup";
 import { OptionCard } from "../../../components/form/OptionCard";
 import { TextInput } from "../../../components/form/TextInput";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import type { RegisterFormInput } from "../registerForm";
+import type { PersonalFormInput } from "../registerForm";
 import { BirthDateSelects } from "./BirthDateSelects";
 import { SocialCategoryOptions } from "./SocialCategoryOptions";
 
 const GENDERS = Object.values(GENDER);
 
 interface PersonalFieldsProps {
-  form: UseFormReturn<RegisterFormInput, unknown, RegisterInput>;
-  errorOf: (name: keyof RegisterFormInput) => string | undefined;
+  errorOf: (name: keyof PersonalFormInput) => string | undefined;
 }
 
-export function PersonalFields({ form, errorOf }: PersonalFieldsProps) {
+/** Lični podaci iz registracije; forma dolazi iz `FormProvider`, pa ih isto koristi i dopuna podataka. */
+export function PersonalFields({ errorOf }: PersonalFieldsProps) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
-  const { register, control, setValue } = form;
+  const { register, control, setValue } = useFormContext<PersonalFormInput>();
   // Redoslijed registracije određuje na koje neispravno polje ide fokus.
   const phone = register("phone", {
     onBlur: (event: { target: { value: string } }) => setValue("phone", normalizePhone(event.target.value)),

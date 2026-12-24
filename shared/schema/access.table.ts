@@ -110,5 +110,7 @@ export const accessAudit = pgTable(
   (table) => [
     check("access_audit_type_check", isOneOf(table.type, Object.values(ACCESS_AUDIT_TYPE))),
     check("access_audit_subject_check", sql`num_nonnulls(${table.userId}, ${table.packageId}) >= 1`),
+    // Historija pristupa jedne osobe, najnovije prvo.
+    index("access_audit_user_id_id_idx").on(table.userId, table.id),
   ],
 );

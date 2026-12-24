@@ -13,6 +13,10 @@ export const ACTION = {
   BANK_PEOPLE_ASSIGN: "banke-ljudi.dodijeli",
   USERS_VIEW: "korisnici.pregled",
   USERS_SUSPEND: "korisnici.suspenduj",
+  USERS_CREATE: "korisnici.kreiraj",
+  USERS_EDIT: "korisnici.uredi",
+  USERS_RESET_PASSWORD: "korisnici.reset-lozinke",
+  USERS_DELETE: "korisnici.obrisi",
   PACKAGES_VIEW: "paketi.pregled",
   PACKAGES_EDIT: "paketi.uredi",
   USER_BANKS_VIEW: "osobe-banke.pregled",
@@ -53,6 +57,7 @@ export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 export const ACCESS_MODULE = {
   YOUTH_BANKS: "omladinske-banke",
   CONTENT: "sadrzaj",
+  NOTIFICATIONS: "notifikacijski-centar",
   ADMINISTRATION: "administracija",
 } as const;
 export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE];
@@ -60,7 +65,6 @@ export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE]
 /** Podmeni unutar modula. */
 export const SCREEN_GROUP = {
   ROLES_AND_RIGHTS: "uloge-prava",
-  NOTIFICATIONS: "obavijesti",
 } as const;
 export type ScreenGroupKey = (typeof SCREEN_GROUP)[keyof typeof SCREEN_GROUP];
 
@@ -76,6 +80,11 @@ export interface CatalogScreen {
   otherActions: readonly ActionKey[];
   /** Ekran i akcije ima samo system admin; ne mogu se staviti u paket ni dodijeliti osobi. */
   isSystemAdminOnly: boolean;
+  /**
+   * Akcije ekrana važe po banci i godini (ekrani odbora: prijave, bodovanje, finansije banke).
+   * Samo njih prima paket uloge u timu, jer bi akcija bez opsega kroz ulogu važila za sve banke.
+   */
+  isBankScoped?: boolean;
 }
 
 export interface CatalogModule {
@@ -123,13 +132,38 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
     ],
   },
   {
+    module: ACCESS_MODULE.NOTIFICATIONS,
+    screens: [
+      {
+        screen: SCREEN.NOTIFICATION_TEMPLATES,
+        group: null,
+        viewAction: ACTION.NOTIFICATION_TEMPLATES_VIEW,
+        otherActions: [ACTION.NOTIFICATION_TEMPLATES_EDIT],
+        isSystemAdminOnly: false,
+      },
+      {
+        screen: SCREEN.NOTIFICATION_LOG,
+        group: null,
+        viewAction: ACTION.NOTIFICATION_LOG_VIEW,
+        otherActions: [],
+        isSystemAdminOnly: false,
+      },
+    ],
+  },
+  {
     module: ACCESS_MODULE.ADMINISTRATION,
     screens: [
       {
         screen: SCREEN.USERS,
         group: null,
         viewAction: ACTION.USERS_VIEW,
-        otherActions: [ACTION.USERS_SUSPEND],
+        otherActions: [
+          ACTION.USERS_CREATE,
+          ACTION.USERS_EDIT,
+          ACTION.USERS_SUSPEND,
+          ACTION.USERS_RESET_PASSWORD,
+          ACTION.USERS_DELETE,
+        ],
         isSystemAdminOnly: true,
       },
       {
@@ -166,21 +200,6 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         otherActions: [ACTION.PACKAGES_EDIT],
         isSystemAdminOnly: true,
       },
-      {
-        screen: SCREEN.NOTIFICATION_TEMPLATES,
-        group: SCREEN_GROUP.NOTIFICATIONS,
-        viewAction: ACTION.NOTIFICATION_TEMPLATES_VIEW,
-        otherActions: [ACTION.NOTIFICATION_TEMPLATES_EDIT],
-        isSystemAdminOnly: true,
-      },
-      {
-        // Dnevnik sadrži email adrese.
-        screen: SCREEN.NOTIFICATION_LOG,
-        group: SCREEN_GROUP.NOTIFICATIONS,
-        viewAction: ACTION.NOTIFICATION_LOG_VIEW,
-        otherActions: [],
-        isSystemAdminOnly: true,
-      },
     ],
   },
 ];
@@ -191,7 +210,19 @@ export const GRANTABLE_CATALOG: readonly CatalogModule[] = ACCESS_CATALOG.map(({
   screens: screens.filter(({ isSystemAdminOnly }) => !isSystemAdminOnly),
 })).filter(({ screens }) => screens.length > 0);
 
+/** Dio kataloga koji prima paket uloge u timu banke; prazan dok ne dođe prvi ekran s opsegom banke. */
+export const TEAM_ROLE_CATALOG: readonly CatalogModule[] = GRANTABLE_CATALOG.map(({ module, screens }) => ({
+  module,
+  screens: screens.filter(({ isBankScoped }) => isBankScoped),
+})).filter(({ screens }) => screens.length > 0);
+
 const CATALOG_SCREENS = ACCESS_CATALOG.flatMap(({ screens }) => screens);
+
+/** Ekran kojem akcija pripada. */
+export function screenOf(action: ActionKey): ScreenKey | undefined {
+  return CATALOG_SCREENS.find(({ viewAction, otherActions }) => viewAction === action || otherActions.includes(action))
+    ?.screen;
+}
 
 /** Sve akcije ovih ekrana; pregled je prvi. */
 export function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
@@ -202,6 +233,10 @@ export function actionsOf(screens: readonly CatalogScreen[]): ActionKey[] {
 export function screenActions(screen: ScreenKey): ActionKey[] {
   return actionsOf(CATALOG_SCREENS.filter((entry) => entry.screen === screen));
 }
+
+const TEAM_ROLE_ACTION_KEYS: readonly ActionKey[] = actionsOf(TEAM_ROLE_CATALOG.flatMap(({ screens }) => screens));
+
+export const isTeamRoleAction = (action: ActionKey): boolean => TEAM_ROLE_ACTION_KEYS.includes(action);
 
 /** Redoslijed kao u katalogu. */
 export const ACTION_KEYS: readonly ActionKey[] = actionsOf(CATALOG_SCREENS);

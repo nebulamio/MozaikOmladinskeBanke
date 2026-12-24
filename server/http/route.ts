@@ -2,12 +2,13 @@ import type { Express, Request, RequestHandler, Response } from "express";
 import type { ActionKey } from "@shared/access/catalog";
 import { can } from "../modules/access/access.service";
 import { forbidden } from "../modules/access/accessErrors";
-import { notAuthenticated } from "../modules/auth/authErrors";
+import { notAuthenticated, profileIncomplete } from "../modules/auth/authErrors";
 import { authenticate, type AuthenticatedSession } from "../modules/auth/session.service";
 import { readSessionCookie } from "./sessionCookie";
 
 const ROUTE_ACCESS = {
   PUBLIC: "public",
+  SESSION: "session",
   AUTHENTICATED: "authenticated",
   ACTION: "action",
 } as const;
@@ -19,7 +20,7 @@ type AuthenticatedHandle = (req: Request, res: Response, session: AuthenticatedS
 /** Pristup je dio definicije: ruta bez `access` ne prolazi tsc, a provjerava se na jednom mjestu. */
 export type RouteDefinition = { method: HttpMethod; path: string } & (
   | { access: typeof ROUTE_ACCESS.PUBLIC; handle: PublicHandle }
-  | { access: typeof ROUTE_ACCESS.AUTHENTICATED; handle: AuthenticatedHandle }
+  | { access: typeof ROUTE_ACCESS.SESSION | typeof ROUTE_ACCESS.AUTHENTICATED; handle: AuthenticatedHandle }
   | { access: typeof ROUTE_ACCESS.ACTION; anyOf: readonly ActionKey[]; handle: AuthenticatedHandle }
 );
 
@@ -28,12 +29,17 @@ export function publicRoute(method: HttpMethod, path: string, handle: PublicHand
   return { access: ROUTE_ACCESS.PUBLIC, method, path, handle };
 }
 
-/** Traži samo važeću sesiju; za podatke koje svaka prijavljena osoba ima o sebi. */
+/** Traži samo važeću sesiju, i dok osoba nije dopunila lične podatke: ko je prijavljen i sama dopuna. */
+export function sessionRoute(method: HttpMethod, path: string, handle: AuthenticatedHandle): RouteDefinition {
+  return { access: ROUTE_ACCESS.SESSION, method, path, handle };
+}
+
+/** Traži važeću sesiju i dopunjene lične podatke; za podatke koje svaka prijavljena osoba ima o sebi. */
 export function authenticatedRoute(method: HttpMethod, path: string, handle: AuthenticatedHandle): RouteDefinition {
   return { access: ROUTE_ACCESS.AUTHENTICATED, method, path, handle };
 }
 
-/** Traži sesiju (inače 401) i bar jednu od navedenih akcija iz kataloga (inače 403). */
+/** Traži sesiju (inače 401), dopunjene lične podatke i bar jednu od navedenih akcija iz kataloga (inače 403). */
 export function actionRoute(
   method: HttpMethod,
   path: string,
@@ -57,15 +63,24 @@ async function requireSession(req: Request): Promise<AuthenticatedSession> {
   return session;
 }
 
+/** Dok osoba ne dopuni lične podatke, ostatak aplikacije joj je zatvoren. */
+async function requireCompleteProfile(req: Request): Promise<AuthenticatedSession> {
+  const session = await requireSession(req);
+  if (session.user.mustCompleteProfile) throw profileIncomplete();
+  return session;
+}
+
 function toRequestHandler(route: RouteDefinition): RequestHandler {
   switch (route.access) {
     case ROUTE_ACCESS.PUBLIC:
       return (req, res) => route.handle(req, res);
-    case ROUTE_ACCESS.AUTHENTICATED:
+    case ROUTE_ACCESS.SESSION:
       return async (req, res) => route.handle(req, res, await requireSession(req));
+    case ROUTE_ACCESS.AUTHENTICATED:
+      return async (req, res) => route.handle(req, res, await requireCompleteProfile(req));
     case ROUTE_ACCESS.ACTION:
       return async (req, res) => {
-        const session = await requireSession(req);
+        const session = await requireCompleteProfile(req);
         if (!(await can(session.user.id, route.anyOf))) throw forbidden();
         await route.handle(req, res, session);
       };

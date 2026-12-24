@@ -1,4 +1,9 @@
-import { AUTH_CODE_LENGTH, AUTH_CODE_PURPOSE, AUTH_CODE_TTL_MINUTES } from "@shared/constants/authCode.const";
+import {
+  AUTH_CODE_LENGTH,
+  AUTH_CODE_PURPOSE,
+  AUTH_CODE_TTL_MINUTES,
+  PASSWORD_RESET_LINK_TTL_HOURS,
+} from "@shared/constants/authCode.const";
 import { NOTIFICATION_ACTION } from "@shared/constants/notification.const";
 import type { DefaultTemplates } from "./defaultTemplate";
 
@@ -40,6 +45,16 @@ export const bs: DefaultTemplates = {
       `</div>`,
       `<p style="font-size: 0.9rem; line-height: 1.5; color: #6b7280; margin-bottom: 0;">Ako niste zatražili resetovanje lozinke, ignorišite ovaj email.</p>`,
       `<p style="font-size: 0.9rem; line-height: 1.5; color: #4b5563;">Srdačan pozdrav,<br><strong>{{platformName}} tim</strong></p>`,
+    ].join(""),
+  },
+  [NOTIFICATION_ACTION.PASSWORD_RESET_BY_ADMIN]: {
+    subject: `Resetovanje lozinke - {{platformName}}`,
+    bodyHtml: [
+      `<p style="font-size: 24px; font-weight: bold; margin: 0 0 16px 0; color: #333; margin: 0 0 30px 0; text-align: center;">Resetovanje lozinke</p>`,
+      `<p>Pozdrav {{recipientName}},</p>`,
+      `<p>Primili smo zahtjev za resetovanje lozinke za vaš nalog na platformi {{platformName}}. Kopirajte i zalijepite sljedeći link u vaš browser da kreirate novu lozinku:</p>`,
+      `<p style="word-break: break-all; color: #666;">{{resetLink}}</p>`,
+      `<p><strong>Važno:</strong> Ovaj link će biti važeći ${PASSWORD_RESET_LINK_TTL_HOURS} sata. Ako niste zatražili resetovanje lozinke, ignorišite ovaj email.</p>`,
     ].join(""),
   },
 };

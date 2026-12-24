@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { SCREEN, withViewActions } from "@shared/access/catalog";
-import type { CurrentUser } from "@shared/api/authContract";
+import type { Person } from "@shared/api/authContract";
 import { userAccessSchema, type UserAccessInput } from "@shared/validation/access.schema";
 import { FormDialog } from "../../../components/form/FormDialog";
 import { useApiForm } from "../../../components/form/useApiForm";
@@ -20,7 +20,7 @@ import { useUserAccessDetails } from "../useUserAccessDetails";
 import { PackagePicker } from "./PackagePicker";
 
 interface EditUserAccessDialogProps {
-  person: CurrentUser;
+  person: Person;
   /** Dugme ostaje zauzeto dok se lista ne osvježi. */
   onSaved: () => Promise<void>;
   onClose: () => void;

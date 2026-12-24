@@ -21,13 +21,16 @@ interface AppHeaderProps {
   returnPath: string;
 }
 
-/** Isti header prije i poslije prijave; visina mora ostati `header`, jer se paneli otvaraju ispod nje. */
+/**
+ * Isti header prije i poslije prijave; visina mora ostati `header`, jer se paneli otvaraju ispod nje.
+ * Sloj je iznad obavještenja o kolačićima, da ono ne prekrije otvoren meni računa.
+ */
 export function AppHeader({ screens, isSystemAdmin, isInMySpace, returnPath }: AppHeaderProps) {
   const { t } = useTranslation();
   const { data: user, isFetched } = useCurrentUser();
 
   return (
-    <header className="sticky top-0 z-10 flex h-header items-center gap-1.5 bg-card/95 px-3 backdrop-blur-sm sm:gap-2 sm:px-4">
+    <header className="sticky top-0 z-30 flex h-header items-center gap-1.5 bg-card/95 px-3 backdrop-blur-sm sm:gap-2 sm:px-4">
       <MobileMenu screens={screens} isSystemAdmin={isSystemAdmin} isInMySpace={isInMySpace} />
       <Link href={CLIENT_ROUTE.LANDING} className="flex min-h-touch min-w-0 items-center lg:shrink-0">
         <img src={logoUrl} alt={APP_NAME} className="h-10 w-auto max-w-full object-contain object-left" />
@@ -54,7 +57,8 @@ export function AppHeader({ screens, isSystemAdmin, isInMySpace, returnPath }: A
                 />
               </>
             ) : (
-              <BackToMySpace path={returnPath} />
+              // Dok osoba ne dopuni lične podatke, svog prostora još nema.
+              !user.mustCompleteProfile && <BackToMySpace path={returnPath} />
             )}
             <UserMenu user={user} isSystemAdmin={isSystemAdmin} />
           </>

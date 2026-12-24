@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
 import { ACCOUNT_STATE } from "@shared/constants/user.const";
-import type { UserListQuery } from "@shared/validation/access.schema";
+import type { UserListQuery } from "@shared/validation/user.schema";
 import { queryKeys } from "../../api/queryKeys";
 import { LoadError } from "../../components/ui/LoadError";
 import { LoadingState } from "../../components/ui/LoadingState";

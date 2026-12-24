@@ -6,7 +6,7 @@ const HTML_ESCAPES: Readonly<Record<string, string>> = {
   "'": "&#39;",
 };
 
-/** Vrijednost koju upisuje osoba ne smije postati HTML u emailu. */
+/** Vrijednost koju upisuje osoba ne smije postati HTML. */
 export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
 }

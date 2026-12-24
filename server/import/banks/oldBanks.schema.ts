@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseJson } from "../importFile";
 
 const text = z.string().nullable();
 const amount = z.number().nullable();
@@ -70,7 +71,7 @@ export const oldBanksExportSchema = z.preprocess(
   (value) => {
     const row: unknown = Array.isArray(value) ? value[0] : value;
     const cell = typeof row === "object" && row !== null && "banke" in row ? row.banke : row;
-    return typeof cell === "string" ? JSON.parse(cell) : cell;
+    return typeof cell === "string" ? parseJson(cell) : cell;
   },
   z.object({ banks: z.array(oldBankSchema).min(1), years: z.array(oldBankYearSchema) }),
 );
