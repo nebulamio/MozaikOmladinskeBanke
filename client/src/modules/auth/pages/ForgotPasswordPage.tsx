@@ -7,9 +7,9 @@ import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
-import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { requestPasswordReset } from "../auth.api";
+import { AuthPage } from "../components/AuthPage";
 import { EmailField } from "../components/EmailField";
 
 export function ForgotPasswordPage() {
@@ -28,17 +28,17 @@ export function ForgotPasswordPage() {
   });
 
   return (
-    <PageCard title={t("forgot.title")} width="form">
+    <AuthPage title={t("forgot.title")} width="form">
       <Alert tone="error">{alertMessage}</Alert>
       <form noValidate onSubmit={submit}>
         <EmailField registration={form.register("email")} error={errorOf("email")} />
         <SubmitButton isPending={isPending}>{t("forgot.submit")}</SubmitButton>
       </form>
-      <p className="mt-2 text-center">
+      <p className="mt-2">
         <Link href={CLIENT_ROUTE.SIGN_IN} className={TEXT_LINK_STYLE}>
           {t("forgot.back")}
         </Link>
       </p>
-    </PageCard>
+    </AuthPage>
   );
 }

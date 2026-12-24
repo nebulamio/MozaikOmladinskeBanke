@@ -12,9 +12,9 @@ import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert, PageNotice } from "../../../components/ui/Alert";
 import { BUTTON_STYLE, TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
-import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { resetPassword } from "../auth.api";
+import { AuthPage } from "../components/AuthPage";
 import { CodeField } from "../components/CodeField";
 import { NewPasswordFields } from "../components/NewPasswordFields";
 import { SentTo } from "../components/SentTo";
@@ -55,7 +55,7 @@ function NewPasswordForm({ email, onDone }: { email: string; onDone: () => void 
   useEffect(() => setFocus("code"), [setFocus]);
 
   return (
-    <PageCard title={t("reset.title")} width="form">
+    <AuthPage title={t("reset.title")} width="form">
       <SentTo message="reset.sentTo" email={email} />
       <Alert tone="error">{alertMessage}</Alert>
       <form noValidate onSubmit={submit}>
@@ -78,18 +78,18 @@ function NewPasswordForm({ email, onDone }: { email: string; onDone: () => void 
           {t("reset.requestNew")}
         </Link>
       </div>
-    </PageCard>
+    </AuthPage>
   );
 }
 
 export function PasswordChanged() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   return (
-    <PageCard title={t("reset.doneTitle")} width="form">
+    <AuthPage title={t("reset.doneTitle")} width="form">
       <PageNotice tone="success">{t("reset.doneText")}</PageNotice>
       <Link href={CLIENT_ROUTE.SIGN_IN} className={`${BUTTON_STYLE.primary} w-full`}>
         {t("reset.signIn")}
       </Link>
-    </PageCard>
+    </AuthPage>
   );
 }

@@ -11,9 +11,9 @@ import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert, PageNotice } from "../../../components/ui/Alert";
 import { TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
-import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { signIn } from "../auth.api";
+import { AuthPage } from "../components/AuthPage";
 import { AuthSwitch } from "../components/AuthSwitch";
 import { EmailField } from "../components/EmailField";
 import { usePendingVerification } from "../PendingVerificationContext";
@@ -45,7 +45,7 @@ export function SignInPage() {
   });
 
   return (
-    <PageCard title={t("signIn.title")} width="form" top={<AuthSwitch current={CLIENT_ROUTE.SIGN_IN} />}>
+    <AuthPage title={t("signIn.title")} width="form" top={<AuthSwitch current={CLIENT_ROUTE.SIGN_IN} />}>
       {isVerificationInterrupted(historyState) && (
         <PageNotice tone="info">{t("signIn.verificationInterrupted")}</PageNotice>
       )}
@@ -64,12 +64,12 @@ export function SignInPage() {
         </div>
         <SubmitButton isPending={isPending}>{t("signIn.submit")}</SubmitButton>
       </form>
-      <p className="mt-2 text-center text-muted">
+      <p className="mt-2 text-muted">
         {t("signIn.noAccount")}{" "}
         <Link href={CLIENT_ROUTE.REGISTER} className={TEXT_LINK_STYLE}>
           {t("signIn.register")}
         </Link>
       </p>
-    </PageCard>
+    </AuthPage>
   );
 }

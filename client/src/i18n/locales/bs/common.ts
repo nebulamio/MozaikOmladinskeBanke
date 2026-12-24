@@ -29,6 +29,10 @@ export const common = {
     backToMySpace: "Nazad u moj prostor",
     mySpace: "Moj prostor",
   },
+  mosaic: {
+    pause: "Zaustavi kockice",
+    play: "Pokreni kockice",
+  },
   placeholder: {
     notifications: "Nema novih obavještenja.",
     messages: "Nema novih poruka.",

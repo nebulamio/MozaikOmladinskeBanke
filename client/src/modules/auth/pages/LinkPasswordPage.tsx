@@ -10,9 +10,9 @@ import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
-import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { resetPasswordByLink } from "../auth.api";
+import { AuthPage } from "../components/AuthPage";
 import { NewPasswordFields } from "../components/NewPasswordFields";
 import { useCurrentUser } from "../useCurrentUser";
 import { PasswordChanged } from "./NewPasswordPage";
@@ -40,7 +40,7 @@ export function LinkPasswordPage({ token }: { token: string }) {
 
   if (isDone) return <PasswordChanged />;
   return (
-    <PageCard title={t("reset.title")} width="form">
+    <AuthPage title={t("reset.title")} width="form">
       {/* Token nema svoje polje, pa se njegova greška prikazuje ovdje. */}
       <Alert tone="error">{errorOf("token") ?? alertMessage}</Alert>
       <form noValidate onSubmit={submit}>
@@ -65,6 +65,6 @@ export function LinkPasswordPage({ token }: { token: string }) {
           </Link>
         </div>
       )}
-    </PageCard>
+    </AuthPage>
   );
 }

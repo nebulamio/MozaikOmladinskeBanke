@@ -13,10 +13,9 @@ export function WaitingDock() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
-        className="fixed right-0 bottom-4 z-5 flex min-w-8 items-center justify-center rounded-l-panel border border-r-0 border-divider bg-card px-1.5 py-4 text-hint font-semibold shadow-panel transition-colors hover:bg-row lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2"
+        className="fixed right-0 bottom-4 z-5 flex min-h-12 items-center justify-center rounded-l-panel bg-accent px-4 font-bold text-ink shadow-panel transition-[width,filter] duration-200 hover:brightness-105 motion-safe:animate-dock-in lg:top-1/2 lg:bottom-auto lg:w-11.5 lg:-translate-y-1/2 lg:px-0 lg:py-5 lg:hover:w-13.5"
       >
-        <span aria-hidden="true" className="absolute inset-y-3.5 left-0 w-0.75 rounded-r bg-brand" />
-        <span className="rotate-180 [writing-mode:vertical-rl]">{t("nav.waiting")}</span>
+        <span className="lg:rotate-180 lg:[writing-mode:vertical-rl]">{t("nav.waiting")}</span>
       </button>
       {isOpen && (
         <Dialog title={t("nav.waiting")} layout="side" onClose={() => setIsOpen(false)}>

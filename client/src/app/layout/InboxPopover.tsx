@@ -1,10 +1,10 @@
-import type { ComponentType } from "react";
 import { Link } from "wouter";
+import type { IconComponent } from "../../components/ui/icons";
 import { Popover } from "../../components/ui/Popover";
 
 interface InboxPopoverProps {
   title: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: IconComponent;
   emptyText: string;
   /** Stranica sa svim stavkama. */
   allLabel: string;
@@ -16,8 +16,8 @@ export function InboxPopover({ title, icon: Icon, emptyText, allLabel, allPath }
   return (
     <Popover
       label={title}
-      buttonClassName="grid size-touch place-items-center rounded-panel bg-soft transition-colors hover:bg-divider aria-expanded:bg-ink aria-expanded:text-on-brand"
-      trigger={<Icon className="size-5" />}
+      buttonClassName="grid size-touch place-items-center rounded-panel bg-soft text-brand transition-colors hover:bg-divider hover:text-brand-strong aria-expanded:bg-navy aria-expanded:text-on-brand"
+      trigger={<Icon className="size-5 stroke-[2.2]" />}
     >
       {(close) => (
         <>

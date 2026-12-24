@@ -2,7 +2,7 @@
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/space-grotesk/wght.css";
 
-/* Tema iz docs/plan/02-korak-2-racun.md, dio 7. Komponente koriste samo ove tokene, nikad boju direktno. */
+/* Tema odobrena 24.12.2026: tamnoplava, plava, žuta i narandžasta, bez crne i ljubičaste. Komponente koriste samo ove tokene, nikad boju direktno. */
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-heading: "Space Grotesk Variable", "Inter Variable", sans-serif;
@@ -12,6 +12,7 @@
   --color-brand-strong: #1d6491;
   --color-brand-deep: #174f73;
   --color-accent: #fcb432;
+  --color-accent-strong: #f27f21;
   --color-surface: #eef4fa;
   /* Kartice, polja i header. */
   --color-card: #ffffff;
@@ -20,7 +21,7 @@
   --color-line: #cfe3f1;
   /* Okvir polja za unos: najmanje 3:1 prema bijeloj (WCAG 1.4.11). */
   --color-field: #7d94a6;
-  --color-ink: #1c1917;
+  --color-ink: #0f2f47;
   --color-muted: #55636f;
   --color-danger: #b42318;
   --color-danger-soft: #fdeceb;
@@ -31,25 +32,36 @@
   --color-warning-soft: #fff6e3;
   --color-warning-line: #f1d08a;
 
-  /* Ekrani nakon prijave, po prototipu „Ekrani nakon prijave“. */
-  --color-canvas: #f7f8fb;
+  /* Ekrani nakon prijave. */
+  --color-canvas: #f4f6f8;
   --color-soft: #eef0f5;
-  --color-divider: #dfe2eb;
+  --color-divider: #d5dee6;
   --color-row: #f8fafc;
-  --color-sidebar-line: #7fa4c6;
-  --color-sidebar-ink: #0f2f47;
+  --color-initials: #dfeaf3;
+  /* Tamnoplave površine: bočni meni, zaglavlje ekrana i ploča na prijavi. */
+  --color-navy: var(--color-ink);
+  --color-navy-soft: #1a4160;
+  --color-navy-line: #28506e;
+  --color-on-navy: #dbe6ee;
+  --color-on-navy-muted: #b4c8d8;
 
   /* Napomena i greška uz polje. */
   --text-hint: 13px;
 
-  --radius-field: 10px;
+  /* Oznake, inicijali i kockice. */
+  --radius-chip: 6px;
+  --radius-field: 8px;
   --radius-card: 10px;
-  --radius-panel: 16px;
-  --shadow-panel: 0 1px 2px rgb(28 25 23 / 0.04), 0 12px 32px -24px rgb(28 25 23 / 0.35);
+  --radius-panel: 10px;
+  /* Velike površine: meni, bočni prozori i ploča na prijavi. */
+  --radius-shell: 12px;
+  --shadow-panel: 0 1px 2px rgb(15 47 71 / 0.04), 0 12px 32px -24px rgb(15 47 71 / 0.35);
   --shadow-raised: 0 1px 0 rgb(15 61 90 / 0.12), 0 8px 16px -10px rgb(15 61 90 / 0.5);
   --shadow-side: -24px 0 48px -24px rgb(15 61 90 / 0.5);
   --spacing-header: 64px;
   --spacing-touch: 44px;
+  /* Dno uskog ekrana koje zauzimaju „Šta čeka mene“ i dugme za kolačiće iznad njega. */
+  --spacing-corner: 128px;
   /* Polja i dugmad na širokom ekranu; na uskom ostaje `touch`. */
   --spacing-control: 38px;
   /* Najuže polje za cifru; ispod toga se dugi kod lomi u dva reda. */
@@ -57,69 +69,31 @@
   --container-form: 440px;
   --container-page: 760px;
   --container-screen: 1200px;
-  --spacing-sidebar: 256px;
-  --spacing-sidebar-mini: 76px;
+  --spacing-sidebar: 264px;
+  --spacing-sidebar-mini: 72px;
+
+  --animate-tile-drop: tile-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  --animate-dock-in: dock-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.9s backwards;
+
+  @keyframes tile-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-60px) scale(0.7);
+    }
+  }
+
+  @keyframes dock-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
 }
 
-/* Prelazi boja iz prototipa. Tekst preko njih ima kontrast najmanje 4,5:1. */
-@utility bg-tile-solid {
-  background-image: linear-gradient(135deg, #5aa6d6, var(--color-brand));
-}
-
-@utility bg-tile-accent {
-  background-image: radial-gradient(circle at 100% 0, #fdd07a 45%, transparent 46%), linear-gradient(#ffffff, #f3f5f9);
-}
-
-@utility bg-side-head {
-  background-image: radial-gradient(circle at 100% -40%, rgb(252 180 50 / 0.55), transparent 55%), linear-gradient(120deg, #fff4e4, var(--color-canvas));
-}
-
-@utility bg-tile {
-  background-image: radial-gradient(circle at 100% 0, #8cc4e6 45%, transparent 46%), linear-gradient(#ffffff, #f3f5f9);
-}
-
-@utility bg-sidebar {
-  background-image: linear-gradient(180deg, #a9c5de, #97b8d6);
-}
-
-@utility bg-context {
-  background-image: linear-gradient(120deg, #eaf1f8, #f6f7fb 55%, #fde3b0);
-}
-
+/* Prelazi boja. Tekst preko njih ima kontrast najmanje 4,5:1. */
 @utility bg-hero {
   background-image:
     radial-gradient(circle at 95% -30%, rgb(252 180 50 / 0.35), transparent 40%),
     radial-gradient(circle at 0% 140%, rgb(39 130 184 / 0.18), transparent 45%), linear-gradient(120deg, #dbe8f3, #f3f5fa 45%, #fdf1dc);
-}
-
-@utility bg-panel-head {
-  background-image: linear-gradient(120deg, var(--color-surface), var(--color-card) 60%);
-}
-
-@utility bg-bubble {
-  background-image: radial-gradient(circle at 30% 30%, #cfe3f1, #8cc4e6);
-}
-
-/* Avatari; inicijali su ukras, a ime uvijek stoji pored. */
-@utility bg-avatar-0 {
-  background-image: linear-gradient(135deg, #4a98ca, #1d6491);
-}
-
-@utility bg-avatar-1 {
-  background-image: linear-gradient(135deg, #d99a1e, #9a6208);
-}
-
-@utility bg-avatar-2 {
-  background-image: linear-gradient(135deg, #a985b5, #7a5a8a);
-}
-
-@utility bg-avatar-3 {
-  background-image: linear-gradient(135deg, #e8695f, #b91c1c);
-}
-
-/* Tačno boje prototipa; bijeli inicijali su ovdje svjesno ispod kontrasta 4,5:1. */
-@utility bg-avatar-self {
-  background-image: linear-gradient(135deg, var(--color-accent), #f27f21);
 }
 
 @layer base {
@@ -128,6 +102,11 @@
     scroll-padding-top: calc(var(--spacing-header) + 1.5rem);
     /* Ni ispod obavještenja o kolačićima, dok je otvoreno. */
     scroll-padding-bottom: calc(var(--cookie-banner-height, 0px) + 1.5rem);
+
+    /* Na uskom ekranu ni ispod dugmadi u donjem uglu: kolačići i „Šta čeka mene“. */
+    @variant max-lg {
+      scroll-padding-bottom: max(calc(var(--cookie-banner-height, 0px) + 1.5rem), var(--spacing-corner));
+    }
   }
 
   body {

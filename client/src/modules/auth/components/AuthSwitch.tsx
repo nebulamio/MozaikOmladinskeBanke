@@ -11,13 +11,13 @@ const TABS = [
 export function AuthSwitch({ current }: { current: (typeof TABS)[number]["href"] }) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   return (
-    <nav aria-label={t("switch.label")} className="mb-5 grid grid-cols-2 rounded-field border border-line">
+    <nav aria-label={t("switch.label")} className="mb-8 flex gap-7 border-b border-divider">
       {TABS.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
           aria-current={href === current ? "page" : undefined}
-          className="flex min-h-touch items-center justify-center rounded-field border-b-4 border-transparent font-semibold text-muted hover:text-brand-strong aria-[current=page]:border-brand-strong aria-[current=page]:bg-surface aria-[current=page]:text-brand-strong"
+          className="-mb-px flex min-h-touch items-center border-b-3 border-transparent font-medium text-muted hover:text-brand-strong aria-[current=page]:border-brand-strong aria-[current=page]:font-semibold aria-[current=page]:text-ink"
         >
           {t(label)}
         </Link>

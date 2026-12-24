@@ -39,7 +39,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
             aria-label={t("list.page", { page: number, pageCount })}
             aria-current={number === page ? "page" : undefined}
             onClick={() => number !== page && onPageChange(number)}
-            className={`${ICON_BUTTON_STYLE} font-semibold aria-[current=page]:bg-ink aria-[current=page]:text-on-brand`}
+            className={`${ICON_BUTTON_STYLE} font-semibold aria-[current=page]:bg-navy aria-[current=page]:text-on-brand`}
           >
             {number}
           </button>

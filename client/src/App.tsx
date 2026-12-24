@@ -108,8 +108,8 @@ export function App() {
                       </SignedInRoute>
                     </Route>
                   ))}
-                  {PLACEHOLDER_PAGES.map(({ path, label }) => {
-                    const page = <PlaceholderPage title={t(label)} />;
+                  {PLACEHOLDER_PAGES.map(({ path, label, icon }) => {
+                    const page = <PlaceholderPage title={t(label)} icon={icon} />;
                     return (
                       <Route key={path} path={path}>
                         {isPublicRoute(path) ? page : <SignedInRoute>{page}</SignedInRoute>}

@@ -3,7 +3,7 @@ const BASE =
 
 /** Izgled dugmeta; koristi ga i link koji izgleda kao dugme. */
 export const BUTTON_STYLE = {
-  primary: `${BASE} bg-brand-strong text-on-brand shadow-raised not-aria-disabled:hover:brightness-110`,
+  primary: `${BASE} bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110`,
   secondary: `${BASE} bg-soft text-ink not-aria-disabled:hover:bg-divider`,
   danger: `${BASE} bg-danger text-on-brand not-aria-disabled:hover:brightness-90`,
   /** Opasna radnja koja tek otvara potvrdu. */

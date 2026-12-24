@@ -11,18 +11,18 @@ const LAYOUT_STYLE = {
   center:
     "m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-form rounded-panel border border-divider bg-card",
   /** Pregled i uređivanje: s desne strane, a na uskom ekranu preko cijele širine. */
-  panel: `${BELOW_HEADER} right-0 left-auto m-0 w-full max-w-none bg-card shadow-side lg:w-[70%] motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
+  panel: `${BELOW_HEADER} right-0 left-auto m-0 w-full max-w-none bg-card shadow-side lg:w-[70%] lg:rounded-l-shell motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
   /** Uska traka s desne strane, npr. „Šta čeka mene“. */
-  side: `${BELOW_HEADER} right-0 left-auto m-0 w-90 max-w-[94vw] bg-canvas shadow-side motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
-  /** Meni na uskom ekranu. */
-  drawer: `${BELOW_HEADER} right-auto left-0 m-0 w-sidebar max-w-[85vw] bg-sidebar [&_:focus-visible]:outline-sidebar-ink motion-safe:transition-transform motion-safe:duration-200 starting:open:-translate-x-full`,
+  side: `${BELOW_HEADER} right-0 left-auto m-0 w-90 max-w-[94vw] rounded-l-shell bg-card shadow-side motion-safe:transition-transform motion-safe:duration-200 starting:open:translate-x-full`,
+  /** Meni na uskom ekranu: preko cijele visine, a na telefonu i preko cijele širine. */
+  drawer: `inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-full max-w-100 bg-navy motion-safe:transition-transform motion-safe:duration-200 starting:open:-translate-x-full`,
 } as const;
 
 const HEAD_STYLE = {
   center: "border-b border-divider p-4",
-  panel: "border-b border-divider bg-panel-head p-4",
-  side: "bg-side-head p-4",
-  drawer: "px-4 pt-3",
+  panel: "border-b border-divider p-4",
+  side: "border-b border-divider p-4",
+  drawer: "bg-card py-2.5 pr-3 pl-5",
 } as const satisfies Record<keyof typeof LAYOUT_STYLE, string>;
 
 interface DialogProps {
@@ -100,7 +100,7 @@ export function Dialog({ title, eyebrow, layout, onClose, isCloseDisabled = fals
       </div>
       {/* Dok je prozor otvoren, čitač ekrana ne čita ostatak stranice, pa prozor ima svoju oblast za najave. */}
       <AnnouncerProvider>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+        <div className={`min-h-0 flex-1 overflow-y-auto ${layout === "drawer" ? "" : "p-4"}`}>{children}</div>
         {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-divider px-4 py-3">{footer}</div>}
       </AnnouncerProvider>
     </dialog>

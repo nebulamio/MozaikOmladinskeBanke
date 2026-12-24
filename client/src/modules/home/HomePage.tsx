@@ -1,10 +1,10 @@
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SCREEN } from "@shared/access/catalog";
 import type { MyAccess } from "@shared/api/accessContract";
+import { HomeIcon } from "../../components/ui/icons";
 import { LoadError } from "../../components/ui/LoadError";
 import { LoadingState } from "../../components/ui/LoadingState";
-import { PageTitle } from "../../components/ui/PageTitle";
+import { PageHero } from "../../components/ui/PageHero";
 import { useMyAccess } from "../access/useMyAccess";
 import { useCurrentUser } from "../auth/useCurrentUser";
 import { UserStats } from "../users/UserStats";
@@ -24,21 +24,18 @@ export function HomePage() {
 
 function Welcome({ firstName, screens }: { firstName: string } & Pick<MyAccess, "screens">) {
   const { t } = useTranslation();
-  const titleId = useId();
-
   return (
-    <section aria-labelledby={titleId} className="mx-auto w-full max-w-screen">
-      <p className="text-hint text-muted">{t("nav.home")}</p>
-      <PageTitle
-        id={titleId}
+    <div className="mx-auto w-full max-w-screen space-y-4">
+      <PageHero
         title={t("home.welcome", { name: firstName })}
+        icon={HomeIcon}
+        breadcrumb={t("nav.home")}
         tabTitle={t("nav.home")}
-        className="mb-4"
       />
       {screens.includes(SCREEN.USERS) && <UserStats />}
       {screens.length === 0 && (
         <p className="rounded-panel border border-divider bg-card p-4 shadow-panel">{t("home.noScreens")}</p>
       )}
-    </section>
+    </div>
   );
 }

@@ -369,7 +369,7 @@ Migracija nije potrebna.
 - `zodConfig.ts` se uvozi prvi: isključuje `new Function` u zodu, koji CSP u produkciji odbija.
 - 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
 - Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
-- Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
+- Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), prijava, registracija, potvrda emaila i nova lozinka u `AuthPage`, a dopuna ličnih podataka i poruke u `PageCard`.
 - Ekrani iz kataloga se učitavaju tek kad se otvore (`lazy` u `app/screens.const.ts`); grešku pri otvaranju ekrana (npr. kod se nije preuzeo) hvata `ScreenLoadBoundary` i nudi ponovni pokušaj. U produkciji server komprimuje odgovore, a fajlovi iz `/assets` (ime nosi otisak sadržaja) se u browseru čuvaju godinu dana.
 - Forma u prozoru (`FormDialog`) se ne zatvara dok slanje traje. Enter u pretrazi i u polju bloka stranice ne šalje formu (`preventEnterSubmit`).
 - Svaki `Dialog` ima svoju oblast za najave čitaču ekrana, jer čitač ne čita ostatak stranice dok je prozor otvoren. Poruka poslije radnje (`Alert`) se dovodi u vidljivi dio ekrana.
@@ -453,7 +453,7 @@ Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisu
 
 ### Kolačići i analitika
 
-Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja okruglim dugmetom u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti.
+Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja dugmetom s ikonom kolačića u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti.
 
 - **Izbor** stoji 180 dana u kolačiću `mozaik_consent` na uređaju; u bazu se ne upisuje. Povećanje `CONSENT_VERSION` poništava sve izbore i ponovo otvara obavještenje.
 - **Google Tag Manager** se učitava tek kad osoba dozvoli analitičke ili marketinške kolačiće. Vanjski alati dolaze samo kroz njega. ID je u `APP_GTM_ID`, a server ga upisuje u `<head>` (`server/http/clientPage.ts`).
