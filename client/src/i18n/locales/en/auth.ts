@@ -3,6 +3,7 @@ import { GENDER, SOCIAL_CATEGORY } from "@shared/constants/user.const";
 import type { auth as bsAuth } from "../bs/auth";
 
 export const auth: typeof bsAuth = {
+  slogan: "Develop future skills by contributing to your community or building an innovative business",
   switch: {
     label: "Sign in or register",
     signIn: "Sign in",

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ScreenKey } from "@shared/access/catalog";
 import { Alert } from "../../components/ui/Alert";
 import { PageHero } from "../../components/ui/PageHero";
+import { getScreenIcon } from "./moduleIcons.const";
 import { useScreenTexts } from "./useScreenTexts";
 
 interface ScreenPageProps {
@@ -18,7 +19,7 @@ export function ScreenPage({ screen, successMessage, summary, children }: Screen
   const { title, breadcrumb } = useScreenTexts(screen);
   return (
     <div className="mx-auto w-full max-w-screen">
-      <PageHero title={title} breadcrumb={breadcrumb} />
+      <PageHero title={title} icon={getScreenIcon(screen)} breadcrumb={breadcrumb} />
       <div className="mt-4">
         <Alert tone="success">{successMessage}</Alert>
       </div>

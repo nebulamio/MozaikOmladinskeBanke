@@ -31,7 +31,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
     return () => opened.close();
   }, []);
 
-  // Pamti se na klik: okruglo dugme se sakrije čim se postavke otvore, pa tada gubi fokus.
+  // Pamti se na klik: dugme u uglu se sakrije čim se postavke otvore, pa tada gubi fokus.
   const opener = useRef<Element | null>(null);
   const openSettings = useCallback(() => {
     opener.current = document.activeElement;

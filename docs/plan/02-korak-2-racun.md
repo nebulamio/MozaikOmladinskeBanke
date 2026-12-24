@@ -192,17 +192,26 @@ Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vr
 
 ## 7. Izgled ekrana
 
-Ekrani prijave, registracije, potvrde i nove lozinke prate temu prototipa (https://claude.ai/artifact/W4H8upkWHejz8kjD9vqRqp#ekrani-nakon-prijave), a raspored polja prototip registracije (https://claude.ai/artifact/7HaHKyWEjyrkDaaG7UydcF). Iz prototipa:
-- **fontovi:** Inter za tekst, Space Grotesk za naslove;
-- **boje:** glavna `#2782b8`, tamna `#1d6491`, akcent `#fcb432`, svijetla površina `#eef4fa`, linija `#cfe3f1`, tekst `#1c1917`;
-- **header:** bijel, 64 px, s logom; prije prijave dugme Prijava, poslije prijave meni osobe;
-- **ostalo:** zaobljenja 6–10 px, dodirne površine najmanje 42–44 px.
+**Izgled** (boje, zaobljenost, meni, zaglavlje ekrana, prijava) prati prijedlog 4, odobren 24.12.2026: https://claude.ai/artifact/2AidKxtZ5Enx1JXXR2Rx1r. **Raspored i sadržaj** ekrana prate ranije prototipe: ekrani nakon prijave (https://claude.ai/artifact/W4H8upkWHejz8kjD9vqRqp#ekrani-nakon-prijave) i polja registracije (https://claude.ai/artifact/7HaHKyWEjyrkDaaG7UydcF).
 
-Ove vrijednosti postaju Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po komponentama.
+Vrijednosti su Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po komponentama:
+- **boje:** glavna `#2782b8`, tamna `#1d6491` (dugmad, izabrana stavka menija i aktivna godina), žuta `#fcb432`, narandžasta `#f27f21`, tamnoplava `#0f2f47` za tekst i tamne površine, podloga ekrana poslije prijave `#f4f6f8`. Crne i ljubičaste u temi nema;
+- **fontovi:** Inter za tekst i naslove u aplikaciji, na prijavi i na landingu; na ostalim javnim stranicama naslovi su Space Grotesk;
+- **zaobljenost:** oznake 6 px, polja i dugmad 8 px, kartice 10 px, meni, bočni prozori i ploča na prijavi 12 px;
+- **dodirne površine:** polja i dugmad 44 px na uskom ekranu, 38 px na širokom; godine u listi banaka na širokom su 32 px.
 
-**Ekrani poslije prijave (23.12.2026)** prate isti prototip, paleta „Postojeće“: plavi bočni meni s modulima i podmenijem, zaglavlje ekrana, kartica s filterima i listom, paneli s desne strane, Početna s brojevima. Razlike:
-- zvono, poruke, Kalendar, „Šta čeka mene“, četiri javne stranice, Moj profil, Postavke, Uputstvo i „Osobe i banke“ imaju svoje mjesto, ali su privremeno prazni; sadržaj dobijaju sa svojim modulom. Izmišljeni brojevi i poruke iz prototipa se ne prikazuju;
-- žuta na glavnom dugmetu je samo u uglu, a avatari u listama su tamniji, da bijeli tekst ima kontrast 4,5:1; krug s inicijalima u headeru ima tačno boje prototipa (`#fcb432` → `#f27f21`);
-- system admin je samo jedan (kasnija odluka), a ne „najmanje dva“ kao u prototipu.
+**Dijelovi ekrana**
+- **Header:** bijel, 64 px, s logom i javnim stranicama; prije prijave dugmad Prijava i Registracija, poslije prijave zvono, poruke i meni osobe, a na javnim stranicama „Nazad u moj prostor“ i meni osobe. Zvono i poruke imaju svijetlu podlogu i plavu ikonu; krug s inicijalima je žut, s tamnoplavim slovima.
+- **Bočni meni:** tamnoplav, s modulima i podmenijem; skupljen pokazuje samo ikone. Izabrani ekran je na plavoj podlozi; kad se ekrani modula ne vide, na njoj je modul.
+- **Zaglavlje ekrana** (`PageHero`): tamnoplavo, s ikonom modula ili stranice, mjestom u meniju, nazivom i kockicama. Stoji samo gdje postoji bočni meni; javne stranice u pripremi imaju samo poruku.
+- **Kockice** (`components/ui/mosaic`): pomjeraju se kao slagalica. Miruju dok je fokus u polju i kad je na uređaju uključeno manje pokreta, a dugme na jednoj kockici ih zaustavlja (WCAG 2.2.2). Izbor važi na svim ekranima do ponovnog učitavanja stranice; ne upisuje se u browser.
+- **„Šta čeka mene“:** žuti jezičak uz desnu ivicu, a ispod 1024 px dugme u donjem desnom uglu. Broj dobija kad dođe njegov modul.
+- **Prijava, registracija, potvrda emaila i nova lozinka** (`AuthPage`): forma lijevo, tamna ploča sa sloganom i kockicama desno; ispod 1024 px ploča je ispod forme. Prijavljena osoba koja otvori link za novu lozinku ima svoj meni, pa ploče nema.
+- **Lista:** kartica s filterima i tabelom; na uskom ekranu svaki red je kartica. U listi banaka puno dugme je godina na koju se odnosi kolona „Tim“.
+- **Landing:** bijela stranica. Lijevo su naslov i dugme, a desno mozaik s brojkama, čije kockice padnu na mjesto kad se prikaže i zatim miruju. Ispod su „Zašto“ kao redovi s ikonom, „Kako“ kao numerisane kartice na svijetloplavoj traci, „Šta“ u kolonama i poziv na akciju na tamnoplavoj traci. Isti prikaz se uređuje u editoru; u ove tri cjeline za ikonu se bira samo slika i boja, a oblik i mjesto važe za kartice u blokovima.
 
-Svaki novi ekran se prije koda uporedi s prototipom, a poslije koda i snimkom.
+**Privremeno prazno** (sadržaj dolazi s modulom, izmišljeni brojevi i poruke se ne prikazuju): zvono, poruke, Kalendar, „Šta čeka mene“, Uputstvo i javne stranice Omladinske banke, Pozivi i Podrži projekte.
+
+System admin je samo jedan (kasnija odluka), a ne „najmanje dva“ kao u prototipu.
+
+Svaki novi ekran se prije koda uporedi s prototipom rasporeda i s ovim izgledom, a poslije koda i snimkom.

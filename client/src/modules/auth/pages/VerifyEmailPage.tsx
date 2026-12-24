@@ -12,9 +12,9 @@ import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
-import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { verifyEmail } from "../auth.api";
+import { AuthPage } from "../components/AuthPage";
 import { CodeField } from "../components/CodeField";
 import { ResendCode } from "../components/ResendCode";
 import { SentTo } from "../components/SentTo";
@@ -73,7 +73,7 @@ function VerifyEmailForm({ email, password, codeSentAt, onResent }: VerifyEmailF
   }
 
   return (
-    <PageCard title={t("verify.title")} width="form">
+    <AuthPage title={t("verify.title")} width="form">
       <SentTo message={codeSentAt === null ? "verify.enterLatest" : "verify.sentTo"} email={email} />
       <Alert tone="error">{alertMessage}</Alert>
       <form noValidate onSubmit={submit}>
@@ -84,6 +84,6 @@ function VerifyEmailForm({ email, password, codeSentAt, onResent }: VerifyEmailF
       <Link href={CLIENT_ROUTE.REGISTER} className={TEXT_LINK_STYLE}>
         {t("verify.changeEmail")}
       </Link>
-    </PageCard>
+    </AuthPage>
   );
 }

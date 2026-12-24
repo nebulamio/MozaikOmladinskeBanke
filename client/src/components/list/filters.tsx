@@ -8,7 +8,7 @@ import { SearchIcon } from "../ui/icons";
 
 const FILTER_STYLE = `${INPUT_STYLE} md:min-h-control`;
 /** Isti izgled kao zaglavlje tabele. */
-const LABEL_STYLE = "mb-1.5 block text-xs font-semibold tracking-wider text-muted uppercase";
+const LABEL_STYLE = "mb-1.5 block text-hint font-semibold text-muted";
 /** Pretraga i raspon zauzimaju dvije kolone. */
 const WIDE_STYLE = "min-w-0 @md:col-span-2";
 

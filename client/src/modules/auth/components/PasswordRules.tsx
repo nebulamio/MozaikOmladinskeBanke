@@ -15,7 +15,7 @@ export function PasswordRules({ password }: { password: string }) {
       {RULES.map((rule) => (
         <li
           key={rule}
-          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 ${
+          className={`inline-flex items-center gap-1 rounded-chip border px-2.5 py-0.5 ${
             isMet[rule] ? "border-success bg-success-soft text-success" : "border-line text-muted"
           }`}
         >

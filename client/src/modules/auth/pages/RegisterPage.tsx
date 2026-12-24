@@ -8,9 +8,9 @@ import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
-import { PageCard } from "../../../components/ui/PageCard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { register as registerAccount } from "../auth.api";
+import { AuthPage } from "../components/AuthPage";
 import { AuthSwitch } from "../components/AuthSwitch";
 import { EmailField } from "../components/EmailField";
 import { NewPasswordFields } from "../components/NewPasswordFields";
@@ -45,7 +45,7 @@ export function RegisterPage() {
   const password = useWatch({ control: form.control, name: "password" });
 
   return (
-    <PageCard title={t("register.title")} width="page" top={<AuthSwitch current={CLIENT_ROUTE.REGISTER} />}>
+    <AuthPage title={t("register.title")} width="page" top={<AuthSwitch current={CLIENT_ROUTE.REGISTER} />}>
       <Alert tone="error">{alertMessage}</Alert>
       <FormProvider {...form}>
         <form noValidate onSubmit={submit}>
@@ -74,12 +74,12 @@ export function RegisterPage() {
           <SubmitButton isPending={isPending}>{t("register.submit")}</SubmitButton>
         </form>
       </FormProvider>
-      <p className="mt-2 text-center text-muted">
+      <p className="mt-2 text-muted">
         {t("register.hasAccount")}{" "}
         <Link href={CLIENT_ROUTE.SIGN_IN} className={TEXT_LINK_STYLE}>
           {t("register.signIn")}
         </Link>
       </p>
-    </PageCard>
+    </AuthPage>
   );
 }

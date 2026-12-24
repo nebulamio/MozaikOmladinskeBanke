@@ -31,6 +31,10 @@ export const common: typeof bsCommon = {
     backToMySpace: "Back to my space",
     mySpace: "My space",
   },
+  mosaic: {
+    pause: "Pause the tiles",
+    play: "Play the tiles",
+  },
   placeholder: {
     notifications: "No new notifications.",
     messages: "No new messages.",
