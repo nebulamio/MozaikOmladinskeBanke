@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { UserListItem } from "@shared/api/accessContract";
+import { USER_SORT } from "@shared/constants/user.const";
 import { queryKeys } from "../../api/queryKeys";
 import type { Column } from "../../components/list/DataTable";
 import { ListView } from "../../components/list/ListView";
@@ -18,7 +19,6 @@ import { useCan, useMyAccess } from "../access/useMyAccess";
 import { useScreenTexts } from "../access/useScreenTexts";
 import { AccountStateTag } from "./AccountStateTag";
 import { UserDialogs, type OpenUserDialog, type UserDone } from "./components/UserDialogs";
-import { UserAccessTags } from "./UserAccessTags";
 import { UserFilters, type UserListFilters } from "./UserFilters";
 import { fetchUsers } from "./users.api";
 
@@ -46,16 +46,25 @@ export function UsersPage() {
     setDialog(next);
   }
 
+  const isOldestFirst = filters.sort === USER_SORT.REGISTERED_OLDEST;
   const columns: readonly Column<UserListItem>[] = [
     { key: "person", header: t("field.person"), cell: (user) => <PersonCell person={user} /> },
-    { key: "id", header: t("field.id"), cell: ({ id }) => id },
     { key: "state", header: t("field.state"), cell: ({ state }) => <AccountStateTag state={state} /> },
-    { key: "packages", header: t("field.packages"), cell: (user) => <UserAccessTags user={user} /> },
-    { key: "createdAt", header: t("field.createdAt"), cell: ({ createdAt }) => formatDate(createdAt) },
+    { key: "gender", header: t("field.gender"), cell: ({ gender }) => (gender ? t(`gender.${gender}`) : t("noData")) },
     {
-      key: "lastLoginAt",
-      header: t("field.lastLoginAt"),
-      cell: ({ lastLoginAt }) => (lastLoginAt ? formatDate(lastLoginAt) : t("neverSignedIn")),
+      key: "birthDate",
+      header: t("field.birthDate"),
+      cell: ({ birthDate }) => (birthDate ? formatDate(birthDate) : t("noData")),
+    },
+    {
+      key: "createdAt",
+      header: t("field.createdAt"),
+      cell: ({ createdAt }) => formatDate(createdAt),
+      sort: {
+        isAscending: isOldestFirst,
+        onToggle: () => setFilters({ sort: isOldestFirst ? USER_SORT.REGISTERED_NEWEST : USER_SORT.REGISTERED_OLDEST }),
+        toggleLabel: isOldestFirst ? t("sort.toNewest") : t("sort.toOldest"),
+      },
     },
     {
       key: "actions",

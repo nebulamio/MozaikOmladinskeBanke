@@ -6,7 +6,7 @@ import { SelectInput } from "../../../components/form/SelectInput";
 
 const DAYS_IN_LONGEST_MONTH = 31;
 /** Vrijednost je dio ISO datuma, a ujedno ključ naziva u katalogu. */
-const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const;
+export const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const;
 const EMPTY_PARTS = { year: "", month: "", day: "" };
 
 /** Dijelovi sačuvanog datuma `YYYY-MM-DD`; bez njega su svi izbori prazni. */
@@ -15,9 +15,9 @@ function toParts(birthDate: string | undefined): typeof EMPTY_PARTS {
   return year && month && day ? { year, month, day } : EMPTY_PARTS;
 }
 
-const twoDigits = (value: number) => String(value).padStart(2, "0");
+export const twoDigits = (value: number) => String(value).padStart(2, "0");
 
-const DAY_OPTIONS = Array.from({ length: DAYS_IN_LONGEST_MONTH }, (_, index) => ({
+export const DAY_OPTIONS = Array.from({ length: DAYS_IN_LONGEST_MONTH }, (_, index) => ({
   value: twoDigits(index + 1),
   label: String(index + 1),
 }));

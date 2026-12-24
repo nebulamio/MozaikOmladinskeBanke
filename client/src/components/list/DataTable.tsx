@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ArrowDownIcon, ArrowUpIcon } from "../ui/icons";
 
 export interface Column<TRow> {
   key: string;
@@ -6,6 +7,33 @@ export interface Column<TRow> {
   cell: (row: TRow) => ReactNode;
   /** Dugmad reda: uz desnu ivicu, na uskom ekranu u gornjem uglu kartice. */
   isActions?: boolean;
+  /** Lista je poredana po ovoj koloni; klik na zaglavlje mijenja smjer. */
+  sort?: ColumnSort;
+}
+
+interface ColumnSort {
+  isAscending: boolean;
+  onToggle: () => void;
+  /** Šta klik radi, npr. „Datum registracije: poredaj od najstarijeg“. */
+  toggleLabel: string;
+}
+
+const SORT_BUTTON_STYLE =
+  "inline-flex min-h-touch items-center gap-1 font-semibold tracking-wider text-muted uppercase";
+
+function SortButton({ header, sort, className }: { header: string; sort: ColumnSort; className: string }) {
+  const Icon = sort.isAscending ? ArrowUpIcon : ArrowDownIcon;
+  return (
+    <button
+      type="button"
+      aria-label={sort.toggleLabel}
+      onClick={sort.onToggle}
+      className={`${SORT_BUTTON_STYLE} ${className}`}
+    >
+      {header}
+      <Icon className="size-3.5" />
+    </button>
+  );
 }
 
 interface DataTableProps<TRow> {
@@ -30,18 +58,30 @@ const CELL_STYLE = {
 export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTableProps<TRow>) {
   return (
     <div className="overflow-x-auto">
+      {/* Na uskom ekranu zaglavlja nema, pa je dugme za redoslijed iznad kartica. */}
+      {columns.map(
+        ({ key, header, sort }) =>
+          sort && <SortButton key={key} header={header} sort={sort} className="mx-3.5 mt-2 text-xs md:hidden" />,
+      )}
       <table role="table" className="block w-full text-left md:table">
         <caption className="sr-only">{caption}</caption>
         <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group">
           <tr role="row">
-            {columns.map(({ key, header, isActions }) => (
+            {columns.map(({ key, header, isActions, sort }) => (
               <th
                 key={key}
                 role="columnheader"
                 scope="col"
+                aria-sort={sort && (sort.isAscending ? "ascending" : "descending")}
                 className="px-2 py-2.5 text-xs xl:px-3.5 font-semibold tracking-wider text-muted uppercase xl:whitespace-nowrap"
               >
-                {isActions ? <span className="sr-only">{header}</span> : header}
+                {isActions ? (
+                  <span className="sr-only">{header}</span>
+                ) : sort ? (
+                  <SortButton header={header} sort={sort} className="max-md:hidden" />
+                ) : (
+                  header
+                )}
               </th>
             ))}
           </tr>
@@ -56,13 +96,23 @@ export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTablePro
               {columns.map(({ key, header, cell, isActions }, index) => {
                 const kind = isActions ? "actions" : index === 0 ? "title" : "value";
                 return (
-                  <td key={key} role="cell" className={`md:px-2 md:py-2.5 xl:px-3.5 md:align-middle ${CELL_STYLE[kind]}`}>
+                  <td
+                    key={key}
+                    role="cell"
+                    className={`md:px-2 md:py-2.5 xl:px-3.5 md:align-middle ${CELL_STYLE[kind]}`}
+                  >
                     {kind === "value" && (
                       <span aria-hidden="true" className="shrink-0 text-muted md:hidden">
                         {header}
                       </span>
                     )}
-                    <div className={kind === "value" ? "min-w-0 max-md:flex max-md:justify-end max-md:text-right max-md:[&_ul]:justify-end" : undefined}>
+                    <div
+                      className={
+                        kind === "value"
+                          ? "min-w-0 max-md:flex max-md:justify-end max-md:text-right max-md:[&_ul]:justify-end"
+                          : undefined
+                      }
+                    >
                       {cell(row)}
                     </div>
                   </td>

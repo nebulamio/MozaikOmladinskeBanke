@@ -2,8 +2,7 @@ import type { ActionKey, ScreenKey } from "../access/catalog";
 import type { SystemPackageKey } from "../constants/package.const";
 import type { AccessAuditType } from "../constants/accessAudit.const";
 import type { TeamRole } from "../constants/teamRole.const";
-import type { AccountState } from "../constants/user.const";
-import type { UserField } from "../constants/user.const";
+import type { AccountState, Gender, UserField } from "../constants/user.const";
 import type { PersonalData } from "./accountContract";
 import type { Person } from "./authContract";
 
@@ -25,13 +24,17 @@ export interface PackageOption {
 export interface UserListItem extends Person {
   state: AccountState;
   isSystemAdmin: boolean;
-  /** Dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
-  packages: PackageOption[];
+  /** `null` za račun bez ličnih podataka. */
+  gender: Gender | null;
+  /** `YYYY-MM-DD`. */
+  birthDate: string | null;
   createdAt: string;
   lastLoginAt: string | null;
 }
 
 export interface UserDetails extends UserListItem {
+  /** Dodijeljeni paketi; „Korisnička zona“ se ne navodi, jer je imaju svi. */
+  packages: PackageOption[];
   /** System admin iz seeda nema profil. */
   profile: PersonalData | null;
 }

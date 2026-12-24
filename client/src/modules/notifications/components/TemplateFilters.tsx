@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { NotificationTemplateListQuery } from "@shared/validation/notification.schema";
-import { DateRangeFilter, FilterBar, SearchFilter } from "../../../components/list/filters";
+import { DateRangeFilter } from "../../../components/list/DateRangeFilter";
+import { FilterBar, SearchFilter } from "../../../components/list/filters";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionFilter } from "./ActionFilter";
 

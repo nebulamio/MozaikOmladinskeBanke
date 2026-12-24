@@ -245,7 +245,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Ekran | Akcija | Uslov danas | Status | Novi kod |
 |---|---|---|---|---|
-| Korisnici | Pregled i detalji | Filteri Spol i Godište od–do, pretraga po ID-u, kolona „Zadnja prijava“ | preneseno | `client/src/modules/users/`, `server/modules/users/` |
+| Korisnici | Pregled i detalji | Filteri Spol i Datum rođenja (godina, po želji mjesec i dan; s kolonama u tabeli), redoslijed po datumu registracije klikom na zaglavlje kolone. Zadnja prijava je samo u pregledu osobe; njena kolona i filter su uklonjeni (odluka 24.12.2026). Kolona ID i pretraga po ID-u su uklonjene (odluka 24.12.2026). Filter po ulozi nije prenesen: paket se filtrira na „Osobe i ekrani“ (odluka 24.12.2026) | preneseno | `client/src/modules/users/`, `server/modules/users/` |
 | Korisnici | Novi korisnik i uredi | Novi račun nema lične podatke ni prihvaćene uslove, kao u starom. Uloga se ne bira: pristup ide kroz pakete i banke. Vlastiti račun se ovdje ne uređuje | preneseno | `server/modules/users/userAccount.service.ts`, `client/src/modules/users/components/` |
 | Korisnici | Suspenduj i aktiviraj |  | preneseno | `client/src/modules/users/`, `server/modules/users/` |
 | Korisnici | Reset lozinke | Link važi 24 sata; token je iza `#` u adresi. Tekst emaila: odstupanje u `03-faza-2-obavijesti.md`, dio 1a | preneseno | `server/modules/users/userPasswordReset.service.ts`, `client/src/modules/auth/pages/LinkPasswordPage.tsx` |
@@ -396,7 +396,7 @@ Poređenje prenesenih dijelova sa starim kodom na `82c0051f8`. Ovo postoji u sta
 | 3 | Korisnici | Brisanje osobe s anonimizacijom (najavljeno u `02-korak-2-racun.md`, „Audit i brisanje“) | `server/services/users.service.ts:407-539` | preneseno 23.12.2026 |
 | 4 | Korisnici | Uređivanje podataka osobe (email, ime, spol, godina rođenja, grad, telefon) | `client/src/pages/admin/user-management/user-forms/UserForm.tsx`, `server/services/users.service.ts:632-669` | preneseno 23.12.2026 |
 | 5 | Korisnici | Kreiranje osobe od strane admina (račun je odmah potvrđen) | `server/services/users.service.ts:550-592` | preneseno 23.12.2026 |
-| 6 | Korisnici | Filteri Spol i Godište od–do; pretraga po ID-u | `client/src/pages/admin/user-management/components/SearchFiltersBar.tsx`, `server/services/users.service.ts:206-236` | preneseno 23.12.2026 |
+| 6 | Korisnici | Filteri Spol i Godište od–do; pretraga po ID-u (24.12.2026 zamijenjeno: godište je filter „Datum rođenja“, a pretraga po ID-u je uklonjena) | `client/src/pages/admin/user-management/components/SearchFiltersBar.tsx`, `server/services/users.service.ts:206-236` | preneseno 23.12.2026 |
 | 7 | Račun | Povratak na traženu stranicu poslije prijave ili registracije (`returnUrl`, samo unutar aplikacije) i popunjen email ili ime iz adrese; koriste ga forme, kviz i prijava na poziv | `client/src/pages/login.tsx`, `client/src/pages/register.tsx`, `client/src/lib/safe-redirect.ts` | |
 | 8 | Račun | Blokada po zemlji i po IP adresi; 20 neuspjelih pokušaja u 15 min blokira adresu na 1 sat | `server/geo-blocking-middleware.ts`, `shared/constants/ipAccess.const.ts:26-30` | |
 | 9 | Račun | Telefon upisan bez nule (`61234567`) i `387…` stara forma pretvara u `+387…`; nova ih odbija | `client/src/pages/onboarding.tsx:104-126` | |

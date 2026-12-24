@@ -5,7 +5,6 @@ import { USER_FIELD, type UserField } from "@shared/constants/user.const";
 export const users = {
   field: {
     person: "Osoba",
-    id: "ID",
     state: "Stanje računa",
     packages: "Paketi",
     createdAt: "Datum registracije",
@@ -21,13 +20,9 @@ export const users = {
     temporaryPassword: "Privremena lozinka",
   },
   filter: {
-    search: "Traži po imenu, emailu ili ID-u",
+    search: "Traži po imenu ili emailu",
     allGenders: "Svi spolovi",
-    birthYear: "Godište",
-    birthYearReversed: "Godište „od“ je veće od godišta „do“.",
     allStates: "Sva stanja",
-    package: "Paket",
-    allPackages: "Svi paketi",
   },
   state: {
     [ACCOUNT_STATE.ACTIVE]: "Aktivan",
@@ -39,6 +34,19 @@ export const users = {
     [GENDER.MALE]: "Muški",
     [GENDER.OTHER]: "Ostalo",
   } satisfies Record<Gender, string>,
+  birth: {
+    from: "Od",
+    to: "Do",
+    year: "{{year}}.",
+    month: "{{month}} {{year}}.",
+    day: "{{day}}. {{month}}. {{year}}.",
+    reversed: "Datum „od“ je poslije datuma „do“.",
+  },
+  sort: {
+    toOldest: "Datum registracije: poredaj od najstarijeg",
+    toNewest: "Datum registracije: poredaj od najnovijeg",
+  },
+  noData: "Nema",
   neverSignedIn: "Još nema prijave",
   view: "Pregled: {{name}}",
   edit: "Uredi: {{name}}",

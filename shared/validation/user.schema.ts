@@ -1,20 +1,16 @@
 import { z } from "zod";
-import { ACCOUNT_STATE, BIRTH_YEAR_FILTER_MAX, BIRTH_YEAR_MIN, GENDER } from "../constants/user.const";
+import { ACCOUNT_STATE, GENDER, USER_SORT } from "../constants/user.const";
 import { emailField, newPasswordField, personalDataShape, personNameShape } from "./auth.schema";
-import { dateParam, idSchema, listQuerySchema, optionalParam } from "./list.schema";
-
-const birthYearParam = optionalParam(z.coerce.number().int().min(BIRTH_YEAR_MIN).max(BIRTH_YEAR_FILTER_MAX));
+import { dateParam, listQuerySchema, optionalParam } from "./list.schema";
 
 export const userListQuerySchema = listQuerySchema.extend({
   state: optionalParam(z.enum(ACCOUNT_STATE)),
-  packageId: optionalParam(idSchema),
   gender: optionalParam(z.enum(GENDER)),
-  birthYearFrom: birthYearParam,
-  birthYearTo: birthYearParam,
+  bornFrom: dateParam,
+  bornTo: dateParam,
   registeredFrom: dateParam,
   registeredTo: dateParam,
-  lastLoginFrom: dateParam,
-  lastLoginTo: dateParam,
+  sort: optionalParam(z.enum(USER_SORT)),
 });
 export type UserListQuery = z.infer<typeof userListQuerySchema>;
 
