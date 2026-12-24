@@ -1,31 +1,22 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { PageActions } from "../../../app/layout/PageActions";
 
 interface EditorBarProps {
-  title: string;
-  isEditing: boolean;
+  label: string;
   children: ReactNode;
 }
 
-/** Traka s dugmadi ostaje vidljiva dok se stranica skrola. */
-export function EditorBar({ title, isEditing, children }: EditorBarProps) {
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  // Dugme „Uredi stranicu“ nestaje, pa fokus prelazi na traku.
-  useEffect(() => {
-    if (isEditing) heading.current?.focus({ preventScroll: true });
-  }, [isEditing]);
-
-  // U uređivanju su naslovi stranice polja, pa je ovo jedini naslov.
-  const Tag = isEditing ? "h1" : "p";
-
+/** Dugmad dok uređivanje traje, dolje desno pored dugmeta za kolačiće; na uskom ekranu stoje iznad njega. */
+export function EditorBar({ label, children }: EditorBarProps) {
   return (
-    <div
-      className={`sticky top-[calc(var(--spacing-header)+0.5rem)] z-5 my-4 flex flex-wrap items-center gap-2 rounded-panel border bg-card p-3 shadow-panel ${isEditing ? "border-accent" : "border-divider"}`}
-    >
-      <Tag ref={heading} tabIndex={-1} className="mr-auto font-semibold outline-none">
-        {title}
-      </Tag>
-      {children}
-    </div>
+    <PageActions>
+      <div
+        role="group"
+        aria-label={label}
+        className="fixed right-16 bottom-[calc(var(--cookie-banner-height,0px)+1rem)] z-5 flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center justify-end gap-2 rounded-panel border-2 border-accent-strong bg-warning-soft p-2 shadow-panel max-sm:right-3 max-sm:bottom-[calc(var(--cookie-banner-height,0px)+4.5rem)]"
+      >
+        {children}
+      </div>
+    </PageActions>
   );
 }

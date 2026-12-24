@@ -8,6 +8,7 @@ import { CookieSettingsCornerButton } from "../../modules/cookie-consent/CookieS
 import { CLIENT_ROUTE, isPublicRoute } from "../clientRoutes.const";
 import { useServerCanonical } from "../useServerCanonical";
 import { AppHeader } from "./AppHeader";
+import { PageActionsSlot } from "./PageActions";
 import { Sidebar } from "./Sidebar";
 import { useReturnPath } from "./useReturnPath";
 import { WaitingDock } from "./WaitingDock";
@@ -44,6 +45,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         isInMySpace={isInMySpace}
         returnPath={returnPath}
       />
+      <PageActionsSlot />
       <div className="flex flex-1">
         {isInMySpace && <Sidebar screens={screens} isSystemAdmin={isSystemAdmin} />}
         {/* Dodatni razmak: „Šta čeka mene“ stoji uz ivicu, a na uskom ekranu preko dna liste; tamo je i dugme za kolačiće. */}

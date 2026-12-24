@@ -8,7 +8,7 @@ import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { SeoDialog } from "./SeoDialog";
 
-/** Dugme u traci uređivanja. Stoji unutar `FormProvider` stranice i mijenja samo njeno polje `seo`. */
+/** Dugme uz „Sačuvaj“ dok uređivanje traje. Stoji unutar `FormProvider` stranice i mijenja samo njeno polje `seo`. */
 export function SeoButton({ pageKey }: { pageKey: PublicPageKey }) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const { getValues, setValue } = useFormContext<PageContent>();

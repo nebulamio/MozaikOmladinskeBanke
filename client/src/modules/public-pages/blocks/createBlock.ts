@@ -1,6 +1,5 @@
 import {
   BANNER_WIDTH,
-  BLOCK_SPACING,
   BLOCK_TYPE,
   COLUMN_COUNT,
   IMAGE_POSITION,
@@ -10,6 +9,7 @@ import {
   type BlockType,
 } from "@shared/constants/pageBlock.const";
 import type { BlockData, PageBlock } from "@shared/validation/pageBlock.schema";
+import { BLOCK_DEFAULTS } from "../content/blockDefaults.const";
 import { CONTENT_COLOR } from "../content/contentColors.const";
 import { createCard } from "../content/createCard";
 import { createStat } from "../content/Stats";
@@ -68,8 +68,7 @@ export function createBlock(type: BlockType): PageBlock {
   const block = {
     id: crypto.randomUUID(),
     type,
-    isHidden: false,
-    spacing: BLOCK_SPACING.NONE,
+    ...BLOCK_DEFAULTS,
     data: EMPTY_DATA[type](),
   };
   // `EMPTY_DATA` je po vrsti, pa podaci uvijek odgovaraju vrsti; TypeScript to kroz indeks ne može zaključiti.

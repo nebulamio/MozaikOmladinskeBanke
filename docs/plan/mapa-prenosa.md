@@ -335,7 +335,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 
 | Dio | Ruta | Stari fajl | Svrha | Plan | Status | Novi kod |
 |---|---|---|---|---|---|---|
-| Javno | `/ob` | `client/src/pages/ob.tsx` | Početna OB stranica |  | izmijenjeno (landing na `/`, uređuje se inline editorom) | `client/src/modules/public-pages/landing/` |
+| Javno | `/ob` | `client/src/pages/ob.tsx` | Početna OB stranica |  | izmijenjeno (landing na `/`, uređuje se inline editorom; tekst, fotografija i dva videa preneseni 24.12.2026.) | `client/src/modules/public-pages/landing/` |
 | Javno | `/ob/landing-a` | `client/src/components/ob/landing/Landing.tsx` | Druga varijanta početne |  | nije preneseno | |
 | Javno | `/ob/youth-banks` | `client/src/pages/ob/YouthBanksGrid.tsx` | Lista omladinskih banaka |  | nije preneseno | |
 | Javno | `/ob/:bankSlug` | `client/src/pages/ob/bank-detail-page/BankDetailPage.tsx` | Stranica banke |  | nije preneseno | |

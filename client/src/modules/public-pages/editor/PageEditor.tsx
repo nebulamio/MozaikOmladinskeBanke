@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useIsMutating } from "@tanstack/react-query";
 import { FormProvider } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -57,8 +57,13 @@ export function PageEditor(props: PageEditorProps) {
   });
   const { isDirty, submitCount } = form.formState;
 
+  // Dugme „Uredi stranicu“ nestaje, pa fokus prelazi na početak uređivanja.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+
   // Greške bloka su u njegovom prozoru, pa forma sama nema polje na koje bi dovela fokus.
   const page = useRef<HTMLFormElement>(null);
+  const formId = useId();
   useEffect(() => {
     if (document.activeElement?.matches("[aria-invalid=true]")) return;
     page.current?.querySelector<HTMLElement>(INVALID_BLOCK_SELECTOR)?.focus();
@@ -78,13 +83,18 @@ export function PageEditor(props: PageEditorProps) {
     <FormProvider {...form}>
       <form
         ref={page}
+        id={formId}
         onSubmit={(event) => (isUploading ? event.preventDefault() : void submit(event))}
         noValidate
         aria-label={t("editor.title")}
-        // Ljepljiva traka ne smije prekriti polje ni poruku do koje se skrola.
-        className="[&_:is(input,textarea,select,button,a,label,[role=alert],[contenteditable])]:scroll-mt-32"
+        // Zaglavlje i dugmad na dnu ne smiju prekriti polje ni poruku do koje se skrola, ni kraj stranice.
+        className="pb-18 [&_:is(input,textarea,select,button,a,label,[role=alert],[contenteditable])]:scroll-mt-24 [&_:is(input,textarea,select,button,a,label,[role=alert],[contenteditable])]:scroll-mb-36"
       >
-        <EditorBar title={t("editor.title")} isEditing>
+        {/* U uređivanju su naslovi stranice polja, pa je ovo jedini naslov. */}
+        <h1 ref={heading} tabIndex={-1} className="sr-only">
+          {t("editor.title")}
+        </h1>
+        <EditorBar label={t("editor.title")}>
           <SeoButton pageKey={pageKey} />
           <button
             type="button"
@@ -94,7 +104,7 @@ export function PageEditor(props: PageEditorProps) {
           >
             {tCommon("dialog.cancel")}
           </button>
-          <button type="submit" aria-disabled={isBusy} aria-busy={isBusy} className={BUTTON_STYLE.primary}>
+          <button type="submit" form={formId} aria-disabled={isBusy} aria-busy={isBusy} className={BUTTON_STYLE.accent}>
             {tCommon("dialog.save")}
           </button>
         </EditorBar>
