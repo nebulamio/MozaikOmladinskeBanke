@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ACCOUNT_STATE, GENDER } from "@shared/constants/user.const";
 import type { UserListQuery } from "@shared/validation/user.schema";
-import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter } from "../../components/list/filters";
+import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter, SelectRangeFilter } from "../../components/list/filters";
 import { ListAlert } from "../../components/list/ListAlert";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { usePackageOptions } from "../access/usePackageOptions";
@@ -26,8 +26,6 @@ export function UserFilters({ filters, onChange, action }: UserFiltersProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
   const { data: packages = [], error } = usePackageOptions();
   const years = getYearOptions();
-  const { birthYearFrom, birthYearTo } = filters;
-  const isYearReversed = birthYearFrom !== undefined && birthYearTo !== undefined && birthYearFrom > birthYearTo;
 
   return (
     <>
@@ -54,19 +52,13 @@ export function UserFilters({ filters, onChange, action }: UserFiltersProps) {
           value={filters.gender}
           onChange={(value) => onChange({ gender: GENDERS.find((gender) => gender === value) })}
         />
-        <SelectFilter
-          label={t("filter.birthYearFrom")}
-          emptyLabel={t("filter.birthYearFrom")}
-          options={years.map(({ value }) => ({ value, label: t("filter.birthYearFromValue", { year: value }) }))}
-          value={birthYearFrom?.toString()}
-          onChange={(value) => onChange({ birthYearFrom: toYear(value) })}
-        />
-        <SelectFilter
-          label={t("filter.birthYearTo")}
-          emptyLabel={t("filter.birthYearTo")}
-          options={years.map(({ value }) => ({ value, label: t("filter.birthYearToValue", { year: value }) }))}
-          value={birthYearTo?.toString()}
-          onChange={(value) => onChange({ birthYearTo: toYear(value) })}
+        <SelectRangeFilter
+          label={t("filter.birthYear")}
+          reversedText={t("filter.birthYearReversed")}
+          options={years}
+          from={filters.birthYearFrom?.toString()}
+          to={filters.birthYearTo?.toString()}
+          onChange={({ from, to }) => onChange({ birthYearFrom: toYear(from), birthYearTo: toYear(to) })}
         />
         <DateRangeFilter
           label={t("field.createdAt")}
@@ -81,11 +73,6 @@ export function UserFilters({ filters, onChange, action }: UserFiltersProps) {
           onChange={({ from, to }) => onChange({ lastLoginFrom: from, lastLoginTo: to })}
         />
       </FilterBar>
-      {isYearReversed && (
-        <p role="alert" className="px-3.5 pt-2.5 text-hint font-medium text-danger">
-          {t("filter.birthYearReversed")}
-        </p>
-      )}
       <ListAlert error={error} />
     </>
   );

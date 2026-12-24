@@ -23,10 +23,7 @@ export const users = {
   filter: {
     search: "Traži po imenu, emailu ili ID-u",
     allGenders: "Svi spolovi",
-    birthYearFrom: "Godište od",
-    birthYearTo: "Godište do",
-    birthYearFromValue: "Godište od {{year}}",
-    birthYearToValue: "Godište do {{year}}",
+    birthYear: "Godište",
     birthYearReversed: "Godište „od“ je veće od godišta „do“.",
     allStates: "Sva stanja",
     package: "Paket",

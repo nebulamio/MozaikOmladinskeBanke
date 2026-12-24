@@ -80,6 +80,7 @@ export const common: typeof bsCommon = {
     leaveConfirm: "Discard changes",
   },
   list: {
+    search: "Search",
     from: "From",
     to: "To",
     dateRangeReversed: "The “From” date is after the “To” date.",

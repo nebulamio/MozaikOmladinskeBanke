@@ -24,10 +24,7 @@ export const users: typeof bs = {
   filter: {
     search: "Search by name, email or ID",
     allGenders: "All genders",
-    birthYearFrom: "Born from",
-    birthYearTo: "Born until",
-    birthYearFromValue: "Born from {{year}}",
-    birthYearToValue: "Born until {{year}}",
+    birthYear: "Year of birth",
     birthYearReversed: "The “from” year is after the “until” year.",
     allStates: "All states",
     package: "Package",

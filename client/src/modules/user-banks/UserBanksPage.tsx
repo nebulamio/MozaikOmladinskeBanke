@@ -21,7 +21,7 @@ import { useScreenTexts } from "../access/useScreenTexts";
 import { currentYear, filterYearOptions } from "../banks/bankYears";
 import { useBankOptions } from "../banks/team/useBankTeam";
 import { EditUserBanksDialog } from "./components/EditUserBanksDialog";
-import { TeamBanks } from "./components/TeamBanks";
+import { TeamRoleCell } from "./components/TeamRoleCell";
 import { fetchUserBanksList } from "./userBanks.api";
 
 export function UserBanksPage() {
@@ -60,14 +60,9 @@ export function UserBanksPage() {
     {
       key: "assigned",
       header: t("field.assigned", { year }),
-      cell: ({ assigned }) => {
-        if (assigned.length === 0) return <span className="text-muted">{tCommon("list.none")}</span>;
-        // Dok stiže nova godina, redovi su još iz stare, a `banks` može već biti iz nove.
-        if (!list.isPlaceholderData && banks.length > 1 && assigned.length === banks.length) return t("allBanks", { count: assigned.length });
-        return assigned.map(({ place }) => place).join(", ");
-      },
+      cell: ({ assigned }) => assigned.length || <span className="text-muted">{tCommon("list.none")}</span>,
     },
-    { key: "team", header: t("field.team", { year }), cell: ({ team }) => <TeamBanks team={team} /> },
+    { key: "team", header: t("field.team", { year }), cell: ({ team }) => <TeamRoleCell team={team} /> },
     {
       key: "operations",
       header: t("field.operations"),

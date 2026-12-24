@@ -248,8 +248,8 @@ Račun koji nema red u `user_profiles` (uvezen iz starog sistema ili ga je napra
 - Zahtjev za kod uvijek odgovara isto, postojao račun ili ne.
 - Kod ima 8 cifara i važi 15 minuta.
 - Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
-- **Link od system admina** (`userPasswordReset.service.ts`): adresa `/nova-lozinka#link=<ID osobe>.<token>`. Token ima 256 nasumičnih bita, u bazi je samo njegov heš (`auth_codes`, namjena `password_reset_link`) i važi 24 sata. Stoji iza `#`, pa ga browser ne šalje serveru. Troši se jednom; novi link, promjena emaila, suspenzija i brisanje gase raniji. Pogrešan token se ne broji, jer se ne može pogoditi, a brojanje bi svakome dalo da poništi tuđi link. Šalje se samo aktivnom računu; trenutna lozinka i prijave ostaju dok osoba ne postavi novu.
 - Ako email do tada nije bio potvrđen, brišu se lični podaci i prihvatanje uslova iz registracije (`discardUnverifiedRegistration`): registraciju s tuđim emailom mogao je započeti bilo ko. Vlasnik emaila ih upisuje sam, na „Dopuni podatke“, i tek tada postaje Brevo kontakt.
+- **Link od system admina** (`userPasswordReset.service.ts`): adresa `/nova-lozinka#link=<ID osobe>.<token>`. Token ima 256 nasumičnih bita, u bazi je samo njegov heš (`auth_codes`, namjena `password_reset_link`) i važi 24 sata. Stoji iza `#`, pa ga browser ne šalje serveru. Troši se jednom; novi link, promjena emaila, suspenzija i brisanje gase raniji. Pogrešan token se ne broji, jer se ne može pogoditi, a brojanje bi svakome dalo da poništi tuđi link. Šalje se samo aktivnom računu; trenutna lozinka i prijave ostaju dok osoba ne postavi novu.
 
 ### Sesije
 
@@ -269,9 +269,9 @@ Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije
 
 Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Dodjela uloge na banci dolazi s modulom Banke; do tada ove pakete niko nema.
 
-System admin je izvan ovoga (ispod). Svaka druga osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
 Paket uloge važi samo za banku i godinu u kojoj osoba ima ulogu, pa prima samo akcije ekrana označenih u katalogu s `isBankScoped` (`TEAM_ROLE_CATALOG`, `isTeamRoleAction`). Drugu akciju server odbija (`PACKAGE_ROLE_ACTION_NOT_ALLOWED`), a forma paketa je ne nudi. Takvog ekrana još nema, pa su paketi uloga prazni. Oznaku dobija prvi ekran čije rute provjeravaju banku i godinu; s njim dolazi i provjera opsega u `can()`.
 
+System admin je izvan ovoga (ispod). Svaka druga osoba ima uniju akcija iz: svojih paketa, paketa „Korisnička zona“ (imaju ga svi, bez dodjele) i pojedinačnih akcija. `can()` to čita iz baze na svaki zahtjev, bez keša, pa svaka izmjena važi odmah.
 
 Pri startu servera katalog se upiše u `access_actions` i naprave se sistemski paketi koji nedostaju („Korisnička zona“ i 4 paketa uloga).
 
@@ -324,6 +324,7 @@ Migracija nije potrebna.
 
 - Adrese stranica su na bosanskom i iste za sve jezike.
 - Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
+- Filteri liste su u `FilterBar` (`components/list/filters.tsx`): mreža jednakih kolona s natpisom iznad svakog polja. Pretraga i rasponi (`SelectRangeFilter`, `DateRangeFilter`) zauzimaju dvije kolone, a glavna radnja ekrana je gore desno.
 - Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
 - Svaki poziv servera ide kroz TanStack Query (`useQuery`, `useMutation`), i iz forme, jer se 401, 403 i „ne postoji“ obrađuju na jednom mjestu (`app/queryClient.ts`). Forme računa prije prijave su izuzetak.
 - Kad paket, osoba ili banka više ne postoji, liste se same osvježe.
@@ -331,10 +332,10 @@ Migracija nije potrebna.
 - 401 vraća osobu na prijavu. Pri prijavi i odjavi se brišu podaci prethodne osobe iz memorije.
 - Boje i mjere su tokeni u `client/src/index.css`, a prelazi boja su `@utility` u istom fajlu.
 - Ekran iz kataloga stoji u `ScreenPage` (zaglavlje s mjestom u meniju i bijela kartica), a prijava, registracija, pravni tekst i poruke u `PageCard`.
-- Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
 - Ekrani iz kataloga se učitavaju tek kad se otvore (`lazy` u `app/screens.const.ts`); grešku pri otvaranju ekrana (npr. kod se nije preuzeo) hvata `ScreenLoadBoundary` i nudi ponovni pokušaj. U produkciji server komprimuje odgovore, a fajlovi iz `/assets` (ime nosi otisak sadržaja) se u browseru čuvaju godinu dana.
 - Forma u prozoru (`FormDialog`) se ne zatvara dok slanje traje. Enter u pretrazi i u polju bloka stranice ne šalje formu (`preventEnterSubmit`).
 - Svaki `Dialog` ima svoju oblast za najave čitaču ekrana, jer čitač ne čita ostatak stranice dok je prozor otvoren. Poruka poslije radnje (`Alert`) se dovodi u vidljivi dio ekrana.
+- Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
 - Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
@@ -374,7 +375,7 @@ Kartica „Tim“ u panelu godine i ekran „Ljudi“ (`/banke-ljudi`) čitaju i
 
 ### Osobe i banke
 
-Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje banke bez uloge i piše u `user_banks`. Banke iz tima se vide s ulogom, ali se ovdje ne mijenjaju; ista banka može biti i dodijeljena i iz tima.
+Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje banke bez uloge i piše u `user_banks`. Lista prikazuje samo broj dodijeljenih banaka i ulogu osobe u timu, a koje su to banke vidi se kroz olovku. Banke iz tima se ovdje ne mijenjaju; ista banka može biti i dodijeljena i iz tima.
 
 - Čuva se cijelo novo stanje jedne godine, a upisuje se samo razlika. „Izaberi sve banke“ uzima banke koje tada imaju tu godinu; banka dodana poslije se dodjeljuje posebno.
 - Red sam ne daje pravo. Na kojim bankama važe akcije osobe računaće helper za opseg, uz prvu akciju koja važi po banci; do tada dodjela ne mijenja šta osoba vidi.

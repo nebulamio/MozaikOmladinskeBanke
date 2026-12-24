@@ -34,7 +34,7 @@ export function PersonSource({ selectedId, onSelect }: PersonSourceProps) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 font-semibold">{t("form.person")}</legend>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-col gap-3">
         <SearchFilter placeholder={t("form.personSearch")} onChange={changeSearch} />
         {data && data.total > 0 && (
           <SelectFilter
