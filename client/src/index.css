@@ -62,10 +62,6 @@
 }
 
 /* Prelazi boja iz prototipa. Tekst preko njih ima kontrast najmanje 4,5:1. */
-@utility bg-primary {
-  background-image: linear-gradient(100deg, var(--color-brand-strong), #2274a5 78%, var(--color-accent) 150%);
-}
-
 @utility bg-tile-solid {
   background-image: linear-gradient(135deg, #5aa6d6, var(--color-brand));
 }
