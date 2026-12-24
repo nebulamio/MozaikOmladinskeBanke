@@ -22,7 +22,7 @@ description: Pravila za greške — ErrorKey na serveru, bosanske poruke na FE. 
 
 ## FE
 
-- Svaki ključ ima bosansku poruku u jednoj mapi (`client/src/lib/errorMessages.ts`). Tip mape traži poruku za svaki ključ, pa nedostajuća poruka ruši tsc.
+- Svaki ključ ima poruku u katalogu `errors` za svaki jezik (`client/src/i18n/locales/bs/errors.ts` je izvor, `en/errors.ts` mora imati iste ključeve). Nedostajuća poruka ruši tsc. Brojevi u poruci idu kroz `{{ime}}` iz `client/src/i18n/interpolationDefaults.ts`.
 - Poruka kaže šta nije u redu i šta uraditi; oba roda punim riječima.
 - Prikaz samo kroz helper (`getApiErrorMessage(body)`, `getErrorMessage(ErrorKey.X)`); nikad `error.message` sa servera, nikad hardkodiran tekst.
 - Greška mreže ima svoju poruku.

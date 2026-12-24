@@ -1,0 +1,80 @@
+import { LOCALES, type Locale } from "@shared/constants/locale.const";
+import { account as bsAccount } from "./locales/bs/account";
+import { auth as bsAuth } from "./locales/bs/auth";
+import { common as bsCommon } from "./locales/bs/common";
+import { cookieConsent as bsCookieConsent } from "./locales/bs/cookieConsent";
+import { errors as bsErrors } from "./locales/bs/errors";
+import { help as bsHelp } from "./locales/bs/help";
+import { legal as bsLegal } from "./locales/bs/legal";
+import { access as bsAccess } from "./locales/bs/access";
+import { banks as bsBanks } from "./locales/bs/banks";
+import { notifications as bsNotifications } from "./locales/bs/notifications";
+import { packages as bsPackages } from "./locales/bs/packages";
+import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
+import { support as bsSupport } from "./locales/bs/support";
+import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
+import { userBanks as bsUserBanks } from "./locales/bs/userBanks";
+import { users as bsUsers } from "./locales/bs/users";
+import { account as enAccount } from "./locales/en/account";
+import { auth as enAuth } from "./locales/en/auth";
+import { common as enCommon } from "./locales/en/common";
+import { cookieConsent as enCookieConsent } from "./locales/en/cookieConsent";
+import { errors as enErrors } from "./locales/en/errors";
+import { help as enHelp } from "./locales/en/help";
+import { legal as enLegal } from "./locales/en/legal";
+import { access as enAccess } from "./locales/en/access";
+import { banks as enBanks } from "./locales/en/banks";
+import { notifications as enNotifications } from "./locales/en/notifications";
+import { packages as enPackages } from "./locales/en/packages";
+import { publicPages as enPublicPages } from "./locales/en/publicPages";
+import { support as enSupport } from "./locales/en/support";
+import { userAccess as enUserAccess } from "./locales/en/userAccess";
+import { userBanks as enUserBanks } from "./locales/en/userBanks";
+import { users as enUsers } from "./locales/en/users";
+import { I18N_NAMESPACE, type I18nNamespace } from "./namespaces";
+
+// `satisfies` traži katalog za svaki modul iz I18N_NAMESPACE.
+const bs = {
+  [I18N_NAMESPACE.COMMON]: bsCommon,
+  [I18N_NAMESPACE.ERRORS]: bsErrors,
+  [I18N_NAMESPACE.AUTH]: bsAuth,
+  [I18N_NAMESPACE.ACCOUNT]: bsAccount,
+  [I18N_NAMESPACE.LEGAL]: bsLegal,
+  [I18N_NAMESPACE.ACCESS]: bsAccess,
+  [I18N_NAMESPACE.USERS]: bsUsers,
+  [I18N_NAMESPACE.PACKAGES]: bsPackages,
+  [I18N_NAMESPACE.USER_ACCESS]: bsUserAccess,
+  [I18N_NAMESPACE.USER_BANKS]: bsUserBanks,
+  [I18N_NAMESPACE.BANKS]: bsBanks,
+  [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
+  [I18N_NAMESPACE.HELP]: bsHelp,
+  [I18N_NAMESPACE.SUPPORT]: bsSupport,
+  [I18N_NAMESPACE.NOTIFICATIONS]: bsNotifications,
+  [I18N_NAMESPACE.COOKIE_CONSENT]: bsCookieConsent,
+} satisfies Record<I18nNamespace, object>;
+
+/** Oblik izvornog kataloga; iz njega i18next izvodi tipove ključeva. */
+export type Resources = typeof bs;
+
+// Tip traži katalog za svaki jezik iz LOCALES, s istim modulima kao `bs`.
+export const resources: Record<Locale, Resources> = {
+  [LOCALES.BS]: bs,
+  [LOCALES.EN]: {
+    [I18N_NAMESPACE.COMMON]: enCommon,
+    [I18N_NAMESPACE.ERRORS]: enErrors,
+    [I18N_NAMESPACE.AUTH]: enAuth,
+    [I18N_NAMESPACE.ACCOUNT]: enAccount,
+    [I18N_NAMESPACE.LEGAL]: enLegal,
+    [I18N_NAMESPACE.ACCESS]: enAccess,
+    [I18N_NAMESPACE.USERS]: enUsers,
+    [I18N_NAMESPACE.PACKAGES]: enPackages,
+    [I18N_NAMESPACE.USER_ACCESS]: enUserAccess,
+    [I18N_NAMESPACE.USER_BANKS]: enUserBanks,
+    [I18N_NAMESPACE.BANKS]: enBanks,
+    [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
+    [I18N_NAMESPACE.HELP]: enHelp,
+    [I18N_NAMESPACE.SUPPORT]: enSupport,
+    [I18N_NAMESPACE.NOTIFICATIONS]: enNotifications,
+    [I18N_NAMESPACE.COOKIE_CONSENT]: enCookieConsent,
+  },
+};

@@ -1,0 +1,19 @@
+const BASE =
+  "inline-flex min-h-touch items-center justify-center gap-2 rounded-field px-4 font-semibold transition md:min-h-control aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
+/** Izgled dugmeta; koristi ga i link koji izgleda kao dugme. */
+export const BUTTON_STYLE = {
+  primary: `${BASE} bg-brand-strong text-on-brand shadow-raised not-aria-disabled:hover:brightness-110`,
+  secondary: `${BASE} bg-soft text-ink not-aria-disabled:hover:bg-divider`,
+  danger: `${BASE} bg-danger text-on-brand not-aria-disabled:hover:brightness-90`,
+  /** Opasna radnja koja tek otvara potvrdu. */
+  dangerOutline: `${BASE} border border-danger bg-card text-danger not-aria-disabled:hover:bg-danger-soft`,
+} as const;
+
+/** Dugme koje je samo ikona; uz njega uvijek ide `aria-label`. */
+export const ICON_BUTTON_STYLE =
+  "inline-flex size-touch shrink-0 items-center justify-center rounded-field text-muted transition-colors hover:bg-soft hover:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-40 md:size-control";
+
+/** Tekstualni link ili dugme u redu, s dovoljno velikom površinom za dodir. */
+export const TEXT_LINK_STYLE =
+  "inline-flex min-h-touch items-center font-semibold text-brand-strong not-aria-disabled:hover:underline aria-disabled:cursor-not-allowed aria-disabled:text-muted";

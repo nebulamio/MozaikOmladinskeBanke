@@ -16,7 +16,7 @@ paths: shared/schema/**, server/db/**, migrations/**
 
 - Tabele i kolone `snake_case`, tabele u množini (`users`, `package_actions`); TS nazivi `camelCase`.
 - Primarni ključ `id` (`integer generated always as identity`); javni identifikator prema FE ne otkriva redoslijed kad je osjetljiv (dodaj `public_id uuid` gdje treba).
-- Svaka tabela: `created_at timestamptz default now() not null`, `updated_at timestamptz`; gdje je važno ko je mijenjao: `created_by`, `updated_by`.
+- Tabela s podacima koje ljudi unose i mijenjaju: `...auditColumns()` (`created_at`, `created_by`, `updated_at`, `updated_by`) iz `shared/schema/audit.ts`. Ako se može obrisati: i `...softDeleteColumns()` (`deleted_at`, `deleted_by`), jedinstvenost kao djelimični unique indeks `WHERE deleted_at IS NULL`. Dnevnici imaju `created_at` i `user_id`; tehničke tabele kratkog vijeka (sesije, kodovi, brojači) samo rokove i čišćenje.
 - Vrijeme uvijek `timestamptz`; datum bez vremena `date` (npr. datum rođenja).
 - Novac `numeric(14,2)` ili cijeli broj u najmanjoj jedinici, nikad `float`.
 - Samo tabele i kolone koje trenutni korak koristi (skill `mob-arhitektura`, YAGNI). `legacy_id` i ostalo za uvoz starih podataka dodaje se tek s uvozom, u njegovoj migraciji.
@@ -36,7 +36,7 @@ paths: shared/schema/**, server/db/**, migrations/**
 
 ## Indeksi
 
-- Indeks na svakom stranom ključu i na kolonama po kojima liste filtriraju i sortiraju; složeni indeks u redoslijedu upita.
+- Indeks na stranom ključu po kojem se upituje ili čiji se roditelj fizički briše, i na kolonama po kojima liste filtriraju i sortiraju; složeni indeks u redoslijedu upita. Audit kolone (`created_by`, `updated_by`, `deleted_by`) nemaju indeks: osobe se ne brišu fizički i po njima se ne traži.
 - Pretraga po tekstu: `lower(...)` indeks ili `pg_trgm` kad treba „sadrži“.
 - Bez indeksa „za svaki slučaj“; svaki ima upit koji ga koristi.
 

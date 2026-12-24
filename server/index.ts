@@ -3,6 +3,10 @@ import { env, isProduction } from "./config/env";
 import { assertDatabaseConnection, closeDatabase } from "./db/client";
 import { createApp, type ClientAttacher } from "./http/app";
 import { attachStaticClient } from "./http/client-static";
+import { startCleanupJob } from "./jobs/cleanup";
+import { waitForBackgroundTasks } from "./lib/background";
+import { syncAccessCatalog } from "./modules/access/access.service";
+import { syncNotificationTemplates } from "./notifications/syncTemplates";
 
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 /** Koliko se čeka da se završe započeti zahtjevi prije prisilnog gašenja. */
@@ -17,6 +21,8 @@ async function resolveClientAttacher(): Promise<ClientAttacher> {
 
 async function start(): Promise<void> {
   await assertDatabaseConnection();
+  await syncAccessCatalog();
+  await syncNotificationTemplates();
 
   const app = await createApp({ isProduction, attachClient: await resolveClientAttacher() });
 
@@ -26,8 +32,11 @@ async function start(): Promise<void> {
     console.log(`Server listening on ${env.HOST}:${env.PORT} (${env.NODE_ENV})`);
   });
 
+  const stopCleanupJob = startCleanupJob();
+
   for (const signal of SHUTDOWN_SIGNALS) {
     process.once(signal, () => {
+      stopCleanupJob();
       shutdown(server, signal).catch((error: unknown) => {
         console.error("Shutdown failed:", error);
         process.exit(1);
@@ -36,7 +45,7 @@ async function start(): Promise<void> {
   }
 }
 
-/** Završava započete zahtjeve, pa zatvara bazu. */
+/** Završava započete zahtjeve i poslove u pozadini, pa zatvara bazu. */
 async function shutdown(server: Server, signal: string): Promise<void> {
   console.log(`${signal} received, shutting down`);
   setTimeout(() => {
@@ -44,6 +53,7 @@ async function shutdown(server: Server, signal: string): Promise<void> {
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS).unref();
   await new Promise<void>((resolve) => server.close(() => resolve()));
+  await waitForBackgroundTasks();
   await closeDatabase();
   process.exit(0);
 }

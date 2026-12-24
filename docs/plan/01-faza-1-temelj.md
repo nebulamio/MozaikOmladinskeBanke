@@ -11,8 +11,9 @@
    - Šema se od početka pravi tako da uvoz bude moguć (dio 4).
    - U fazi 1 se ništa ne uvozi.
 3. **Uloge postoje samo u timu banke:** asistent, koordinator, voditelj i savjetnik.
-   - Koriste ih samo Razvoj i pravila u kodu koja sužavaju već dodijeljenu akciju.
-   - Uloga nikad ne daje pristup.
+   - Pored system admina to su jedine uloge (odluka 23.12.2026).
+   - Svaka ima svoj sistemski paket. Osoba ga dobija dodjelom uloge na banci i važi samo za tu banku i godinu.
+   - Pravilo u kodu smije suziti akciju po ulozi, a pristup daje samo paket.
 4. **Nema uloga komisija, OOG, OB admin, referent i sličnih.**
    - Umjesto njih admin napravi paket (npr. „Referent“) i dodijeli ga osobi.
 5. **Pristup = osoba × banka × godina + osoba × ekran × akcija.**
@@ -35,13 +36,13 @@
 - banke i godine;
 - „Osobe i banke“ i tim banke (dolaze s modulom Banke);
 - grantovi, finansije, obavijesti, Razvoj;
+  - uz Razvoj dolazi karijerni profil osobe („lična karta“): vještine s dokazima iz rada, karijerni put po ulogama, pogled za poslodavca, dijeljenje linkom i QR-om, ispis. Klijent je poslao primjer kako želi da izgleda (23.12.2026): https://mob-karijera-koordinatorica.tech4impact.chatgpt.site/#mladi;
 - uvoz starih podataka.
 
 **Završni test faze 1:**
 1. Developerka se registruje kao obična osoba i vidi samo svoju zonu.
-2. Admin joj dodijeli paket s ekranom Korisnici.
-3. Ona taj ekran vidi odmah, bez ponovne prijave.
-4. Kad joj admin ukloni paket, ekran nestaje i API vraća 403.
+2. Admin ekrani joj se ne vide, a API vraća 403.
+3. System admin (iz seeda) vidi Korisnike, Pakete i Osobe i ekrane, i može joj dodijeliti paket.
 
 ## 2. Kako se radi, korak po korak
 
@@ -53,7 +54,7 @@ Stack je isti kao u staroj aplikaciji, jer ga tim zna. Struktura je `client/`, `
 |---|---|
 | Frontend | React 18, Vite, TanStack Query, wouter, Tailwind |
 | Backend | Express, zod |
-| Baza | Drizzle ORM, lokalni Postgres 16 (svaki developer svoju); server i hosting baze biramo za prvo testno okruženje |
+| Baza | Drizzle ORM, Postgres 16; zajednička testna baza i bucket na Neonu (odluka 24.12.2026), hosting aplikacije još nije odabran |
 | Lozinke i email | bcrypt; Brevo, isti provider kao stara aplikacija |
 
 Konvencije prenesene iz stare aplikacije:
@@ -88,7 +89,7 @@ Prototip ekrana: https://claude.ai/artifact/7HaHKyWEjyrkDaaG7UydcF
 | Lozinka, Potvrda lozinke | da | pravila iz 2.3 |
 | Broj telefona | da | spremi se kao `+387…`; `0…` se pretvara u `+387…` (kao danas) |
 | Grad | da | |
-| **Datum rođenja** | da | **cijeli datum**, ne samo godina; najmanje 14 godina (kao danas: zadnja godina u izboru je tekuća − 14) |
+| **Datum rođenja** | da | **cijeli datum**, ne samo godina; najmanje 16 godina, kako piše u Politici privatnosti i Uslovima (odluka 23.12.2026; stari sistem je nudio godine do tekuće − 14) |
 | Spol | da | Ženski, Muški, Ostalo |
 | Pripadnost grupama | da | bar jedna opcija; „Ništa od navedenog“ isključuje ostale. Opcije su iste kao danas (`SOCIAL_CATEGORIES`) |
 | Uslovi korištenja i Politika privatnosti | da | sprema se datum prihvatanja |
@@ -111,7 +112,7 @@ Danas je kod 6 znakova iz UUID-a (slova i brojevi, `auth-routes-extracted.ts:264
 | `users` | `id`, `email` (jedinstven), `first_name`, `last_name`, `password_hash`, `email_verified_at`, `status` (aktivan/suspendovan), `terms_accepted_at`, `created_at`, `last_login_at` |
 | `user_profiles` | `user_id`, `phone`, `city`, `birth_date` (date), `gender`, `social_categories` (niz) |
 | `auth_codes` | `user_id`, tip (potvrda/nova lozinka), hash koda, ističe, broj pokušaja, iskorišten |
-| `sessions` | refresh tokeni: hash, ističe, opozvan |
+| `sessions` | sesija na serveru (ne JWT ni refresh token): heš tokena, rokovi; vidi `02-korak-2-racun.md` |
 
 - Lozinke: **bcrypt**, isto kao stara aplikacija, da uvezeni hashevi kasnije rade bez reseta.
 - Kod se u bazi čuva samo kao hash; poslije 5 pogrešnih pokušaja kod se poništava.
@@ -120,11 +121,11 @@ Danas je kod 6 znakova iz UUID-a (slova i brojevi, `auth-routes-extracted.ts:264
 
 ### Korak 3: seed system admina
 
-- Komanda `npm run seed:system-admin` čita `SYSTEM_ADMIN_EMAIL` i `SYSTEM_ADMIN_PASSWORD` iz `.env`.
-- Napravi osobu i paket „System admin“ sa svim admin akcijama iz kataloga, pa joj dodijeli paket.
-- Idempotentna je: drugo pokretanje samo dopuni paket novim admin akcijama.
+- Komanda `npm run db:seed` čita `SYSTEM_ADMIN_EMAIL` i `SYSTEM_ADMIN_PASSWORD` iz `.env`.
+- Napravi osobu i upiše joj oznaku system admina (`users.is_system_admin`). Prvobitni paket „System admin“ je ukinut 23.12.2026.
+- Idempotentna je: ako system admin postoji, drugo pokretanje ga ne mijenja.
 - Pravila:
-  - zadnji system admin se ne može ukloniti;
+  - system admin je samo jedan; aplikacija ga ne može ni dodati ni ukloniti;
   - poslije seeda sve ide kroz aplikaciju, nikad ručni SQL.
 
 ### Korak 4: jezgro prava
@@ -146,11 +147,11 @@ Na startu servera sync upisuje katalog u `access_actions`, da bi baza imala stra
 
 | Tabela | Šta drži |
 |---|---|
-| `access_actions` | ključ, modul, ekran, naziv, dozvoljene vrste granta, aktivna |
-| `packages` | naziv (jedinstven), `is_automatic` („Korisnička zona“) |
-| `package_actions` | paket, akcija, `grant_types` |
+| `access_actions` | ključ, aktivna (modul i ekran su u katalogu, nazivi u prevodima) |
+| `packages` | naziv (jedinstven), `system_key` („Korisničku zonu“ i 4 paketa uloga pravi aplikacija) |
+| `package_actions` | paket, akcija |
 | `user_packages` | osoba, paket |
-| `user_actions` | pojedinačne akcije osobe s `grant_types` |
+| `user_actions` | pojedinačne akcije osobe |
 | `access_audit` | ko je kome šta promijenio i kad |
 
 Tabele `user_banks` (osoba×banka×godina) i `bank_team` (4 uloge) dolaze s modulom Banke.
@@ -158,23 +159,29 @@ Tabele `user_banks` (osoba×banka×godina) i `bank_team` (4 uloge) dolaze s modu
 **Odluka:**
 
 ```ts
-can(userId, actionKey, scope?: { bankId?, year?, grantType? }): Promise<{ allowed: boolean; reason: string }>
+can(userId, anyOf: readonly ActionKey[]): Promise<boolean>
 ```
 
 - Efektivne akcije = unija paketa osobe i njenih pojedinačnih akcija.
-- Opseg banke i godine se dodaje s modulom Banke, bez promjene potpisa.
-- Prava se čitaju po zahtjevu uz kratki keš, pa promjena važi odmah.
+- Opseg banke i godine se dodaje s modulom Banke, a vrsta granta (`grant_types`) s prvim grant ekranom.
+- Prava se čitaju iz baze na svaki zahtjev, bez keša, pa promjena važi odmah.
+
+**Pravila za izmjene pristupa** (`server/modules/access/accessRules.service.ts`, zovu ih svi moduli):
+- Ekrane „Korisnici“, „Osobe i banke“, „Paketi“ i „Osobe i ekrani“ vidi i koristi samo system admin (odluka 23.12.2026). Njihove akcije se ne mogu staviti u paket ni dodijeliti osobi.
+- Ni system admin ne mijenja vlastiti pristup.
+- System admin je samo jedan i daje ga isključivo seed. Izvan je paketa i dodjele: uvijek ima tačno sistemske ekrane, i to mu se ne može ni oduzeti ni proširiti (odluka 23.12.2026).
+- Paket koji neko ima se ne može obrisati.
 
 **Zaštita ruta:**
-- Svaka ruta izjavljuje akciju: `route({ action: "korisnici.pregled" })`. Javne se označavaju kao `public: true`.
+- Svaka ruta izjavljuje pristup: `actionRoute(metoda, putanja, ACTION.USERS_VIEW, …)`, `authenticatedRoute` ili `publicRoute`.
 - Ruta bez izjave ruši start servera (deny by default).
 - Server provjerava akciju, nikad ekran.
 
 **`GET /api/moj-pristup`** vraća jedan odgovor; FE iz njega gradi sidebar i skriva dugmad:
 
 ```json
-{ "user": { "id": 1, "name": "…" },
-  "actions": { "korisnici.pregled": { "grantTypes": null } },
+{ "user": { "id": 1, "email": "…", "firstName": "…", "lastName": "…" },
+  "actions": ["korisnici.pregled"],
   "screens": ["korisnici"] }
 ```
 
@@ -184,12 +191,12 @@ can(userId, actionKey, scope?: { bankId?, year?, grantType? }): Promise<{ allowe
 - Poslije prijave je isti header (obavještenja, poruke, profil) i sidebar sa samo dozvoljenim ekranima.
 - Ruta ekrana bez prava pokazuje „Nemaš pristup“, a ne prazan ekran.
 
-### Korak 6: admin ekrani (po prototipu)
+### Korak 6: admin ekrani (po prototipu; izgled opisan u `02-korak-2-racun.md`, dio 7)
 
 | Ekran | Šta radi |
 |---|---|
 | Korisnici | lista sa pretragom i stranicama, detalji osobe, suspenduj ili aktiviraj |
-| Osobe i ekrani | lista osoba s paketima; olovka otvara panel s paketima i svim ekranima i akcijama; akcije iz paketa su zaključane |
+| Osobe i ekrani | lista osoba s paketima; olovka otvara panel s paketima i akcijama koje se mogu dodijeliti; akcije iz paketa su zaključane |
 | Paketi | lista, novi paket (prazan, kopija paketa ili pristup osobe), uređivanje; izmjena važi odmah za sve koji ga imaju |
 
 ## 3. Podjela na dva developera
@@ -221,17 +228,19 @@ Ništa se ne uvozi sada, ali šema se pravi tako da kasnije stane jedna skripta:
 
 ## 5. Prvo što treba uraditi
 
-1. Repo je napravljen (`nebulamio/MozaikOmladinskeBanke`); baza je lokalni Postgres. Potvrditi stack iz koraka 1.
+1. Repo je napravljen (`nebulamio/MozaikOmladinskeBanke`); baza je zajednički Postgres na Neonu. Potvrditi stack iz koraka 1.
 2. Developer A piše šemu iz koraka 2 i 4 te fajl kataloga s admin ekranima; developer B kreće s ekranima prijave i registracije.
 3. Dogovoriti tri ugovora iz dijela 3, pa nastaviti paralelno.
 
 ## 6. Poslije faze 1: notifikacijski centar (faza 2)
 
+Podjela na 2a i 2b (potvrđena 23.12.2026) i detaljan plan: `03-faza-2-obavijesti.md`. Redoslijed svih faza: `00-redoslijed-razvoja.md`.
+
 Dogovoreno 22.12.2026:
 - **Faza 1:** emailovi za potvrdu računa i novu lozinku idu kroz jednu funkciju `notify(akcija, podaci)`. Ključevi akcija su isti kao u starom centru (`account_verification`, `password_reset_requested`), a funkcija za sada samo šalje email preko Brevo.
-- **Faza 2:** stari notifikacijski centar se prenosi u komplet:
+- **Faza 2** (od 23.12.2026 ide u dva dijela, 2a i 2b, umjesto odjednom): stari notifikacijski centar se prenosi u komplet:
   - šabloni, red za email, zvono u headeru, log, postavke i admin ekran;
   - mijenja se samo unutrašnjost `notify`;
   - primaoci se vežu za akcije i banke („osobe koje imaju akciju X na banci“) umjesto uloga i permisija.
-- **Faza 3+:** svaki novi modul donosi svoje akcije u centar. Stari centar ima 47 akcija (`shared/constants/notification-center/actions.const.ts`), od kojih su samo 3 za račun.
+- **Faza 3+:** svaki novi modul donosi svoje akcije u centar. Stari centar ima 48 akcija (stanje 23.12.2026) (`shared/constants/notification-center/actions.const.ts`), od kojih su samo 3 za račun.
 - Šabloni iz stare baze dolaze s uvozom podataka.

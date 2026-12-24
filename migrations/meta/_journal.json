@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798014235017,
+      "tag": "20261223082355_korak_2_racun",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798017713256,
+      "tag": "20261223092153_prava",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798030856436,
+      "tag": "20261223130056_system_admin_oznaka",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798032062541,
+      "tag": "20261223132102_sadrzaj_stranica",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798034442004,
+      "tag": "20261223140042_paketi_uloga",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798035054930,
+      "tag": "20261223141054_slike",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798035120105,
+      "tag": "20261223141200_banke",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798035616812,
+      "tag": "20261223142016_pravne_stranice",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798036861144,
+      "tag": "20261223144101_godine_banke",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798037185161,
+      "tag": "20261223144625_banke_legacy_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798038841178,
+      "tag": "20261223151401_tim_banke",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798039642426,
+      "tag": "20261223152722_stranica_sigurnost_placanja",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798040774683,
+      "tag": "20261223154614_dodjela_banaka",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798041977646,
+      "tag": "20261223160617_obavijesti",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798042591254,
+      "tag": "20261223161631_sabloni_verzija",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798043159554,
+      "tag": "20261223162559_stranica_nasi_rezultati",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798046790856,
+      "tag": "20261223172630_podrska_poruke",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798049060656,
+      "tag": "20261223180420_korisnici_radnje",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798049786899,
+      "tag": "20261223181626_korisnici_saglasnosti",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798104944692,
+      "tag": "20261224093544_korisnici_indeks_prezime",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798106706623,
+      "tag": "20261224100506_podrska_rad_na_porukama",
+      "breakpoints": true
+    }
+  ]
+}

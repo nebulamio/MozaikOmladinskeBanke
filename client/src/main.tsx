@@ -1,6 +1,9 @@
+// Prvi uvoz: mora važiti prije nego što se naprave sheme iz `shared/`.
+import "./zodConfig";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import "./i18n";
 import "./index.css";
 
 const rootElement = document.getElementById("root");

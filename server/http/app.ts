@@ -1,13 +1,40 @@
-import express, { type Express } from "express";
-import { API_PREFIX } from "@shared/constants/apiRoutes.const";
+import compression from "compression";
+import express, { type Express, type RequestHandler } from "express";
+import { API_PREFIX, API_ROUTES } from "@shared/constants/apiRoutes.const";
+import { env } from "../config/env";
+import { accountRoutes } from "../modules/account/account.routes";
+import { accessRoutes } from "../modules/access/access.routes";
+import { authRoutes } from "../modules/auth/auth.routes";
+import { bankTeamRoutes } from "../modules/banks/team/bankTeam.routes";
+import { banksRoutes } from "../modules/banks/banks.routes";
+import { imagesRoutes } from "../modules/images/images.routes";
+import { notificationEmailsRoutes } from "../modules/notification-emails/notificationEmails.routes";
+import { notificationTemplatesRoutes } from "../modules/notification-templates/notificationTemplates.routes";
+import { packagesRoutes } from "../modules/packages/packages.routes";
+import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
+import { supportRoutes } from "../modules/support/support.routes";
+import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
+import { userBanksRoutes } from "../modules/user-banks/userBanks.routes";
+import { usersRoutes } from "../modules/users/users.routes";
+import { requireTrustedOrigin } from "./csrf";
 import { apiNotFound, errorHandler } from "./errorHandler";
+import { mountRoutes } from "./route";
 import { securityHeaders } from "./securityHeaders";
+
+/** Stranica s mnogo blokova i tekst šablona mogu biti veći od zadanih 100 kB. */
+const LONG_TEXT_BODY_LIMIT = "1mb";
 
 export type ClientAttacher = (app: Express) => void | Promise<void>;
 
+/** API odgovori nose podatke osobe, pa ih ni browser ni proxy ne smiju čuvati. */
+const noStore: RequestHandler = (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+};
+
 /**
- * Redoslijed je ugovor: zaglavlja → API rute → API 404 → klijent → handler grešaka.
- * API rute modula se montiraju pod API_PREFIX prije `apiNotFound`.
+ * Redoslijed je ugovor: zaglavlja → kompresija → provjera porijekla → JSON → API rute → API 404 → klijent → handler grešaka.
+ * Rute modula idu kroz `mountRoutes` prije `apiNotFound`.
  */
 export async function createApp(options: {
   isProduction: boolean;
@@ -15,8 +42,32 @@ export async function createApp(options: {
 }): Promise<Express> {
   const app = express();
   app.disable("x-powered-by");
-  app.use(securityHeaders(options.isProduction));
+  app.set("trust proxy", env.TRUSTED_PROXY_HOPS);
+  app.use(securityHeaders({ isProduction: options.isProduction, hasTagManager: env.APP_GTM_ID !== undefined }));
+  app.use(compression());
 
+  app.use(API_PREFIX, noStore, requireTrustedOrigin);
+  app.use(
+    [API_ROUTES.PUBLIC_PAGES.CONTENT, API_ROUTES.NOTIFICATION_TEMPLATES.DETAILS],
+    express.json({ limit: LONG_TEXT_BODY_LIMIT }),
+  );
+  app.use(API_PREFIX, express.json());
+  mountRoutes(app, [
+    ...authRoutes,
+    ...accountRoutes,
+    ...accessRoutes,
+    ...usersRoutes,
+    ...packagesRoutes,
+    ...userAccessRoutes,
+    ...userBanksRoutes,
+    ...banksRoutes,
+    ...bankTeamRoutes,
+    ...notificationTemplatesRoutes,
+    ...notificationEmailsRoutes,
+    ...imagesRoutes,
+    ...publicPagesRoutes,
+    ...supportRoutes,
+  ]);
   app.use(API_PREFIX, apiNotFound);
 
   await options.attachClient(app);

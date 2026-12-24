@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD CONSTRAINT "users_consents_together_check" CHECK (("users"."terms_accepted_at" IS NULL) = ("users"."privacy_accepted_at" IS NULL));

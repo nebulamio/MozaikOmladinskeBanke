@@ -1,0 +1,2 @@
+ALTER TABLE "packages" DROP CONSTRAINT "packages_system_key_check";--> statement-breakpoint
+ALTER TABLE "packages" ADD CONSTRAINT "packages_system_key_check" CHECK ("packages"."system_key" = ANY (ARRAY['user_zone', 'assistant', 'coordinator', 'leader', 'advisor']::text[]));

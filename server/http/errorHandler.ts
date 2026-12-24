@@ -2,6 +2,7 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import type { ApiErrorBody } from "@shared/api/apiContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { AppError } from "../errors/AppError";
+import { describeError } from "../errors/describeError";
 import { HTTP_STATUS } from "../errors/httpStatus.const";
 
 /** Nepoznata API ruta: JSON 404, nikad index.html klijenta. */
@@ -23,20 +24,22 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, nex
   if (res.headersSent) return next(error);
 
   if (error instanceof AppError) {
-    const body: ApiErrorBody = { error: error.message, errorKey: error.errorKey };
+    const body: ApiErrorBody = { error: error.message, errorKey: error.errorKey, fields: error.fields };
     res.status(error.status).json(body);
     return;
   }
 
   const clientErrorStatus = getClientErrorStatus(error);
   if (clientErrorStatus !== null) {
-    const body: ApiErrorBody = { error: "Bad request", errorKey: ErrorKey.COMMON.BAD_REQUEST };
+    const isTooLarge = clientErrorStatus === HTTP_STATUS.PAYLOAD_TOO_LARGE;
+    const errorKey = isTooLarge ? ErrorKey.COMMON.PAYLOAD_TOO_LARGE : ErrorKey.COMMON.BAD_REQUEST;
+    const body: ApiErrorBody = { error: isTooLarge ? "Payload too large" : "Bad request", errorKey };
     res.status(clientErrorStatus).json(body);
     return;
   }
 
-  // Samo stack, ne cijeli objekat: dodaci grešaka (tijelo zahtjeva, parametri upita) mogu nositi lične podatke.
-  console.error("Unhandled error:", error instanceof Error ? error.stack : String(error));
+  // Nikad cijeli objekat: dodaci grešaka (tijelo zahtjeva, parametri upita) mogu nositi lične podatke.
+  console.error("Unhandled error:", describeError(error));
   const body: ApiErrorBody = { error: "Internal server error", errorKey: ErrorKey.COMMON.INTERNAL_SERVER_ERROR };
   res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json(body);
 };

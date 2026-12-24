@@ -1,2 +1,130 @@
+import type { PublicPageKey } from "./publicPage.const";
+
 /** Sve API rute žive pod ovim prefiksom; ostale putanje pripadaju klijentu. */
 export const API_PREFIX = "/api";
+
+const AUTH_PREFIX = `${API_PREFIX}/auth`;
+const ACCOUNT_PREFIX = `${API_PREFIX}/account`;
+
+export const API_ROUTES = {
+  AUTH: {
+    REGISTER: `${AUTH_PREFIX}/register`,
+    LOGIN: `${AUTH_PREFIX}/login`,
+    LOGOUT: `${AUTH_PREFIX}/logout`,
+    ME: `${AUTH_PREFIX}/me`,
+    /** Dopuna ličnih podataka računa koji ih nema. */
+    PROFILE: `${AUTH_PREFIX}/profile`,
+    VERIFY_EMAIL: `${AUTH_PREFIX}/verify-email`,
+    RESEND_VERIFICATION: `${AUTH_PREFIX}/verify-email/resend`,
+    FORGOT_PASSWORD: `${AUTH_PREFIX}/password/forgot`,
+    RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
+    /** Nova lozinka preko linka koji je poslao system admin. */
+    RESET_PASSWORD_BY_LINK: `${AUTH_PREFIX}/password/reset-link`,
+  },
+  /** Račun prijavljene osobe; osoba se uzima iz sesije. */
+  ACCOUNT: {
+    /** GET čita, PUT upisuje ime, prezime i lične podatke. */
+    PROFILE: `${ACCOUNT_PREFIX}/profile`,
+    CHANGE_PASSWORD: `${ACCOUNT_PREFIX}/password/change`,
+    DEACTIVATE: `${ACCOUNT_PREFIX}/deactivate`,
+  },
+  MY_ACCESS: `${API_PREFIX}/moj-pristup`,
+  USERS: {
+    /** GET lista, POST novi račun. */
+    LIST: `${API_PREFIX}/users`,
+    /** GET detalji, PUT izmjena podataka, DELETE brisanje s anonimizacijom. */
+    DETAILS: `${API_PREFIX}/users/:id`,
+    SUSPEND: `${API_PREFIX}/users/:id/suspend`,
+    ACTIVATE: `${API_PREFIX}/users/:id/activate`,
+    /** Šalje osobi link za novu lozinku. */
+    PASSWORD_RESET: `${API_PREFIX}/users/:id/password-reset`,
+    ACCESS_HISTORY: `${API_PREFIX}/users/:id/access-history`,
+    /** Pristup jedne osobe; GET čita, PUT upisuje cijelo novo stanje. */
+    ACCESS: `${API_PREFIX}/users/:id/access`,
+    /** Banke jedne osobe u jednoj godini; GET čita, PUT upisuje cijelo novo stanje. */
+    BANKS: `${API_PREFIX}/users/:id/banks`,
+  },
+  USER_ACCESS: {
+    LIST: `${API_PREFIX}/user-access`,
+  },
+  USER_BANKS: {
+    LIST: `${API_PREFIX}/user-banks`,
+  },
+  PACKAGES: {
+    LIST: `${API_PREFIX}/packages`,
+    /** Kratka lista za padajuće izbore. */
+    OPTIONS: `${API_PREFIX}/package-options`,
+    DETAILS: `${API_PREFIX}/packages/:id`,
+  },
+  BANKS: {
+    LIST: `${API_PREFIX}/banks`,
+    DETAILS: `${API_PREFIX}/banks/:id`,
+    YEARS: `${API_PREFIX}/banks/:id/years`,
+    YEAR: `${API_PREFIX}/banks/:id/years/:year`,
+    YEAR_DETAILS: `${API_PREFIX}/banks/:id/years/:year/details`,
+    YEAR_BUDGET: `${API_PREFIX}/banks/:id/years/:year/budget`,
+    /** GET čita tim, POST dodaje osobu. */
+    YEAR_TEAM: `${API_PREFIX}/banks/:id/years/:year/team`,
+    YEAR_TEAM_MEMBER: `${API_PREFIX}/banks/:id/years/:year/team/:userId`,
+    /** Banke koje imaju izabranu godinu, za padajuće izbore. */
+    OPTIONS: `${API_PREFIX}/bank-options`,
+  },
+  BANK_PEOPLE: {
+    LIST: `${API_PREFIX}/bank-people`,
+    /** Pretraga osoba za dodavanje u tim, i onih koje još nemaju banku. */
+    CANDIDATES: `${API_PREFIX}/team-candidates`,
+    DETAILS: `${API_PREFIX}/bank-people/:id`,
+    /** Više osoba i više banaka odjednom. */
+    BULK_ADD: `${API_PREFIX}/bank-people/bulk-add`,
+    BULK_REMOVE: `${API_PREFIX}/bank-people/bulk-remove`,
+  },
+  NOTIFICATION_TEMPLATES: {
+    LIST: `${API_PREFIX}/notification-templates`,
+    DETAILS: `${API_PREFIX}/notification-templates/:id`,
+    /** Email s tekstom iz zahtjeva i podacima iz primjera; ništa ne upisuje. */
+    PREVIEW: `${API_PREFIX}/notification-templates/:id/preview`,
+  },
+  /** Dnevnik slanja. */
+  NOTIFICATION_EMAILS: {
+    LIST: `${API_PREFIX}/notification-emails`,
+    DETAILS: `${API_PREFIX}/notification-emails/:id`,
+  },
+  IMAGES: {
+    UPLOAD: `${API_PREFIX}/images`,
+    /** Javna slika. */
+    FILE: `${API_PREFIX}/images/:id`,
+  },
+  PUBLIC_PAGES: {
+    LIST: `${API_PREFIX}/public-pages`,
+    LEGAL_LIST: `${API_PREFIX}/legal-pages`,
+    /** GET je javan; PUT upisuje cijeli novi sadržaj. */
+    CONTENT: `${API_PREFIX}/public-pages/:key/content`,
+    /** Sadržaj od kojeg uređivanje kreće, i sa sakrivenim blokovima. */
+    DRAFT: `${API_PREFIX}/public-pages/:key/draft`,
+  },
+  SUPPORT: {
+    /** POST: poruka iz obrasca „Kontaktiraj nas“, šalje je i posjetilac. GET: lista za ekran Podrška. */
+    TICKETS: `${API_PREFIX}/support-tickets`,
+    /** Brojevi iznad liste; ne zavise od filtera. */
+    STATS: `${API_PREFIX}/support-ticket-stats`,
+    /** Osobe kojima se tiket može dodijeliti. */
+    ASSIGNEES: `${API_PREFIX}/support-ticket-assignees`,
+    DETAILS: `${API_PREFIX}/support-tickets/:id`,
+    ATTACHMENT: `${API_PREFIX}/support-tickets/:id/attachments/:attachmentId`,
+    STATUS: `${API_PREFIX}/support-tickets/:id/status`,
+    PRIORITY: `${API_PREFIX}/support-tickets/:id/priority`,
+    ASSIGNEE: `${API_PREFIX}/support-tickets/:id/assignee`,
+    /** Dodjela sebi. */
+    TAKE: `${API_PREFIX}/support-tickets/:id/take`,
+    NOTES: `${API_PREFIX}/support-tickets/:id/notes`,
+  },
+} as const;
+
+/** Popunjava `:id` u putanji. */
+export function withId(route: string, id: number | string): string {
+  return route.replace(":id", String(id));
+}
+
+export function withPageKey(route: string, key: PublicPageKey): string {
+  return route.replace(":key", key);
+}
