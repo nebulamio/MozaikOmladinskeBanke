@@ -99,6 +99,9 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
+| `support_tickets` | poruke iz obrasca „Kontaktiraj nas“: pošiljalac (osoba ili samo email), kategorija, naslov, tekst; uz to rad na poruci: status, prioritet, dodijeljena osoba, interne napomene i verzija napomena |
+| `support_ticket_attachments` | slike uz poruku, najviše 3; fajl je u skladištu pod ključem `support-<id>` |
+| `support_ticket_events` | historija rada na poruci: promjena statusa, prioriteta, dodjele i napomena (bez teksta napomena), ko i kada; samo upis |
 | `access_audit` | izmjene paketa i pristupa, suspenzija i aktivacija, sa stanjem prije i poslije, te kreiranje, izmjena i brisanje računa i poslani link za lozinku; čuva se trajno. Oblik `details` za vrste koje historija čita je u `server/modules/access/accessAuditDetails.ts` i važi i za upis |
 
 ### Ko je i kada mijenjao
@@ -129,6 +132,10 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
 | `POST /api/auth/password/reset-link` | javna | 204; nova lozinka preko linka koji je poslao system admin |
+| `GET /api/account/profile` | prijavljena osoba | 200 ime, prezime, email i lični podaci (`personal`, `null` za račun bez njih) |
+| `PUT /api/account/profile` | prijavljena osoba | 204 |
+| `POST /api/account/password/change` | prijavljena osoba | 204; 400 `ACCOUNT_PASSWORD_INCORRECT` |
+| `POST /api/account/deactivate` | prijavljena osoba | 204 i brisanje kolačića; 403 `ACCOUNT_SYSTEM_ADMIN_LOCKED` |
 
 | `GET /api/moj-pristup` | prijavljena osoba | 200 osoba, akcije i ekrani |
 | `GET /api/package-options` | pregled bilo kojeg od tri admin ekrana | 200 paketi za izbor |
@@ -152,6 +159,17 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
 | `POST /api/images` | uređivanje bar jedne vrste stranica | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
+| `POST /api/support-tickets` | javno | forma s fajlovima; 204 |
+| `GET /api/support-tickets` | `podrska.pregled` | 200 lista |
+| `GET /api/support-ticket-stats` | `podrska.pregled` | 200 `{ open, openAssignedToMe, openUnassigned, resolved }` |
+| `GET /api/support-ticket-assignees` | `podrska.pregled` | 200 osobe kojima se tiket može dodijeliti |
+| `GET /api/support-tickets/:id` | `podrska.pregled` | 200 tiket sa slikama, napomenama i historijom; 404 `SUPPORT_TICKET_NOT_FOUND` |
+| `GET /api/support-tickets/:id/attachments/:attachmentId` | `podrska.pregled` | 200 WebP slika, bez keširanja; 404 `SUPPORT_ATTACHMENT_NOT_FOUND` |
+| `PUT /api/support-tickets/:id/status` | `podrska.promijeni-status` | `{ status }`; 204 |
+| `PUT /api/support-tickets/:id/priority` | `podrska.promijeni-prioritet` | `{ priority }`; 204 |
+| `PUT /api/support-tickets/:id/assignee` | `podrska.dodijeli` | `{ assigneeId }`, `null` uklanja dodjelu; 204; 400 `SUPPORT_ASSIGNEE_UNAVAILABLE` |
+| `POST /api/support-tickets/:id/take` | `podrska.preuzmi` | dodjela sebi; 204 |
+| `PUT /api/support-tickets/:id/notes` | `podrska.uredi-napomene` | `{ internalNotes, version }`, prazno briše; 200 `{ notesVersion }`; 409 `SUPPORT_NOTES_VERSION_CONFLICT` |
 | `GET /api/user-access` | `osobe-ekrani.pregled` | 200 lista |
 | `GET /api/users/:id/access` | `osobe-ekrani.pregled` | 200 paketi i akcije osobe |
 | `PUT /api/users/:id/access` | `osobe-ekrani.dodijeli` | 204 |
@@ -250,6 +268,19 @@ Račun koji nema red u `user_profiles` (uvezen iz starog sistema ili ga je napra
 - Nova lozinka briše sve sesije i sve kodove osobe, potvrđuje email i ne prijavljuje osobu.
 - Ako email do tada nije bio potvrđen, brišu se lični podaci i prihvatanje uslova iz registracije (`discardUnverifiedRegistration`): registraciju s tuđim emailom mogao je započeti bilo ko. Vlasnik emaila ih upisuje sam, na „Dopuni podatke“, i tek tada postaje Brevo kontakt.
 - **Link od system admina** (`userPasswordReset.service.ts`): adresa `/nova-lozinka#link=<ID osobe>.<token>`. Token ima 256 nasumičnih bita, u bazi je samo njegov heš (`auth_codes`, namjena `password_reset_link`) i važi 24 sata. Stoji iza `#`, pa ga browser ne šalje serveru. Troši se jednom; novi link, promjena emaila, suspenzija i brisanje gase raniji. Pogrešan token se ne broji, jer se ne može pogoditi, a brojanje bi svakome dalo da poništi tuđi link. Šalje se samo aktivnom računu; trenutna lozinka i prijave ostaju dok osoba ne postavi novu.
+
+### Vlastiti račun (Moj profil i Postavke)
+
+Plan: `docs/plan/07-profil-postavke.md`. Server: `server/modules/account/`, klijent: `client/src/modules/account/`.
+
+- Rute rade samo nad osobom iz sesije i ne primaju ID, pa nemaju akciju u katalogu.
+- **Profil:** osoba mijenja ime, prezime, telefon, grad, datum rođenja i spol, po istim pravilima kao u registraciji (`personNameShape` i `personalDataShape` u `shared/validation/auth.schema.ts`). Email i pripadnost grupama se ne mijenjaju. Poslije izmjene se osvježava kontakt u Brevu.
+- Račun bez ličnih podataka (system admin) šalje `personal: null` i mijenja samo ime. Zahtjev koji se ne slaže s računom dobija 409 `USER_PERSONAL_DATA_MISMATCH`.
+- **Promjena lozinke:** traži trenutnu lozinku. Briše ostale sesije i sve kodove osobe; sesija iz koje je promijenjena ostaje.
+- **Deaktivacija:** traži lozinku. Račun postaje suspendovan, sesije i kodovi se brišu, a u `access_audit` se upisuje `user_suspended` s osobom kao autorom. Vraća ga system admin na ekranu Korisnici. System admin svoj račun ne može deaktivirati.
+- Pogrešna lozinka u obje radnje broji se zajedno, po osobi (dio 8).
+- Postavke imaju četiri dijela, svaki na svojoj adresi (`SETTINGS_ROUTE`): `/postavke`, `/postavke/sigurnost`, `/postavke/privatnost`, `/postavke/racun`.
+- Slika profila, datum izmjene lozinke i brisanje računa dolaze u fazi 2 plana.
 
 ### Sesije
 
@@ -433,10 +464,26 @@ Stranica „Pomoć“ (`/pomoc`) je javna; link je u meniju računa. Ima teme s 
 - **Pitanja** su u katalogu `help`, a koje pitanje pripada kojoj temi piše u `HELP_TOPIC_ARTICLES` (`help.const.ts`). Odgovor opisuje ono što aplikacija stvarno radi, pa pitanje ulazi tek s modulom o kojem govori. Tekst se ne uređuje u aplikaciji.
 - **Poruka** ide na `POST /api/support-tickets` kao forma s fajlovima, koju čita `server/http/multipartForm.ts` (ugrađeni parser Nodea, cijela forma u memoriji, najviše 16 MB). Šalje je i posjetilac. Prijavljenoj osobi server upisuje email računa i njen id; email iz forme važi samo za posjetioca. Osoba čija je prijava istekla šalje kao posjetilac.
 - **Polja:** email, kategorija (bez izbora: Općenito), naslov od 5 do 200 i poruka od 10 do 5000 znakova. Shema je `shared/validation/support.schema.ts`, granice u `shared/constants/support.const.ts`.
-- **Slike:** najviše 3, JPG, PNG ili WebP, do 5 MB svaka. Server ih provjeri po sadržaju i ponovo kodira u WebP do 2560 px. U skladištu stoje pod ključem `support-<id>`, pa ih javna ruta za slike ne može vratiti; ruta za njihovo čitanje još ne postoji. Ako upis poruke ne uspije, već sačuvane slike se brišu.
+- **Slike:** najviše 3, JPG, PNG ili WebP, do 5 MB svaka. Server ih provjeri po sadržaju i ponovo kodira u WebP do 2560 px. U skladištu stoje pod ključem `support-<id>`, pa ih javna ruta za slike ne može vratiti; čita ih samo ruta ekrana „Podrška“. Ako upis poruke ne uspije, već sačuvane slike se brišu.
 - **Skriveno polje** (`SUPPORT_FORM_FIELD.HONEYPOT`): kad je popunjeno, poruka se ne upisuje, a odgovor je isti kao za uspjeh.
-- **Tabele:** `support_tickets` i `support_ticket_attachments`. Poruka se poslije slanja ne mijenja; status, dodjela i napomene dolaze s ekranom „Podrška“.
-- **Email se ne šalje** ni pošiljaocu ni timu podrške, i poruke se u aplikaciji još ne mogu pregledati.
+- **Tabele:** `support_tickets` i `support_ticket_attachments`. Ono što je osoba poslala se poslije slanja ne mijenja.
+- **Email se ne šalje** ni pošiljaocu ni timu podrške; poruke se čitaju na ekranu „Podrška“.
+
+### Podrška
+
+Ekran „Podrška“ (`/podrska`, modul Administracija) je rad na porukama iz obrasca „Kontaktiraj nas“. Ekran i svaka radnja su dodjeljive akcije (`podrska.*`), pa ga system admin nema. Kod je u `client/src/modules/support/` i `server/modules/support/` (fajlovi `tickets.*`, `ticketChange.*`, `ticketEvent.ts`, `assignees.repository.ts`).
+
+- **Lista:** najnovije prvo, otvara se s filterom „Otvoren“. Pretraga gleda naslov, email, tekst poruke i ime pošiljaoca, a `#12` ili `12` nalazi i tiket s tim brojem. Filteri: status, kategorija, prioritet, dodijeljeno (meni, nedodijeljeni ili osoba) i datum prijema od–do.
+- **Brojevi iznad liste** (otvoreni, dodijeljeni meni, nedodijeljeni, riješeni) ne zavise od filtera.
+- **Tiket:** pošiljalac, email za odgovor s „Kopiraj“ i „Odgovori“ (otvara email program; aplikacija odgovor ne šalje), poruka, slike, interne napomene i historija. Napomene i historiju vidi svako ko ima ekran.
+- **Radnje**, svaka sa svojom akcijom: označi kao riješen ili otvori ponovo, prioritet, dodjela osobi ili uklanjanje dodjele, „Preuzmi tiket“ (dodjela sebi), izmjena napomena. Klijent prikazuje samo radnje koje osoba ima, a server svaku provjerava na ruti.
+- **Kome se tiket može dodijeliti:** osobi s aktivnim računom i potvrđenim emailom koja ima bar jednu akciju ekrana, iz paketa ili pojedinačno (`holdsAnyAction` u `server/modules/access/access.repository.ts`). Inače 400 `SUPPORT_ASSIGNEE_UNAVAILABLE`.
+- **Brisanje računa** osobe skida njenu dodjelu sa svih tiketa i to upisuje u historiju tiketa; suspenzija i deaktivacija dodjelu ne diraju.
+- **Historija:** svaka izmjena zaključa tiket i u istoj transakciji upiše red u `support_ticket_events`; izmjena koja ništa ne mijenja ne ostavlja red. „Riješeno“ i „dodijeljeno“ (kada i ko) čitaju se iz zadnjeg događaja te vrste, pa za to nema posebnih kolona.
+- **Napomene i verzija:** tiket nosi `notes_version`. Klijent uz tekst šalje verziju od koje je forma krenula; ako je u međuvremenu porasla, server vraća 409 i ništa ne upisuje, pa jedna osoba ne može nesvjesno prepisati tekst druge. Forma preuzima tuđi novi tekst samo dok osoba nije počela pisati, a prozor s nesačuvanim napomenama pita prije zatvaranja.
+- **Podaci osoba:** uz pošiljaoca i dodijeljenu osobu idu samo id, ime i prezime; email računa se ne daje (adresa za odgovor je na tiketu).
+- **Slike** se daju samo uz tiket kojem pripadaju, sa `Cache-Control: no-store` kao i svi API odgovori.
+- **Emailovi podrške** (novi tiket, dodjela, promjena statusa) još se ne šalju; dolaze s notifikacijskim centrom.
 
 ## 8. Ograničenje pokušaja
 
@@ -451,8 +498,9 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Zaboravljena lozinka | 10 u 15 min po IP-u; po osobi 1 kod u minuti i 5 na sat |
 | Postavljanje nove lozinke | 30 u 15 min po IP-u |
 | Poruka podršci | 5 u 15 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
+| Potvrda lozinkom u Postavkama (promjena lozinke, deaktivacija), neuspjela | 10 u 15 min po osobi |
 
-- Pokušaj se broji prije provjere; kod poruke podršci i prije čitanja forme, pa se broji i poruka koja ne prođe provjeru. Gdje se broje samo neuspjeli (prijava, potvrda koda), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
+- Pokušaj se broji prije provjere; kod poruke podršci i prije čitanja forme, pa se broji i poruka koja ne prođe provjeru. Gdje se broje samo neuspjeli (prijava, potvrda koda, potvrda lozinkom), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.
 - Kad jedna granica zaustavi pokušaj, šire ga ne broje. Osoba koja griješi ne zaključava prijavu drugima iza istog IP-a.
 - Ključ brojača nosi heš IP-a ili emaila. IPv6 se broji po mreži /64.
 - Prekoračenje vraća 429. Granica po osobi kod zaboravljene lozinke se ne javlja: odgovor je isti, a email se ne šalje.

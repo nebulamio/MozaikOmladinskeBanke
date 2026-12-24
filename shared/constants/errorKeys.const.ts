@@ -24,6 +24,12 @@ export const ErrorKey = {
     PROFILE_INCOMPLETE: "AUTH_PROFILE_INCOMPLETE",
     PROFILE_ALREADY_COMPLETE: "AUTH_PROFILE_ALREADY_COMPLETE",
   },
+  ACCOUNT: {
+    /** Lozinka kojom osoba potvrđuje radnju nad svojim računom. */
+    PASSWORD_INCORRECT: "ACCOUNT_PASSWORD_INCORRECT",
+    /** System admin je jedini, pa svoj račun ne može deaktivirati. */
+    SYSTEM_ADMIN_LOCKED: "ACCOUNT_SYSTEM_ADMIN_LOCKED",
+  },
   ACCESS: {
     FORBIDDEN: "ACCESS_FORBIDDEN",
     /** Niko ne mijenja vlastiti pristup. */
@@ -88,6 +94,12 @@ export const ErrorKey = {
   SUPPORT: {
     ATTACHMENT_TOO_LARGE: "SUPPORT_ATTACHMENT_TOO_LARGE",
     TOO_MANY_ATTACHMENTS: "SUPPORT_TOO_MANY_ATTACHMENTS",
+    TICKET_NOT_FOUND: "SUPPORT_TICKET_NOT_FOUND",
+    ATTACHMENT_NOT_FOUND: "SUPPORT_ATTACHMENT_NOT_FOUND",
+    /** Osoba kojoj se tiket dodjeljuje nema ekran Podrška ili joj račun nije aktivan. */
+    ASSIGNEE_UNAVAILABLE: "SUPPORT_ASSIGNEE_UNAVAILABLE",
+    /** Napomene je u međuvremenu izmijenila druga osoba. */
+    NOTES_VERSION_CONFLICT: "SUPPORT_NOTES_VERSION_CONFLICT",
   },
   VALIDATION: {
     FIRST_NAME_REQUIRED: "VALIDATION_FIRST_NAME_REQUIRED",
@@ -150,6 +162,7 @@ export const ErrorKey = {
     SUPPORT_SUBJECT_TOO_LONG: "VALIDATION_SUPPORT_SUBJECT_TOO_LONG",
     SUPPORT_MESSAGE_TOO_SHORT: "VALIDATION_SUPPORT_MESSAGE_TOO_SHORT",
     SUPPORT_MESSAGE_TOO_LONG: "VALIDATION_SUPPORT_MESSAGE_TOO_LONG",
+    SUPPORT_NOTES_TOO_LONG: "VALIDATION_SUPPORT_NOTES_TOO_LONG",
   },
 } as const;
 

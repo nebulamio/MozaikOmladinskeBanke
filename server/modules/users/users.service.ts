@@ -3,13 +3,13 @@ import type { ListResponse } from "@shared/api/listContract";
 import { ACCESS_AUDIT_TYPE, type AccessAuditType } from "@shared/constants/accessAudit.const";
 import { USER_STATUS, type UserStatus } from "@shared/constants/user.const";
 import type { UserListQuery } from "@shared/validation/user.schema";
-import { db } from "../../db/client";
+import { db, type Transaction } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { assertNotOwnAccount } from "../access/accessRules.service";
 import { findPackagesOfUsers } from "../access/people.repository";
 import { deleteUserAuthCodes } from "../auth/authCode.repository";
 import { deleteUserSessions } from "../auth/session.repository";
-import { lockAccount } from "../auth/user.repository";
+import { lockAccount, type Account } from "../auth/user.repository";
 import { findUserDetails, findUsersPage, updateUserStatus } from "./users.repository";
 import { userNotFound } from "./usersErrors";
 
@@ -50,18 +50,28 @@ export async function setUserStatus(actorId: number, userId: number, status: Use
     const account = await lockAccount(tx, userId);
     if (!account) throw userNotFound();
     assertNotOwnAccount(actorId, userId);
-    if (account.status === status) return;
+    await applyUserStatus(tx, actorId, account, status);
+  });
+}
 
-    await updateUserStatus(tx, userId, { status, updatedBy: actorId });
-    if (status === USER_STATUS.SUSPENDED) {
-      await deleteUserSessions(tx, userId);
-      await deleteUserAuthCodes(tx, userId);
-    }
-    await insertAccessAudit(tx, {
-      type: AUDIT_TYPE_BY_STATUS[status],
-      actorId,
-      userId,
-      details: { before: { status: account.status }, after: { status } },
-    });
+/** Upis stanja za račun koji je pozivalac zaključao; osoba sama smije samo deaktivirati svoj račun (modul `account`). */
+export async function applyUserStatus(
+  tx: Transaction,
+  actorId: number,
+  account: Pick<Account, "id" | "status">,
+  status: UserStatus,
+): Promise<void> {
+  if (account.status === status) return;
+
+  await updateUserStatus(tx, account.id, { status, updatedBy: actorId });
+  if (status === USER_STATUS.SUSPENDED) {
+    await deleteUserSessions(tx, account.id);
+    await deleteUserAuthCodes(tx, account.id);
+  }
+  await insertAccessAudit(tx, {
+    type: AUDIT_TYPE_BY_STATUS[status],
+    actorId,
+    userId: account.id,
+    details: { before: { status: account.status }, after: { status } },
   });
 }

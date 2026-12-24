@@ -4,6 +4,7 @@ import type { PublicPageKey } from "./publicPage.const";
 export const API_PREFIX = "/api";
 
 const AUTH_PREFIX = `${API_PREFIX}/auth`;
+const ACCOUNT_PREFIX = `${API_PREFIX}/account`;
 
 export const API_ROUTES = {
   AUTH: {
@@ -19,6 +20,13 @@ export const API_ROUTES = {
     RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
     /** Nova lozinka preko linka koji je poslao system admin. */
     RESET_PASSWORD_BY_LINK: `${AUTH_PREFIX}/password/reset-link`,
+  },
+  /** Račun prijavljene osobe; osoba se uzima iz sesije. */
+  ACCOUNT: {
+    /** GET čita, PUT upisuje ime, prezime i lične podatke. */
+    PROFILE: `${ACCOUNT_PREFIX}/profile`,
+    CHANGE_PASSWORD: `${ACCOUNT_PREFIX}/password/change`,
+    DEACTIVATE: `${ACCOUNT_PREFIX}/deactivate`,
   },
   MY_ACCESS: `${API_PREFIX}/moj-pristup`,
   USERS: {
@@ -95,8 +103,20 @@ export const API_ROUTES = {
     DRAFT: `${API_PREFIX}/public-pages/:key/draft`,
   },
   SUPPORT: {
-    /** Poruka iz obrasca „Kontaktiraj nas“; šalje je i posjetilac. */
+    /** POST: poruka iz obrasca „Kontaktiraj nas“, šalje je i posjetilac. GET: lista za ekran Podrška. */
     TICKETS: `${API_PREFIX}/support-tickets`,
+    /** Brojevi iznad liste; ne zavise od filtera. */
+    STATS: `${API_PREFIX}/support-ticket-stats`,
+    /** Osobe kojima se tiket može dodijeliti. */
+    ASSIGNEES: `${API_PREFIX}/support-ticket-assignees`,
+    DETAILS: `${API_PREFIX}/support-tickets/:id`,
+    ATTACHMENT: `${API_PREFIX}/support-tickets/:id/attachments/:attachmentId`,
+    STATUS: `${API_PREFIX}/support-tickets/:id/status`,
+    PRIORITY: `${API_PREFIX}/support-tickets/:id/priority`,
+    ASSIGNEE: `${API_PREFIX}/support-tickets/:id/assignee`,
+    /** Dodjela sebi. */
+    TAKE: `${API_PREFIX}/support-tickets/:id/take`,
+    NOTES: `${API_PREFIX}/support-tickets/:id/notes`,
   },
 } as const;
 

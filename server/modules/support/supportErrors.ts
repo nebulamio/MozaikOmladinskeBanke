@@ -9,3 +9,12 @@ export const tooManyAttachments = () =>
 /** Forma iz aplikacije ovo ne može poslati, jer polja imaju `maxLength`. */
 export const formFieldTooLong = () =>
   new AppError("Form field is too long", HTTP_STATUS.BAD_REQUEST, ErrorKey.COMMON.BAD_REQUEST);
+
+export const ticketNotFound = () =>
+  new AppError("Support ticket not found", HTTP_STATUS.NOT_FOUND, ErrorKey.SUPPORT.TICKET_NOT_FOUND);
+export const attachmentNotFound = () =>
+  new AppError("Support attachment not found", HTTP_STATUS.NOT_FOUND, ErrorKey.SUPPORT.ATTACHMENT_NOT_FOUND);
+export const assigneeUnavailable = () =>
+  new AppError("Assignee cannot work on support tickets", HTTP_STATUS.BAD_REQUEST, ErrorKey.SUPPORT.ASSIGNEE_UNAVAILABLE);
+export const notesChangedElsewhere = () =>
+  new AppError("Ticket notes were changed by someone else", HTTP_STATUS.CONFLICT, ErrorKey.SUPPORT.NOTES_VERSION_CONFLICT);

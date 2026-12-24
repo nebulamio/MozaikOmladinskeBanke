@@ -21,6 +21,7 @@ export const access: typeof bsAccess = {
     "dnevnik-slanja": "Sending log",
     "javne-stranice": "Public pages",
     "pravne-stranice": "Legal pages",
+    podrska: "Support",
   },
   action: {
     banke: {
@@ -49,6 +50,14 @@ export const access: typeof bsAccess = {
     "dnevnik-slanja": { pregled: "View sent and failed emails, with recipient names and addresses" },
     "javne-stranice": { uredi: "Edit the content of public pages" },
     "pravne-stranice": { uredi: "Edit legal pages (terms, privacy, payment security)" },
+    podrska: {
+      pregled: "View messages from the “Contact us” form, with images, notes and history",
+      "promijeni-status": "Mark a ticket as resolved and reopen it",
+      "promijeni-prioritet": "Change ticket priority",
+      dodijeli: "Assign a ticket to anyone on this screen and remove the assignment",
+      preuzmi: "Take a ticket (assign it to yourself)",
+      "uredi-napomene": "Edit internal notes",
+    },
   },
   picker: {
     title: "Screens and actions",

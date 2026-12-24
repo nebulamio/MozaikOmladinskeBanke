@@ -1,3 +1,4 @@
+import { FormProvider } from "react-hook-form";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { SCREEN } from "@shared/access/catalog";
@@ -15,9 +16,9 @@ import { SectionTitle } from "../../../components/ui/SectionTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { fullName } from "../../access/fullName";
 import { useScreenTexts } from "../../access/useScreenTexts";
+import { PersonalDataFields } from "../../auth/components/PersonalDataFields";
 import { fetchUserDetails, updateUser } from "../users.api";
 import { UserNameFields } from "./UserNameFields";
-import { UserPersonalFields } from "./UserPersonalFields";
 
 interface EditUserDialogProps {
   user: Person;
@@ -87,7 +88,9 @@ function EditUserForm({ details, onSaved, onClose }: EditUserFormProps) {
           <div className="mt-2 sm:col-span-2">
             <SectionTitle>{t("update.personal")}</SectionTitle>
           </div>
-          <UserPersonalFields form={form} errorOf={errorOf} />
+          <FormProvider {...form}>
+            <PersonalDataFields errorOf={errorOf} />
+          </FormProvider>
         </>
       )}
     </FormDialog>

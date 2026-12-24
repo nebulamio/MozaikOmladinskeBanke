@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 const TONE_STYLE = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
   neutral: "bg-soft text-muted",
 } as const;
 

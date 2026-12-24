@@ -100,7 +100,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | System admin | Sigurnost: pristup | `client/src/pages/admin/ip-access/IpAccess.tsx` | `server/routes/security-routes.ts`, `server/services/ipAccess.service.ts` |  | nije preneseno; automatska blokada adrese: čeka odluku (dio 6) | |
 | System admin | Sigurnost: logovi | `client/src/pages/admin/activity-logs/ActivityLogs.tsx` | `server/routes/security-routes.ts`, `server/services/activityLogs.service.ts` |  | nije preneseno | |
 | System admin | Sigurnost: događaji | `client/src/pages/admin/security-events/SecurityEvents.tsx` | `server/routes/security-routes.ts`, `server/services/securityEvents.service.ts` |  | nije preneseno | |
-| System admin | Podrška | `client/src/pages/admin/support/SupportAdminPage.tsx` | `server/routes/support.routes.ts`, `server/services/support.service.ts` |  | nije preneseno | |
+| System admin | Podrška | `client/src/pages/admin/support/SupportAdminPage.tsx` | `server/routes/support.routes.ts`, `server/services/support.service.ts` | `docs/plan/08-podrska.md` | izmijenjeno (23.12.2026, na `/podrska`; fajlovi podrške nisu mijenjani do `82c0051f8`. Ekran i 6 akcija se dodjeljuju osobama umjesto Global Adminu. Radi: brojevi, lista s pretragom i filterima, tiket sa slikama, status, prioritet, dodjela, preuzimanje, interne napomene, historija. Nedostaje: emailovi `support_ticket_created`, `_assigned` i `_status_change` i link iz emaila koji otvara tiket (s notifikacijskim centrom). Razlike su u planu) | `client/src/modules/support/`, `server/modules/support/` |
 | Korisnik (Zona) | Moje aplikacije | `client/src/pages/zona/tabs/my-application/MyApplicationsTab.tsx` | `server/routes/zona.routes.ts`, `server/services/zona.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Aktivnosti u zajednici | `client/src/pages/zona/tabs/VolunteerActivitiesTab.tsx` | `server/routes/volunteerActivities.routes.ts`, `server/services/volunteerActivities.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Isplate i budžet | `client/src/pages/zona/tabs/budget/BudgetTab.tsx` | `server/routes/paymentRequestRoutes.ts`, `server/routes/spending.routes.ts`, `server/routes/rebalance.routes.ts` |  | nije preneseno | |
@@ -108,7 +108,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Korisnik (Zona) | Ugovori | `client/src/pages/zona/tabs/UgovoriTab.tsx` | `server/routes/userGrants.routes.ts`, `server/services/officialContractPdf.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Forme prijave | `client/src/pages/zona/registration-form/RegistrationFormPage.tsx`, `client/src/pages/forms/FormPage.tsx` | `server/routes/forms.routes.ts`, `server/controllers/blueRegistration.controller.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Forme zahtjeva | `client/src/features/payment-requests/` | `server/routes/paymentRequestRoutes.ts`, `server/routes/modules/refund-request-module.ts`, `server/services/paymentRequests.service.ts` |  | nije preneseno | |
-| Korisnik (Zona) | Profil i postavke | `client/src/pages/profile/ProfilePage.tsx`, `client/src/pages/settings.tsx` | `server/routes/profile.routes.ts`, `server/user-settings-routes.ts` |  | nije preneseno | |
+| Korisnik (Zona) | Profil i postavke | `client/src/pages/profile/ProfilePage.tsx`, `client/src/pages/settings.tsx` | `server/routes/profile.routes.ts`, `server/user-settings-routes.ts` | `07-profil-postavke.md` | djelimično (vlastiti profil, izmjena podataka, promjena lozinke, privatnost, deaktivacija; slika, datum izmjene lozinke i brisanje računa u fazi 2; interesovanja, država, javni profil i kartica uloga: čeka odluku) | `client/src/modules/account/`, `server/modules/account/` |
 | Korisnik (Zona) | Obavijesti | `client/src/pages/NotificationsPage.tsx` | `server/routes/notification-v2.routes.ts`, `server/services/notification-v2.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Narandžasti projekat | `client/src/features/application-wizard/orange/OrangeWizardPage.tsx`, `client/src/pages/orange-grant/canvasNarandzastiPregled.tsx` | `server/routes/orange-grant-routes-fixed.ts`, `server/services/orangeCanvas.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Plavi biznis | `client/src/features/application-wizard/blue/BlueWizardPage.tsx`, `client/src/pages/blue-grant/canvasPlaviPregled.tsx` | `server/routes/blueGrant.routes.ts`, `server/services/blueCanvas.service.ts` |  | nije preneseno | |
@@ -262,10 +262,13 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Sigurnost: logovi | Pregled |  | nije preneseno | |
 | Sigurnost: događaji | Pregled |  | nije preneseno | |
 | Sigurnost: događaji | Označi kao pregledano |  | nije preneseno | |
-| Podrška | Pregled tiketa |  | nije preneseno | |
-| Podrška | Riješi i ponovo otvori |  | nije preneseno | |
-| Podrška | Preuzmi tiket |  | nije preneseno | |
-| Podrška | Kopiraj email |  | nije preneseno | |
+| Podrška | Pregled tiketa |  | preneseno (akcija `podrska.pregled`) | |
+| Podrška | Riješi i ponovo otvori |  | preneseno (akcija `podrska.promijeni-status`) | |
+| Podrška | Izmjena prioriteta |  | preneseno (akcija `podrska.promijeni-prioritet`) | |
+| Podrška | Dodjela tiketa osobi |  | izmijenjeno (akcija `podrska.dodijeli`; dodjeljuje se osobi koja ima ekran Podrška, ne Global Adminu) | |
+| Podrška | Preuzmi tiket |  | preneseno (akcija `podrska.preuzmi`) | |
+| Podrška | Interne napomene |  | preneseno (akcija `podrska.uredi-napomene`) | |
+| Podrška | Kopiraj email |  | preneseno (dio pregleda) | |
 
 ### Korisnik (Zona)
 
@@ -298,10 +301,10 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Forme zahtjeva | Zahtjev za plaćanje i prilozi | Vlasnik granta; refundacija, kupoprodajni ugovor, račun, ugovor o djelu | nije preneseno | |
 | Forme zahtjeva | Zahtjev za rebalans | Vlasnik | nije preneseno | |
 | Forme zahtjeva | Zahtjev za period aktivnosti | Vlasnik | nije preneseno | |
-| Profil i postavke | Uredi profil |  | nije preneseno | |
+| Profil i postavke | Uredi profil |  | izmijenjeno (telefon, grad i spol obavezni kao u registraciji; cijeli datum rođenja; interesovanja i država: čeka odluku) | `server/modules/account/ownProfile.service.ts` |
 | Profil i postavke | Obavijesti: in-app i email |  | nije preneseno | |
-| Profil i postavke | Promijeni lozinku |  | nije preneseno | |
-| Profil i postavke | Deaktiviraj ili obriši račun |  | nije preneseno | |
+| Profil i postavke | Promijeni lozinku |  | preneseno (datum zadnje izmjene u fazi 2) | `server/modules/account/accountSecurity.service.ts` |
+| Profil i postavke | Deaktiviraj ili obriši račun |  | djelimično (deaktivacija; brisanje u fazi 2) | `server/modules/account/accountSecurity.service.ts` |
 | Obavijesti | Pregled i označi pročitano |  | nije preneseno | |
 
 ### Projekat i biznis

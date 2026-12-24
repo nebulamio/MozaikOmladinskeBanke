@@ -22,6 +22,8 @@ import { touchLastLogin } from "./user.repository";
 
 export interface AuthenticatedSession {
   user: CurrentUser;
+  /** Sesija zahtjeva; promjena lozinke gasi sve ostale. */
+  sessionId: number;
 }
 
 /** Token ima 256 nasumičnih bita, pa je običan SHA-256 dovoljan. */
@@ -49,7 +51,7 @@ export async function authenticate(token: string): Promise<AuthenticatedSession 
   if (found.deletedAt !== null || found.status !== USER_STATUS.ACTIVE) return null;
 
   if (found.needsTouch) await touchSession(found.sessionId);
-  return { user: found.user };
+  return { user: found.user, sessionId: found.sessionId };
 }
 
 /** Radi i za suspendovan račun: sesija iz koje se osoba odjavila ne smije ponovo proraditi. */

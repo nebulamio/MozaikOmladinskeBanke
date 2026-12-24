@@ -1,15 +1,13 @@
-import { and, eq, exists, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { BankOption, BankPerson } from "@shared/api/bankContract";
 import type { TeamRole } from "@shared/constants/teamRole.const";
-import { USER_STATUS } from "@shared/constants/user.const";
 import { bankTeam, bankYears, banks, users } from "@shared/schema/index";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
 import type { DbExecutor, Transaction } from "../../../db/client";
-import { canHaveAccess, matchesPerson, personColumns } from "../../access/people.repository";
+import { canHaveAccess, isActiveAccount, matchesPerson, personColumns } from "../../access/people.repository";
 
 type PersonRow = Omit<BankPerson, "assignments">;
 
-const isActiveAccount = sql<boolean>`(${users.status} = ${USER_STATUS.ACTIVE} AND ${isNotNull(users.emailVerifiedAt)})`;
 const listColumns = { ...personColumns, isActive: isActiveAccount };
 
 function isInTeam(executor: DbExecutor, year: number, filter: { bankId?: number; teamRole?: TeamRole } = {}): SQL {

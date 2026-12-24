@@ -3,6 +3,7 @@ export const I18N_NAMESPACE = {
   COMMON: "common",
   ERRORS: "errors",
   AUTH: "auth",
+  ACCOUNT: "account",
   LEGAL: "legal",
   ACCESS: "access",
   USERS: "users",
@@ -12,6 +13,7 @@ export const I18N_NAMESPACE = {
   BANKS: "banks",
   PUBLIC_PAGES: "publicPages",
   HELP: "help",
+  SUPPORT: "support",
   NOTIFICATIONS: "notifications",
   COOKIE_CONSENT: "cookieConsent",
 } as const;

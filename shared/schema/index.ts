@@ -11,4 +11,4 @@ export { pageContents } from "./pageContents.table";
 export { images } from "./images.table";
 export { banks, bankYears, bankYearGrants, bankYearBudgets, bankTeam, userBanks } from "./banks.table";
 export { notificationTemplates, notificationTemplateTexts, notificationEmails } from "./notifications.table";
-export { supportTickets, supportTicketAttachments } from "./support.table";
+export { supportTickets, supportTicketAttachments, supportTicketEvents } from "./support.table";

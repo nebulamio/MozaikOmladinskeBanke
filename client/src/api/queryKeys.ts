@@ -3,6 +3,7 @@ import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
 import type { NotificationEmailListQuery, NotificationTemplateListQuery } from "@shared/validation/notification.schema";
+import type { SupportTicketListQuery } from "@shared/validation/support.schema";
 import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
 import type { PackageListQuery, UserAccessListQuery } from "@shared/validation/access.schema";
 import type { AccessHistoryQuery, UserListQuery } from "@shared/validation/user.schema";
@@ -10,6 +11,9 @@ import type { AccessHistoryQuery, UserListQuery } from "@shared/validation/user.
 export const queryKeys = {
   auth: {
     currentUser: ["auth", "current-user"],
+  },
+  account: {
+    profile: ["account", "profile"],
   },
   access: {
     mine: ["access", "mine"],
@@ -65,6 +69,14 @@ export const queryKeys = {
   notificationEmails: {
     list: (query: Partial<NotificationEmailListQuery>) => ["notification-emails", "list", query],
     details: (id: number) => ["notification-emails", "details", id],
+  },
+  support: {
+    /** Lista, brojevi i tiket; poslije svake izmjene se osvježavaju zajedno. */
+    tickets: ["support", "tickets"],
+    list: (query: Partial<SupportTicketListQuery>) => ["support", "tickets", "list", query],
+    stats: ["support", "tickets", "stats"],
+    details: (id: number) => ["support", "tickets", "details", id],
+    assignees: ["support", "assignees"],
   },
   publicPages: {
     list: (screen: PageScreenKey) => ["public-pages", "list", screen],

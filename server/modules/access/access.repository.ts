@@ -1,8 +1,18 @@
-import { and, eq, exists, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { ACTION_KEYS, GRANTABLE_ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
 import { isNotDeleted } from "@shared/schema/audit";
-import { accessActions, bankTeam, packageActions, packages, userActions, userBanks, userPackages } from "@shared/schema/index";
+import {
+  accessActions,
+  bankTeam,
+  packageActions,
+  packages,
+  userActions,
+  userBanks,
+  userPackages,
+  users,
+} from "@shared/schema/index";
 import type { DbExecutor, Transaction } from "../../db/client";
 
 /**
@@ -11,13 +21,16 @@ import type { DbExecutor, Transaction } from "../../db/client";
  */
 export const isGrantableAction = and(accessActions.isActive, inArray(accessActions.key, [...GRANTABLE_ACTION_KEYS]));
 
-/** Unija akcija iz paketa osobe, paketa koji imaju svi i pojedinačnih akcija. */
-export async function findGrantedActions(executor: DbExecutor, userId: number): Promise<ActionKey[]> {
+/**
+ * Odakle osoba dobija akcije: iz svojih paketa i paketa koji imaju svi, i pojedinačno.
+ * `user` je ID jedne osobe ili kolona `users.id` kad se pita za svaku osobu iz upita.
+ */
+function grantQueries(executor: DbExecutor, user: number | AnyPgColumn, actions?: readonly ActionKey[]) {
   const isAssigned = exists(
     executor
       .select({ one: sql`1` })
       .from(userPackages)
-      .where(and(eq(userPackages.packageId, packages.id), eq(userPackages.userId, userId))),
+      .where(and(eq(userPackages.packageId, packages.id), eq(userPackages.userId, user))),
   );
   const fromPackages = executor
     .select({ key: packageActions.actionKey })
@@ -25,15 +38,32 @@ export async function findGrantedActions(executor: DbExecutor, userId: number): 
     .innerJoin(packages, eq(packages.id, packageActions.packageId))
     .innerJoin(accessActions, eq(accessActions.key, packageActions.actionKey))
     .where(
-      and(isGrantableAction, isNotDeleted(packages.deletedAt), or(eq(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE), isAssigned)),
+      and(
+        isGrantableAction,
+        actions && inArray(packageActions.actionKey, [...actions]),
+        isNotDeleted(packages.deletedAt),
+        or(eq(packages.systemKey, SYSTEM_PACKAGE.USER_ZONE), isAssigned),
+      ),
     );
   const direct = executor
     .select({ key: userActions.actionKey })
     .from(userActions)
     .innerJoin(accessActions, eq(accessActions.key, userActions.actionKey))
-    .where(and(isGrantableAction, eq(userActions.userId, userId)));
+    .where(and(isGrantableAction, actions && inArray(userActions.actionKey, [...actions]), eq(userActions.userId, user)));
+  return { fromPackages, direct };
+}
+
+/** Unija akcija iz paketa osobe, paketa koji imaju svi i pojedinačnih akcija. */
+export async function findGrantedActions(executor: DbExecutor, userId: number): Promise<ActionKey[]> {
+  const { fromPackages, direct } = grantQueries(executor, userId);
   const rows = await fromPackages.union(direct);
   return rows.map(({ key }) => key);
+}
+
+/** Uslov nad `users`: osoba ima bar jednu od akcija. System admin nema dodjela, pa ga ovaj uslov ne nalazi. */
+export function holdsAnyAction(executor: DbExecutor, actions: readonly ActionKey[]): SQL | undefined {
+  const { fromPackages, direct } = grantQueries(executor, users.id, actions);
+  return or(exists(fromPackages), exists(direct));
 }
 
 /** Skida sve dodjele osobe i vraća šta je imala. */

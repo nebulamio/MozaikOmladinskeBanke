@@ -123,7 +123,7 @@ export async function lockUserData(tx: Transaction, userId: number) {
 export async function updateAccountData(
   tx: Transaction,
   userId: number,
-  change: AccountData & { updatedBy: number },
+  change: Partial<AccountData> & { updatedBy: number },
 ): Promise<void> {
   await tx.update(users).set(change).where(eq(users.id, userId));
 }

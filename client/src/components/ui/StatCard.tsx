@@ -1,4 +1,4 @@
-/** Jedan broj na početnoj. */
+/** Jedan broj u pregledu, npr. na početnoj ili iznad liste. */
 export function StatCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="relative flex flex-col-reverse justify-end overflow-hidden rounded-panel border border-divider bg-card p-4 shadow-panel">

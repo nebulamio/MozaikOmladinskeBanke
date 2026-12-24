@@ -47,6 +47,8 @@ export const errors: typeof bsErrors = {
 
   [ErrorKey.ACCESS.FORBIDDEN]: "You do not have access to this action. Contact the administration.",
   [ErrorKey.ACCESS.OWN_ACCESS]: "You cannot change your own access.",
+  [ErrorKey.ACCOUNT.PASSWORD_INCORRECT]: "The password is incorrect.",
+  [ErrorKey.ACCOUNT.SYSTEM_ADMIN_LOCKED]: "The system admin account cannot be deactivated.",
   [ErrorKey.USER.NOT_FOUND]: "The person does not exist. Refresh the list.",
   [ErrorKey.USER.OWN_ACCOUNT]: "You cannot suspend, activate or delete your own account.",
   [ErrorKey.USER.EMAIL_TAKEN]: "Another account already uses this email. Enter a different address.",
@@ -120,6 +122,12 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_SHORT]: "The message must have at least {{supportMessageMin}} characters.",
   [ErrorKey.VALIDATION.SUPPORT_MESSAGE_TOO_LONG]: "The message can have at most {{supportMessageMax}} characters.",
   [ErrorKey.SUPPORT.ATTACHMENT_TOO_LARGE]: "The image is larger than {{supportAttachmentMaxMegabytes}} MB. Choose a smaller one.",
+  [ErrorKey.VALIDATION.SUPPORT_NOTES_TOO_LONG]: "Notes can have at most {{supportNotesMax}} characters.",
+  [ErrorKey.SUPPORT.TICKET_NOT_FOUND]: "The ticket doesn't exist.",
+  [ErrorKey.SUPPORT.ATTACHMENT_NOT_FOUND]: "The image doesn't exist.",
+  [ErrorKey.SUPPORT.ASSIGNEE_UNAVAILABLE]: "This person no longer has the Support screen or can no longer sign in. Choose someone else.",
+  [ErrorKey.SUPPORT.NOTES_VERSION_CONFLICT]:
+    "Someone else has changed the notes in the meantime. Copy your text, close the ticket and open it again.",
   [ErrorKey.SUPPORT.TOO_MANY_ATTACHMENTS]: "A message can have at most {{supportAttachmentMaxCount}} images. Choose fewer.",
   [ErrorKey.PUBLIC_PAGE.CONTENT_UNREADABLE]: "The saved page content can't be opened. Contact the administrators.",
 };

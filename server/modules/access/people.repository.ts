@@ -1,6 +1,7 @@
-import { and, eq, exists, inArray, not, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, isNotNull, not, sql, type SQL } from "drizzle-orm";
 import type { Person } from "@shared/api/authContract";
 import type { PackageOption } from "@shared/api/accessContract";
+import { USER_STATUS } from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { packages, userPackages, users } from "@shared/schema/index";
 import type { DbExecutor } from "../../db/client";
@@ -17,6 +18,9 @@ export const personColumns = {
 
 /** System adminu se ništa ne dodjeljuje, pa ga u dodjeli pristupa i banaka nema. */
 export const canHaveAccess = and(isNotDeleted(users.deletedAt), not(users.isSystemAdmin));
+
+/** Račun kojim se osoba može prijaviti: aktivan i s potvrđenim emailom. */
+export const isActiveAccount = sql<boolean>`(${users.status} = ${USER_STATUS.ACTIVE} AND ${isNotNull(users.emailVerifiedAt)})`;
 
 export async function findPerson(executor: DbExecutor, userId: number): Promise<Person | undefined> {
   const [person] = await executor

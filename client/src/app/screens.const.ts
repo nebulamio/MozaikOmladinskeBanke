@@ -10,6 +10,7 @@ const NotificationTemplatesPage = lazy(() => import("../modules/notifications/No
 const PackagesPage = lazy(() => import("../modules/packages/PackagesPage").then((module) => ({ default: module.PackagesPage })));
 const LegalPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.LegalPagesPage })));
 const PublicPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.PublicPagesPage })));
+const SupportPage = lazy(() => import("../modules/support/SupportPage").then((module) => ({ default: module.SupportPage })));
 const UserAccessPage = lazy(() => import("../modules/user-access/UserAccessPage").then((module) => ({ default: module.UserAccessPage })));
 const UserBanksPage = lazy(() => import("../modules/user-banks/UserBanksPage").then((module) => ({ default: module.UserBanksPage })));
 const UsersPage = lazy(() => import("../modules/users/UsersPage").then((module) => ({ default: module.UsersPage })));
@@ -29,4 +30,5 @@ export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType 
   [SCREEN.NOTIFICATION_LOG]: { path: SCREEN_ROUTE[SCREEN.NOTIFICATION_LOG], Page: NotificationLogPage },
   [SCREEN.PUBLIC_PAGES]: { path: SCREEN_ROUTE[SCREEN.PUBLIC_PAGES], Page: PublicPagesPage },
   [SCREEN.LEGAL_PAGES]: { path: SCREEN_ROUTE[SCREEN.LEGAL_PAGES], Page: LegalPagesPage },
+  [SCREEN.SUPPORT]: { path: SCREEN_ROUTE[SCREEN.SUPPORT], Page: SupportPage },
 };
