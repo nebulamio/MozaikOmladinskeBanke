@@ -20,7 +20,7 @@ Akcija ima 48: 38 može ići i u zvono, 10 samo na email.
 
 ## 1a. Odluke 23.12.2026: tekst i akcije
 
-1. **Tekst emaila dolazi iz šablona u centru, ne iz koda.** Početni tekst je u kodu (`server/notifications/templates/`), a start servera ga upisuje u bazu.
+1. **Tekst emaila dolazi iz šablona u centru, ne iz koda.** Početni tekst je u kodu (`server/notifications/templates/`), a start servera upisuje šablon koji nedostaje; izmjenu početnog teksta prenosi `db:migrate`.
 2. **Tekst se prenosi tačno kako piše u starom šablonu**: naslov, tijelo s HTML-om, tekst zvona, naziv šablona. Ništa se ne skraćuje, ne prepravlja i ne prebacuje s „vi“ na „ti“. Izuzetak su samo mjesta gdje stari tekst u novom sistemu nije tačan ili nije siguran (tabela ispod). Mijenja ga poslije samo osoba s pravom, u editoru.
 3. **Izvor teksta su trenutni šabloni iz stare baze** (`notification_templates`, aktivni), jer ih je admin mogao mijenjati poslije seeda. Izvoz ide SQL upitom, kao kod banaka. Seed (`scripts/seed-notification-templates.ts`: 71 šablon za 38 akcija) služi samo za poređenje i dok izvoza nema.
 4. **Ko dodaje ekran ili akciju u katalog prava, u istom koraku dodaje i akcije tog modula u centar** (kontrolna lista u dijelu 7). Modul nije završen dok njegove obavijesti ne rade.

@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) na svakom pull requestu i na `main` radi: `check
 | `audit-log/` | dnevnik aktivnosti i sigurnosni događaji |
 | `jobs/` | čišćenje zapisa |
 | `seed/` | početni podaci |
-| `import/` | uvoz iz starog sistema: banke, te probni uvoz osoba i timova za lokalnu bazu (`docs/plan/uvoz-podataka.md`, dio 4) |
+| `import/` | uvoz iz starog sistema: banke, te probni uvoz osoba i timova; na zajedničkoj testnoj bazi samo uz `CONFIRM_DATABASE` (`docs/plan/uvoz-podataka.md`, dio 4) |
 | `config/`, `db/`, `errors/`, `lib/` | podešavanja, baza, greške, poslovi u pozadini |
 
 ## 2. Podešavanja (`.env`)
@@ -74,7 +74,9 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 
 Šema je u `shared/schema/`, a `npm run db:generate` iz nje pravi migraciju. Primijenjena migracija se ne mijenja; ispravka je nova migracija.
 
-Svi developeri koriste istu testnu bazu i isti bucket na Neonu. Pri startu server upisuje svoj katalog akcija, a akcije kojih u tom kodu nema označi neaktivnim (`syncActions`); šablone obavijesti koje niko nije mijenjao vraća na tekst iz tog koda (`ensureTemplate`). Zato na zajedničkoj bazi svi rade na istoj, svježoj verziji zajedničke grane.
+Svi developeri koriste istu testnu bazu i isti bucket na Neonu. Pri startu server samo dodaje akcije, pakete i šablone koji nedostaju. Isključivanje akcija kojih više nema u kodu i osvježavanje početnih tekstova šablona ide uz `npm run db:migrate` (`server/seed/syncCatalog.ts`), pa server s ovim kodom ne može svima vratiti staro stanje. Kod stariji od ove izmjene (24.12.2026) to pri startu i dalje radi, pa se on na zajedničkoj bazi ne pokreće.
+
+`db:migrate`, `db:seed` i svaka druga `drizzle-kit` komanda koja dira bazu odbijaju bazu koja nije lokalna, osim kad u komandi piše njen naziv: `CONFIRM_DATABASE=mob-test npm run db:migrate` (`server/config/database-target.ts`). Ta varijabla se ne upisuje u `.env`; ako je tamo, komande odbijaju rad.
 
 Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pretraga i sortiranje ne rade za č, ć, š, ž, đ.
 
@@ -102,7 +104,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
-| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga start servera drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
+| `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga `db:migrate` drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
 | `support_tickets` | poruke iz obrasca „Kontaktiraj nas“: pošiljalac (osoba ili samo email), kategorija, naslov, tekst; uz to rad na poruci: status, prioritet, dodijeljena osoba, interne napomene i verzija napomena |
 | `support_ticket_attachments` | slike uz poruku, najviše 3; fajl je u skladištu pod ključem `support-<id>` |
@@ -520,7 +522,7 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 2. Upiše red u `notification_emails` s maskiranim kodom, pa pošalje pravi email.
 3. U isti red upiše ishod. Red koji ostane `sending` duže od 10 minuta (pad servera) satni posao prebaci u `failed`.
 
-- Start servera dodaje šablone koji nedostaju i osvježava one koje niko nije mijenjao. U bazi je samo `bs`; `en` je u kodu.
+- Start servera dodaje šablone koji nedostaju; one koje niko nije mijenjao osvježava `db:migrate`. U bazi je samo `bs`; `en` je u kodu.
 - Početni tekst je prepisan iz starog sistema; odstupanja su u `docs/plan/03-faza-2-obavijesti.md`, dio 1a. Okvir emaila (zaglavlje i podnožje) je u `server/notifications/email/emailLayout.ts`.
 - Ekrani „Šabloni obavijesti“ i „Dnevnik slanja“ (`client/src/modules/notifications/`) su modul „Notifikacijski centar“. Dodjeljuje ih system admin, kroz paket ili pojedinačno; sam ih nema. Email se prikazuje u `iframe` bez skripti.
 - Tekst šablona mora sadržavati kod, naslov ga ne smije sadržavati, a dozvoljene su samo varijable te akcije (`shared/validation/notification.schema.ts`, ista shema na serveru i u formi). Server iz teksta briše skripte, slike i sve što nije u `TEMPLATE_HTML_TAGS` i `TEMPLATE_HTML_ATTRIBUTES`. Link mora biti puna adresa (`emailLinkSchema`), a varijabla smije stajati samo u tekstu, ne u linku.

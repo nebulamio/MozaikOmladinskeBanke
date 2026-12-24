@@ -20,7 +20,7 @@ const testEmail = (oldId: number) => `osoba-${oldId}@example.com`;
 
 const oldPersonSchema = z
   .object({ id, name: z.string().nullable(), email: z.string() })
-  // Pravi email ne smije u lokalnu bazu, ni greškom u upitu.
+  // Pravi email ne smije u testnu bazu, ni greškom u upitu.
   .refine((person) => person.email === testEmail(person.id), { error: "Email is not the test address" });
 export type OldPerson = z.infer<typeof oldPersonSchema>;
 

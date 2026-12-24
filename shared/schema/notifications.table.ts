@@ -24,7 +24,7 @@ export const notificationTemplates = pgTable(
   (table) => [check("notification_templates_action_check", isOneOf(table.action, Object.values(NOTIFICATION_ACTION)))],
 );
 
-/** Prazan `updated_by` = tekst niko nije mijenjao, pa ga start servera drži jednakim početnom. */
+/** Prazan `updated_by` = tekst niko nije mijenjao, pa ga `db:migrate` drži jednakim početnom. */
 export const notificationTemplateTexts = pgTable(
   "notification_template_texts",
   {

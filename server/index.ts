@@ -5,8 +5,8 @@ import { createApp, type ClientAttacher } from "./http/app";
 import { attachStaticClient } from "./http/client-static";
 import { startCleanupJob } from "./jobs/cleanup";
 import { waitForBackgroundTasks } from "./lib/background";
-import { syncAccessCatalog } from "./modules/access/access.service";
-import { syncNotificationTemplates } from "./notifications/syncTemplates";
+import { ensureAccessCatalog } from "./modules/access/access.service";
+import { ensureNotificationTemplates } from "./notifications/syncTemplates";
 
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 /** Koliko se čeka da se završe započeti zahtjevi prije prisilnog gašenja. */
@@ -21,8 +21,8 @@ async function resolveClientAttacher(): Promise<ClientAttacher> {
 
 async function start(): Promise<void> {
   await assertDatabaseConnection();
-  await syncAccessCatalog();
-  await syncNotificationTemplates();
+  await ensureAccessCatalog();
+  await ensureNotificationTemplates();
 
   const app = await createApp({ isProduction, attachClient: await resolveClientAttacher() });
 

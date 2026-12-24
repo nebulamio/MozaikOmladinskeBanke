@@ -1,12 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
+import { assertDatabaseConfirmed } from "../config/database-target";
 import { env, isProduction } from "../config/env";
 import { closeDatabase } from "../db/client";
 import { describeError } from "../errors/describeError";
 
 const WRITE_FLAG = "--upisi";
-const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
-const HOST_PARAMETER = "host";
 
 /** Prekida transakciju probe: isti upis, s istim pravilima baze, ali u bazi ništa ne ostane. */
 export class DryRunRollback extends Error {}
@@ -19,13 +18,13 @@ export interface ImportFile {
   writeReport: (fileName: string, text: string) => Promise<void>;
 }
 
-/** Čita `<file.json> [--upisi]` iz komandne linije. Uvoz radi samo na lokalnoj bazi i s fajlom izvan projekta. */
+/** Čita `<file.json> [--upisi]` iz komandne linije. Uvoz ne radi u produkciji, a fajl mora biti izvan projekta. */
 export async function readImportFile(command: string): Promise<ImportFile> {
   const [file, flag] = process.argv.slice(2);
   if (!file || (flag !== undefined && flag !== WRITE_FLAG)) {
     throw new Error(`Usage: npm run ${command} -- <file.json> [${WRITE_FLAG}]`);
   }
-  assertLocalDatabase();
+  assertImportAllowed();
   const path = resolve(file);
   // Fajl sadrži lične podatke, pa ne smije slučajno u repo.
   if (!relative(process.cwd(), path).startsWith("..")) throw new Error("Keep the export file outside the project folder");
@@ -36,11 +35,10 @@ export async function readImportFile(command: string): Promise<ImportFile> {
   };
 }
 
-/** Parametar `host` u adresi nadjačava host iz nje, pa se takva adresa odbija. */
-function assertLocalDatabase(): void {
-  const url = new URL(env.DATABASE_URL);
-  const isLocal = LOCAL_HOSTS.includes(url.hostname) && !url.searchParams.has(HOST_PARAMETER);
-  if (isProduction || !isLocal) throw new Error("Import runs only on the local database");
+/** Uvoz upisuje testne račune: lokalna baza, ili zajednička uz potvrdu njenim nazivom; nikad u produkciji. */
+function assertImportAllowed(): void {
+  if (isProduction) throw new Error("Import does not run in production");
+  assertDatabaseConfirmed(env.DATABASE_URL);
 }
 
 /** Poruka parsera sadrži isječak fajla, a u njemu su lični podaci. */

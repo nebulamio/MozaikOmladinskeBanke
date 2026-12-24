@@ -17,7 +17,7 @@ Migracija = fajl koji mijenja **strukturu** baze. Ne prenosi podatke.
 5. `npx drizzle-kit migrate` na probnoj bazi.
 6. `npm run check` i `npm run build`.
 7. Agent `db-schema-reviewer` nad izmjenom.
-8. Kad je kod spojen u zajedničku granu, vlasnica pokreće `npm run db:migrate` na zajedničkoj bazi `mob-test` i javi ostalima da povuku kod. Agent to radi samo ako ona izričito traži za tu bazu; prije toga provjeri host i naziv baze.
+8. Kad je kod spojen u zajedničku granu, vlasnica pokreće `CONFIRM_DATABASE=mob-test npm run db:migrate` na zajedničkoj bazi i javi ostalima da povuku kod. Agent to radi samo ako ona izričito traži za tu bazu; prije toga provjeri host i naziv baze.
 
 ## Zabranjeno
 

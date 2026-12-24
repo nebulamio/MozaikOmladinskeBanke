@@ -2,13 +2,14 @@ import { SYSTEM_ADMIN_ACTION_KEYS, visibleScreens, withViewActions, type ActionK
 import type { MyAccess, PackageOption } from "@shared/api/accessContract";
 import type { CurrentUser } from "@shared/api/authContract";
 import { SYSTEM_PACKAGE } from "@shared/constants/package.const";
-import { db } from "../../db/client";
+import { db, type Transaction } from "../../db/client";
 import { isSystemAdmin } from "../auth/user.repository";
 import {
+  ensureActions,
   ensureSystemPackage,
   findGrantedActions,
   findPackageOptions,
-  syncActions,
+  syncActionStatus,
 } from "./access.repository";
 
 /** System admin uvijek ima svoje ekrane i samo njih; svi ostali ono što im je dodijeljeno. */
@@ -35,10 +36,20 @@ export function listPackageOptions(): Promise<PackageOption[]> {
   return findPackageOptions(db);
 }
 
-/** Pri startu i u seedu: akcije iz koda i paketi koje pravi aplikacija. */
+async function ensureCatalog(tx: Transaction): Promise<void> {
+  await ensureActions(tx);
+  for (const systemKey of Object.values(SYSTEM_PACKAGE)) await ensureSystemPackage(tx, systemKey);
+}
+
+/** Pri startu: samo dodaje akcije i pakete koji nedostaju, pa stariji kod ne može isključiti novije akcije. */
+export async function ensureAccessCatalog(): Promise<void> {
+  await db.transaction(ensureCatalog);
+}
+
+/** Uz migraciju i u seedu: baza se u svemu izjednači s kodom. */
 export async function syncAccessCatalog(): Promise<void> {
   await db.transaction(async (tx) => {
-    await syncActions(tx);
-    for (const systemKey of Object.values(SYSTEM_PACKAGE)) await ensureSystemPackage(tx, systemKey);
+    await ensureCatalog(tx);
+    await syncActionStatus(tx);
   });
 }

@@ -1,4 +1,4 @@
-import { and, eq, exists, inArray, isNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { ACTION_KEYS, GRANTABLE_ACTION_KEYS, type ActionKey } from "@shared/access/catalog";
 import { SYSTEM_PACKAGE, SYSTEM_PACKAGE_NAME, type SystemPackageKey } from "@shared/constants/package.const";
@@ -92,12 +92,20 @@ export async function removeAllGrants(tx: Transaction, userId: number) {
   };
 }
 
-/** Akcije iz koda upisuje u bazu; one kojih više nema označi neaktivnim. */
-export async function syncActions(tx: Transaction): Promise<void> {
+/** Dodaje akcije iz koda kojih u bazi nema; postojeće ne mijenja. */
+export async function ensureActions(tx: Transaction): Promise<void> {
   await tx
     .insert(accessActions)
     .values(ACTION_KEYS.map((key) => ({ key })))
-    .onConflictDoUpdate({ target: accessActions.key, set: { isActive: true }, setWhere: sql`NOT ${accessActions.isActive}` });
+    .onConflictDoNothing({ target: accessActions.key });
+}
+
+/** Akcije iz koda su aktivne, a one kojih u kodu više nema neaktivne. */
+export async function syncActionStatus(tx: Transaction): Promise<void> {
+  await tx
+    .update(accessActions)
+    .set({ isActive: true })
+    .where(and(not(accessActions.isActive), inArray(accessActions.key, [...ACTION_KEYS])));
   await tx
     .update(accessActions)
     .set({ isActive: false })

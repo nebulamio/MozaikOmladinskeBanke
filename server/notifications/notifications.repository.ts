@@ -1,4 +1,4 @@
-import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
+import { and, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { Locale } from "@shared/constants/locale.const";
 import { NOTIFICATION_EMAIL_STATUS, type NotificationAction } from "@shared/constants/notification.const";
 import { DELETED_USER } from "@shared/constants/user.const";
@@ -25,7 +25,7 @@ export async function findTemplate(executor: DbExecutor, action: NotificationAct
   return template;
 }
 
-/** Dodaje šablon koji nedostaje i osvježava početni tekst; tekst koji je mijenjala osoba ostaje. */
+/** Dodaje šablon i početni tekst koji nedostaju; postojeće ne mijenja. */
 export async function ensureTemplate(
   tx: Transaction,
   action: NotificationAction,
@@ -33,25 +33,37 @@ export async function ensureTemplate(
   text: TemplateTextInput,
 ): Promise<void> {
   await tx.insert(notificationTemplates).values({ action }).onConflictDoNothing();
+  const templateId = await findTemplateId(tx, action);
+  await tx.insert(notificationTemplateTexts).values({ templateId, locale, ...text }).onConflictDoNothing();
+}
+
+/** Osvježava početni tekst; tekst koji je mijenjala osoba ostaje. */
+export async function refreshTemplateText(
+  tx: Transaction,
+  action: NotificationAction,
+  locale: Locale,
+  text: TemplateTextInput,
+): Promise<void> {
+  await tx
+    .update(notificationTemplateTexts)
+    .set({ ...text, version: sql`${notificationTemplateTexts.version} + 1` })
+    .where(
+      and(
+        eq(notificationTemplateTexts.templateId, await findTemplateId(tx, action)),
+        eq(notificationTemplateTexts.locale, locale),
+        isNull(notificationTemplateTexts.updatedBy),
+        or(ne(notificationTemplateTexts.subject, text.subject), ne(notificationTemplateTexts.bodyHtml, text.bodyHtml)),
+      ),
+    );
+}
+
+async function findTemplateId(tx: Transaction, action: NotificationAction): Promise<number> {
   const [template] = await tx
     .select({ id: notificationTemplates.id })
     .from(notificationTemplates)
     .where(eq(notificationTemplates.action, action));
   if (!template) throw new Error(`Notification template is missing: ${action}`);
-  await tx
-    .insert(notificationTemplateTexts)
-    .values({ templateId: template.id, locale, ...text })
-    .onConflictDoUpdate({
-      target: [notificationTemplateTexts.templateId, notificationTemplateTexts.locale],
-      set: { ...text, version: sql`${notificationTemplateTexts.version} + 1` },
-      setWhere: and(
-        isNull(notificationTemplateTexts.updatedBy),
-        or(
-          sql`${notificationTemplateTexts.subject} <> excluded.subject`,
-          sql`${notificationTemplateTexts.bodyHtml} <> excluded.body_html`,
-        ),
-      ),
-    });
+  return template.id;
 }
 
 export async function insertEmail(executor: DbExecutor, email: NewEmail): Promise<number> {

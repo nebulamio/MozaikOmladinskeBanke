@@ -88,7 +88,7 @@ Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabe
 
 ### Kako se pokreće
 
-Skripta `server/import/banks/` prenosi banke, godine, grantove i budžet. Radi samo na lokalnoj bazi, a staru bazu nikad ne otvara.
+Skripta `server/import/banks/` prenosi banke, godine, grantove i budžet. Radi na lokalnoj bazi, a na zajedničkoj testnoj samo uz potvrdu njenim nazivom (`CONFIRM_DATABASE=mob-test npm run import:banks -- …`); nikad uz `NODE_ENV=production`. Staru bazu nikad ne otvara.
 
 1. Na staroj bazi pokrenuti upit `server/import/banks/export.sql` (samo čita). Rezultat je jedno polje s JSON-om; sačuvati ga u fajl **izvan projekta**, npr. `~/mob-uvoz/banke.json`, jer sadrži imena, telefone i emailove.
 2. Proba, bez upisa: `npm run import:banks -- ~/mob-uvoz/banke.json`
@@ -177,9 +177,9 @@ Od jednog starog reda nastaju do dva: narandžasti i plavi.
 - Dodjela za godinu koju banka nema: napravi se prazna godina i upiše u izvještaj.
 - Asistent, koordinator ili savjetnik u dvije banke iste godine: nova baza to odbija, pa admin bira banku.
 
-### Probni uvoz osoba i timova u lokalnu bazu (24.12.2026)
+### Probni uvoz osoba i timova (24.12.2026)
 
-Služi samo za probu timova na lokalnoj bazi; konačni uvoz osoba (dio 2) ga ne koristi.
+Služi samo za probu timova na lokalnoj i zajedničkoj testnoj bazi; konačni uvoz osoba (dio 2) ga ne koristi.
 
 1. Na staroj bazi pokrenuti `server/import/people/export.sql` i rezultat sačuvati izvan projekta. Upit ne izvozi pravi email, telefon, datum rođenja, spol ni lozinku; email je `osoba-<stari ID>@example.com`.
 2. Proba, bez upisa: `npm run import:people -- ~/mob-uvoz/ljudi.json`
@@ -188,7 +188,7 @@ Služi samo za probu timova na lokalnoj bazi; konačni uvoz osoba (dio 2) ga ne 
 - Osoba se upisuje kao račun koji napravi system admin: aktivan i potvrđen, bez ličnih podataka i bez prihvaćenih uslova. Svi dobijaju istu testnu lozinku. Ime se dijeli po pravilu iz dijela 2.
 - Osoba se prepoznaje po testnom emailu, pa ponovni uvoz ništa ne duplira i ne mijenja postojeće redove. Račun obrisan u novom sistemu i dodjela uklonjena iz tima se ponovnim uvozom vraćaju. Skripta odbija fajl u kojem email nije testni.
 - Dodjela se odbija ako banka nije uvezena, ako je godina izvan dozvoljenog raspona, ako osoba iste godine ima više uloga, ili ako je kao asistent, koordinator ili savjetnik iste godine u više banaka (u zadnja dva slučaja se ne uvozi nijedna od tih dodjela).
-- Radi samo na lokalnoj bazi i nikad uz `NODE_ENV=production`.
+- Radi na lokalnoj bazi, a na zajedničkoj testnoj samo uz `CONFIRM_DATABASE=mob-test` u komandi; nikad uz `NODE_ENV=production`.
 - Uvoz ne upisuje `access_audit`.
 - U konzolu idu samo brojevi; spisak s imenima je u `izvjestaj-ljudi.txt`, uz fajl izvoza.
 
@@ -236,4 +236,4 @@ Vaučeri, memorandum, `contact_person`, `note`, WordPress kolone, `landing_inclu
 4. Završni uvoz i provjera.
 5. Puštanje novog sistema; stari ostaje dostupan samo za čitanje dok se ne potvrdi da je sve preneseno.
 
-Kopija stare baze sadrži lične podatke: ne ide u repo ni u chat. Ko i gdje pokreće završni uvoz odlučuje se kad se odabere server; agent radi samo na lokalnoj bazi.
+Kopija stare baze sadrži lične podatke: ne ide u repo ni u chat. Ko i gdje pokreće završni uvoz odlučuje se kad se odabere server; agent završni uvoz radi samo na lokalnoj bazi.

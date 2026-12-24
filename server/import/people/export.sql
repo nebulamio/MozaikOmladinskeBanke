@@ -1,4 +1,4 @@
--- Osobe i timovi banaka iz stare baze, za rad na lokalnoj bazi. Samo čita; ništa ne mijenja.
+-- Osobe i timovi banaka iz stare baze, za rad na lokalnoj ili zajedničkoj testnoj bazi. Samo čita; ništa ne mijenja.
 -- Pravi email, telefon, datum rođenja, spol i lozinka se ne izvoze; email je zamijenjen testnim.
 -- Izvoze se samo aktivne osobe s prijavom od 1.1.2026. i ulogom asistenta, koordinatora, voditelja ili savjetnika.
 -- Ostali se samo broje.

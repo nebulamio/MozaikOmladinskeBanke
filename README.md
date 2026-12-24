@@ -10,7 +10,7 @@ Treba: Node 22.12+. Baza i skladište fajlova su zajednički, na Neonu.
 2. Kopiraj `.env.example` u `.env` i popuni (`NODE_ENV=development`). `DATABASE_URL`, `HMAC_SECRET`, `AWS_*` i `FILE_STORAGE_BUCKET` su isti kod svih i dijele se samo kroz password manager.
 3. `npm run dev` → aplikacija na `PORT` iz `.env`.
 
-Na zajedničkoj bazi se ne pokreću `db:migrate` i `db:seed`; migracije pokreće vlasnica kad je kod spojen. Pokreći samo svježu zajedničku granu: server pri startu upisuje svoj katalog akcija i šablone obavijesti, pa bi stariji kod svima isključio novije akcije i vratio stare šablone.
+Na zajedničkoj bazi se ne pokreću `db:migrate` i `db:seed`; bez potvrde ih i same komande odbijaju. Migracije pokreće vlasnica kad je kod spojen, i kad se promijeni katalog akcija ili početni tekst šablona: `CONFIRM_DATABASE=mob-test npm run db:migrate`. Kod stariji od 24.12.2026 se ne pokreće na zajedničkoj bazi: pri startu bi svima isključio novije akcije i vratio stare šablone.
 
 Bez `BREVO_API_KEY` se u razvoju ne šalje nijedan email: kod se ispiše u konzoli servera.
 
@@ -34,7 +34,7 @@ Za novu migraciju ili kod koji još nije spojen koristi svoj Postgres 16 na `loc
 | `npm run build` | klijent u `dist/public`, server u `dist/index.js` |
 | `npm start` | pokreće build u produkcijskom načinu |
 | `npm run db:generate -- --name <opis>` | nova migracija iz `shared/schema/` |
-| `npm run db:migrate` | primijeni migracije na bazu iz `.env` |
+| `npm run db:migrate` | primijeni migracije na bazu iz `.env` i uskladi katalog akcija i šablone s kodom |
 | `npm run db:seed` | početni podaci; ponovno pokretanje ništa ne duplira |
 
 Na svakom PR-u CI pokreće `check`, `test` i `build`, pa na praznoj bazi provjerava migracije i seed.

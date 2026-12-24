@@ -141,7 +141,7 @@ Danas je kod 6 znakova iz UUID-a (slova i brojevi, `auth-routes-extracted.ts:264
 // grant ekrani kasnije dobijaju grantTypes: ["orange","blue"]
 ```
 
-Na startu servera sync upisuje katalog u `access_actions`, da bi baza imala strane ključeve. Akcija koja nestane iz koda se ne briše, nego se označi kao neaktivna.
+Na startu servera se u `access_actions` dodaju akcije koje nedostaju, da bi baza imala strane ključeve. Akcija koja nestane iz koda se ne briše, nego je `db:migrate` označi kao neaktivnu.
 
 **Tabele:**
 

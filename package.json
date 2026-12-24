@@ -13,7 +13,7 @@
     "check": "tsc -p tsconfig.json && tsc -p client && tsc -p shared",
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "drizzle-kit migrate && tsx server/seed/syncCatalog.ts",
     "db:seed": "tsx server/seed/index.ts",
     "import:banks": "tsx server/import/banks/run.ts",
     "import:people": "tsx server/import/people/run.ts"
