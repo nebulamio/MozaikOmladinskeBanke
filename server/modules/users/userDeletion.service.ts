@@ -12,6 +12,7 @@ import { deleteUserAuthCodes } from "../auth/authCode.repository";
 import { deleteUserSessions } from "../auth/session.repository";
 import { anonymiseAccount, lockAccount, type Account } from "../auth/user.repository";
 import { anonymiseUserTickets } from "../support/support.repository";
+import { releaseUserTickets } from "../support/ticketChange.repository";
 import { userNotFound } from "./usersErrors";
 
 /**
@@ -27,6 +28,7 @@ async function anonymiseUser(tx: Transaction, actorId: number, { id: userId, ema
   await anonymiseUserSecurityEvents(tx, userId, email);
   await anonymiseUserEmails(tx, userId);
   await anonymiseUserTickets(tx, userId, email);
+  await releaseUserTickets(tx, userId, actorId);
   await anonymiseAccount(tx, userId, actorId);
   await insertAccessAudit(tx, { type: ACCESS_AUDIT_TYPE.USER_DELETED, actorId, userId, details: { removedAccess } });
 }

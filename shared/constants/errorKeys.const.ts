@@ -24,6 +24,12 @@ export const ErrorKey = {
     PROFILE_INCOMPLETE: "AUTH_PROFILE_INCOMPLETE",
     PROFILE_ALREADY_COMPLETE: "AUTH_PROFILE_ALREADY_COMPLETE",
   },
+  ACCOUNT: {
+    /** Lozinka kojom osoba potvrđuje radnju nad svojim računom. */
+    PASSWORD_INCORRECT: "ACCOUNT_PASSWORD_INCORRECT",
+    /** System admin je jedini, pa svoj račun ne može deaktivirati. */
+    SYSTEM_ADMIN_LOCKED: "ACCOUNT_SYSTEM_ADMIN_LOCKED",
+  },
   ACCESS: {
     FORBIDDEN: "ACCESS_FORBIDDEN",
     /** Niko ne mijenja vlastiti pristup. */

@@ -4,6 +4,7 @@ import type { PublicPageKey } from "./publicPage.const";
 export const API_PREFIX = "/api";
 
 const AUTH_PREFIX = `${API_PREFIX}/auth`;
+const ACCOUNT_PREFIX = `${API_PREFIX}/account`;
 
 export const API_ROUTES = {
   AUTH: {
@@ -19,6 +20,13 @@ export const API_ROUTES = {
     RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
     /** Nova lozinka preko linka koji je poslao system admin. */
     RESET_PASSWORD_BY_LINK: `${AUTH_PREFIX}/password/reset-link`,
+  },
+  /** Račun prijavljene osobe; osoba se uzima iz sesije. */
+  ACCOUNT: {
+    /** GET čita, PUT upisuje ime, prezime i lične podatke. */
+    PROFILE: `${ACCOUNT_PREFIX}/profile`,
+    CHANGE_PASSWORD: `${ACCOUNT_PREFIX}/password/change`,
+    DEACTIVATE: `${ACCOUNT_PREFIX}/deactivate`,
   },
   MY_ACCESS: `${API_PREFIX}/moj-pristup`,
   USERS: {

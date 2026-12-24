@@ -32,6 +32,22 @@ export const CLIENT_ROUTE = {
   HELP: "/pomoc",
 } as const;
 
+/** Dijelovi Postavki; svaki ima svoju adresu, da se može otvoriti linkom. */
+export const SETTINGS_SECTION = {
+  PROFILE: "profile",
+  SECURITY: "security",
+  PRIVACY: "privacy",
+  ACCOUNT: "account",
+} as const;
+export type SettingsSection = (typeof SETTINGS_SECTION)[keyof typeof SETTINGS_SECTION];
+
+export const SETTINGS_ROUTE: Record<SettingsSection, string> = {
+  [SETTINGS_SECTION.PROFILE]: CLIENT_ROUTE.SETTINGS,
+  [SETTINGS_SECTION.SECURITY]: `${CLIENT_ROUTE.SETTINGS}/sigurnost`,
+  [SETTINGS_SECTION.PRIVACY]: `${CLIENT_ROUTE.SETTINGS}/privatnost`,
+  [SETTINGS_SECTION.ACCOUNT]: `${CLIENT_ROUTE.SETTINGS}/racun`,
+};
+
 /** Adrese ekrana iz kataloga prava. */
 export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.BANKS]: "/banke",

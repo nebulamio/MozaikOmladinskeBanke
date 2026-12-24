@@ -1,4 +1,5 @@
 import { LOCALES, type Locale } from "@shared/constants/locale.const";
+import { account as bsAccount } from "./locales/bs/account";
 import { auth as bsAuth } from "./locales/bs/auth";
 import { common as bsCommon } from "./locales/bs/common";
 import { cookieConsent as bsCookieConsent } from "./locales/bs/cookieConsent";
@@ -14,6 +15,7 @@ import { support as bsSupport } from "./locales/bs/support";
 import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
 import { userBanks as bsUserBanks } from "./locales/bs/userBanks";
 import { users as bsUsers } from "./locales/bs/users";
+import { account as enAccount } from "./locales/en/account";
 import { auth as enAuth } from "./locales/en/auth";
 import { common as enCommon } from "./locales/en/common";
 import { cookieConsent as enCookieConsent } from "./locales/en/cookieConsent";
@@ -36,6 +38,7 @@ const bs = {
   [I18N_NAMESPACE.COMMON]: bsCommon,
   [I18N_NAMESPACE.ERRORS]: bsErrors,
   [I18N_NAMESPACE.AUTH]: bsAuth,
+  [I18N_NAMESPACE.ACCOUNT]: bsAccount,
   [I18N_NAMESPACE.LEGAL]: bsLegal,
   [I18N_NAMESPACE.ACCESS]: bsAccess,
   [I18N_NAMESPACE.USERS]: bsUsers,
@@ -60,6 +63,7 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.COMMON]: enCommon,
     [I18N_NAMESPACE.ERRORS]: enErrors,
     [I18N_NAMESPACE.AUTH]: enAuth,
+    [I18N_NAMESPACE.ACCOUNT]: enAccount,
     [I18N_NAMESPACE.LEGAL]: enLegal,
     [I18N_NAMESPACE.ACCESS]: enAccess,
     [I18N_NAMESPACE.USERS]: enUsers,

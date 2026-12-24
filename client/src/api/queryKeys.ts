@@ -12,6 +12,9 @@ export const queryKeys = {
   auth: {
     currentUser: ["auth", "current-user"],
   },
+  account: {
+    profile: ["account", "profile"],
+  },
   access: {
     mine: ["access", "mine"],
   },

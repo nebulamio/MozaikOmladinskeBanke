@@ -1,4 +1,4 @@
-import { and, desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, ne, notInArray, sql } from "drizzle-orm";
 import { users, userSessions } from "@shared/schema/index";
 import { SESSION_IDLE_TTL_DAYS, SESSION_TOUCH_INTERVAL_MINUTES } from "@shared/constants/session.const";
 import { db, type DbExecutor } from "../../db/client";
@@ -77,4 +77,8 @@ export async function deleteSessionByToken(executor: DbExecutor, tokenHash: stri
 
 export async function deleteUserSessions(executor: DbExecutor, userId: number): Promise<void> {
   await executor.delete(userSessions).where(eq(userSessions.userId, userId));
+}
+
+export async function deleteOtherUserSessions(executor: DbExecutor, userId: number, keptSessionId: number): Promise<void> {
+  await executor.delete(userSessions).where(and(eq(userSessions.userId, userId), ne(userSessions.id, keptSessionId)));
 }

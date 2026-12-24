@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { SUPPORT_TICKET_EVENT } from "@shared/constants/support.const";
 import { supportTicketEvents, supportTickets } from "@shared/schema/index";
 import type { Transaction } from "../../db/client";
 
@@ -25,4 +26,17 @@ type NewEvent = Omit<typeof supportTicketEvents.$inferInsert, "id" | "createdAt"
 
 export async function insertTicketEvent(tx: Transaction, event: NewEvent): Promise<void> {
   await tx.insert(supportTicketEvents).values(event);
+}
+
+/** Poruke obrisanog računa postaju nedodijeljene, inače ih niko ne bi našao; svaka to ima u historiji. */
+export async function releaseUserTickets(tx: Transaction, userId: number, actorId: number): Promise<void> {
+  const released = await tx
+    .update(supportTickets)
+    .set({ assignedTo: null })
+    .where(eq(supportTickets.assignedTo, userId))
+    .returning({ ticketId: supportTickets.id });
+  if (released.length === 0) return;
+  await tx.insert(supportTicketEvents).values(
+    released.map(({ ticketId }) => ({ ticketId, actorId, type: SUPPORT_TICKET_EVENT.ASSIGNMENT, oldAssigneeId: userId, newAssigneeId: null })),
+  );
 }

@@ -30,4 +30,10 @@ export const RATE_LIMIT_RULE = {
   /** Poruke podršci: prijavljenoj osobi se broji račun, posjetiocu IP. */
   SUPPORT_TICKET_PER_USER: { keyPrefix: "support_ticket_user", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },
   SUPPORT_TICKET_PER_IP: { keyPrefix: "support_ticket_ip", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },
+  /** Pogrešna lozinka pri promjeni lozinke i deaktivaciji, zajedno po osobi. */
+  ACCOUNT_PASSWORD_FAILED_PER_USER: {
+    keyPrefix: "account_password_failed_user",
+    max: 10,
+    windowMinutes: STANDARD_WINDOW_MINUTES,
+  },
 } as const satisfies Record<string, RateLimitRule>;

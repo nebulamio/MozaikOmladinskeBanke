@@ -108,7 +108,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Korisnik (Zona) | Ugovori | `client/src/pages/zona/tabs/UgovoriTab.tsx` | `server/routes/userGrants.routes.ts`, `server/services/officialContractPdf.service.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Forme prijave | `client/src/pages/zona/registration-form/RegistrationFormPage.tsx`, `client/src/pages/forms/FormPage.tsx` | `server/routes/forms.routes.ts`, `server/controllers/blueRegistration.controller.ts` |  | nije preneseno | |
 | Korisnik (Zona) | Forme zahtjeva | `client/src/features/payment-requests/` | `server/routes/paymentRequestRoutes.ts`, `server/routes/modules/refund-request-module.ts`, `server/services/paymentRequests.service.ts` |  | nije preneseno | |
-| Korisnik (Zona) | Profil i postavke | `client/src/pages/profile/ProfilePage.tsx`, `client/src/pages/settings.tsx` | `server/routes/profile.routes.ts`, `server/user-settings-routes.ts` |  | nije preneseno | |
+| Korisnik (Zona) | Profil i postavke | `client/src/pages/profile/ProfilePage.tsx`, `client/src/pages/settings.tsx` | `server/routes/profile.routes.ts`, `server/user-settings-routes.ts` | `07-profil-postavke.md` | djelimično (vlastiti profil, izmjena podataka, promjena lozinke, privatnost, deaktivacija; slika, datum izmjene lozinke i brisanje računa u fazi 2; interesovanja, država, javni profil i kartica uloga: čeka odluku) | `client/src/modules/account/`, `server/modules/account/` |
 | Korisnik (Zona) | Obavijesti | `client/src/pages/NotificationsPage.tsx` | `server/routes/notification-v2.routes.ts`, `server/services/notification-v2.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Narandžasti projekat | `client/src/features/application-wizard/orange/OrangeWizardPage.tsx`, `client/src/pages/orange-grant/canvasNarandzastiPregled.tsx` | `server/routes/orange-grant-routes-fixed.ts`, `server/services/orangeCanvas.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Plavi biznis | `client/src/features/application-wizard/blue/BlueWizardPage.tsx`, `client/src/pages/blue-grant/canvasPlaviPregled.tsx` | `server/routes/blueGrant.routes.ts`, `server/services/blueCanvas.service.ts` |  | nije preneseno | |
@@ -301,10 +301,10 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Forme zahtjeva | Zahtjev za plaćanje i prilozi | Vlasnik granta; refundacija, kupoprodajni ugovor, račun, ugovor o djelu | nije preneseno | |
 | Forme zahtjeva | Zahtjev za rebalans | Vlasnik | nije preneseno | |
 | Forme zahtjeva | Zahtjev za period aktivnosti | Vlasnik | nije preneseno | |
-| Profil i postavke | Uredi profil |  | nije preneseno | |
+| Profil i postavke | Uredi profil |  | izmijenjeno (telefon, grad i spol obavezni kao u registraciji; cijeli datum rođenja; interesovanja i država: čeka odluku) | `server/modules/account/ownProfile.service.ts` |
 | Profil i postavke | Obavijesti: in-app i email |  | nije preneseno | |
-| Profil i postavke | Promijeni lozinku |  | nije preneseno | |
-| Profil i postavke | Deaktiviraj ili obriši račun |  | nije preneseno | |
+| Profil i postavke | Promijeni lozinku |  | preneseno (datum zadnje izmjene u fazi 2) | `server/modules/account/accountSecurity.service.ts` |
+| Profil i postavke | Deaktiviraj ili obriši račun |  | djelimično (deaktivacija; brisanje u fazi 2) | `server/modules/account/accountSecurity.service.ts` |
 | Obavijesti | Pregled i označi pročitano |  | nije preneseno | |
 
 ### Projekat i biznis

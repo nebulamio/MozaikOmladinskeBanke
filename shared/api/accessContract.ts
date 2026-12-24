@@ -2,8 +2,9 @@ import type { ActionKey, ScreenKey } from "../access/catalog";
 import type { SystemPackageKey } from "../constants/package.const";
 import type { AccessAuditType } from "../constants/accessAudit.const";
 import type { TeamRole } from "../constants/teamRole.const";
-import type { AccountState, Gender } from "../constants/user.const";
+import type { AccountState } from "../constants/user.const";
 import type { UserField } from "../constants/user.const";
+import type { PersonalData } from "./accountContract";
 import type { Person } from "./authContract";
 
 /** Jedini izvor za sidebar i dugmad na klijentu. */
@@ -32,7 +33,7 @@ export interface UserListItem extends Person {
 
 export interface UserDetails extends UserListItem {
   /** System admin iz seeda nema profil. */
-  profile: { phone: string; city: string; birthDate: string; gender: Gender } | null;
+  profile: PersonalData | null;
 }
 
 export interface CreatedUser {
