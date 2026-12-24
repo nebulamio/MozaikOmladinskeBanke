@@ -6,13 +6,12 @@ import { SCREEN } from "@shared/access/catalog";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
 import {
   CLIENT_ROUTE,
-  isPublicRoute,
   PUBLIC_PAGE_ROUTE,
   SETTINGS_ROUTE,
   SETTINGS_SECTION,
 } from "./app/clientRoutes.const";
 import { AppLayout } from "./app/layout/AppLayout";
-import { PLACEHOLDER_PAGES } from "./app/placeholderPages.const";
+import { PLACEHOLDER_PAGES, PUBLIC_PLACEHOLDER_PAGES } from "./app/placeholderPages.const";
 import { queryClient } from "./app/queryClient";
 import { SCREEN_PAGE } from "./app/screens.const";
 import { AnnouncerProvider } from "./components/ui/Announcer";
@@ -34,6 +33,7 @@ import { HelpPage } from "./modules/help/HelpPage";
 import { HomePage } from "./modules/home/HomePage";
 import { NotFoundPage } from "./modules/home/NotFoundPage";
 import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
+import { PublicPlaceholderPage } from "./modules/placeholder/PublicPlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
 import { LEGAL_PAGE_KEYS } from "./modules/legal/legalPages.const";
 import { LandingEditPage } from "./modules/public-pages/landing/LandingEditPage";
@@ -108,14 +108,18 @@ export function App() {
                       </SignedInRoute>
                     </Route>
                   ))}
-                  {PLACEHOLDER_PAGES.map(({ path, label, icon }) => {
-                    const page = <PlaceholderPage title={t(label)} icon={icon} />;
-                    return (
-                      <Route key={path} path={path}>
-                        {isPublicRoute(path) ? page : <SignedInRoute>{page}</SignedInRoute>}
-                      </Route>
-                    );
-                  })}
+                  {PUBLIC_PLACEHOLDER_PAGES.map(({ path, label }) => (
+                    <Route key={path} path={path}>
+                      <PublicPlaceholderPage title={t(label)} />
+                    </Route>
+                  ))}
+                  {PLACEHOLDER_PAGES.map(({ path, label, icon }) => (
+                    <Route key={path} path={path}>
+                      <SignedInRoute>
+                        <PlaceholderPage title={t(label)} icon={icon} />
+                      </SignedInRoute>
+                    </Route>
+                  ))}
                   <Route component={NotFoundPage} />
                 </Switch>
               </ProfileGate>

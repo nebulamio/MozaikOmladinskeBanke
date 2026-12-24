@@ -374,7 +374,7 @@ Migracija nije potrebna.
 - Forma u prozoru (`FormDialog`) se ne zatvara dok slanje traje. Enter u pretrazi i u polju bloka stranice ne šalje formu (`preventEnterSubmit`).
 - Svaki `Dialog` ima svoju oblast za najave čitaču ekrana, jer čitač ne čita ostatak stranice dok je prozor otvoren. Poruka poslije radnje (`Alert`) se dovodi u vidljivi dio ekrana.
 - Pregled i uređivanje se otvaraju u `Dialog` s `layout="panel"` (s desne strane, a ispod 1024 px preko cijele širine), potvrda s `center`, meni na uskom ekranu s `drawer`.
-- Stranice bez sadržaja su u `PLACEHOLDER_PAGES` (`app/placeholderPages.const.ts`). Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne vidi svako, ostale traže prijavu (`SignedInRoute`).
+- Stranice bez sadržaja su u `app/placeholderPages.const.ts`. Kad modul dođe, red se briše i stranica dobija svoju rutu. Javne (`PUBLIC_PLACEHOLDER_PAGES`) vidi svako i imaju samo poruku, bez zaglavlja ekrana; ostale (`PLACEHOLDER_PAGES`) traže prijavu (`SignedInRoute`).
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.

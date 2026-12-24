@@ -203,7 +203,7 @@ Vrijednosti su Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po k
 **Dijelovi ekrana**
 - **Header:** bijel, 64 px, s logom i javnim stranicama; prije prijave dugmad Prijava i Registracija, poslije prijave zvono, poruke i meni osobe, a na javnim stranicama „Nazad u moj prostor“ i meni osobe. Zvono i poruke imaju svijetlu podlogu i plavu ikonu; krug s inicijalima je žut, s tamnoplavim slovima.
 - **Bočni meni:** tamnoplav, s modulima i podmenijem; skupljen pokazuje samo ikone. Izabrani ekran je na plavoj podlozi; kad se ekrani modula ne vide, na njoj je modul.
-- **Zaglavlje ekrana** (`PageHero`): tamnoplavo, s ikonom modula ili stranice, mjestom u meniju, nazivom i kockicama.
+- **Zaglavlje ekrana** (`PageHero`): tamnoplavo, s ikonom modula ili stranice, mjestom u meniju, nazivom i kockicama. Stoji samo gdje postoji bočni meni; javne stranice u pripremi imaju samo poruku.
 - **Kockice** (`components/ui/mosaic`): pomjeraju se kao slagalica. Miruju dok je fokus u polju i kad je na uređaju uključeno manje pokreta, a dugme na jednoj kockici ih zaustavlja (WCAG 2.2.2). Izbor važi na svim ekranima do ponovnog učitavanja stranice; ne upisuje se u browser.
 - **„Šta čeka mene“:** žuti jezičak uz desnu ivicu, a ispod 1024 px dugme u donjem desnom uglu. Broj dobija kad dođe njegov modul.
 - **Prijava, registracija, potvrda emaila i nova lozinka** (`AuthPage`): forma lijevo, tamna ploča sa sloganom i kockicama desno; ispod 1024 px ploča je ispod forme. Prijavljena osoba koja otvori link za novu lozinku ima svoj meni, pa ploče nema.
