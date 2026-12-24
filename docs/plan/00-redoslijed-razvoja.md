@@ -14,6 +14,7 @@ Potvrđeno 23.12.2026. Prije svakog modula zavisnosti se provjeravaju u starom k
 - **Prije javnih stranica ide inline editor** (odluka 23.12.2026): editor, pa landing, pa Pozivi i „Naši rezultati“ (`04-inline-editor.md`).
 - Podjela počinje kad je faza 1 u `main`. Etapa 2 počinje kad je gotov modul Banke, jer se na opseg banke i godine oslanjaju prijave, bodovanje i finansije.
 - Obavijesti 2a ne zavise od Banaka (`03-faza-2-obavijesti.md`).
+- **Kalendar** (planirano 24.12.2026, `07-kalendar.md`): Mozaikov godišnji plan može prije Poziva, a veza s pozivima ide poslije njih. Etapa i developer nisu određeni.
 - Ako niz developera A kasni, B prvo preuzima ugovore i kampanje.
 
 ## Pravila za rad u dvoje

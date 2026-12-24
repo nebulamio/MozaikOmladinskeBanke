@@ -380,6 +380,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Paketi | faza 1 | urađeno |
 | Osobe i banke (osoba × banka × godina) | s modulom Banke | urađeno (23.12.2026) |
 | Seed system admina | faza 1 | urađeno |
+| Kalendar: privatni i Mozaikov godišnji plan, s datumima iz poziva | `07-kalendar.md` | planirano (24.12.2026) |
 
 ## 6. Čeka odluku (poređenje sa starim, 23.12.2026)
 
