@@ -35,7 +35,7 @@ Pokretanje i komande: `README.md`.
 | `audit-log/` | dnevnik aktivnosti i sigurnosni događaji |
 | `jobs/` | čišćenje zapisa |
 | `seed/` | početni podaci |
-| `import/` | uvoz iz starog sistema; za sada banke (`docs/plan/uvoz-podataka.md`, dio 4) |
+| `import/` | uvoz iz starog sistema: banke, te probni uvoz osoba i timova za lokalnu bazu (`docs/plan/uvoz-podataka.md`, dio 4) |
 | `config/`, `db/`, `errors/`, `lib/` | podešavanja, baza, greške, poslovi u pozadini |
 
 ## 2. Podešavanja (`.env`)
@@ -56,6 +56,7 @@ Provjerava ih `server/config/env.ts` pri startu. Server ne starta ako neka obave
 | `FILE_STORAGE_DIR` | ne | folder za učitane slike; prazno znači `uploads` u folderu aplikacije |
 | `BREVO_CONTACT_LIST_ID` | ne | lista za nove kontakte; prazno znači da se kontakti ne šalju |
 | `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` | samo za seed | račun system admina |
+| `IMPORT_TEST_PASSWORD` | samo za `import:people --upisi` | zajednička lozinka uvezenih testnih računa |
 
 **Prije puštanja u rad:** `BREVO_CONTACT_LIST_ID` treba upisati prije prvih pravih registracija. Ko potvrdi email dok je lista prazna, ne upisuje se naknadno. Na testnom okruženju lista ostaje prazna.
 

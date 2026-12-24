@@ -62,7 +62,12 @@ export async function findAssignmentsOfUsers(
 
 export type TeamRow = BankYearKey & { userId: number; teamRole: TeamRole };
 
-export async function insertTeamMembers(tx: Transaction, rows: readonly TeamRow[], createdBy: number): Promise<void> {
+/** `createdBy` je prazan samo kod uvoza iz starog sistema. */
+export async function insertTeamMembers(
+  tx: Transaction,
+  rows: readonly TeamRow[],
+  createdBy: number | null,
+): Promise<void> {
   for (const chunk of inChunks(rows)) await tx.insert(bankTeam).values(chunk.map((row) => ({ ...row, createdBy })));
 }
 
