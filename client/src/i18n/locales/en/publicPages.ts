@@ -344,9 +344,9 @@ export const publicPages: typeof bsPublicPages = {
       description:
         "Since 2008 we have carried out socially responsible projects and supported business development across BiH. Building on that experience, we have created a proven, comprehensive system that gives you maximum help and support",
       cards: [
-        createCard(CONTENT_ICON.LIGHTBULB, "Orange grant up to BAM 3,000"),
-        createCard(CONTENT_ICON.TARGET, "Blue grant up to BAM 10,000"),
-        createCard(CONTENT_ICON.TRENDING_UP, "Education, mentoring and networking"),
+        createCard("", "Orange grant up to BAM 3,000"),
+        createCard("", "Blue grant up to BAM 10,000"),
+        createCard("", "Education, mentoring and networking"),
       ],
       blocks: [],
     },

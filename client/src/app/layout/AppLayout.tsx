@@ -24,11 +24,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
   // Dok osoba ne dopuni lične podatke, meni aplikacije joj ne treba: ništa iz njega ne bi radilo.
   const isInMySpace = Boolean(user) && !user?.mustCompleteProfile && !isPublic;
   const returnPath = useReturnPath(isInMySpace);
-  // Naslovi u aplikaciji i na prijavi su Inter; javne stranice zadržavaju Space Grotesk, i dok se landing uređuje.
-  const hasPublicHeadings = isPublic || location === PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING].edit;
-  const headingStyle = hasPublicHeadings ? "" : "[--font-heading:var(--font-sans)]";
-  // Prijava i registracija (`AuthPage`) su na bijelom; ostale stranice bez menija zadržavaju podlogu ispod kartice.
-  const backgroundStyle = isInMySpace ? "bg-canvas" : "has-data-auth-page:bg-card";
+  // Landing izgleda isto i dok se uređuje.
+  const landing = PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING];
+  const isLanding = location === landing.view || location === landing.edit;
+  // Naslovi u aplikaciji, na prijavi i na landingu su Inter; ostale javne stranice zadržavaju Space Grotesk.
+  const headingStyle = isPublic && !isLanding ? "" : "[--font-heading:var(--font-sans)]";
+  // Landing, prijava i registracija (`AuthPage`) su na bijelom; ostale stranice bez menija zadržavaju podlogu ispod kartice.
+  const pageBackgroundStyle = isInMySpace ? "bg-canvas" : "has-data-auth-page:bg-card";
+  const backgroundStyle = isLanding ? "bg-card" : pageBackgroundStyle;
 
   useServerCanonical(location);
 

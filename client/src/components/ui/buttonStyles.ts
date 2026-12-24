@@ -5,6 +5,8 @@ const BASE =
 export const BUTTON_STYLE = {
   primary: `${BASE} bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110`,
   secondary: `${BASE} bg-soft text-ink not-aria-disabled:hover:bg-divider`,
+  /** Glavna radnja na tamnoplavoj površini. */
+  accent: `${BASE} bg-accent text-ink not-aria-disabled:hover:brightness-105`,
   danger: `${BASE} bg-danger text-on-brand not-aria-disabled:hover:brightness-90`,
   /** Opasna radnja koja tek otvara potvrdu. */
   dangerOutline: `${BASE} border border-danger bg-card text-danger not-aria-disabled:hover:bg-danger-soft`,

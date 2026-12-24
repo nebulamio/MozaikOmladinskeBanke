@@ -47,6 +47,8 @@
 
   /* Napomena i greška uz polje. */
   --text-hint: 13px;
+  /* Glavni naslov javne početne na širem ekranu. */
+  --text-display: 44px;
 
   /* Oznake, inicijali i kockice. */
   --radius-chip: 6px;
@@ -87,13 +89,6 @@
       transform: translateX(100%);
     }
   }
-}
-
-/* Prelazi boja. Tekst preko njih ima kontrast najmanje 4,5:1. */
-@utility bg-hero {
-  background-image:
-    radial-gradient(circle at 95% -30%, rgb(252 180 50 / 0.35), transparent 40%),
-    radial-gradient(circle at 0% 140%, rgb(39 130 184 / 0.18), transparent 45%), linear-gradient(120deg, #dbe8f3, #f3f5fa 45%, #fdf1dc);
 }
 
 @layer base {

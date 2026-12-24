@@ -196,7 +196,7 @@ Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vr
 
 Vrijednosti su Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po komponentama:
 - **boje:** glavna `#2782b8`, tamna `#1d6491` (dugmad, izabrana stavka menija i aktivna godina), žuta `#fcb432`, narandžasta `#f27f21`, tamnoplava `#0f2f47` za tekst i tamne površine, podloga ekrana poslije prijave `#f4f6f8`. Crne i ljubičaste u temi nema;
-- **fontovi:** Inter za tekst i naslove u aplikaciji i na prijavi; na javnim stranicama naslovi su Space Grotesk;
+- **fontovi:** Inter za tekst i naslove u aplikaciji, na prijavi i na landingu; na ostalim javnim stranicama naslovi su Space Grotesk;
 - **zaobljenost:** oznake 6 px, polja i dugmad 8 px, kartice 10 px, meni, bočni prozori i ploča na prijavi 12 px;
 - **dodirne površine:** polja i dugmad 44 px na uskom ekranu, 38 px na širokom; godine u listi banaka na širokom su 32 px.
 
@@ -208,7 +208,7 @@ Vrijednosti su Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po k
 - **„Šta čeka mene“:** žuti jezičak uz desnu ivicu, a ispod 1024 px dugme u donjem desnom uglu. Broj dobija kad dođe njegov modul.
 - **Prijava, registracija, potvrda emaila i nova lozinka** (`AuthPage`): forma lijevo, tamna ploča sa sloganom i kockicama desno; ispod 1024 px ploča je ispod forme. Prijavljena osoba koja otvori link za novu lozinku ima svoj meni, pa ploče nema.
 - **Lista:** kartica s filterima i tabelom; na uskom ekranu svaki red je kartica. U listi banaka puno dugme je godina na koju se odnosi kolona „Tim“.
-- **Javna stranica** (landing) zadržava svoj raspored i uređuje se u editoru.
+- **Landing:** bijela stranica. Lijevo su naslov i dugme, a desno mozaik s brojkama, čije kockice padnu na mjesto kad se prikaže i zatim miruju. Ispod su „Zašto“ kao redovi s ikonom, „Kako“ kao numerisane kartice na svijetloplavoj traci, „Šta“ u kolonama i poziv na akciju na tamnoplavoj traci. Isti prikaz se uređuje u editoru; u ove tri cjeline za ikonu se bira samo slika i boja, a oblik i mjesto važe za kartice u blokovima.
 
 **Privremeno prazno** (sadržaj dolazi s modulom, izmišljeni brojevi i poruke se ne prikazuju): zvono, poruke, Kalendar, „Šta čeka mene“, Uputstvo i javne stranice Omladinske banke, Pozivi i Podrži projekte.
 
