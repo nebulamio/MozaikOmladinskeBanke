@@ -196,7 +196,7 @@ Ključ brojača u `rate_limit_hits` nosi heš subjekta (IP, email), ne sirovu vr
 
 Vrijednosti su Tailwind tema (`@theme` u `client/src/index.css`), a ne boje po komponentama:
 - **boje:** glavna `#2782b8`, tamna `#1d6491` (dugmad, izabrana stavka menija i aktivna godina), žuta `#fcb432`, narandžasta `#f27f21`, tamnoplava `#0f2f47` za tekst i tamne površine, podloga ekrana poslije prijave `#f4f6f8`. Crne i ljubičaste u temi nema;
-- **fontovi:** Inter za tekst i naslove u aplikaciji, na prijavi i na landingu; na ostalim javnim stranicama naslovi su Space Grotesk;
+- **font:** Inter za tekst i naslove na svim stranicama;
 - **zaobljenost:** oznake 6 px, polja i dugmad 8 px, kartice 10 px, meni, bočni prozori i ploča na prijavi 12 px;
 - **dodirne površine:** polja i dugmad 44 px na uskom ekranu, 38 px na širokom; godine u listi banaka na širokom su 32 px.
 
