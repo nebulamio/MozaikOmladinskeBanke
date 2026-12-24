@@ -3,10 +3,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Route, Switch } from "wouter";
 import { SCREEN } from "@shared/access/catalog";
-import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
+import { PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
 import {
   CLIENT_ROUTE,
-  PUBLIC_PAGE_ROUTE,
   SETTINGS_ROUTE,
   SETTINGS_SECTION,
 } from "./app/clientRoutes.const";
@@ -36,7 +35,6 @@ import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
 import { PublicPlaceholderPage } from "./modules/placeholder/PublicPlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
 import { LEGAL_PAGE_KEYS } from "./modules/legal/legalPages.const";
-import { LandingEditPage } from "./modules/public-pages/landing/LandingEditPage";
 import { LandingPage } from "./modules/public-pages/landing/LandingPage";
 import { ResultsPage } from "./modules/public-pages/results/ResultsPage";
 
@@ -75,12 +73,12 @@ export function App() {
                   <Route path={CLIENT_ROUTE.FORGOT_PASSWORD}>{guestOnly(ForgotPasswordPage)}</Route>
                   <Route path={CLIENT_ROUTE.NEW_PASSWORD} component={NewPasswordRoute} />
                   {LEGAL_PAGE_KEYS.map((page) => (
-                    <Route key={page} path={PUBLIC_PAGE_ROUTE[page].view}>
+                    <Route key={page} path={PUBLIC_PAGE_PATH[page]}>
                       <LegalPage pageKey={page} />
                     </Route>
                   ))}
                   <Route path={CLIENT_ROUTE.HELP} component={HelpPage} />
-                  <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.RESULTS].view} component={ResultsPage} />
+                  <Route path={CLIENT_ROUTE.RESULTS} component={ResultsPage} />
                   {Object.values(SCREEN).map((screen) => {
                     const { path, Page } = SCREEN_PAGE[screen];
                     return (
@@ -91,11 +89,6 @@ export function App() {
                       </Route>
                     );
                   })}
-                  <Route path={PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING].edit}>
-                    <ScreenRoute screen={SCREEN.PUBLIC_PAGES}>
-                      <LandingEditPage />
-                    </ScreenRoute>
-                  </Route>
                   <Route path={CLIENT_ROUTE.PROFILE}>
                     <SignedInRoute>
                       <ProfilePage />

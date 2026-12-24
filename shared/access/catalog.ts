@@ -36,6 +36,13 @@ export const ACTION = {
   /** Dodjela samo sebi. */
   SUPPORT_TAKE: "podrska.preuzmi",
   SUPPORT_EDIT_NOTES: "podrska.uredi-napomene",
+  SECURITY_LOGS_VIEW: "sigurnost-logovi.pregled",
+  SECURITY_EVENTS_VIEW: "sigurnost-dogadjaji.pregled",
+  SECURITY_EVENTS_REVIEW: "sigurnost-dogadjaji.oznaci-pregledano",
+  SECURITY_RESTRICTIONS_VIEW: "sigurnost-zemlje-domeni.pregled",
+  SECURITY_RESTRICTIONS_EDIT: "sigurnost-zemlje-domeni.uredi",
+  SECURITY_IP_ACCESS_VIEW: "sigurnost-pristup.pregled",
+  SECURITY_IP_ACCESS_EDIT: "sigurnost-pristup.uredi",
 } as const;
 export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 
@@ -51,6 +58,10 @@ export const SCREEN = {
   PUBLIC_PAGES: "javne-stranice",
   LEGAL_PAGES: "pravne-stranice",
   SUPPORT: "podrska",
+  SECURITY_LOGS: "sigurnost-logovi",
+  SECURITY_EVENTS: "sigurnost-dogadjaji",
+  SECURITY_RESTRICTIONS: "sigurnost-zemlje-domeni",
+  SECURITY_IP_ACCESS: "sigurnost-pristup",
 } as const;
 export type ScreenKey = (typeof SCREEN)[keyof typeof SCREEN];
 
@@ -65,6 +76,7 @@ export type AccessModuleKey = (typeof ACCESS_MODULE)[keyof typeof ACCESS_MODULE]
 /** Podmeni unutar modula. */
 export const SCREEN_GROUP = {
   ROLES_AND_RIGHTS: "uloge-prava",
+  SECURITY: "sigurnost",
 } as const;
 export type ScreenGroupKey = (typeof SCREEN_GROUP)[keyof typeof SCREEN_GROUP];
 
@@ -198,6 +210,34 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         group: SCREEN_GROUP.ROLES_AND_RIGHTS,
         viewAction: ACTION.PACKAGES_VIEW,
         otherActions: [ACTION.PACKAGES_EDIT],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.SECURITY_LOGS,
+        group: SCREEN_GROUP.SECURITY,
+        viewAction: ACTION.SECURITY_LOGS_VIEW,
+        otherActions: [],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.SECURITY_EVENTS,
+        group: SCREEN_GROUP.SECURITY,
+        viewAction: ACTION.SECURITY_EVENTS_VIEW,
+        otherActions: [ACTION.SECURITY_EVENTS_REVIEW],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.SECURITY_RESTRICTIONS,
+        group: SCREEN_GROUP.SECURITY,
+        viewAction: ACTION.SECURITY_RESTRICTIONS_VIEW,
+        otherActions: [ACTION.SECURITY_RESTRICTIONS_EDIT],
+        isSystemAdminOnly: true,
+      },
+      {
+        screen: SCREEN.SECURITY_IP_ACCESS,
+        group: SCREEN_GROUP.SECURITY,
+        viewAction: ACTION.SECURITY_IP_ACCESS_VIEW,
+        otherActions: [ACTION.SECURITY_IP_ACCESS_EDIT],
         isSystemAdminOnly: true,
       },
     ],

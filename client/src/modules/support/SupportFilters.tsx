@@ -6,7 +6,8 @@ import {
   SUPPORT_TICKET_STATUS,
 } from "@shared/constants/support.const";
 import type { SupportTicketListQuery } from "@shared/validation/support.schema";
-import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter } from "../../components/list/filters";
+import { DateRangeFilter } from "../../components/list/DateRangeFilter";
+import { FilterBar, SearchFilter, SelectFilter } from "../../components/list/filters";
 import { ListAlert } from "../../components/list/ListAlert";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { fullName } from "../access/fullName";

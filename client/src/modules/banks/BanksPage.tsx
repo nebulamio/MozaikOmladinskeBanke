@@ -10,8 +10,9 @@ import type { Column } from "../../components/list/DataTable";
 import { FilterBar, SearchFilter, SelectFilter } from "../../components/list/filters";
 import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
-import { BUTTON_STYLE, ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
-import { EyeIcon, PencilIcon, PlusIcon } from "../../components/ui/icons";
+import { CreateButton } from "../../components/ui/CreateButton";
+import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
+import { EyeIcon, PencilIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
@@ -106,14 +107,7 @@ export function BanksPage() {
   return (
     <ScreenPage screen={SCREEN.BANKS} successMessage={message}>
       <FilterBar
-        action={
-          canCreate && (
-            <button type="button" onClick={() => openDialog({ kind: "create" })} className={BUTTON_STYLE.primary}>
-              <PlusIcon className="size-4" />
-              {t("button.create")}
-            </button>
-          )
-        }
+        action={canCreate && <CreateButton label={t("button.create")} onClick={() => openDialog({ kind: "create" })} />}
       >
         <SearchFilter placeholder={t("filter.search")} onChange={(q) => setFilters({ q })} />
         <SelectFilter

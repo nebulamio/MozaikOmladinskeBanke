@@ -2,6 +2,7 @@ import { useId, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { SETTINGS_ROUTE, SETTINGS_SECTION, type SettingsSection } from "../../app/clientRoutes.const";
+import { PILL_STYLE } from "../../components/ui/buttonStyles";
 import { SettingsIcon } from "../../components/ui/icons";
 import { PageHero } from "../../components/ui/PageHero";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
@@ -18,9 +19,6 @@ const SECTION_CONTENT: Record<SettingsSection, ComponentType> = {
   [SETTINGS_SECTION.PRIVACY]: PrivacySection,
   [SETTINGS_SECTION.ACCOUNT]: AccountSection,
 };
-
-const SECTION_LINK_STYLE =
-  "inline-flex min-h-touch items-center rounded-field bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline";
 
 /** Postavke vlastitog računa; svaki dio je na svojoj adresi. */
 export function SettingsPage({ section }: { section: SettingsSection }) {
@@ -43,7 +41,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
               <Link
                 href={SETTINGS_ROUTE[item]}
                 aria-current={item === section ? "page" : undefined}
-                className={SECTION_LINK_STYLE}
+                className={PILL_STYLE}
               >
                 {tAccount(`section.${item}`)}
               </Link>

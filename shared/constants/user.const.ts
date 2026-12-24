@@ -12,6 +12,14 @@ export const ACCOUNT_STATE = {
 } as const;
 export type AccountState = (typeof ACCOUNT_STATE)[keyof typeof ACCOUNT_STATE];
 
+/** Redoslijed liste korisnika. */
+export const USER_SORT = {
+  REGISTERED_NEWEST: "registered_newest",
+  REGISTERED_OLDEST: "registered_oldest",
+} as const;
+export type UserSort = (typeof USER_SORT)[keyof typeof USER_SORT];
+export const DEFAULT_USER_SORT: UserSort = USER_SORT.REGISTERED_NEWEST;
+
 /**
  * Šta ostaje u računu poslije brisanja: red se čuva radi historije, a lični podaci se zamjenjuju ovim.
  * Ime i oblik adrese su isti kao u starom sistemu, da se obrisani računi iz uvoza ne razlikuju.
@@ -62,8 +70,6 @@ export type SocialCategory = (typeof SOCIAL_CATEGORY)[keyof typeof SOCIAL_CATEGO
 /** Isti broj piše u Politici privatnosti (tačka 10) i Uslovima korištenja; mijenja se samo zajedno s njima. */
 export const REGISTRATION_MIN_AGE_YEARS = 16;
 export const BIRTH_YEAR_MIN = 1920;
-/** Gornja granica godine u filteru; samo zaštita od besmislenog unosa. */
-export const BIRTH_YEAR_FILTER_MAX = 9999;
 
 /** Međunarodni oblik (E.164): `+` i 8 do 15 cifara. Lokalni broj zajednička shema pretvara u `+387…`. */
 export const PHONE_PATTERN = /^\+[1-9][0-9]{7,14}$/;

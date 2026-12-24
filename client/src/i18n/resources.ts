@@ -11,6 +11,7 @@ import { banks as bsBanks } from "./locales/bs/banks";
 import { notifications as bsNotifications } from "./locales/bs/notifications";
 import { packages as bsPackages } from "./locales/bs/packages";
 import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
+import { security as bsSecurity } from "./locales/bs/security";
 import { support as bsSupport } from "./locales/bs/support";
 import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
 import { userBanks as bsUserBanks } from "./locales/bs/userBanks";
@@ -27,6 +28,7 @@ import { banks as enBanks } from "./locales/en/banks";
 import { notifications as enNotifications } from "./locales/en/notifications";
 import { packages as enPackages } from "./locales/en/packages";
 import { publicPages as enPublicPages } from "./locales/en/publicPages";
+import { security as enSecurity } from "./locales/en/security";
 import { support as enSupport } from "./locales/en/support";
 import { userAccess as enUserAccess } from "./locales/en/userAccess";
 import { userBanks as enUserBanks } from "./locales/en/userBanks";
@@ -49,6 +51,7 @@ const bs = {
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
   [I18N_NAMESPACE.HELP]: bsHelp,
   [I18N_NAMESPACE.SUPPORT]: bsSupport,
+  [I18N_NAMESPACE.SECURITY]: bsSecurity,
   [I18N_NAMESPACE.NOTIFICATIONS]: bsNotifications,
   [I18N_NAMESPACE.COOKIE_CONSENT]: bsCookieConsent,
 } satisfies Record<I18nNamespace, object>;
@@ -74,6 +77,7 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
     [I18N_NAMESPACE.HELP]: enHelp,
     [I18N_NAMESPACE.SUPPORT]: enSupport,
+    [I18N_NAMESPACE.SECURITY]: enSecurity,
     [I18N_NAMESPACE.NOTIFICATIONS]: enNotifications,
     [I18N_NAMESPACE.COOKIE_CONSENT]: enCookieConsent,
   },

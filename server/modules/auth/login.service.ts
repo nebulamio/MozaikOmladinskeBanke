@@ -9,6 +9,7 @@ import type { RequestContext } from "../../lib/requestContext";
 import { ipEmailSubject, ipSubject } from "../../rate-limit/clientSubject";
 import { limitFailures } from "../../rate-limit/rateLimit.service";
 import { verifyPassword } from "../../security/password";
+import { recordFailedAttempt } from "../security/failedAttempt.service";
 import { accountSuspended, emailNotVerified, invalidCredentials } from "./authErrors";
 import { toCurrentUser } from "./currentUser";
 import { sendVerificationIfAllowed, type SignedIn } from "./emailVerification.service";
@@ -31,7 +32,7 @@ async function signIn({ email, password }: LoginInput, context: RequestContext):
   const account = await findAccountByEmail(db, email);
   const isPasswordValid = await verifyPassword(password, account?.passwordHash);
   if (!account || !isPasswordValid) {
-    await insertSecurityEvent({
+    await recordFailedAttempt({
       type: SECURITY_EVENT_TYPE.LOGIN_FAILED,
       userId: account?.id,
       metadata: { email },
@@ -42,7 +43,7 @@ async function signIn({ email, password }: LoginInput, context: RequestContext):
 
   // Stanje računa se otkriva tek poslije tačne lozinke.
   if (account.status === USER_STATUS.SUSPENDED) {
-    await insertSecurityEvent({
+    await insertSecurityEvent(db, {
       type: SECURITY_EVENT_TYPE.SUSPENDED_LOGIN_ATTEMPT,
       userId: account.id,
       metadata: { email },

@@ -1,11 +1,19 @@
-import { and, desc, eq, exists, or, sql, type SQL } from "drizzle-orm";
-import { ACCOUNT_STATE, USER_STATUS, type AccountState, type UserStatus } from "@shared/constants/user.const";
+import { and, asc, desc, eq, exists, gte, lte, sql, type SQL } from "drizzle-orm";
+import {
+  ACCOUNT_STATE,
+  DEFAULT_USER_SORT,
+  USER_SORT,
+  USER_STATUS,
+  type AccountState,
+  type UserSort,
+  type UserStatus,
+} from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { userProfiles, users } from "@shared/schema/index";
 import type { UserListQuery } from "@shared/validation/user.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { isWithinDays } from "../../db/dateRange";
-import { holdsPackage, matchesPerson } from "../access/people.repository";
+import { matchesPerson } from "../access/people.repository";
 import { personalDataColumns } from "../auth/user.repository";
 
 /** Isti izraz za prikaz i filter, da se lista i filter ne mogu razići. */
@@ -22,21 +30,24 @@ const listColumns = {
   lastName: users.lastName,
   state: accountState,
   isSystemAdmin: users.isSystemAdmin,
+  gender: userProfiles.gender,
+  birthDate: userProfiles.birthDate,
   createdAt: users.createdAt,
   lastLoginAt: users.lastLoginAt,
 };
 
-/** Pretraga po imenu, emailu ili tačnom ID-u (kao u starom sistemu). */
-function matchesSearch(text: string): SQL | undefined {
-  return /^[1-9][0-9]{0,8}$/.test(text) ? or(matchesPerson(text), eq(users.id, Number(text))) : matchesPerson(text);
-}
+/** ID na kraju drži redoslijed stalnim između stranica. */
+const ORDER_BY = {
+  [USER_SORT.REGISTERED_NEWEST]: [desc(users.createdAt), desc(users.id)],
+  [USER_SORT.REGISTERED_OLDEST]: [asc(users.createdAt), asc(users.id)],
+} satisfies Record<UserSort, SQL[]>;
 
-/** Spol i godina rođenja su u ličnim podacima, pa račun bez njih ne prolazi ove filtere. */
+/** Spol i datum rođenja su u ličnim podacima, pa račun bez njih ne prolazi ove filtere. */
 function matchesProfile(
   executor: DbExecutor,
-  { gender, birthYearFrom, birthYearTo }: Pick<UserListQuery, "gender" | "birthYearFrom" | "birthYearTo">,
+  { gender, bornFrom, bornTo }: Pick<UserListQuery, "gender" | "bornFrom" | "bornTo">,
 ): SQL | undefined {
-  if (gender === undefined && birthYearFrom === undefined && birthYearTo === undefined) return undefined;
+  if (gender === undefined && bornFrom === undefined && bornTo === undefined) return undefined;
   return exists(
     executor
       .select({ one: sql`1` })
@@ -45,23 +56,21 @@ function matchesProfile(
         and(
           eq(userProfiles.userId, users.id),
           gender && eq(userProfiles.gender, gender),
-          birthYearFrom === undefined ? undefined : sql`${userProfiles.birthDate} >= make_date(${birthYearFrom}, 1, 1)`,
-          birthYearTo === undefined ? undefined : sql`${userProfiles.birthDate} <= make_date(${birthYearTo}, 12, 31)`,
+          bornFrom === undefined ? undefined : gte(userProfiles.birthDate, bornFrom),
+          bornTo === undefined ? undefined : lte(userProfiles.birthDate, bornTo),
         ),
       ),
   );
 }
 
 function matchesFilters(executor: DbExecutor, query: UserListQuery): SQL | undefined {
-  const { q, state, packageId, registeredFrom, registeredTo, lastLoginFrom, lastLoginTo } = query;
+  const { q, state, registeredFrom, registeredTo } = query;
   return and(
     isNotDeleted(users.deletedAt),
-    q ? matchesSearch(q) : undefined,
+    q ? matchesPerson(q) : undefined,
     state && eq(accountState, state),
-    packageId === undefined ? undefined : holdsPackage(executor, packageId),
     matchesProfile(executor, query),
     isWithinDays(users.createdAt, registeredFrom, registeredTo),
-    isWithinDays(users.lastLoginAt, lastLoginFrom, lastLoginTo),
   );
 }
 
@@ -71,8 +80,9 @@ export async function findUsersPage(executor: DbExecutor, query: UserListQuery) 
     executor
       .select(listColumns)
       .from(users)
+      .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
       .where(where)
-      .orderBy(desc(users.createdAt), desc(users.id))
+      .orderBy(...ORDER_BY[query.sort ?? DEFAULT_USER_SORT])
       .limit(query.pageSize)
       .offset((query.page - 1) * query.pageSize),
     executor.$count(users, where),

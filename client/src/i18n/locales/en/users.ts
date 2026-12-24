@@ -6,7 +6,6 @@ import type { users as bs } from "../bs/users";
 export const users: typeof bs = {
   field: {
     person: "Person",
-    id: "ID",
     state: "Account state",
     packages: "Packages",
     createdAt: "Registration date",
@@ -22,13 +21,9 @@ export const users: typeof bs = {
     temporaryPassword: "Temporary password",
   },
   filter: {
-    search: "Search by name, email or ID",
+    search: "Search by name or email",
     allGenders: "All genders",
-    birthYear: "Year of birth",
-    birthYearReversed: "The “from” year is after the “until” year.",
     allStates: "All states",
-    package: "Package",
-    allPackages: "All packages",
   },
   state: {
     [ACCOUNT_STATE.ACTIVE]: "Active",
@@ -40,6 +35,18 @@ export const users: typeof bs = {
     [GENDER.MALE]: "Male",
     [GENDER.OTHER]: "Other",
   },
+  birth: {
+    from: "From",
+    to: "Until",
+    year: "{{year}}.",
+    month: "{{month}} {{year}}.",
+    day: "{{day}}. {{month}}. {{year}}.",
+    reversed: "The “from” date is after the “until” date.",
+  },
+  sort: {
+    toOldest: "Registration date: sort oldest first",
+    toNewest: "Registration date: sort newest first",
+  },
   neverSignedIn: "Not signed in yet",
   view: "View: {{name}}",
   edit: "Edit: {{name}}",
@@ -50,8 +57,8 @@ export const users: typeof bs = {
     done: "Account created: {{name}}.",
   },
   update: {
-    title: "Edit data",
     personal: "Personal data",
+    account: "Account",
     done: "Data saved: {{name}}.",
   },
   suspend: {

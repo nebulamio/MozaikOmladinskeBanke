@@ -4,6 +4,7 @@ import { SUPPORT_ASSIGNEE_FILTER, SUPPORT_TICKET_STATUS } from "@shared/constant
 import { supportTicketAttachments, supportTicketEvents, supportTickets, users } from "@shared/schema/index";
 import type { SupportTicketListQuery } from "@shared/validation/support.schema";
 import type { DbExecutor } from "../../db/client";
+import { countWhere } from "../../db/countWhere";
 import { isWithinDays } from "../../db/dateRange";
 import { containsText } from "../../db/search";
 
@@ -81,7 +82,6 @@ export async function findTicketsPage(executor: DbExecutor, query: SupportTicket
 
 export async function findTicketStats(executor: DbExecutor, viewerId: number) {
   const isOpen = sql`${supportTickets.status} = ${SUPPORT_TICKET_STATUS.OPEN}`;
-  const countWhere = (condition: SQL) => sql`count(*) FILTER (WHERE ${condition})`.mapWith(Number);
   const [stats] = await executor
     .select({
       open: countWhere(isOpen),

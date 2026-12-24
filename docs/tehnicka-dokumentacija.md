@@ -86,8 +86,11 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
-| `blocked_email_domains` | domeni s kojih se ne može registrovati |
-| `security_events` | neuspjela prijava, blokirana registracija, prijava suspendovanog računa |
+| `blocked_email_domains` | domeni s kojih se ne može registrovati; `reason` je prazan kod početne liste |
+| `ip_blocks` | blokirane adrese i opsezi (CIDR): razlog, izvor (ručna ili automatska), rok, broj odbijenih zahtjeva. Istekla blokada ne važi, a red dobija `deleted_at` tek kad se ista adresa ponovo blokira |
+| `ip_exceptions` | adrese i opsezi koji uvijek prolaze |
+| `allowed_countries` | zemlje iz kojih je pristup dozvoljen |
+| `security_events` | neuspjele prijave i registracije, odbijeni zahtjevi, automatske blokade i izmjene na ekranima Sigurnosti (`SECURITY_EVENT_TYPE`); `reviewed_at` i `reviewed_by` ima pregledano upozorenje |
 | `activity_log` | registracija, prijava, odjava |
 | `rate_limit_hits` | brojači pokušaja |
 | `access_actions` | ključevi akcija iz kataloga; akcija koje više nema je neaktivna i ne daje pristup |
@@ -205,6 +208,17 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `PUT /api/notification-templates/:id` | `sabloni-obavijesti.uredi` | 204; 409 `NOTIFICATION_TEMPLATE_VERSION_CONFLICT` |
 | `GET /api/notification-emails` | `dnevnik-slanja.pregled` | 200 lista bez teksta emaila; filteri `action`, `status`, `createdFrom`, `createdTo`, a `q` traži ime i email |
 | `GET /api/notification-emails/:id` | `dnevnik-slanja.pregled` | 200 email s tekstom i greškom pri slanju; 404 `NOTIFICATION_EMAIL_NOT_FOUND` |
+| `GET /api/security/activity`, `/activity-stats` | `sigurnost-logovi.pregled` | 200 lista i brojevi za istu pretragu i period |
+| `GET /api/security/events`, `/event-stats` | `sigurnost-dogadjaji.pregled` | 200 lista (`view` je `alerts`, `attempts` ili `changes`) i brojevi |
+| `POST /api/security/events/:id/review` | `sigurnost-dogadjaji.oznaci-pregledano` | 204, i kad je već pregledano |
+| `GET /api/security/own-location` | pregled ekrana Pristup ili Zemlje i domeni | 200 adresa i zemlja prijavljene osobe |
+| `GET`, `POST /api/security/ip-blocks`; `PUT`, `DELETE …/:id` | `sigurnost-pristup.pregled`, `.uredi` | blokade; 400 `SECURITY_BLOCK_OWN_ADDRESS`, 409 `SECURITY_BLOCK_ALREADY_EXISTS` |
+| `GET /api/security/suspicious-addresses`, `/ip-access-stats` | `sigurnost-pristup.pregled` | 200 adrese s neuspjelim pokušajima i brojevi, zadnjih 30 dana |
+| `GET`, `POST /api/security/ip-exceptions`; `PUT`, `DELETE …/:id` | `sigurnost-pristup.pregled`, `.uredi` | izuzeci; 409 `SECURITY_EXCEPTION_ALREADY_EXISTS`, 400 `SECURITY_EXCEPTION_OWN_ACCESS` |
+| `GET`, `POST /api/security/allowed-countries`; `DELETE …/:id` | `sigurnost-zemlje-domeni.pregled`, `.uredi` | dozvoljene zemlje |
+| `GET /api/security/rejected-countries`, `/restriction-stats` | `sigurnost-zemlje-domeni.pregled` | 200 odbijeni pristupi po zemlji i brojevi |
+| `GET /api/security/allowed-country-codes` | `sigurnost-zemlje-domeni.pregled` | 200 svi dozvoljeni kodovi, da ih izbor zemlje ne nudi ponovo |
+| `GET`, `POST /api/security/blocked-email-domains`; `DELETE …/:id` | `sigurnost-zemlje-domeni.pregled`, `.uredi` | blokirani domeni; 201 vraća i broj postojećih računa s tog domena |
 
 Ugovori su u `shared/api/`. „Osoba“ je `{ id, email, firstName, lastName }` (`Person`), a „prijavljena osoba“ uz to nosi `mustCompleteProfile` (`CurrentUser`); oba su u `shared/api/authContract.ts`.
 
@@ -214,7 +228,7 @@ Ruta se pravi kroz `actionRoute` (traži akciju iz kataloga), `authenticatedRout
 
 ### Redoslijed obrade zahtjeva
 
-Sigurnosna zaglavlja → kompresija odgovora → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
+Sigurnosna zaglavlja → kompresija odgovora → provjera adrese i zemlje (`server/http/accessGate.ts`) → `Cache-Control: no-store` → provjera porijekla → JSON → ruta → 404 za nepoznatu API rutu → klijent → handler grešaka (`server/http/app.ts`).
 
 ### Zahtjev koji mijenja podatke
 
@@ -317,7 +331,7 @@ Pri startu servera katalog se upiše u `access_actions` i naprave se sistemski p
 
 System admin se prepoznaje po oznaci `users.is_system_admin`, a ne po paketu. Uvijek ima sve akcije ekrana s `isSystemAdminOnly` (`SYSTEM_ADMIN_ACTION_KEYS`) i samo njih; paketi i pojedinačne akcije na njega ne utiču. Zato ga nema na ekranu „Osobe i ekrani“, a na ekranu „Korisnici“ umjesto paketa ima oznaku „System admin“. `/api/moj-pristup` klijentu šalje `isSystemAdmin`.
 
-„Korisnici“, „Osobe i banke“, „Osobe i ekrani“ i „Paketi“ u katalogu imaju `isSystemAdminOnly: true`. Zato:
+„Korisnici“, „Osobe i banke“, „Osobe i ekrani“, „Paketi“ i četiri ekrana Sigurnosti u katalogu imaju `isSystemAdminOnly: true`. Zato:
 
 - vidi ih i koristi samo system admin; drugima ih nema u meniju, a server vraća `ACCESS_FORBIDDEN`;
 - njihove akcije se ne mogu staviti u paket (ni u „Korisničku zonu“) ni dodijeliti osobi: sheme primaju samo `GRANTABLE_ACTION_KEYS`, a forme nude samo `GRANTABLE_CATALOG`;
@@ -362,7 +376,7 @@ Migracija nije potrebna.
 
 - Adrese stranica su na bosanskom i iste za sve jezike.
 - Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
-- Filteri liste su u `FilterBar` (`components/list/filters.tsx`): mreža jednakih kolona s natpisom iznad svakog polja. Pretraga i rasponi (`SelectRangeFilter`, `DateRangeFilter`) zauzimaju dvije kolone, a glavna radnja ekrana je gore desno.
+- Filteri liste su u `FilterBar` (`components/list/filters.tsx`): mreža jednakih kolona s natpisom iznad svakog polja. Pretraga i rasponi zauzimaju dvije kolone. Raspon datuma je jedno polje (`components/list/DateRangeFilter.tsx`): otvara kalendar (`react-day-picker`) u kojem prvi klik bira početak (lista je tada „od“ tog dana), drugi kraj, a naredni počinje novi raspon. Kartica polja (`Popover` s `anchor="field"`) lebdi iznad stranice uz dugme i ne pomjera tabelu. Glavna radnja ekrana stoji u svom redu iznad filtera.
 - Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
 - Svaki poziv servera ide kroz TanStack Query (`useQuery`, `useMutation`), i iz forme, jer se 401, 403 i „ne postoji“ obrađuju na jednom mjestu (`app/queryClient.ts`). Forme računa prije prijave su izuzetak.
 - Kad paket, osoba ili banka više ne postoji, liste se same osvježe.
@@ -384,7 +398,8 @@ Migracija nije potrebna.
 
 Ekran je samo za system admina (`client/src/modules/users/`, `server/modules/users/`). Svaka radnja ima svoju akciju u katalogu, a vlastiti račun se ovdje ne može mijenjati, suspendovati ni obrisati.
 
-- **Lista:** pretraga po imenu, emailu ili tačnom ID-u; filteri stanje, paket, spol, godište od–do, datum registracije od–do i zadnja prijava od–do.
+- **Lista:** najnovije registrovani prvo; klik na zaglavlje kolone „Datum registracije“ mijenja smjer (`USER_SORT`, `sort` u `Column` tabele; na uskom ekranu je isto dugme iznad kartica). Pretraga po imenu ili emailu; filteri stanje, spol, datum rođenja i datum registracije. Zadnja prijava se vidi samo u panelu osobe. Svaki filter ima svoju kolonu u tabeli; račun bez ličnih podataka u kolonama Spol i Datum rođenja ima „Nema“. Datum rođenja je jedno polje (`modules/users/BirthRangeFilter.tsx`): za „od“ i „do“ se bira godina, a mjesec i dan po želji; bez njih raspon pokriva cijelu godinu, odnosno mjesec. Paketi osobe se vide u pregledu osobe, a filter po paketu je na ekranu „Osobe i ekrani“.
+- **Panel osobe:** u redu je jedno dugme. Olovka otvara panel (`EditUserDialog`) u kojem je gore forma, a ispod, samo za čitanje, stanje računa, datum registracije, zadnja prijava i paketi, zatim radnje nad računom (reset lozinke, suspenzija ili aktivacija, brisanje; `useAccountActions`) i historija pristupa. Vlastiti račun, koji se ovdje ne uređuje, ima oko i isti sadržaj samo za čitanje (`UserDetailsDialog`).
 - **Novi račun** (`userAccount.service.ts`): ime, prezime, email i privremena lozinka koju admin sam prenosi osobi. Račun je odmah aktivan i potvrđen, bez ličnih podataka i bez prihvaćenih uslova, kao u starom sistemu.
 - **Izmjena:** ime, prezime, email i lični podaci, ako ih račun ima. Upisuje se samo stvarna promjena, a u historiji ostaju nazivi promijenjenih polja, bez vrijednosti. Promjena emaila briše kodove i sve prijave osobe i mijenja kontakt u Brevu (stari se uklanja).
 - **Brisanje** (`userDeletion.service.ts`) se ne može poništiti. U jednoj transakciji: brišu se sesije, kodovi, lični podaci i sve dodjele (paketi, akcije, banke, timovi); u dnevnicima aktivnosti, sigurnosnih događaja i emailova i u porukama podršci (i onim poslanim bez prijave s istog emaila) nestaju adresa, IP, uređaj, naslov i tekst emaila; račun dobija ime „Deleted User“, email `deleted_<id>@deleted.local` i `deleted_at`. Red ostaje radi historije, a email se može ponovo registrovati. Šta je račun imao ostaje u `access_audit` (`user_deleted`). Kontakt potvrđenog računa se uklanja iz Breva. Tekst i slike poruka podršci ostaju. Modul koji doda tabelu s ličnim podacima dodaje svoj korak u `anonymiseUser`.
@@ -420,7 +435,7 @@ Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje ban
 
 ### Uređivanje javnih stranica
 
-Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Landing se uređuje na `/javne-stranice/landing`, jer landing na `/` svima izgleda isto; pravne stranice i „Naši rezultati“ se uređuju na svojoj javnoj adresi. Kod je u `client/src/modules/public-pages/`.
+Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Svaka stranica, i landing na `/`, uređuje se na svojoj javnoj adresi: osoba s pravom tamo vidi traku s dugmetom „Uredi stranicu“, a ostali samo stranicu. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
 - **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner i layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
@@ -437,7 +452,7 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Nesačuvane izmjene:** link u aplikaciji i „Nazad“ prvo pitaju, a zatvaranje taba pita browser. „Sačuvaj“ čeka dok se slika šalje.
 - **Dvije osobe istovremeno:** `PUT` nosi verziju od koje je uređivanje krenulo. Ako je neko drugi u međuvremenu sačuvao, server vraća 409, a osobi ostaje njen tekst na ekranu.
 
-Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, javna adresa u `PUBLIC_PAGE_PATH`, naziv u `PUBLIC_PAGE_TEXTS`, adresa za uređivanje u `PUBLIC_PAGE_ROUTE`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
+Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_check`), ekran u `PAGE_SCREEN`, shema u `PAGE_CONTENT_SCHEMA`, početni tekst u katalogu, javna adresa u `PUBLIC_PAGE_PATH`, naziv u `PUBLIC_PAGE_TEXTS`, komponenta od `Editable…` dijelova i `BlockZone` unutar `EditablePage`. Nova vrsta bloka: `BLOCK_TYPE`, shema, prikaz u `BLOCK_VIEW`, početni podaci u `createBlock`, postavke u `BlockSettings` i nazivi u katalogu; tsc javlja šta nedostaje. Sadržaj se čuva samo na jednom jeziku.
 
 ### SEO javnih stranica
 
@@ -492,6 +507,25 @@ Ekran „Podrška“ (`/podrska`, modul Administracija) je rad na porukama iz ob
 - **Slike** se daju samo uz tiket kojem pripadaju, sa `Cache-Control: no-store` kao i svi API odgovori.
 - **Emailovi podrške** (novi tiket, dodjela, promjena statusa) još se ne šalju; dolaze s notifikacijskim centrom.
 
+### Sigurnost
+
+Četiri ekrana u podmeniju Administracija → Sigurnost, samo za system admina. Kod je u `client/src/modules/security/` i `server/modules/security/`, a pravila za adrese i opsege u `shared/security/ipRange.ts` (ista na serveru i u formi).
+
+- **Logovi** (`/sigurnost-logovi`): registracije, prijave i odjave iz `activity_log`. Otvara se sa zadnjih 30 dana.
+- **Događaji** (`/sigurnost-dogadjaji`): Upozorenja (označavaju se kao pregledana), Pokušaji i Izmjene. Izmjene u Sigurnosti bilježe ko je šta promijenio.
+- **Zemlje i domeni** (`/sigurnost-zemlje-domeni`): dozvoljene zemlje, odbijeni pristupi po zemlji i domeni s kojih se ne može registrovati. Bosna i Hercegovina i zemlja iz koje je osoba prijavljena se ne mogu ukloniti. Blokada domena ne dira postojeće račune.
+- **Pristup** (`/sigurnost-pristup`): blokirane adrese, sumnjive adrese i izuzeci. Vlastita adresa se ne može blokirati, a izuzetak koji osobu jedini pušta u aplikaciju ne može se ukloniti ni suziti (`SECURITY_EXCEPTION_OWN_ACCESS`). Najširi opseg je /8 za IPv4 i /16 za IPv6.
+
+**Kako se zahtjev odbija** (`accessRules.service.ts`), ovim redom: izuzetak uvijek prolazi; blokirana adresa se odbija; adresa iz nedozvoljene zemlje se odbija. Adresa čija zemlja nije poznata i interna adresa se ne odbijaju po zemlji. API vraća 403 `SECURITY_ADDRESS_REJECTED` ili `SECURITY_COUNTRY_REJECTED`, a stranica kratku poruku. Odbijanje se zapisuje najviše jednom u minuti po adresi i najviše 300 puta u minuti ukupno, pa je broj odbijenih zahtjeva približan.
+
+- **Keš:** pravila se čitaju iz baze najviše jednom u minuti. Izmjena važi odmah na instanci na kojoj je napravljena, a na drugima za najviše minut. Kad baza ne radi, važe zadnja poznata pravila.
+- **Automatska blokada:** 20 neuspjelih prijava ili registracija s blokiranog domena u 15 minuta blokira adresu na 1 sat (`IP_AUTO_BLOCK`). Izuzete i interne adrese se ne blokiraju. IPv6 se broji i blokira po mreži /64.
+- **Zemlja adrese** dolazi iz paketa `geoip-country` (baza GeoLite2 firme MaxMind), bez poziva vanjskom servisu. Podaci se osvježavaju nadogradnjom paketa.
+- **Iza proxyja** `TRUSTED_PROXY_HOPS` mora biti tačan. Inače svi posjetioci imaju adresu proxyja, pa blokada jedne osobe pogađa sve.
+- **Ako system admin ostane bez pristupa** (npr. putuje u nedozvoljenu zemlju), u bazi se doda red u `allowed_countries` ili `ip_exceptions`; važi za najviše minut.
+
+**Razlike od starog:** događaji nemaju ozbiljnost; izmjena ima jednu vrstu događaja; IPv6 se vodi po /64; neuspjela registracija zbog neispravnih podataka se ne bilježi.
+
 ## 8. Ograničenje pokušaja
 
 Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe i poslije restarta i s više instanci.
@@ -545,7 +579,7 @@ Pri startu i zatim svaki sat (`server/jobs/`). Briše u serijama od 1000 redova,
 
 ## 11. Seed
 
-`npm run db:seed` upisuje akcije i paket „Korisnička zona“, 149 blokiranih domena i pravi račun s oznakom system admina, ali samo ako system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
+`npm run db:seed` upisuje akcije i paket „Korisnička zona“, 149 blokiranih domena, 35 dozvoljenih zemalja (samo u praznu tabelu; to radi i `db:migrate`) i pravi račun s oznakom system admina, ali samo ako system admina još nema. Ponovno pokretanje ništa ne duplira, ne mijenja lozinku admina i ne vraća domen koji je uklonjen. Ako email admina pripada nepotvrđenom računu, seed staje s greškom.
 
 ## 12. Lokalizacija
 

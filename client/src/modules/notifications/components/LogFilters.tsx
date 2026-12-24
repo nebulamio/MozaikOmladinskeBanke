@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { NOTIFICATION_EMAIL_STATUS } from "@shared/constants/notification.const";
 import type { NotificationEmailListQuery } from "@shared/validation/notification.schema";
-import { DateRangeFilter, FilterBar, SearchFilter, SelectFilter } from "../../../components/list/filters";
+import { DateRangeFilter } from "../../../components/list/DateRangeFilter";
+import { FilterBar, SearchFilter, SelectFilter } from "../../../components/list/filters";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ActionFilter } from "./ActionFilter";
 

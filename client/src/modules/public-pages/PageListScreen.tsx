@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageListItem } from "@shared/api/publicPageContract";
+import { PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
 import { queryKeys } from "../../api/queryKeys";
-import { PUBLIC_PAGE_ROUTE } from "../../app/clientRoutes.const";
 import { DataTable, type Column } from "../../components/list/DataTable";
 import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { PencilIcon } from "../../components/ui/icons";
@@ -30,7 +30,7 @@ export function PageListScreen({ screen }: { screen: PageScreenKey }) {
       header: t("list.name"),
       cell: ({ key }) => <span className="font-semibold">{t(`page.${key}`)}</span>,
     },
-    { key: "address", header: t("list.address"), cell: ({ key }) => PUBLIC_PAGE_ROUTE[key].view },
+    { key: "address", header: t("list.address"), cell: ({ key }) => PUBLIC_PAGE_PATH[key] },
     {
       key: "lastChange",
       header: t("list.lastChange"),
@@ -45,7 +45,7 @@ export function PageListScreen({ screen }: { screen: PageScreenKey }) {
       isActions: true,
       cell: ({ key }) => (
         <a
-          href={PUBLIC_PAGE_ROUTE[key].edit}
+          href={PUBLIC_PAGE_PATH[key]}
           target="_blank"
           rel="noopener"
           aria-label={t("list.edit", { page: t(`page.${key}`) })}

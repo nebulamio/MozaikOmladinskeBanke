@@ -79,6 +79,9 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Banke | `youth_banks` | `banks` | dio 4 | zapisano |
 | Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4 | provjereno s tabelama, osim logotipa |
 | Banke | `ob_committee_assignments` | `bank_team`, `user_banks` | dio 4 | zapisano; provjerava se kad tabele budu napravljene |
+| Sigurnost | `ip_blocks`, `ip_exceptions` | `ip_blocks`, `ip_exceptions` | adresa ili opseg u CIDR zapis; istekle blokade se ne prenose | zapisano |
+| Sigurnost | `geo_allowed_countries` | `allowed_countries` | kod zemlje; stara lista zamjenjuje početnu | zapisano |
+| Sigurnost | `blocked_domains` | `blocked_email_domains` | dodaju se domeni kojih nema, s razlogom | zapisano |
 
 Uloga se u starom čuva i u `users.role` i `users.secondary_role`, pa mapiranje na pakete mora obuhvatiti i njih.
 

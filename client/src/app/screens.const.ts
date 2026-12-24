@@ -10,6 +10,10 @@ const NotificationTemplatesPage = lazy(() => import("../modules/notifications/No
 const PackagesPage = lazy(() => import("../modules/packages/PackagesPage").then((module) => ({ default: module.PackagesPage })));
 const LegalPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.LegalPagesPage })));
 const PublicPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.PublicPagesPage })));
+const SecurityLogsPage = lazy(() => import("../modules/security/SecurityLogsPage").then((module) => ({ default: module.SecurityLogsPage })));
+const SecurityEventsPage = lazy(() => import("../modules/security/SecurityEventsPage").then((module) => ({ default: module.SecurityEventsPage })));
+const SecurityRestrictionsPage = lazy(() => import("../modules/security/SecurityRestrictionsPage").then((module) => ({ default: module.SecurityRestrictionsPage })));
+const SecurityIpAccessPage = lazy(() => import("../modules/security/SecurityIpAccessPage").then((module) => ({ default: module.SecurityIpAccessPage })));
 const SupportPage = lazy(() => import("../modules/support/SupportPage").then((module) => ({ default: module.SupportPage })));
 const UserAccessPage = lazy(() => import("../modules/user-access/UserAccessPage").then((module) => ({ default: module.UserAccessPage })));
 const UserBanksPage = lazy(() => import("../modules/user-banks/UserBanksPage").then((module) => ({ default: module.UserBanksPage })));
@@ -31,4 +35,8 @@ export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType 
   [SCREEN.PUBLIC_PAGES]: { path: SCREEN_ROUTE[SCREEN.PUBLIC_PAGES], Page: PublicPagesPage },
   [SCREEN.LEGAL_PAGES]: { path: SCREEN_ROUTE[SCREEN.LEGAL_PAGES], Page: LegalPagesPage },
   [SCREEN.SUPPORT]: { path: SCREEN_ROUTE[SCREEN.SUPPORT], Page: SupportPage },
+  [SCREEN.SECURITY_LOGS]: { path: SCREEN_ROUTE[SCREEN.SECURITY_LOGS], Page: SecurityLogsPage },
+  [SCREEN.SECURITY_EVENTS]: { path: SCREEN_ROUTE[SCREEN.SECURITY_EVENTS], Page: SecurityEventsPage },
+  [SCREEN.SECURITY_RESTRICTIONS]: { path: SCREEN_ROUTE[SCREEN.SECURITY_RESTRICTIONS], Page: SecurityRestrictionsPage },
+  [SCREEN.SECURITY_IP_ACCESS]: { path: SCREEN_ROUTE[SCREEN.SECURITY_IP_ACCESS], Page: SecurityIpAccessPage },
 };

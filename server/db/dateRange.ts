@@ -8,7 +8,7 @@ function startOfDay(date: string, addDays = 0): SQL {
 }
 
 /** Filter od–do; oba dana su uključena, a izostavljen kraj ne ograničava. */
-export function isWithinDays(column: PgColumn, from: string | undefined, to: string | undefined): SQL | undefined {
+export function isWithinDays(column: PgColumn | SQL, from: string | undefined, to: string | undefined): SQL | undefined {
   return and(
     from ? sql`${column} >= ${startOfDay(from)}` : undefined,
     to ? sql`${column} < ${startOfDay(to, 1)}` : undefined,

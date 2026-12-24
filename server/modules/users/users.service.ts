@@ -20,15 +20,10 @@ const AUDIT_TYPE_BY_STATUS = {
 
 export async function listUsers(query: UserListQuery): Promise<ListResponse<UserListItem>> {
   const { rows, total } = await findUsersPage(db, query);
-  const packagesByUser = await findPackagesOfUsers(
-    db,
-    rows.map(({ id }) => id),
-  );
   const items = rows.map((row) => ({
     ...row,
     createdAt: row.createdAt.toISOString(),
     lastLoginAt: row.lastLoginAt?.toISOString() ?? null,
-    packages: packagesByUser.get(row.id) ?? [],
   }));
   return { items, total, page: query.page, pageSize: query.pageSize };
 }

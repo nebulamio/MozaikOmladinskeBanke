@@ -31,7 +31,19 @@ export function UserDialogs({ open, onClose, onDone }: UserDialogsProps) {
     onDone(done);
     for (const queryKey of changedKeys) void queryClient.invalidateQueries({ queryKey });
   }
-  const everyPersonList = [queryKeys.users.all, queryKeys.userAccess.all, queryKeys.userBanks.lists, queryKeys.bankTeam.all];
+  const everyPersonList = [
+    queryKeys.users.all,
+    queryKeys.userAccess.all,
+    queryKeys.userBanks.lists,
+    queryKeys.bankTeam.all,
+  ];
+  /** Brisanje skida i pakete, banke i timove, pa se mijenjaju i njihovi brojevi. */
+  const onDeleted = (name: string) =>
+    finish({ message: t("delete.done", { name }), isDeleted: true }, [
+      ...everyPersonList,
+      queryKeys.packages.all,
+      queryKeys.banks.lists,
+    ]);
 
   switch (open.kind) {
     case "create":
@@ -46,24 +58,12 @@ export function UserDialogs({ open, onClose, onDone }: UserDialogsProps) {
         <EditUserDialog
           user={open.user}
           onSaved={(name) => finish({ message: t("update.done", { name }), isDeleted: false }, everyPersonList)}
+          onDeleted={onDeleted}
           onClose={onClose}
         />
       );
     case "view":
-      return (
-        <UserDetailsDialog
-          user={open.user}
-          onDeleted={(name) =>
-            // Brisanje skida i pakete, banke i timove, pa se mijenjaju i njihovi brojevi.
-            finish({ message: t("delete.done", { name }), isDeleted: true }, [
-              ...everyPersonList,
-              queryKeys.packages.all,
-              queryKeys.banks.lists,
-            ])
-          }
-          onClose={onClose}
-        />
-      );
+      return <UserDetailsDialog user={open.user} onDeleted={onDeleted} onClose={onClose} />;
     default:
       return open satisfies never;
   }

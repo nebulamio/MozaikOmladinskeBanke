@@ -5,8 +5,8 @@ import { ACCESS_AUDIT_TYPE } from "@shared/constants/accessAudit.const";
 import { isTeamRolePackage, SYSTEM_PACKAGE } from "@shared/constants/package.const";
 import { PACKAGES_NAME_UNIQUE } from "@shared/schema/access.table";
 import type { PackageInput, PackageListQuery } from "@shared/validation/access.schema";
-import { db, type DbExecutor, type Transaction } from "../../db/client";
-import { isUniqueViolation } from "../../db/dbError";
+import { db, type DbExecutor } from "../../db/client";
+import { transactUnique } from "../../db/transactUnique";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { packageNotFound, packageRoleActionNotAllowed, packageSystemLocked } from "../access/accessErrors";
 import { lockPackageForChange } from "../access/accessRules.service";
@@ -34,15 +34,7 @@ async function findActions(executor: DbExecutor, packageId: number): Promise<Act
   return inCatalogOrder(await findPackageActions(executor, packageId));
 }
 
-/** O zauzetom nazivu odlučuje unique indeks, pa pravilo važi i kad dva zahtjeva stignu istovremeno. */
-async function changeWithUniqueName<T>(change: (tx: Transaction) => Promise<T>): Promise<T> {
-  try {
-    return await db.transaction(change);
-  } catch (error) {
-    if (isUniqueViolation(error, PACKAGES_NAME_UNIQUE)) throw packageNameTaken();
-    throw error;
-  }
-}
+const UNIQUE_ERRORS = { [PACKAGES_NAME_UNIQUE]: packageNameTaken };
 
 export async function listPackages(query: PackageListQuery): Promise<ListResponse<PackageListItem>> {
   const { items, total } = await findPackages(db, query);
@@ -56,7 +48,7 @@ export async function getPackage(packageId: number): Promise<PackageDetails> {
 }
 
 export function createPackage(actorId: number, { name, actions }: PackageInput): Promise<CreatedPackage> {
-  return changeWithUniqueName(async (tx) => {
+  return transactUnique(UNIQUE_ERRORS, async (tx) => {
     const id = await insertPackage(tx, name, actorId);
     await addPackageActions(tx, id, actions);
     await insertAccessAudit(tx, {
@@ -70,7 +62,7 @@ export function createPackage(actorId: number, { name, actions }: PackageInput):
 }
 
 export function updatePackage(actorId: number, packageId: number, { name, actions }: PackageInput): Promise<void> {
-  return changeWithUniqueName(async (tx) => {
+  return transactUnique(UNIQUE_ERRORS, async (tx) => {
     const locked = await lockPackageForChange(tx, packageId);
     if (locked.systemKey !== null && locked.name !== name) throw packageSystemLocked();
     // Akcija bez opsega banke bi kroz ulogu u timu važila za sve banke.

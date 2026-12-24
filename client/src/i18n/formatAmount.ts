@@ -1,13 +1,21 @@
 import { LOCALES } from "@shared/constants/locale.const";
 import { i18n } from ".";
+import { currentLocale } from "./currentLocale";
 
 const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
 // Chrome nema bosanski u `Intl`; njemački ima isti zapis, „1.500,50“.
-const BOSNIAN = new Intl.NumberFormat("de", TWO_DECIMALS);
-const ENGLISH = new Intl.NumberFormat("en", TWO_DECIMALS);
+const FORMATS = {
+  [LOCALES.BS]: { amount: new Intl.NumberFormat("de", TWO_DECIMALS), count: new Intl.NumberFormat("de") },
+  [LOCALES.EN]: { amount: new Intl.NumberFormat("en", TWO_DECIMALS), count: new Intl.NumberFormat("en") },
+} as const;
+const currentFormats = () => FORMATS[currentLocale()];
 
 /** Iznos s valutom, npr. „1.500,50 KM“. */
 export function formatAmount(amount: number): string {
-  const format = i18n.language === LOCALES.EN ? ENGLISH : BOSNIAN;
-  return i18n.t("format.amount", { amount: format.format(amount) });
+  return i18n.t("format.amount", { amount: currentFormats().amount.format(amount) });
+}
+
+/** Cijeli broj s razdvojenim hiljadama, npr. „65.536“. */
+export function formatCount(count: number): string {
+  return currentFormats().count.format(count);
 }

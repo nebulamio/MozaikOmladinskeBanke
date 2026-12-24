@@ -1,7 +1,7 @@
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
 import { NEW_PASSWORD_PATH } from "@shared/constants/passwordResetLink.const";
 import { normalizePath } from "@shared/pages/normalizePath";
-import { PUBLIC_PAGE, PUBLIC_PAGE_PATH, type PublicPageKey } from "@shared/constants/publicPage.const";
+import { PUBLIC_PAGE, PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
 
 export const CLIENT_ROUTE = {
   /** Javna početna; vide je i posjetilac i prijavljena osoba. */
@@ -61,16 +61,10 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
   [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
   [SCREEN.SUPPORT]: "/podrska",
-};
-
-/** Adresa javne stranice i adresa na kojoj se uređuje. */
-export const PUBLIC_PAGE_ROUTE: Record<PublicPageKey, { view: string; edit: string }> = {
-  // Landing na javnoj adresi izgleda svima isto, pa se uređuje na posebnoj.
-  [PUBLIC_PAGE.LANDING]: { view: CLIENT_ROUTE.LANDING, edit: `${SCREEN_ROUTE[SCREEN.PUBLIC_PAGES]}/landing` },
-  [PUBLIC_PAGE.TERMS_OF_USE]: { view: CLIENT_ROUTE.TERMS_OF_USE, edit: CLIENT_ROUTE.TERMS_OF_USE },
-  [PUBLIC_PAGE.PRIVACY_POLICY]: { view: CLIENT_ROUTE.PRIVACY_POLICY, edit: CLIENT_ROUTE.PRIVACY_POLICY },
-  [PUBLIC_PAGE.PAYMENT_SECURITY]: { view: CLIENT_ROUTE.PAYMENT_SECURITY, edit: CLIENT_ROUTE.PAYMENT_SECURITY },
-  [PUBLIC_PAGE.RESULTS]: { view: CLIENT_ROUTE.RESULTS, edit: CLIENT_ROUTE.RESULTS },
+  [SCREEN.SECURITY_LOGS]: "/sigurnost-logovi",
+  [SCREEN.SECURITY_EVENTS]: "/sigurnost-dogadjaji",
+  [SCREEN.SECURITY_RESTRICTIONS]: "/sigurnost-zemlje-domeni",
+  [SCREEN.SECURITY_IP_ACCESS]: "/sigurnost-pristup",
 };
 
 const PUBLIC_ROUTES: ReadonlySet<string> = new Set([

@@ -1,5 +1,6 @@
 import { AUTH_CODE_TTL_MINUTES } from "@shared/constants/authCode.const";
 import { BANK_FOUNDED_YEAR_MAX, BANK_FOUNDED_YEAR_MIN, BANK_YEARS_AHEAD } from "@shared/constants/bank.const";
+import { AUTO_BLOCK_STATS_HOURS, IP_AUTO_BLOCK } from "@shared/constants/ipAccess.const";
 import { IMAGE_MAX_MEGABYTES } from "@shared/constants/image.const";
 import { PASSWORD_MIN_LENGTH } from "@shared/constants/password.const";
 import { RATE_LIMIT_RULE } from "@shared/constants/rateLimit.const";
@@ -12,6 +13,7 @@ import {
   SUPPORT_SUBJECT_MAX_LENGTH,
   SUPPORT_SUBJECT_MIN_LENGTH,
 } from "@shared/constants/support.const";
+import { SECURITY_STATS_DAYS } from "@shared/constants/securityEvent.const";
 import { REGISTRATION_MIN_AGE_YEARS } from "@shared/constants/user.const";
 
 /** Vrijednosti dostupne svakoj poruci kao `{{ime}}`; granice dolaze iz istih konstanti kao validacija. */
@@ -31,4 +33,7 @@ export const INTERPOLATION_DEFAULTS = {
   supportNotesMax: SUPPORT_NOTES_MAX_LENGTH,
   supportAttachmentMaxCount: SUPPORT_ATTACHMENT_MAX_COUNT,
   supportAttachmentMaxMegabytes: SUPPORT_ATTACHMENT_MAX_MEGABYTES,
+  autoBlockStatsHours: AUTO_BLOCK_STATS_HOURS,
+  securityStatsDays: SECURITY_STATS_DAYS,
+  autoBlockWindowMinutes: IP_AUTO_BLOCK.WINDOW_MINUTES,
 } as const;

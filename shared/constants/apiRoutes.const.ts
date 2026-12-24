@@ -5,6 +5,7 @@ export const API_PREFIX = "/api";
 
 const AUTH_PREFIX = `${API_PREFIX}/auth`;
 const ACCOUNT_PREFIX = `${API_PREFIX}/account`;
+const SECURITY_PREFIX = `${API_PREFIX}/security`;
 
 export const API_ROUTES = {
   AUTH: {
@@ -117,6 +118,32 @@ export const API_ROUTES = {
     /** Dodjela sebi. */
     TAKE: `${API_PREFIX}/support-tickets/:id/take`,
     NOTES: `${API_PREFIX}/support-tickets/:id/notes`,
+  },
+  /** Ekrani Sigurnosti; samo system admin. */
+  SECURITY: {
+    ACTIVITY: `${SECURITY_PREFIX}/activity`,
+    /** Brojevi za istu pretragu i period kao lista. */
+    ACTIVITY_STATS: `${SECURITY_PREFIX}/activity-stats`,
+    EVENTS: `${SECURITY_PREFIX}/events`,
+    EVENT_STATS: `${SECURITY_PREFIX}/event-stats`,
+    EVENT_REVIEW: `${SECURITY_PREFIX}/events/:id/review`,
+    /** Adresa i zemlja s koje osoba trenutno pristupa. */
+    OWN_LOCATION: `${SECURITY_PREFIX}/own-location`,
+    IP_ACCESS_STATS: `${SECURITY_PREFIX}/ip-access-stats`,
+    IP_BLOCKS: `${SECURITY_PREFIX}/ip-blocks`,
+    IP_BLOCK: `${SECURITY_PREFIX}/ip-blocks/:id`,
+    SUSPICIOUS_ADDRESSES: `${SECURITY_PREFIX}/suspicious-addresses`,
+    IP_EXCEPTIONS: `${SECURITY_PREFIX}/ip-exceptions`,
+    IP_EXCEPTION: `${SECURITY_PREFIX}/ip-exceptions/:id`,
+    RESTRICTION_STATS: `${SECURITY_PREFIX}/restriction-stats`,
+    ALLOWED_COUNTRIES: `${SECURITY_PREFIX}/allowed-countries`,
+    /** Svi dozvoljeni kodovi, za izbor zemlje. */
+    ALLOWED_COUNTRY_CODES: `${SECURITY_PREFIX}/allowed-country-codes`,
+    ALLOWED_COUNTRY: `${SECURITY_PREFIX}/allowed-countries/:id`,
+    /** Zemlje iz kojih su zahtjevi odbijeni. */
+    REJECTED_COUNTRIES: `${SECURITY_PREFIX}/rejected-countries`,
+    EMAIL_DOMAINS: `${SECURITY_PREFIX}/blocked-email-domains`,
+    EMAIL_DOMAIN: `${SECURITY_PREFIX}/blocked-email-domains/:id`,
   },
 } as const;
 
