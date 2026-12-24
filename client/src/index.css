@@ -1,11 +1,10 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter/wght.css";
-@import "@fontsource-variable/space-grotesk/wght.css";
 
 /* Tema odobrena 24.12.2026: tamnoplava, plava, žuta i narandžasta, bez crne i ljubičaste. Komponente koriste samo ove tokene, nikad boju direktno. */
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-heading: "Space Grotesk Variable", "Inter Variable", sans-serif;
+  --font-heading: var(--font-sans);
 
   --color-brand: #2782b8;
   /* Tekst na bijeloj i bijeli tekst na dugmetu: #2782b8 ima kontrast 4,2:1, ispod WCAG AA (4,5:1). */

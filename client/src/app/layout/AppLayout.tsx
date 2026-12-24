@@ -27,8 +27,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
   // Landing izgleda isto i dok se uređuje.
   const landing = PUBLIC_PAGE_ROUTE[PUBLIC_PAGE.LANDING];
   const isLanding = location === landing.view || location === landing.edit;
-  // Naslovi u aplikaciji, na prijavi i na landingu su Inter; ostale javne stranice zadržavaju Space Grotesk.
-  const headingStyle = isPublic && !isLanding ? "" : "[--font-heading:var(--font-sans)]";
   // Landing, prijava i registracija (`AuthPage`) su na bijelom; ostale stranice bez menija zadržavaju podlogu ispod kartice.
   const pageBackgroundStyle = isInMySpace ? "bg-canvas" : "has-data-auth-page:bg-card";
   const backgroundStyle = isLanding ? "bg-card" : pageBackgroundStyle;
@@ -40,7 +38,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [location]);
 
   return (
-    <div className={`flex min-h-dvh flex-col ${headingStyle} ${backgroundStyle}`}>
+    <div className={`flex min-h-dvh flex-col ${backgroundStyle}`}>
       {/* Prvo u redoslijedu, da se do njega tastaturom dođe odmah. */}
       <CookieBanner />
       <AppHeader
