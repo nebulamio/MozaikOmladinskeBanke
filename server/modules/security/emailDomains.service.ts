@@ -45,7 +45,7 @@ export async function blockDomain(
   input: BlockedEmailDomainInput,
 ): Promise<BlockedEmailDomainCreated> {
   const { domain } = input;
-  await transactUnique(BLOCKED_EMAIL_DOMAINS_DOMAIN_UNIQUE, domainAlreadyBlocked, async (tx) => {
+  await transactUnique({ [BLOCKED_EMAIL_DOMAINS_DOMAIN_UNIQUE]: domainAlreadyBlocked }, async (tx) => {
     await insertDomain(tx, input, userId);
     await insertSecurityEvent(tx, { type: SECURITY_EVENT_TYPE.DOMAIN_BLOCKED, userId, metadata: { domain }, context });
   });

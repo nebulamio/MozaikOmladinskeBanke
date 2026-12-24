@@ -8,8 +8,9 @@ import { queryKeys } from "../../api/queryKeys";
 import type { Column } from "../../components/list/DataTable";
 import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
-import { BUTTON_STYLE, ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
-import { EyeIcon, PencilIcon, PlusIcon } from "../../components/ui/icons";
+import { CreateButton } from "../../components/ui/CreateButton";
+import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
+import { EyeIcon, PencilIcon } from "../../components/ui/icons";
 import { formatDate } from "../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { fullName } from "../access/fullName";
@@ -24,6 +25,7 @@ import { fetchUsers } from "./users.api";
 
 export function UsersPage() {
   const { t } = useTranslation(I18N_NAMESPACE.USERS);
+  const { t: tCommon } = useTranslation();
   const { title } = useScreenTexts(SCREEN.USERS);
   const canCreate = useCan(ACTION.USERS_CREATE);
   const canEdit = useCan(ACTION.USERS_EDIT);
@@ -50,11 +52,11 @@ export function UsersPage() {
   const columns: readonly Column<UserListItem>[] = [
     { key: "person", header: t("field.person"), cell: (user) => <PersonCell person={user} /> },
     { key: "state", header: t("field.state"), cell: ({ state }) => <AccountStateTag state={state} /> },
-    { key: "gender", header: t("field.gender"), cell: ({ gender }) => (gender ? t(`gender.${gender}`) : t("noData")) },
+    { key: "gender", header: t("field.gender"), cell: ({ gender }) => (gender ? t(`gender.${gender}`) : tCommon("list.none")) },
     {
       key: "birthDate",
       header: t("field.birthDate"),
-      cell: ({ birthDate }) => (birthDate ? formatDate(birthDate) : t("noData")),
+      cell: ({ birthDate }) => (birthDate ? formatDate(birthDate) : tCommon("list.none")),
     },
     {
       key: "createdAt",
@@ -102,19 +104,7 @@ export function UsersPage() {
       <UserFilters
         filters={filters}
         onChange={setFilters}
-        action={
-          canCreate && (
-            <button
-              ref={createButton}
-              type="button"
-              onClick={() => openDialog({ kind: "create" })}
-              className={BUTTON_STYLE.primary}
-            >
-              <PlusIcon className="size-4" />
-              {t("create.action")}
-            </button>
-          )
-        }
+        action={canCreate && <CreateButton ref={createButton} label={t("create.action")} onClick={() => openDialog({ kind: "create" })} />}
       />
       <ListView caption={title} query={users} columns={columns} rowKey={({ id }) => id} onPageChange={setPage} />
       {dialog && (

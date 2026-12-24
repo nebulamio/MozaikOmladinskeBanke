@@ -37,7 +37,7 @@ function assertNotOwnAddress(cidr: string, ownIp: string | null): void {
 
 /** Upis i njegov trag idu zajedno, a nova pravila važe odmah poslije njih. */
 async function saveBlock(change: (tx: Transaction) => Promise<void>): Promise<void> {
-  await transactUnique(IP_BLOCKS_RANGE_UNIQUE, blockAlreadyExists, change);
+  await transactUnique({ [IP_BLOCKS_RANGE_UNIQUE]: blockAlreadyExists }, change);
   refreshAccessRules();
 }
 

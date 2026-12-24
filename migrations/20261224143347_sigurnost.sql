@@ -47,6 +47,7 @@ ALTER TABLE "security_events" DROP CONSTRAINT "security_events_type_check";--> s
 ALTER TABLE "blocked_email_domains" ADD COLUMN "reason" varchar(200);--> statement-breakpoint
 ALTER TABLE "security_events" ADD COLUMN "country_code" char(2);--> statement-breakpoint
 ALTER TABLE "security_events" ADD COLUMN "domain" varchar(253);--> statement-breakpoint
+UPDATE "security_events" SET "domain" = "metadata"->>'domain', "metadata" = "metadata" - 'domain' WHERE "metadata" ? 'domain';--> statement-breakpoint
 ALTER TABLE "security_events" ADD COLUMN "reviewed_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "security_events" ADD COLUMN "reviewed_by" integer;--> statement-breakpoint
 ALTER TABLE "allowed_countries" ADD CONSTRAINT "allowed_countries_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint

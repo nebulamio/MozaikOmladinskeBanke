@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FormProvider } from "react-hook-form";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -34,7 +35,8 @@ interface EditUserDialogProps {
 /** Jedan panel za osobu: gore se mijenja ono što se može mijenjati, a ispod je ostalo o računu, samo za čitanje. */
 export function EditUserDialog({ user, onSaved, onDeleted, onClose }: EditUserDialogProps) {
   const { title: screenTitle } = useScreenTexts(SCREEN.USERS);
-  const { data, error, refetch, isFetchedAfterMount } = useQuery({
+  const [openedAt] = useState(Date.now);
+  const { data, dataUpdatedAt, error, refetch } = useQuery({
     queryKey: queryKeys.users.details(user.id),
     queryFn: () => fetchUserDetails(user.id),
     // Iz otvorenog pregleda podaci su još u memoriji; forma se uvijek puni sa servera, i to jednom,
@@ -43,8 +45,8 @@ export function EditUserDialog({ user, onSaved, onDeleted, onClose }: EditUserDi
     staleTime: Infinity,
   });
 
-  // Forma nastaje tek s podacima, pa polja odmah imaju sačuvane vrijednosti.
-  if (data && isFetchedAfterMount && !error) {
+  // Forma nastaje tek s podacima učitanim za ovaj panel, a kasnije neuspjelo čitanje je ne sklanja, da unos ne propadne.
+  if (data && dataUpdatedAt >= openedAt) {
     return <EditUserForm details={data} onSaved={onSaved} onDeleted={onDeleted} onClose={onClose} />;
   }
   return (

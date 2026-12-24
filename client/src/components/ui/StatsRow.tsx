@@ -1,5 +1,5 @@
-import { StatCard } from "../../../components/ui/StatCard";
-import { LoadError } from "../../../components/ui/LoadError";
+import { StatCard } from "./StatCard";
+import { LoadError } from "./LoadError";
 
 interface StatsRowProps<TStats> {
   query: { data: TStats | undefined; error: Error | null; refetch: () => unknown };

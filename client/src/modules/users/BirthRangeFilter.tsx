@@ -1,13 +1,10 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DAY_OPTIONS, getBirthYearOptions, MONTHS, twoDigits } from "../../components/form/dateParts";
 import { SelectInput } from "../../components/form/SelectInput";
-import { FILTER_STYLE, LABEL_STYLE, WIDE_STYLE } from "../../components/list/filterStyles";
-import type { Range } from "../../components/list/filters";
-import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
-import { CalendarIcon } from "../../components/ui/icons";
-import { Popover } from "../../components/ui/Popover";
+import { LABEL_STYLE, WIDE_STYLE } from "../../components/list/filterStyles";
+import { describeRange, RangePopover, type Range } from "../../components/list/RangePopover";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
-import { DAY_OPTIONS, getYearOptions, MONTHS, twoDigits } from "../auth/components/BirthDateSelects";
 
 const EMPTY = { year: "", month: "", day: "" };
 type Parts = typeof EMPTY;
@@ -49,72 +46,41 @@ export function BirthRangeFilter({ label, onChange }: BirthRangeFilterProps) {
   const [parts, setParts] = useState<Record<Edge, Parts>>({ from: EMPTY, to: EMPTY });
   const range = { from: toDate(parts.from, "from"), to: toDate(parts.to, "to") };
   const isReversed = range.from !== undefined && range.to !== undefined && range.from > range.to;
-  const text = describe();
 
   function change(next: Record<Edge, Parts>): void {
     setParts(next);
     onChange({ from: toDate(next.from, "from"), to: toDate(next.to, "to") });
   }
 
-  function describe(): string {
-    const [start, end] = EDGES.map((edge) => {
-      const { year, month, day } = parts[edge];
-      const monthKey = MONTHS.find((value) => value === month);
-      if (!year) return undefined;
-      if (!monthKey) return t("birth.year", { year });
-      if (!day) return t("birth.month", { month: tCommon(`month.${monthKey}`), year });
-      return t("birth.day", { day: Number(day), month: Number(month), year });
-    });
-    if (start === undefined && end === undefined) return tCommon("list.allDates");
-    if (start === undefined) return tCommon("list.dateUntil", { date: end });
-    if (end === undefined) return tCommon("list.dateSince", { date: start });
-    return start === end ? start : tCommon("list.dateRange", { from: start, to: end });
+  function describe(edge: Edge): string | undefined {
+    const { year, month, day } = parts[edge];
+    const monthKey = MONTHS.find((value) => value === month);
+    if (!year) return undefined;
+    if (!monthKey) return t("birth.year", { year });
+    if (!day) return t("birth.month", { month: tCommon(`month.${monthKey}`), year });
+    return t("birth.day", { day: Number(day), month: Number(month), year });
   }
 
   return (
     <div className={WIDE_STYLE}>
-      <span className={LABEL_STYLE}>{label}</span>
-      <Popover
-        anchor="field"
-        panelLabel={label}
-        label={tCommon("list.dateRangeLabel", { label, range: isReversed ? `${text}. ${t("birth.reversed")}` : text })}
-        buttonClassName={`${FILTER_STYLE} flex items-center justify-between gap-2 text-left ${isReversed ? "border-danger" : ""}`}
-        trigger={
-          <>
-            <span className={`truncate ${range.from === undefined && range.to === undefined ? "text-muted" : ""}`}>
-              {text}
-            </span>
-            <CalendarIcon className="size-4 shrink-0 text-muted" />
-          </>
-        }
+      <RangePopover
+        label={label}
+        text={describeRange(describe("from"), describe("to"), tCommon)}
+        isEmpty={range.from === undefined && range.to === undefined}
+        error={isReversed ? t("birth.reversed") : undefined}
+        onClear={() => change({ from: EMPTY, to: EMPTY })}
       >
-        {(close) => (
-          <div className="grid gap-3 p-3">
-            {EDGES.map((edge) => (
-              <PartsSelects
-                key={edge}
-                legend={t(`birth.${edge}`)}
-                parts={parts[edge]}
-                isInvalid={isReversed}
-                errorId={errorId}
-                onChange={(changed) => change({ ...parts, [edge]: tidy(changed) })}
-              />
-            ))}
-            <div className="flex justify-between gap-2 border-t border-soft pt-3">
-              <button
-                type="button"
-                onClick={() => change({ from: EMPTY, to: EMPTY })}
-                className={BUTTON_STYLE.secondary}
-              >
-                {tCommon("list.dateRangeClear")}
-              </button>
-              <button type="button" onClick={close} className={BUTTON_STYLE.primary}>
-                {tCommon("list.dateRangeDone")}
-              </button>
-            </div>
-          </div>
-        )}
-      </Popover>
+        {EDGES.map((edge) => (
+          <PartsSelects
+            key={edge}
+            legend={t(`birth.${edge}`)}
+            parts={parts[edge]}
+            isInvalid={isReversed}
+            errorId={errorId}
+            onChange={(changed) => change({ ...parts, [edge]: tidy(changed) })}
+          />
+        ))}
+      </RangePopover>
       {/* Uz polje, da se vidi i kad je kartica zatvorena; ne prekida čitač ekrana dok se bira. */}
       <div aria-live="polite">
         {isReversed && (
@@ -152,7 +118,7 @@ function PartsSelects({ legend, parts, isInvalid, errorId, onChange }: PartsSele
         <SelectInput
           {...control}
           placeholder={t("field.selectYear")}
-          options={getYearOptions()}
+          options={getBirthYearOptions()}
           value={year}
           onChange={(event) => onChange({ ...parts, year: event.target.value })}
         />

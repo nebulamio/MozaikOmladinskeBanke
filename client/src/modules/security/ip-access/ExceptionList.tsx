@@ -14,7 +14,7 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
 import { AddedFilters, type AddedListFilters } from "../components/AddedFilters";
 import { AddedCell, StackedCell } from "../components/cells";
-import { CreateButton } from "../components/CreateButton";
+import { CreateButton } from "../../../components/ui/CreateButton";
 import { RowButton } from "../components/RowButton";
 import { deleteIpException, fetchIpExceptions } from "../security.api";
 import type { SecurityListProps } from "../useSecurityDone";

@@ -1,5 +1,6 @@
 import { LOCALES } from "@shared/constants/locale.const";
 import { i18n } from ".";
+import { currentLocale } from "./currentLocale";
 
 const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
 // Chrome nema bosanski u `Intl`; njemački ima isti zapis, „1.500,50“.
@@ -7,7 +8,7 @@ const FORMATS = {
   [LOCALES.BS]: { amount: new Intl.NumberFormat("de", TWO_DECIMALS), count: new Intl.NumberFormat("de") },
   [LOCALES.EN]: { amount: new Intl.NumberFormat("en", TWO_DECIMALS), count: new Intl.NumberFormat("en") },
 } as const;
-const currentFormats = () => FORMATS[i18n.language === LOCALES.EN ? LOCALES.EN : LOCALES.BS];
+const currentFormats = () => FORMATS[currentLocale()];
 
 /** Iznos s valutom, npr. „1.500,50 KM“. */
 export function formatAmount(amount: number): string {

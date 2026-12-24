@@ -5,7 +5,7 @@ import { SCREEN } from "@shared/access/catalog";
 import { queryKeys } from "../../api/queryKeys";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { SecurityViewsPage } from "./components/SecurityViewsPage";
-import { StatsRow } from "./components/StatsRow";
+import { StatsRow } from "../../components/ui/StatsRow";
 import { BlockList } from "./ip-access/BlockList";
 import { ExceptionList } from "./ip-access/ExceptionList";
 import { SuspiciousList } from "./ip-access/SuspiciousList";

@@ -1,34 +1,15 @@
 import { forwardRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BIRTH_YEAR_MIN, REGISTRATION_MIN_AGE_YEARS } from "@shared/constants/user.const";
+import { DAY_OPTIONS, getBirthYearOptions, MONTHS } from "../../../components/form/dateParts";
 import type { GroupControlProps } from "../../../components/form/FieldGroup";
 import { SelectInput } from "../../../components/form/SelectInput";
 
-const DAYS_IN_LONGEST_MONTH = 31;
-/** Vrijednost je dio ISO datuma, a ujedno ključ naziva u katalogu. */
-export const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const;
 const EMPTY_PARTS = { year: "", month: "", day: "" };
 
 /** Dijelovi sačuvanog datuma `YYYY-MM-DD`; bez njega su svi izbori prazni. */
 function toParts(birthDate: string | undefined): typeof EMPTY_PARTS {
   const [year, month, day] = birthDate?.split("-") ?? [];
   return year && month && day ? { year, month, day } : EMPTY_PARTS;
-}
-
-export const twoDigits = (value: number) => String(value).padStart(2, "0");
-
-export const DAY_OPTIONS = Array.from({ length: DAYS_IN_LONGEST_MONTH }, (_, index) => ({
-  value: twoDigits(index + 1),
-  label: String(index + 1),
-}));
-
-export function getYearOptions() {
-  // Godina po UTC-u, kao u provjeri godina u `shared/validation/birthDate.ts`.
-  const latestYear = new Date().getUTCFullYear() - REGISTRATION_MIN_AGE_YEARS;
-  return Array.from({ length: latestYear - BIRTH_YEAR_MIN + 1 }, (_, index) => {
-    const year = String(latestYear - index);
-    return { value: year, label: year };
-  });
 }
 
 interface BirthDateSelectsProps {
@@ -75,7 +56,7 @@ export const BirthDateSelects = forwardRef<HTMLSelectElement, BirthDateSelectsPr
       />
       <SelectInput
         placeholder={t("field.selectYear")}
-        options={getYearOptions()}
+        options={getBirthYearOptions()}
         autoComplete="bday-year"
         {...control}
         value={parts.year}

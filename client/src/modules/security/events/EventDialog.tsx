@@ -32,7 +32,8 @@ export function EventDialog({ event, canReview, onReviewed, onClose }: EventDial
   const { run, isPending, error } = useSingleMutation(() => reviewSecurityEvent(event.id), onReviewed);
   const { person, metadata, reviewed, ip, countryCode, userAgent } = event;
   const { email, domain, range, previousRange, duration, attempts, method, path } = metadata;
-  const country = countryCode ?? metadata.countryCode;
+  // Izmjena pravila govori o svojoj zemlji, a ne o onoj iz koje je napravljena.
+  const country = metadata.countryCode ?? countryCode;
 
   const details: readonly { label: string; value: ReactNode; isWide?: boolean }[] = [
     { label: t("field.time"), value: formatDateTime(event.createdAt) },

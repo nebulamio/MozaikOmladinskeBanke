@@ -25,7 +25,7 @@ export async function listExceptions(query: AddedListQuery): Promise<ListRespons
 
 /** Upis i njegov trag idu zajedno, a nova pravila važe odmah poslije njih. */
 async function saveException(change: (tx: Transaction) => Promise<void>): Promise<void> {
-  await transactUnique(IP_EXCEPTIONS_RANGE_UNIQUE, exceptionAlreadyExists, change);
+  await transactUnique({ [IP_EXCEPTIONS_RANGE_UNIQUE]: exceptionAlreadyExists }, change);
   refreshAccessRules();
 }
 

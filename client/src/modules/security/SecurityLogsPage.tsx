@@ -17,7 +17,7 @@ import { PersonCell } from "../access/PersonCell";
 import { ScreenPage } from "../access/ScreenPage";
 import { useScreenTexts } from "../access/useScreenTexts";
 import { LocationCell, TimeCell } from "./components/cells";
-import { StatsRow } from "./components/StatsRow";
+import { StatsRow } from "../../components/ui/StatsRow";
 import { fetchActivity, fetchActivityStats } from "./security.api";
 
 type LogFilters = Omit<ActivityListQuery, "page" | "pageSize">;

@@ -4,7 +4,7 @@ import type { IpBlockListQuery } from "@shared/validation/security.schema";
 import { DateRangeFilter } from "../../../components/list/DateRangeFilter";
 import { FilterBar, SearchFilter, SelectFilter } from "../../../components/list/filters";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { CreateButton } from "../components/CreateButton";
+import { CreateButton } from "../../../components/ui/CreateButton";
 
 export type BlockListFilters = Omit<IpBlockListQuery, "page" | "pageSize">;
 

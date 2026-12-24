@@ -6,7 +6,7 @@ import { USERS_EMAIL_UNIQUE } from "@shared/schema/users.table";
 import type { RegisterInput } from "@shared/validation/auth.schema";
 import { insertActivity } from "../../audit-log/activityLog.repository";
 import { db } from "../../db/client";
-import { isUniqueViolation } from "../../db/dbError";
+import { transactUnique } from "../../db/transactUnique";
 import type { RequestContext } from "../../lib/requestContext";
 import { ipSubject } from "../../rate-limit/clientSubject";
 import { consumeOrThrow, tryConsume } from "../../rate-limit/rateLimit.service";
@@ -33,31 +33,26 @@ async function assertDomainAllowed(email: string, context: RequestContext): Prom
 async function createAccount(input: RegisterInput, context: RequestContext): Promise<Account> {
   const passwordHash = await hashPassword(input.password);
   const acceptedAt = new Date();
-  try {
-    return await db.transaction(async (tx) => {
-      const account = await insertUser(tx, {
-        email: input.email,
-        firstName: input.firstName,
-        lastName: input.lastName,
-        passwordHash,
-        termsAcceptedAt: acceptedAt,
-        privacyAcceptedAt: acceptedAt,
-      });
-      await insertProfile(tx, account.id, {
-        phone: input.phone,
-        city: input.city,
-        birthDate: input.birthDate,
-        gender: input.gender,
-        socialCategories: input.socialCategories,
-      });
-      await insertActivity(tx, { userId: account.id, action: ACTIVITY_ACTION.REGISTERED, context });
-      return account;
+  // Dvije istovremene registracije: provjera prije upisa ih ne vidi, indeks vidi.
+  return transactUnique({ [USERS_EMAIL_UNIQUE]: emailTaken }, async (tx) => {
+    const account = await insertUser(tx, {
+      email: input.email,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      passwordHash,
+      termsAcceptedAt: acceptedAt,
+      privacyAcceptedAt: acceptedAt,
     });
-  } catch (error) {
-    // Dvije istovremene registracije: provjera prije upisa ih ne vidi, indeks vidi.
-    if (isUniqueViolation(error, USERS_EMAIL_UNIQUE)) throw emailTaken();
-    throw error;
-  }
+    await insertProfile(tx, account.id, {
+      phone: input.phone,
+      city: input.city,
+      birthDate: input.birthDate,
+      gender: input.gender,
+      socialCategories: input.socialCategories,
+    });
+    await insertActivity(tx, { userId: account.id, action: ACTIVITY_ACTION.REGISTERED, context });
+    return account;
+  });
 }
 
 export async function register(input: RegisterInput, context: RequestContext): Promise<RegisterResponse> {

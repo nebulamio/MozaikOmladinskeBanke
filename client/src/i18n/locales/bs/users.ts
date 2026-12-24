@@ -46,7 +46,6 @@ export const users = {
     toOldest: "Datum registracije: poredaj od najstarijeg",
     toNewest: "Datum registracije: poredaj od najnovijeg",
   },
-  noData: "Nema",
   neverSignedIn: "Još nema prijave",
   view: "Pregled: {{name}}",
   edit: "Uredi: {{name}}",

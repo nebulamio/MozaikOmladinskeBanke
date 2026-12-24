@@ -9,8 +9,7 @@ import type { Column } from "../../components/list/DataTable";
 import { FilterBar, SearchFilter } from "../../components/list/filters";
 import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
-import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
-import { PlusIcon } from "../../components/ui/icons";
+import { CreateButton } from "../../components/ui/CreateButton";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
@@ -67,19 +66,7 @@ export function PackagesPage() {
   return (
     <ScreenPage screen={SCREEN.PACKAGES} successMessage={done?.message}>
       <FilterBar
-        action={
-          canEdit && (
-            <button
-              ref={createButton}
-              type="button"
-              onClick={() => openDialog({ kind: "create" })}
-              className={BUTTON_STYLE.primary}
-            >
-              <PlusIcon className="size-4" />
-              {t("button.create")}
-            </button>
-          )
-        }
+        action={canEdit && <CreateButton ref={createButton} label={t("button.create")} onClick={() => openDialog({ kind: "create" })} />}
       >
         <SearchFilter placeholder={t("search")} onChange={(q) => setFilters({ q })} />
       </FilterBar>

@@ -15,6 +15,10 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
   if (pageCount === 1 && page === 1) return null;
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
+  const numbers = pageNumbers(page, pageCount);
+  /** Broj uz „…“ koji nije ni prva, ni zadnja, ni trenutna stranica: na telefonu se izostavlja, da sve stane u jedan red. */
+  const isExtra = (number: number, index: number) =>
+    number !== 1 && number !== page && number !== pageCount && (numbers[index - 1] === null || numbers[index + 1] === null);
 
   return (
     <nav aria-label={t("list.pages")} className="flex flex-wrap items-center gap-0.5">
@@ -27,7 +31,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
       >
         <ChevronIcon className="size-4 rotate-180" />
       </button>
-      {pageNumbers(page, pageCount).map((number, index) =>
+      {numbers.map((number, index) =>
         number === null ? (
           <span key={`gap-${index}`} aria-hidden="true">
             …
@@ -39,7 +43,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
             aria-label={t("list.page", { page: number, pageCount })}
             aria-current={number === page ? "page" : undefined}
             onClick={() => number !== page && onPageChange(number)}
-            className={`${ICON_BUTTON_STYLE} font-semibold aria-[current=page]:bg-navy aria-[current=page]:text-on-brand`}
+            className={`${ICON_BUTTON_STYLE} font-semibold aria-[current=page]:bg-navy aria-[current=page]:text-on-brand ${isExtra(number, index) ? "max-sm:hidden" : ""}`}
           >
             {number}
           </button>

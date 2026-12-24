@@ -42,7 +42,7 @@ export async function listRejectedCountries(query: RejectedCountryListQuery): Pr
 }
 
 export async function allowCountry({ userId, context }: SecurityActor, { code }: AllowedCountryInput): Promise<void> {
-  await transactUnique(ALLOWED_COUNTRIES_CODE_UNIQUE, countryAlreadyAllowed, async (tx) => {
+  await transactUnique({ [ALLOWED_COUNTRIES_CODE_UNIQUE]: countryAlreadyAllowed }, async (tx) => {
     await insertAllowedCountry(tx, code, userId);
     const metadata = { countryCode: code };
     await insertSecurityEvent(tx, { type: SECURITY_EVENT_TYPE.COUNTRY_ALLOWED, userId, metadata, context });

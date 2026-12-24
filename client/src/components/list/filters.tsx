@@ -68,41 +68,26 @@ interface SelectFilterProps {
   onChange: (value: string | undefined) => void;
 }
 
-export function SelectFilter({ label, ...props }: SelectFilterProps) {
+export function SelectFilter({ label, emptyLabel, options, value, onChange }: SelectFilterProps) {
   const id = useId();
   return (
     <div className="min-w-0">
       <label htmlFor={id} className={LABEL_STYLE}>
         {label}
       </label>
-      <SelectInput {...props} id={id} />
+      <select
+        id={id}
+        value={value ?? ""}
+        onChange={(event) => onChange(event.target.value || undefined)}
+        className={FILTER_STYLE}
+      >
+        {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
-}
-
-interface SelectInputProps extends Omit<SelectFilterProps, "label"> {
-  id: string;
-}
-
-function SelectInput({ emptyLabel, options, value, onChange, ...props }: SelectInputProps) {
-  return (
-    <select
-      {...props}
-      value={value ?? ""}
-      onChange={(event) => onChange(event.target.value || undefined)}
-      className={FILTER_STYLE}
-    >
-      {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-export interface Range {
-  from: string | undefined;
-  to: string | undefined;
 }

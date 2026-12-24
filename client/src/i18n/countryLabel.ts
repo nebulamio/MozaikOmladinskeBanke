@@ -1,8 +1,5 @@
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@shared/constants/locale.const";
 import { countryName, sortedCountryCodes } from "@shared/i18n/countryNames";
-import { i18n } from ".";
-
-const currentLocale = (): Locale => (i18n.language === LOCALES.EN ? LOCALES.EN : DEFAULT_LOCALE);
+import { currentLocale } from "./currentLocale";
 
 /** Naziv zemlje na jeziku aplikacije. */
 export const countryLabel = (code: string): string => countryName(code, currentLocale());

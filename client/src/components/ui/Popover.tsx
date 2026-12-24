@@ -34,7 +34,7 @@ const ANCHOR_STYLE = {
 } as const;
 
 /** Kartica uz polje, u pikselima: najveća širina, razmak od ivice ekrana i od dugmeta. */
-const FIELD_PANEL = { maxWidth: 320, edge: 12, gap: 8 } as const;
+const FIELD_PANEL = { maxWidth: 336, edge: 12, gap: 8 } as const;
 
 /** Ispod dugmeta; iznad njega kad ispod nema mjesta, a iznad ima. */
 function placeByButton(button: HTMLElement, panel: HTMLElement): CSSProperties {
@@ -103,7 +103,7 @@ export function Popover({
     };
   }, [isOpen]);
 
-  // Kartica prati dugme i dok se stranica pomjera ili mijenja širinu.
+  // Kartica prati dugme i dok se stranica pomjera ili mijenja širinu, i kad joj se promijeni visina (mjesec sa šest sedmica).
   useLayoutEffect(() => {
     if (!isOpen || !isFloating) return;
     function place(): void {
@@ -111,9 +111,12 @@ export function Popover({
     }
     place();
     panel.current?.focus();
+    const resizes = new ResizeObserver(place);
+    if (panel.current) resizes.observe(panel.current);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {
+      resizes.disconnect();
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };

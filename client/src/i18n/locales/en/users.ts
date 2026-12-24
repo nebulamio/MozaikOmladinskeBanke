@@ -47,7 +47,6 @@ export const users: typeof bs = {
     toOldest: "Registration date: sort oldest first",
     toNewest: "Registration date: sort newest first",
   },
-  noData: "None",
   neverSignedIn: "Not signed in yet",
   view: "View: {{name}}",
   edit: "Edit: {{name}}",

@@ -5,7 +5,7 @@ import { SECURITY_EVENT_VIEW } from "@shared/constants/securityEvent.const";
 import { queryKeys } from "../../api/queryKeys";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { SecurityViewsPage } from "./components/SecurityViewsPage";
-import { StatsRow } from "./components/StatsRow";
+import { StatsRow } from "../../components/ui/StatsRow";
 import { EventList } from "./events/EventList";
 import { fetchSecurityEventStats } from "./security.api";
 
