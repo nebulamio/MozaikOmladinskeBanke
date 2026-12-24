@@ -58,8 +58,8 @@ export const users: typeof bs = {
     done: "Account created: {{name}}.",
   },
   update: {
-    title: "Edit data",
     personal: "Personal data",
+    account: "Account",
     done: "Data saved: {{name}}.",
   },
   suspend: {

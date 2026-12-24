@@ -57,8 +57,8 @@ export const users = {
     done: "Račun je kreiran: {{name}}.",
   },
   update: {
-    title: "Uredi podatke",
     personal: "Lični podaci",
+    account: "Račun",
     done: "Podaci su sačuvani: {{name}}.",
   },
   suspend: {

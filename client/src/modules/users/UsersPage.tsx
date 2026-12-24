@@ -72,16 +72,8 @@ export function UsersPage() {
       isActions: true,
       cell: (user) => (
         <div className="flex justify-end">
-          <button
-            type="button"
-            aria-label={t("view", { name: fullName(user) })}
-            onClick={() => openDialog({ kind: "view", user })}
-            className={ICON_BUTTON_STYLE}
-          >
-            <EyeIcon />
-          </button>
-          {/* Vlastiti podaci se ne uređuju ovdje. */}
-          {canEdit && user.id !== access?.user.id && (
+          {/* Jedno dugme po redu: olovka otvara panel s formom i ostalim podacima; vlastiti račun se ovdje samo gleda. */}
+          {canEdit && user.id !== access?.user.id ? (
             <button
               type="button"
               aria-label={t("edit", { name: fullName(user) })}
@@ -89,6 +81,15 @@ export function UsersPage() {
               className={ICON_BUTTON_STYLE}
             >
               <PencilIcon />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label={t("view", { name: fullName(user) })}
+              onClick={() => openDialog({ kind: "view", user })}
+              className={ICON_BUTTON_STYLE}
+            >
+              <EyeIcon />
             </button>
           )}
         </div>
