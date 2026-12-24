@@ -1,4 +1,4 @@
-import { and, eq, max, sql } from "drizzle-orm";
+import { and, desc, eq, max, sql } from "drizzle-orm";
 import type { BankYear } from "@shared/api/bankContract";
 import {
   BUDGET_CATEGORY,
@@ -212,4 +212,10 @@ export async function saveBudget(
       set: { amount: sql`excluded.amount`, updatedAt: sql`now()`, updatedBy: actorId },
       setWhere: sql`${bankYearBudgets.amount} is distinct from excluded.amount`,
     });
+}
+
+/** Godine koje ima bar jedna banka, od najnovije. */
+export async function findBankYearList(executor: DbExecutor): Promise<number[]> {
+  const rows = await executor.selectDistinct({ year: bankYears.year }).from(bankYears).orderBy(desc(bankYears.year));
+  return rows.map(({ year }) => year);
 }

@@ -1,5 +1,13 @@
 import { AUTH_CODE_TTL_MINUTES } from "@shared/constants/authCode.const";
 import { BANK_FOUNDED_YEAR_MAX, BANK_FOUNDED_YEAR_MIN, BANK_YEARS_AHEAD } from "@shared/constants/bank.const";
+import {
+  CALL_AGE_MAX,
+  CALL_AGE_MIN,
+  CALL_REPORT_DEADLINE_DAYS_MAX,
+  CALL_REPORT_DEADLINE_DAYS_MIN,
+  CALL_TEAM_MEMBERS_MAX,
+  CALL_TEAM_MEMBERS_MIN,
+} from "@shared/constants/call.const";
 import { AUTO_BLOCK_STATS_HOURS, IP_AUTO_BLOCK } from "@shared/constants/ipAccess.const";
 import { IMAGE_MAX_MEGABYTES } from "@shared/constants/image.const";
 import { PASSWORD_MIN_LENGTH } from "@shared/constants/password.const";
@@ -22,6 +30,12 @@ export const INTERPOLATION_DEFAULTS = {
   foundedYearMin: BANK_FOUNDED_YEAR_MIN,
   foundedYearMax: BANK_FOUNDED_YEAR_MAX,
   bankYearsAhead: BANK_YEARS_AHEAD,
+  callTeamMembersMin: CALL_TEAM_MEMBERS_MIN,
+  callTeamMembersMax: CALL_TEAM_MEMBERS_MAX,
+  callAgeMin: CALL_AGE_MIN,
+  callAgeMax: CALL_AGE_MAX,
+  callReportDaysMin: CALL_REPORT_DEADLINE_DAYS_MIN,
+  callReportDaysMax: CALL_REPORT_DEADLINE_DAYS_MAX,
   imageMaxMegabytes: IMAGE_MAX_MEGABYTES,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   codeTtlMinutes: AUTH_CODE_TTL_MINUTES,

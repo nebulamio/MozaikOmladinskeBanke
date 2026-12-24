@@ -18,7 +18,7 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { mayorSection } from "../mayorSection";
 import type { YearDetailsForm } from "../useBankYearForms";
 import { YearField } from "./YearField";
-import { YearSection } from "./YearSection";
+import { PanelSection } from "../../../components/ui/PanelSection";
 
 const GRANT_TYPES = Object.values(GRANT_TYPE);
 
@@ -35,7 +35,7 @@ export function YearDetailsFields({ yearForm: form, municipalityType }: YearDeta
   const { t } = useTranslation(I18N_NAMESPACE.BANKS);
   return (
     <div className="grid gap-6">
-      <YearSection title={t("year.section.general")}>
+      <PanelSection title={t("year.section.general")}>
         <FieldGrid>
           <YearField form={form} name="fundingPackage" label={t("year.field.fundingPackage")} maxLength={FUNDING_PACKAGE_MAX_LENGTH} />
           <YearField
@@ -46,23 +46,23 @@ export function YearDetailsFields({ yearForm: form, municipalityType }: YearDeta
             isMultiline
           />
         </FieldGrid>
-      </YearSection>
-      <YearSection title={t("year.section.protocols")}>
+      </PanelSection>
+      <PanelSection title={t("year.section.protocols")}>
         <FieldGrid>
           <YearField form={form} name="oogProtocol" label={t("year.field.oogProtocol")} maxLength={PROTOCOL_MAX_LENGTH} />
           <YearField form={form} name="oogProtocolDate" label={t("year.field.oogProtocolDate")} type="date" />
           <YearField form={form} name="fmProtocol" label={t("year.field.fmProtocol")} maxLength={PROTOCOL_MAX_LENGTH} />
           <YearField form={form} name="fmProtocolDate" label={t("year.field.fmProtocolDate")} type="date" />
         </FieldGrid>
-      </YearSection>
-      <YearSection title={t(mayorSection(municipalityType))}>
+      </PanelSection>
+      <PanelSection title={t(mayorSection(municipalityType))}>
         <FieldGrid>
           <YearField form={form} name="mayorName" label={t("year.field.personName")} maxLength={MUNICIPALITY_PERSON_NAME_MAX_LENGTH} />
           <YearField form={form} name="mayorPhone" label={t("year.field.phone")} type="tel" maxLength={MUNICIPALITY_PHONE_MAX_LENGTH} />
           <YearField form={form} name="mayorEmail" label={t("year.field.email")} type="email" maxLength={EMAIL_MAX_LENGTH} />
         </FieldGrid>
-      </YearSection>
-      <YearSection title={t("year.section.representative")}>
+      </PanelSection>
+      <PanelSection title={t("year.section.representative")}>
         <FieldGrid>
           <YearField
             form={form}
@@ -71,11 +71,11 @@ export function YearDetailsFields({ yearForm: form, municipalityType }: YearDeta
             maxLength={MUNICIPALITY_PERSON_NAME_MAX_LENGTH}
           />
         </FieldGrid>
-      </YearSection>
+      </PanelSection>
       {GRANT_TYPES.map((type) => {
         const { plannedCount, minAmount, maxAmount } = GRANT_FIELDS[type];
         return (
-          <YearSection key={type} title={t(`year.section.${type}`)}>
+          <PanelSection key={type} title={t(`year.section.${type}`)}>
             <FieldGrid>
               <YearField form={form} name={plannedCount} label={t(`year.field.${plannedCount}`)} inputMode="numeric" />
               <YearField form={form} name={minAmount} label={t("year.field.minAmount")} inputMode="decimal" />
@@ -89,7 +89,7 @@ export function YearDetailsFields({ yearForm: form, municipalityType }: YearDeta
                 })}
               </p>
             )}
-          </YearSection>
+          </PanelSection>
         );
       })}
     </div>

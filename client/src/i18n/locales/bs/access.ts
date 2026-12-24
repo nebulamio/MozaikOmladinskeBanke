@@ -13,6 +13,7 @@ export const access = {
   screen: {
     banke: "Banke",
     "banke-ljudi": "Ljudi",
+    pozivi: "Pozivi",
     korisnici: "Korisnici",
     paketi: "Paketi",
     "osobe-banke": "Osobe i banke",
@@ -39,6 +40,7 @@ export const access = {
       pregled: "Pregled osoba u timovima banaka",
       dodijeli: "Dodavanje osoba u tim banke i uklanjanje iz tima",
     },
+    pozivi: { pregled: "Pregled svih poziva", uredi: "Kreiranje novog poziva i izmjena postojećeg", obrisi: "Brisanje poziva" },
     korisnici: {
       pregled: "Pregled osoba, njihovih podataka i historije pristupa",
       kreiraj: "Kreiranje računa za novu osobu",

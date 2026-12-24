@@ -14,6 +14,7 @@ export const access: typeof bsAccess = {
   screen: {
     banke: "Banks",
     "banke-ljudi": "People",
+    pozivi: "Calls",
     korisnici: "Users",
     paketi: "Packages",
     "osobe-banke": "People and banks",
@@ -40,6 +41,7 @@ export const access: typeof bsAccess = {
       pregled: "View people in bank teams",
       dodijeli: "Add people to a bank team and remove them from it",
     },
+    pozivi: { pregled: "View all calls", uredi: "Create a new call and edit an existing one", obrisi: "Delete a call" },
     korisnici: {
       pregled: "View people, their data and access history",
       kreiraj: "Create an account for a new person",

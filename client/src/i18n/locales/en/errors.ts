@@ -90,6 +90,31 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.BANK_STATUS_REQUIRED]: "Select a status.",
   [ErrorKey.VALIDATION.MUNICIPALITY_TYPE_REQUIRED]: "Select the type of municipality.",
   [ErrorKey.VALIDATION.FOUNDED_YEAR_INVALID]: "Enter a year from {{foundedYearMin}} to {{foundedYearMax}}.",
+  [ErrorKey.CALL.NOT_FOUND]: "The call does not exist. Refresh the list.",
+  [ErrorKey.CALL.SLUG_TAKEN]: "Another call already uses this address. Change it.",
+  [ErrorKey.CALL.VERSION_CONFLICT]:
+    "Someone else changed this call in the meantime. Close the window and open the call again.",
+  [ErrorKey.CALL.BANK_NOT_ELIGIBLE]:
+    "One of the selected banks is no longer active or does not have the selected year. Check the selected banks.",
+  [ErrorKey.VALIDATION.CALL_TITLE_REQUIRED]: "Enter the call title.",
+  [ErrorKey.VALIDATION.CALL_DESCRIPTION_REQUIRED]: "Enter the call description.",
+  [ErrorKey.VALIDATION.CALL_SLUG_REQUIRED]: "Enter the page address.",
+  [ErrorKey.VALIDATION.CALL_SLUG_INVALID]:
+    "The address may contain only lowercase letters without diacritics, digits and hyphens, e.g. call-2027.",
+  [ErrorKey.VALIDATION.CALL_GRANT_TYPE_REQUIRED]: "Choose the grant type.",
+  [ErrorKey.VALIDATION.CALL_YEAR_REQUIRED]: "Choose the year.",
+  [ErrorKey.VALIDATION.CALL_STATUS_REQUIRED]: "Choose the status.",
+  [ErrorKey.VALIDATION.CALL_BANKS_REQUIRED]: "Choose at least one bank.",
+  [ErrorKey.VALIDATION.CALL_TEAM_MEMBERS_INVALID]:
+    "Enter a whole number from {{callTeamMembersMin}} to {{callTeamMembersMax}}.",
+  [ErrorKey.VALIDATION.CALL_TEAM_LIMITS_INVALID]: "The minimum number of team members cannot be greater than the maximum.",
+  [ErrorKey.VALIDATION.CALL_AGE_INVALID]: "Enter a whole number from {{callAgeMin}} to {{callAgeMax}}.",
+  [ErrorKey.VALIDATION.CALL_AGE_LIMITS_INVALID]: "The minimum age cannot be greater than the maximum.",
+  [ErrorKey.VALIDATION.CALL_REPORT_DEADLINE_INVALID]:
+    "Enter a number of days from {{callReportDaysMin}} to {{callReportDaysMax}}.",
+  [ErrorKey.VALIDATION.CALL_SUPPORT_URL_INVALID]: "Enter a full web address, e.g. https://mozaik.ba.",
+  [ErrorKey.VALIDATION.DATE_TIME_INVALID]: "Enter a valid date and time.",
+  [ErrorKey.VALIDATION.PERIOD_INVALID]: "The end cannot be before the start.",
   [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
     "Someone else has changed the page in the meantime. Copy your text, cancel, then edit the new version.",
   [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Enter the text.",

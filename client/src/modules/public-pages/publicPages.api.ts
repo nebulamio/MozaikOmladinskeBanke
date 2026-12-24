@@ -1,10 +1,9 @@
 import type { PageContentResponse, PageContentUpdate, PageDraftResponse, PublicPageListItem } from "@shared/api/publicPageContract";
-import type { UploadedImage } from "@shared/api/imageContract";
 import { SCREEN } from "@shared/access/catalog";
 import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import { API_ROUTES, withPageKey } from "@shared/constants/apiRoutes.const";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import { apiGet, apiPut, apiUpload } from "../../api/apiClient";
+import { apiGet, apiPut } from "../../api/apiClient";
 
 const LIST_ROUTE: Record<PageScreenKey, string> = {
   [SCREEN.PUBLIC_PAGES]: API_ROUTES.PUBLIC_PAGES.LIST,
@@ -20,5 +19,3 @@ export const fetchPageDraft = <Key extends PublicPageKey>(key: Key) =>
 export const savePageContent = <Key extends PublicPageKey>(key: Key, input: PageContentUpdate<Key>) =>
   apiPut(contentUrl(key), input);
 
-/** Dimenzije dolaze sa servera, poslije obrade. */
-export const uploadImage = (file: File) => apiUpload<UploadedImage>(API_ROUTES.IMAGES.UPLOAD, file);

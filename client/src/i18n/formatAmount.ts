@@ -15,6 +15,11 @@ export function formatAmount(amount: number): string {
   return i18n.t("format.amount", { amount: currentFormats().amount.format(amount) });
 }
 
+/** Iznos bez decimala, za brojke na javnim stranicama, npr. „35.000 KM“. */
+export function formatWholeAmount(amount: number): string {
+  return i18n.t("format.amount", { amount: currentFormats().count.format(Math.round(amount)) });
+}
+
 /** Cijeli broj s razdvojenim hiljadama, npr. „65.536“. */
 export function formatCount(count: number): string {
   return currentFormats().count.format(count);

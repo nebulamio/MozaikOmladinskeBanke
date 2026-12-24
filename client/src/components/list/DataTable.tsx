@@ -7,6 +7,8 @@ export interface Column<TRow> {
   cell: (row: TRow) => ReactNode;
   /** Dugmad reda: uz desnu ivicu, na uskom ekranu u gornjem uglu kartice. */
   isActions?: boolean;
+  /** Tri dugmeta u redu: naslov kartice im na uskom ekranu ostavlja više mjesta. */
+  hasThreeActions?: boolean;
   /** Lista je poredana po ovoj koloni; klik na zaglavlje mijenja smjer. */
   sort?: ColumnSort;
 }
@@ -45,16 +47,19 @@ interface DataTableProps<TRow> {
 }
 
 const CELL_STYLE = {
-  title: "flex min-h-touch items-center pb-1.5 max-md:pr-24 md:table-cell md:min-w-44 xl:min-w-56",
+  title: "flex min-h-touch items-center pb-1.5 md:table-cell md:min-w-44 xl:min-w-56",
   value: "flex items-center justify-between gap-4 py-1 md:table-cell",
   actions: "absolute top-2.5 right-1.5 md:static md:table-cell md:w-px md:text-right md:whitespace-nowrap",
 } as const;
+/** Mjesto koje naslov kartice ostavlja dugmadima u svom uglu. */
+const TITLE_SPACE_STYLE = { two: "max-md:pr-24", three: "max-md:pr-36" } as const;
 
 /**
  * Tabela na širokom ekranu, a na uskom svaki red postaje kartica s nazivom uz vrijednost.
  * Uloge su izričite, jer `display: block` inače skine značenje tabele za čitač ekrana.
  */
 export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTableProps<TRow>) {
+  const titleSpace = TITLE_SPACE_STYLE[columns.some(({ hasThreeActions }) => hasThreeActions) ? "three" : "two"];
   return (
     <div className="overflow-x-auto">
       {/* Na uskom ekranu zaglavlja nema, pa je dugme za redoslijed iznad kartica. */}
@@ -92,7 +97,7 @@ export function DataTable<TRow>({ caption, columns, rows, rowKey }: DataTablePro
                   <td
                     key={key}
                     role="cell"
-                    className={`md:px-2 md:py-2.5 xl:px-3.5 md:align-middle ${CELL_STYLE[kind]}`}
+                    className={`md:px-2 md:py-2.5 xl:px-3.5 md:align-middle ${CELL_STYLE[kind]} ${kind === "title" ? titleSpace : ""}`}
                   >
                     {kind === "value" && (
                       <span aria-hidden="true" className="shrink-0 text-muted md:hidden">

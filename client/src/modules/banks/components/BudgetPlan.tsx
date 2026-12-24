@@ -5,7 +5,7 @@ import type { BankYearBudget } from "@shared/validation/bankYear.schema";
 import { formatAmount } from "../../../i18n/formatAmount";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { BUDGET_CATEGORIES, BUDGET_SOURCES, budgetTotals } from "../budgetTotals";
-import { YearSection } from "./YearSection";
+import { PanelSection } from "../../../components/ui/PanelSection";
 
 const ROW_STYLE = "grid gap-4 sm:grid-cols-2 xl:grid-cols-4";
 
@@ -32,7 +32,7 @@ export function BudgetPlan({ values, renderAmount }: BudgetPlanProps) {
   return (
     <div className="grid gap-6">
       {BUDGET_SOURCES.map((source) => (
-        <YearSection key={source} title={t(`budget.source.${source}`)}>
+        <PanelSection key={source} title={t(`budget.source.${source}`)}>
           <div className={ROW_STYLE}>
             {BUDGET_CATEGORIES.map((category) => (
               <div key={category} className="min-w-0">
@@ -41,16 +41,16 @@ export function BudgetPlan({ values, renderAmount }: BudgetPlanProps) {
             ))}
             <Total label={t("budget.total")} amount={totals.ofSource(source)} />
           </div>
-        </YearSection>
+        </PanelSection>
       ))}
-      <YearSection title={t("budget.total")}>
+      <PanelSection title={t("budget.total")}>
         <div className={ROW_STYLE}>
           {BUDGET_CATEGORIES.map((category) => (
             <Total key={category} label={t(`budget.category.${category}`)} amount={totals.ofCategory(category)} />
           ))}
           <Total label={t("budget.total")} amount={totals.all} />
         </div>
-      </YearSection>
+      </PanelSection>
     </div>
   );
 }

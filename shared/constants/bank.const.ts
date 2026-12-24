@@ -61,5 +61,11 @@ export const BUDGET_SOURCE = {
 } as const;
 export type BudgetSource = (typeof BUDGET_SOURCE)[keyof typeof BUDGET_SOURCE];
 
+/** Iz koje namjene budžeta banke se finansira koja vrsta granta. */
+export const GRANT_BUDGET_CATEGORY = {
+  [GRANT_TYPE.ORANGE]: BUDGET_CATEGORY.PROJECTS,
+  [GRANT_TYPE.BLUE]: BUDGET_CATEGORY.BUSINESSES,
+} as const satisfies Record<GrantType, BudgetCategory>;
+
 /** Najviše banaka koje jedna osoba može dobiti za godinu; BiH ima manje općina i gradova. */
 export const USER_BANKS_MAX = 200;

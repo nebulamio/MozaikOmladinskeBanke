@@ -38,6 +38,11 @@ function handleError(error: unknown): void {
     void queryClient.invalidateQueries({ queryKey: queryKeys.banks.lists });
   } else if (STALE_TEAM_ERRORS.some((key) => hasErrorKey(error, key))) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.bankTeam.all });
+  } else if (hasErrorKey(error, ErrorKey.CALL.NOT_FOUND)) {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.calls.lists });
+  } else if (hasErrorKey(error, ErrorKey.CALL.BANK_NOT_ELIGIBLE)) {
+    // Ponuda banaka u formi je zastarjela; nova iz izbora sama izbaci banku koja se više ne nudi.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.calls.allBankOptions });
   }
 }
 

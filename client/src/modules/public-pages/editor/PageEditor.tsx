@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useIsMutating } from "@tanstack/react-query";
-import { FormProvider } from "react-hook-form";
+import { FormProvider, type DefaultValues, type FieldValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import type { z } from "zod";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
-import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import { PAGE_CONTENT_SCHEMA, type PageContent, type PageContentInput } from "@shared/validation/pageContent.schema";
+import type { PageDefaults } from "@shared/pages/pageTitle";
+import type { PageSeo } from "@shared/validation/pageSeo.schema";
 import { hasErrorKey } from "../../../api/apiError";
-import { queryKeys } from "../../../api/queryKeys";
+import { useIsImageUploading } from "../../images/useImageUpload";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
@@ -19,11 +19,14 @@ import { INVALID_BLOCK_SELECTOR } from "./editorStyles";
 import { PageEditProvider } from "./PageContentContext";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 
-interface PageEditorProps {
-  pageKey: PublicPageKey;
+interface PageEditorProps<TInput extends FieldValues, TContent extends FieldValues & { seo: PageSeo }> {
+  /** Ista shema iz `shared/` kojom server provjerava sadržaj. */
+  schema: z.ZodType<TContent, TInput>;
   /** Sadržaj od kojeg uređivanje kreće. */
-  content: PageContent;
-  save: (content: PageContent) => Promise<void>;
+  content: DefaultValues<TInput>;
+  /** Naslov i opis koji važe dok se u SEO podatke ne upišu drugi; računaju se iz sadržaja koji je u tom trenutku u formi. */
+  getSeoDefaults: (content: TContent) => PageDefaults;
+  save: (content: TContent) => Promise<void>;
   /** Učitava sačuvan sadržaj. */
   reload: () => Promise<void>;
   onSaved: () => void;
@@ -32,16 +35,18 @@ interface PageEditorProps {
 }
 
 /** Uređivanje stranice na mjestu; stoji u DOM-u samo dok uređivanje traje. */
-export function PageEditor(props: PageEditorProps) {
-  const { pageKey, content, save, reload, onSaved, onCancel, children } = props;
+export function PageEditor<TInput extends FieldValues, TContent extends FieldValues & { seo: PageSeo }>(
+  props: PageEditorProps<TInput, TContent>,
+) {
+  const { schema, content, getSeoDefaults, save, reload, onSaved, onCancel, children } = props;
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const { t: tCommon } = useTranslation();
   const [, navigate] = useLocation();
   /** Šta uraditi ako osoba potvrdi odustajanje. */
   const [leave, setLeave] = useState<{ path: string | null } | null>(null);
 
-  const { form, submit, isPending, alertMessage } = useApiForm<PageContentInput, PageContent>({
-    schema: PAGE_CONTENT_SCHEMA[pageKey],
+  const { form, submit, isPending, alertMessage } = useApiForm({
+    schema,
     defaultValues: content,
     onSubmit: async (values) => {
       try {
@@ -70,7 +75,7 @@ export function PageEditor(props: PageEditorProps) {
   }, [submitCount]);
 
   // Slika koja se još šalje ne bi ušla u sačuvanu stranicu.
-  const isUploading = useIsMutating({ mutationKey: queryKeys.publicPages.uploadImage }) > 0;
+  const isUploading = useIsImageUploading();
   const isBusy = isPending || isUploading;
   useUnsavedChanges(isDirty, (path) => setLeave({ path }));
 
@@ -95,7 +100,7 @@ export function PageEditor(props: PageEditorProps) {
           {t("editor.title")}
         </h1>
         <EditorBar label={t("editor.title")}>
-          <SeoButton pageKey={pageKey} />
+          <SeoButton getDefaults={getSeoDefaults} />
           <button
             type="button"
             aria-disabled={isPending}

@@ -80,7 +80,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | OB odbor | Forme | `client/src/features/ob-analytics-form-results/` | `server/routes/formResults.routes.ts`, `server/services/formAccess.service.ts` |  | nije preneseno | |
 | OOG | Pregled banke | `client/src/pages/ob/municipal/MunicipalDashboard.tsx` | `server/ob-routes-fixed.ts` (/municipal), `server/services/municipal.service.ts` |  | nije preneseno | |
 | OB admin | Analitika | `client/src/components/ob/admin/analytics/OBAnalytics.tsx` | `server/routes/obAdminAnalytics.routes.ts`, `server/services/obAdminAnalytics.service.ts` |  | nije preneseno | |
-| OB admin | Pozivi | `client/src/components/ob/admin/calls/OBCallsManagement.tsx` | `server/ob-calls-routes.ts`, `server/services/calls.service.ts` |  | nije preneseno | |
+| OB admin | Pozivi | `client/src/components/ob/admin/calls/OBCallsManagement.tsx` | `server/ob-calls-routes.ts`, `server/services/calls.service.ts` |  | izmijenjeno (24.12.2026, stari kod na `210f4a827`; lista, novi poziv, izmjena i brisanje rade. Status se računa iz datuma pri čitanju, budžet je zbir planova banaka, vrijeme je uvijek po Sarajevu, adresa se pri izmjeni naslova ne mijenja sama, brisanje je `deleted_at`. Nisu preneseni: vrsta „Prilagođeni“, prilagođeni datumi po banci, crowdfunding stranica poziva i zabrana brisanja poziva s prijavama) | `client/src/modules/calls/`, `server/modules/calls/` |
 | OB admin | Banke | `client/src/components/ob/admin/youth-banks/OBYouthBanks.tsx` | `server/ob-admin-routes.ts`, `server/routes/obBanks.routes.ts` |  | u radu (logotipi, javna stranica i finansije godine dolaze kasnije) | `client/src/modules/banks/`, `server/modules/banks/` |
 | OB admin | Ljudi | `client/src/components/ob/admin/committee-people/OBCommitteePeople.tsx` | `server/routes/obPeople.routes.ts`, `server/services/obPeople.query.service.ts` |  | izmijenjeno | `client/src/modules/banks/team/`, `server/modules/banks/team/` |
 | OB admin | Kampanje | `client/src/components/ob/admin/campaigns/OBCampaignsManagement.tsx` | `server/routes/obAdminCampaigns.routes.ts`, `server/services/obAdminCampaigns.service.ts` |  | nije preneseno | |
@@ -112,7 +112,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Korisnik (Zona) | Obavijesti | `client/src/pages/NotificationsPage.tsx` | `server/routes/notification-v2.routes.ts`, `server/services/notification-v2.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Narandžasti projekat | `client/src/features/application-wizard/orange/OrangeWizardPage.tsx`, `client/src/pages/orange-grant/canvasNarandzastiPregled.tsx` | `server/routes/orange-grant-routes-fixed.ts`, `server/services/orangeCanvas.service.ts` |  | nije preneseno | |
 | Projekat i biznis | Plavi biznis | `client/src/features/application-wizard/blue/BlueWizardPage.tsx`, `client/src/pages/blue-grant/canvasPlaviPregled.tsx` | `server/routes/blueGrant.routes.ts`, `server/services/blueCanvas.service.ts` |  | nije preneseno | |
-| Projekat i biznis | Javne liste i pozivi | `client/src/pages/ob/calls/CallsPage.tsx`, `client/src/pages/odobrene-aplikacije.tsx` | `server/ob-calls-routes.ts`, `server/routes/orange-grants-approved-routes.ts` |  | nije preneseno | |
+| Projekat i biznis | Javne liste i pozivi | `client/src/pages/ob/calls/CallsPage.tsx`, `client/src/pages/odobrene-aplikacije.tsx` | `server/ob-calls-routes.ts`, `server/routes/orange-grants-approved-routes.ts` |  | u radu (24.12.2026: javna lista poziva radi; prijava na poziv i odobrene aplikacije ne) | `client/src/modules/calls/list/` |
 
 ## 3. Akcije na ekranima (174)
 
@@ -171,9 +171,9 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Analitika | Pregled (8 podtabova) |  | nije preneseno | |
 | Analitika | Export |  | nije preneseno | |
 | Analitika | Rezultati kviza i formi |  | nije preneseno | |
-| Pozivi | Pregled |  | nije preneseno | |
-| Pozivi | Kreiraj i uredi |  | nije preneseno | |
-| Pozivi | Obriši |  | nije preneseno | |
+| Pozivi | Pregled |  | preneseno (`pozivi.pregled`; filter „Status“ gleda status koji poziv trenutno ima, dodani „Sve godine“ i period prijava) | `client/src/modules/calls/`, `server/modules/calls/` |
+| Pozivi | Kreiraj i uredi |  | preneseno (`pozivi.uredi`; dodjeljuje system admin, stare uloge ne važe) | `client/src/modules/calls/`, `server/modules/calls/` |
+| Pozivi | Obriši |  | izmijenjeno (`pozivi.obrisi`, zasebna akcija; briše se kroz `deleted_at`) | `client/src/modules/calls/`, `server/modules/calls/` |
 | Banke | Pregled | Filter godine ima i „Sve godine“ | izmijenjeno | `client/src/modules/banks/BanksPage.tsx`, `server/modules/banks/` |
 | Banke | Nova banka | Bez sluga: dolazi s javnom stranicom banke | izmijenjeno | `client/src/modules/banks/`, `server/modules/banks/` |
 | Banke | Uredi podatke banke i javnu stranicu | Podaci banke rade; javna stranica nije prenesena | u radu | `client/src/modules/banks/`, `server/modules/banks/` |
@@ -227,7 +227,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Builder: kviz | Kreiraj, uredi i objavi |  | nije preneseno | |
 | Builder: kviz | Predaje i export |  | nije preneseno | |
 | Uređivanje javnih stranica | OB, MOB stranice i Naši rezultati | Uredi stranicu direktno na stranici | djelimično (OB početna i „Naši rezultati“; stranice iz Buildera ne) | `client/src/modules/public-pages/` |
-| Uređivanje javnih stranica | Pozivi, crowdfunding i pravne stranice |  | djelimično (pravne stranice; pozivi i crowdfunding ne) | `client/src/modules/public-pages/`, `client/src/modules/legal/` |
+| Uređivanje javnih stranica | Pozivi, crowdfunding i pravne stranice |  | djelimično (pravne stranice i stranica poziva; crowdfunding ne) | `client/src/modules/public-pages/`, `client/src/modules/legal/`, `client/src/modules/calls/page/` |
 | Uređivanje javnih stranica | Uredi banku sa javne stranice |  | nije preneseno | |
 
 ### Notifikacijski centar
@@ -339,7 +339,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Javno | `/ob/landing-a` | `client/src/components/ob/landing/Landing.tsx` | Druga varijanta početne |  | nije preneseno | |
 | Javno | `/ob/youth-banks` | `client/src/pages/ob/YouthBanksGrid.tsx` | Lista omladinskih banaka |  | nije preneseno | |
 | Javno | `/ob/:bankSlug` | `client/src/pages/ob/bank-detail-page/BankDetailPage.tsx` | Stranica banke |  | nije preneseno | |
-| Javno | `/call/:slug, /conversion/:slug` | `client/src/pages/ob/call/CallView.tsx` | Detalji poziva |  | nije preneseno | |
+| Javno | `/call/:slug, /conversion/:slug` | `client/src/pages/ob/call/CallView.tsx` | Detalji poziva |  | u radu (24.12.2026: `/pozivi/:slug` s podacima poziva, bankama i uređivanjem na stranici; dugme „Prijavi se“ po banci, kviz i `/conversion/:slug` ne. **Uraditi kasnije:** tekst iznad banaka na plavom pozivu upućuje na „Upravljačka zona → Kampus → Preduzetnici“; kad se Upravljačka zona prenese, provjeriti da put iz teksta postoji u novoj aplikaciji ili tekst uskladiti) | `client/src/modules/calls/page/` |
 | Javno | `/crowdfunding/:slug` | `client/src/pages/crowdfunding/landing/components/CrowdfundingLandingPage.tsx` | Stranica kampanje |  | nije preneseno | |
 | Javno | `/crowdfunding/:id?` | `client/src/pages/crowdfunding/Crowdfunding.tsx` | Donacije |  | nije preneseno | |
 | Javno | `/ob/crowdfunding/success, /cancel` | `client/src/pages/PaymentSuccessPage.tsx`, `client/src/pages/PaymentCancelPage.tsx` | Ishod plaćanja donacije (Monri) |  | nije preneseno | |

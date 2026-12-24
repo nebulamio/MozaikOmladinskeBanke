@@ -1,17 +1,12 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ErrorKey } from "@shared/constants/errorKeys.const";
-import { IMAGE_MAX_BYTES, IMAGE_UPLOAD_TYPES } from "@shared/constants/image.const";
+import { IMAGE_UPLOAD_TYPES } from "@shared/constants/image.const";
 import type { PageImage } from "@shared/validation/pageBlock.schema";
-import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
-import { queryKeys } from "../../../api/queryKeys";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { ImageIcon } from "../../../components/ui/icons";
-import { getErrorMessage } from "../../../i18n/errorMessage";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { uploadImage } from "../publicPages.api";
 import { FieldErrorBox } from "./FieldErrorBox";
+import { useImageUpload } from "../../images/useImageUpload";
 import { usePageField } from "./usePageField";
 
 /** Dugme za izbor slike; slika se odmah šalje, a u stranicu ulazi kad se stranica sačuva. */
@@ -19,30 +14,14 @@ export function ImagePicker({ name }: { name: string }) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const errorId = useId();
   const { field, error } = usePageField(name);
-  const [fileError, setFileError] = useState<string>();
-  const upload = useMutation({ mutationKey: queryKeys.publicPages.uploadImage, mutationFn: uploadImage });
   // Blok se može pomjeriti dok slanje traje, pa slika ide na njegovo trenutno mjesto.
   const setImage = useRef(field.onChange);
   useEffect(() => {
     setImage.current = field.onChange;
   });
+  const upload = useImageUpload((uploaded) => setImage.current(uploaded));
   const image: PageImage | null = field.value;
-  const message = fileError ?? (upload.error ? getApiErrorMessage(upload.error) : image ? undefined : error);
-
-  function pickFile({ target }: ChangeEvent<HTMLInputElement>): void {
-    const [file] = target.files ?? [];
-    // Isti fajl se smije izabrati ponovo, npr. poslije prekida veze.
-    target.value = "";
-    if (!file || upload.isPending) return;
-    upload.reset();
-    if (!IMAGE_UPLOAD_TYPES.some((type) => type === file.type)) {
-      return setFileError(getErrorMessage(ErrorKey.IMAGE.NOT_SUPPORTED));
-    }
-    if (file.size > IMAGE_MAX_BYTES) return setFileError(getErrorMessage(ErrorKey.IMAGE.TOO_LARGE));
-    setFileError(undefined);
-    // Ako blok u međuvremenu nestane, `onSuccess` ovdje se ne poziva.
-    upload.mutate(file, { onSuccess: (uploaded) => setImage.current(uploaded) });
-  }
+  const message = upload.error ?? (image ? undefined : error);
 
   return (
     <div>
@@ -57,7 +36,7 @@ export function ImagePicker({ name }: { name: string }) {
           accept={IMAGE_UPLOAD_TYPES.join(",")}
           aria-invalid={Boolean(message)}
           aria-describedby={message && errorId}
-          onChange={pickFile}
+          onChange={upload.pickFile}
           className="sr-only"
         />
       </label>

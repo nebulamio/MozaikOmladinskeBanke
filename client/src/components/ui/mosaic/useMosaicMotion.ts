@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { buildMosaicFrames } from "./mosaicFrames";
 import type { MosaicShape } from "./mosaicShapes.const";
+import { REDUCED_MOTION_QUERY } from "../reducedMotion";
 
 /** Pomaci počinju tek kad kockice padnu na svoje mjesto. */
 const START_DELAY_MS = 1000;
@@ -19,7 +20,7 @@ function onFocusChange(notify: () => void): () => void {
 }
 
 /** Prati se i dok je stranica otvorena, jer se dugme za pauzu tada odmah sakrije. */
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
 const isMotionReduced = () => reducedMotion.matches;
 
 function onReducedMotionChange(notify: () => void): () => void {

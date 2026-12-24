@@ -25,6 +25,11 @@ export async function requireImages(ids: readonly string[]): Promise<void> {
   if ((await countImages(db, uploadedIds)) !== uploadedIds.length) throw imageNotFound(HTTP_STATUS.BAD_REQUEST);
 }
 
+/** Za sliku na koju pokazuje strani ključ: mora biti učitana, ugrađena slika nije u tabeli. */
+export async function requireUploadedImage(id: string): Promise<void> {
+  if ((await countImages(db, [id])) === 0) throw imageNotFound(HTTP_STATUS.BAD_REQUEST);
+}
+
 export async function readImage(id: string): Promise<Buffer> {
   const content = await readStoredFile(id);
   if (!content) throw imageNotFound(HTTP_STATUS.NOT_FOUND);

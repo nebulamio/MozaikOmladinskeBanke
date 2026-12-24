@@ -8,6 +8,7 @@ const BanksPage = lazy(() => import("../modules/banks/BanksPage").then((module) 
 const NotificationLogPage = lazy(() => import("../modules/notifications/NotificationLogPage").then((module) => ({ default: module.NotificationLogPage })));
 const NotificationTemplatesPage = lazy(() => import("../modules/notifications/NotificationTemplatesPage").then((module) => ({ default: module.NotificationTemplatesPage })));
 const PackagesPage = lazy(() => import("../modules/packages/PackagesPage").then((module) => ({ default: module.PackagesPage })));
+const CallsAdminPage = lazy(() => import("../modules/calls/admin/CallsAdminPage").then((module) => ({ default: module.CallsAdminPage })));
 const LegalPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.LegalPagesPage })));
 const PublicPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.PublicPagesPage })));
 const SecurityLogsPage = lazy(() => import("../modules/security/SecurityLogsPage").then((module) => ({ default: module.SecurityLogsPage })));
@@ -23,6 +24,7 @@ const UsersPage = lazy(() => import("../modules/users/UsersPage").then((module) 
 export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType }> = {
   [SCREEN.BANKS]: { path: SCREEN_ROUTE[SCREEN.BANKS], Page: BanksPage },
   [SCREEN.BANK_PEOPLE]: { path: SCREEN_ROUTE[SCREEN.BANK_PEOPLE], Page: BankPeoplePage },
+  [SCREEN.CALLS]: { path: SCREEN_ROUTE[SCREEN.CALLS], Page: CallsAdminPage },
   [SCREEN.USERS]: { path: SCREEN_ROUTE[SCREEN.USERS], Page: UsersPage },
   [SCREEN.PACKAGES]: { path: SCREEN_ROUTE[SCREEN.PACKAGES], Page: PackagesPage },
   [SCREEN.USER_BANKS]: { path: SCREEN_ROUTE[SCREEN.USER_BANKS], Page: UserBanksPage },

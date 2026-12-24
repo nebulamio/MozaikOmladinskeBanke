@@ -4,7 +4,6 @@ import { CLIENT_ROUTE } from "./clientRoutes.const";
 /** Javne stranice bez sadržaja; kad modul dođe, red se briše odavde i dobija svoju rutu. */
 export const PUBLIC_PLACEHOLDER_PAGES = [
   { path: CLIENT_ROUTE.YOUTH_BANKS, label: "nav.youthBanks" },
-  { path: CLIENT_ROUTE.CALLS, label: "nav.calls" },
   { path: CLIENT_ROUTE.SUPPORT_PROJECTS, label: "nav.supportProjects" },
 ] as const;
 

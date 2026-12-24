@@ -11,6 +11,10 @@ export const ACTION = {
   BANK_PEOPLE_VIEW: "banke-ljudi.pregled",
   /** Važi i za karticu Tim na ekranu Banke. */
   BANK_PEOPLE_ASSIGN: "banke-ljudi.dodijeli",
+  CALLS_VIEW: "pozivi.pregled",
+  /** Novi poziv i izmjena postojećeg. */
+  CALLS_EDIT: "pozivi.uredi",
+  CALLS_DELETE: "pozivi.obrisi",
   USERS_VIEW: "korisnici.pregled",
   USERS_SUSPEND: "korisnici.suspenduj",
   USERS_CREATE: "korisnici.kreiraj",
@@ -49,6 +53,7 @@ export type ActionKey = (typeof ACTION)[keyof typeof ACTION];
 export const SCREEN = {
   BANKS: "banke",
   BANK_PEOPLE: "banke-ljudi",
+  CALLS: "pozivi",
   USERS: "korisnici",
   PACKAGES: "paketi",
   USER_BANKS: "osobe-banke",
@@ -120,6 +125,13 @@ export const ACCESS_CATALOG: readonly CatalogModule[] = [
         group: null,
         viewAction: ACTION.BANK_PEOPLE_VIEW,
         otherActions: [ACTION.BANK_PEOPLE_ASSIGN],
+        isSystemAdminOnly: false,
+      },
+      {
+        screen: SCREEN.CALLS,
+        group: null,
+        viewAction: ACTION.CALLS_VIEW,
+        otherActions: [ACTION.CALLS_EDIT, ACTION.CALLS_DELETE],
         isSystemAdminOnly: false,
       },
     ],

@@ -70,6 +70,25 @@ export const API_ROUTES = {
     /** Banke koje imaju izabranu godinu, za padajuće izbore. */
     OPTIONS: `${API_PREFIX}/bank-options`,
   },
+  CALLS: {
+    /** GET lista, POST novi poziv. */
+    LIST: `${API_PREFIX}/calls`,
+    /** GET poziv u obliku forme, PUT izmjena, DELETE brisanje. */
+    DETAILS: `${API_PREFIX}/calls/:id`,
+    /** Godine koje ima bar jedna banka, od najnovije. */
+    YEARS: `${API_PREFIX}/call-years`,
+    /** Banke koje se nude u formi poziva. */
+    BANK_OPTIONS: `${API_PREFIX}/call-bank-options`,
+    /** Sadržaj stranice poziva za uređivanje: GET čita i sakrivene blokove, PUT upisuje cijeli novi sadržaj. */
+    PAGE: `${API_PREFIX}/calls/:id/page`,
+  },
+  /** Ono što vidi posjetilac. */
+  PUBLIC_CALLS: {
+    LIST: `${API_PREFIX}/public-calls`,
+    /** Broj poziva po statusu; ne zavisi od filtera. */
+    STATS: `${API_PREFIX}/public-call-stats`,
+    DETAILS: `${API_PREFIX}/public-calls/:slug`,
+  },
   BANK_PEOPLE: {
     LIST: `${API_PREFIX}/bank-people`,
     /** Pretraga osoba za dodavanje u tim, i onih koje još nemaju banku. */
@@ -154,4 +173,8 @@ export function withId(route: string, id: number | string): string {
 
 export function withPageKey(route: string, key: PublicPageKey): string {
   return route.replace(":key", key);
+}
+
+export function withSlug(route: string, slug: string): string {
+  return route.replace(":slug", slug);
 }

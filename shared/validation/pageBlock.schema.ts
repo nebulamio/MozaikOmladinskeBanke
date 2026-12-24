@@ -35,8 +35,9 @@ export const optionalText = optionalTextUpTo(PAGE_TEXT_MAX_LENGTH.DESCRIPTION);
 /** Dimenzije stoje uz id, da stranica rezerviše mjesto prije nego što se slika učita. */
 export const pageImageSchema = z.object({
   id: z.uuid(),
-  width: z.int().positive(),
-  height: z.int().positive(),
+  // Dimenzije se čuvaju i u `integer` kolonama.
+  width: z.int32().positive(),
+  height: z.int32().positive(),
 });
 export type PageImage = z.infer<typeof pageImageSchema>;
 const image = pageImageSchema.nullable();

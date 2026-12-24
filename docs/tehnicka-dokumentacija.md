@@ -106,6 +106,9 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
+| `calls` | pozivi: naslov, adresa stranice (`slug`, jedinstven među neobrisanim), opis, vrsta granta, godina, ručno izabran status i oznaka da ga određuju datumi, datumi prijava i crowdfundinga (s vremenom), datumi aktivnosti, rok za izvještaj, granice tima i godina, link za podršku, slika i verzija. Plavi poziv nema tim, gornju granicu godina ni crowdfunding (prazno). Budžet se ne čuva. Briše se kroz `deleted_at` |
+| `call_banks` | banke poziva, jedan red po pozivu i banci; izmjena poziva upisuje samo razliku |
+| `call_pages` | dio stranice poziva koji se uređuje na stranici (JSON): tekst dugmeta, tri brojke, blokovi, „Trebaš pomoć?“, traka na dnu i SEO podaci; jedan red po pozivu, nastaje pri prvom čuvanju |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga `db:migrate` drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
@@ -167,7 +170,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/public-pages/:key/content` | javno | 200 sadržaj bez sakrivenih blokova; `content` je `null` dok stranica nije sačuvana |
 | `GET /api/public-pages/:key/draft` | akcija ekrana kojem stranica pripada | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
 | `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
-| `POST /api/images` | uređivanje bar jedne vrste stranica | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
+| `POST /api/images` | uređivanje bar jedne vrste stranica ili `pozivi.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
 | `POST /api/support-tickets` | javno | forma s fajlovima; 204 |
 | `GET /api/support-tickets` | `podrska.pregled` | 200 lista |
@@ -202,6 +205,17 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
 | `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
 | `GET /api/bank-options?year=` | `banke-ljudi.pregled` ili `osobe-banke.pregled` | 200 banke koje imaju tu godinu |
+| `GET /api/calls` | `pozivi.pregled` | 200 lista s budžetom i brojem banaka; filteri `grantType`, `year`, `status` (onaj koji poziv trenutno ima), `applicationsFrom` i `applicationsTo` (period prijava), a `q` traži naslov bez razlike u kvačicama |
+| `GET /api/calls/:id` | `pozivi.pregled` | 200 poziv kako ga čita forma, s bankama i verzijom; 404 `CALL_NOT_FOUND` |
+| `POST /api/calls` | `pozivi.uredi` | 201 `{ id }`; 409 `CALL_SLUG_TAKEN`, `CALL_BANK_NOT_ELIGIBLE` |
+| `PUT /api/calls/:id` | `pozivi.uredi` | 204; isti 409 i `CALL_VERSION_CONFLICT` |
+| `DELETE /api/calls/:id` | `pozivi.obrisi` | 204 |
+| `GET /api/call-years` | `pozivi.pregled` | 200 godine koje ima bar jedna banka, od najnovije |
+| `GET /api/call-bank-options?year=&grantType=` | `pozivi.uredi` | 200 aktivne banke koje imaju tu godinu, s planom budžeta i brojem grantova za tu vrstu; uz `callId` i banke koje poziv već ima |
+| `GET`, `PUT /api/calls/:id/page` | `javne-stranice.uredi` | cijeli sadržaj stranice poziva i verzija (`content` je `null` dok nije sačuvana); `PUT` 204, 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
+| `GET /api/public-calls?status=` | javna | 200 pozivi jednog statusa (obavezan), s budžetom i brojem banaka; `grantType`, `page`, `pageSize` |
+| `GET /api/public-call-stats` | javna | 200 broj poziva po statusu |
+| `GET /api/public-calls/:slug` | javna | 200 poziv, njegove banke s budžetom i sadržaj stranice bez sakrivenih blokova; 404 `CALL_NOT_FOUND` |
 | `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
 | `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
 | `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
@@ -442,6 +456,27 @@ Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje ban
 
 - Čuva se cijelo novo stanje jedne godine, a upisuje se samo razlika. „Izaberi sve banke“ uzima banke koje tada imaju tu godinu; banka dodana poslije se dodjeljuje posebno.
 - Red sam ne daje pravo. Na kojim bankama važe akcije osobe računaće helper za opseg, uz prvu akciju koja važi po banci; do tada dodjela ne mijenja šta osoba vidi.
+
+### Pozivi
+
+Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/`, `page/`); pravila unosa su u `shared/validation/call.schema.ts`, a stari sistem je pregledan na commitu `210f4a827`.
+
+- **Ekran „Pozivi“** (`/upravljanje-pozivima`, modul „Omladinske banke“) ima akcije `pozivi.pregled`, `pozivi.uredi` (novi poziv i izmjena) i `pozivi.obrisi`. Dodjeljuje ih system admin; sam ovaj ekran nema. Javna lista je na `/pozivi`, a stranica poziva na `/pozivi/:slug`.
+- **Status** koji poziv ima računa baza pri svakom čitanju (`callStatusSql`): uz „Automatsko zatvaranje“ i oba datuma prijava iz datuma (prije početka zakazan, do kraja otvoren, poslije zatvoren), inače ručno izabran. Zato nema posla koji ga mijenja po satu, a lista, filter i javne stranice daju isto. Prijave se primaju samo dok je poziv otvoren i unutar datuma (`isAcceptingApplicationsSql`).
+- **Budžet** poziva je zbir planova njegovih banaka za godinu poziva: namjena „projekti“ za narandžasti, „biznisi“ za plavi, oba izvora (`GRANT_BUDGET_CATEGORY`). Ne čuva se, pa izmjena plana banke odmah mijenja i budžet poziva.
+- **Vrijeme** u formi (`YYYY-MM-DDTHH:mm`) uvijek znači vrijeme u Sarajevu, bez obzira na zonu browsera (`shared/time/appTime.ts`).
+- **Adresa stranice** (`slug`) u novom pozivu prati naslov dok je osoba sama ne promijeni (`slugFromTitle`); pri uređivanju se ne mijenja sama, da postojeći linkovi ostanu ispravni. Sadržaj stranice je vezan za poziv, ne za adresu.
+- **Banke** se nude za izabranu godinu i vrstu granta; promjena godine ostavlja u izboru samo banke koje se i dalje nude. Server odbija banku koja nije među ponuđenim.
+- **Vrsta granta** određuje polja: plavi poziv nema tim, gornju granicu godina ni crowdfunding. Forma ih tada ne prikazuje, a shema ih zanemari šta god da stigne.
+- **Slika** se šalje istom rutom kao slike javnih stranica; rutu smije koristiti i ko ima `pozivi.uredi`.
+- **Stranica poziva** ima dva dijela. Naslov, opis, sliku, datume, vrstu, godinu i banke daje poziv i mijenjaju se u formi. Tekst dugmeta, tri brojke, blokove, „Trebaš pomoć?“, traku na dnu i SEO podatke uređuje na samoj stranici ko ima `javne-stranice.uredi` (`callPageSchema`), istim editorom kao ostale javne stranice. Prazna brojka prikazuje podatak poziva (budžet, broj banaka, godine).
+- **Zaglavlje za pretraživače i dijeljenje** (`callHead.service.ts`): SEO podaci stranice poziva, a gdje su prazni, naslov, opis i slika poziva. Nepostojeći poziv dobija `noindex`.
+- **Javna lista** čita svaki status posebno (`/api/public-calls?status=`), a zatvorene po stranicama od `PUBLIC_CALLS_PAGE_SIZE`. Kad odbrojavanje zakazanog poziva istekne, liste se ponovo čitaju. Na dnu su logotipi partnera i općina, iste dvije slike kao u starom sistemu (`client/src/assets/calls/`).
+- **Forma poziva** se provjerava istom shemom kao server. Nepotpun datum (npr. dan bez godine) forma ne šalje, nego ga označi kao grešku (`useApiForm` pregleda polja datuma prije slanja); polja para „početak i kraj“ jedno drugom ograničavaju izbor datuma. Ako server javi da banka više nije u ponudi ili da poziva više nema, ponuda banaka odnosno lista se čita ponovo (`client/src/app/queryClient.ts`).
+- **Pretraga banaka na stranici poziva** radi u browseru, jer su sve banke poziva već učitane; kao pretraga u listama ne razlikuje velika slova ni kvačice (`shared/text/foldText.ts`).
+- **Zajednički dijelovi nastali uz pozive:** slanje slike (`client/src/modules/images/`), okvir liste sa stanjima i stranicama (`components/list/ListFrame.tsx`; koristi ga i `ListView`), sekcija forme (`components/ui/PanelSection.tsx`), meni dijeljenja (`public-pages/content/ShareMenu.tsx`) i `PageEditor` koji prima shemu stranice.
+- **Uraditi kasnije:** uvod iznad banaka na plavom pozivu je prenesen doslovno i upućuje na „Upravljačka zona“, „Moje aplikacije“ i „Kampus“ (u starom sistemu tab Upravljačke zone koji otvara vanjsku stranicu Kampusa) te na njenu sekciju „Preduzetnici“. Nova aplikacija Upravljačku zonu još nema; kad se prenese, provjeriti da put iz teksta postoji ili tekst uskladiti (`client/src/i18n/locales/bs/callPage.ts`, `banks.lead.blue`).
+- **Još nema:** prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
 
 ### Uređivanje javnih stranica
 

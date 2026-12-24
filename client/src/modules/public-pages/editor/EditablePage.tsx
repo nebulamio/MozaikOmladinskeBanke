@@ -3,7 +3,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { pageEditAction } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import type { PageContent, PageContentMap } from "@shared/validation/pageContent.schema";
+import { getPageDefaults } from "@shared/pages/pageTitle";
+import {
+  PAGE_CONTENT_SCHEMA,
+  type PageContent,
+  type PageContentInput,
+  type PageContentMap,
+} from "@shared/validation/pageContent.schema";
 import { queryKeys } from "../../../api/queryKeys";
 import { Alert } from "../../../components/ui/Alert";
 import { LoadError } from "../../../components/ui/LoadError";
@@ -56,9 +62,10 @@ export function EditablePage<Key extends PublicPageKey>(props: EditablePageProps
   const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.publicPages.draft(pageKey) });
   if (draft) {
     return (
-      <PageEditor
-        pageKey={pageKey}
+      <PageEditor<PageContentInput, PageContent>
+        schema={PAGE_CONTENT_SCHEMA[pageKey]}
         content={draft.content}
+        getSeoDefaults={(current) => getPageDefaults(current, t(`page.${pageKey}`))}
         save={(next) => savePageContent(pageKey, { content: next, version: draft.version })}
         reload={reload}
         onSaved={() => {
