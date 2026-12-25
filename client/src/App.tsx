@@ -27,6 +27,8 @@ import { SignInPage } from "./modules/auth/pages/SignInPage";
 import { VerifyEmailPage } from "./modules/auth/pages/VerifyEmailPage";
 import { SignedInRoute } from "./modules/auth/SignedInRoute";
 import { PendingVerificationProvider } from "./modules/auth/PendingVerificationContext";
+import { PublicBankPage } from "./modules/banks/public/PublicBankPage";
+import { PublicBanksPage } from "./modules/banks/public/PublicBanksPage";
 import { CallsPage } from "./modules/calls/list/CallsPage";
 import { CallPage } from "./modules/calls/page/CallPage";
 import { CookieConsentProvider } from "./modules/cookie-consent/CookieConsentContext";
@@ -81,6 +83,8 @@ export function App() {
                   ))}
                   <Route path={CLIENT_ROUTE.HELP} component={HelpPage} />
                   <Route path={CLIENT_ROUTE.RESULTS} component={ResultsPage} />
+                  <Route path={CLIENT_ROUTE.YOUTH_BANKS} component={PublicBanksPage} />
+                  <Route path={CLIENT_ROUTE.YOUTH_BANK} component={PublicBankPage} />
                   <Route path={CLIENT_ROUTE.CALLS} component={CallsPage} />
                   <Route path={CLIENT_ROUTE.CALL} component={CallPage} />
                   {Object.values(SCREEN).map((screen) => {

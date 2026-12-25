@@ -1,5 +1,14 @@
 import type { BankYearBudget, BankYearDetails } from "../validation/bankYear.schema";
-import { BUDGET_CATEGORY, BUDGET_SOURCE, GRANT_TYPE, type BudgetCategory, type BudgetSource, type GrantType } from "./bank.const";
+import {
+  BANK_LOGO_KIND,
+  BUDGET_CATEGORY,
+  BUDGET_SOURCE,
+  GRANT_TYPE,
+  type BankLogoKind,
+  type BudgetCategory,
+  type BudgetSource,
+  type GrantType,
+} from "./bank.const";
 
 type DetailsField = keyof BankYearDetails;
 
@@ -8,6 +17,12 @@ export const GRANT_FIELDS = {
   [GRANT_TYPE.ORANGE]: { plannedCount: "orangePlannedCount", minAmount: "orangeMinAmount", maxAmount: "orangeMaxAmount" },
   [GRANT_TYPE.BLUE]: { plannedCount: "bluePlannedCount", minAmount: "blueMinAmount", maxAmount: "blueMaxAmount" },
 } as const satisfies Record<GrantType, Record<"plannedCount" | "minAmount" | "maxAmount", DetailsField>>;
+
+/** Polje forme za svaki logo; u bazi je svaki logo jedan red. */
+export const LOGO_FIELDS = {
+  [BANK_LOGO_KIND.BANK]: "logoBank",
+  [BANK_LOGO_KIND.MUNICIPALITY]: "logoMunicipality",
+} as const satisfies Record<BankLogoKind, DetailsField>;
 
 /** Polje forme za svaki izvor i namjenu; u bazi je svaki iznos jedan red. */
 export const BUDGET_FIELDS = {

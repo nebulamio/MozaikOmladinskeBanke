@@ -93,6 +93,7 @@ export type PublicCallStats = Record<CallStatus, number>;
 export interface PublicCallBank {
   id: number;
   place: string;
+  logo: PageImage | null;
   /** Plan banke za godinu i vrstu granta poziva. */
   budget: number;
 }

@@ -10,6 +10,7 @@ import { LoadError } from "../../../components/ui/LoadError";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { useLeaveGuard } from "../../../components/ui/useLeaveGuard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import { useIsImageUploading } from "../../images/useImageUpload";
 import { addBankYear } from "../banks.api";
 import { lastAllowedYear, newestYear, nextYear } from "../bankYears";
 import { useBankYear } from "../useBankYear";
@@ -27,6 +28,8 @@ const EMPTY_DETAILS: BankYearDetails = {
   mayorPhone: null,
   mayorEmail: null,
   representativeName: null,
+  logoBank: null,
+  logoMunicipality: null,
   orangePlannedCount: null,
   orangeMinAmount: null,
   orangeMaxAmount: null,
@@ -80,6 +83,7 @@ function NewYearForm({ bank, year, details, copiedFrom, onCreated, onClose }: Ne
   const queryClient = useQueryClient();
   // Godina ne postoji dok se ne sačuva, pa zatvaranje uvijek pita.
   const { leave, question } = useLeaveGuard(true);
+  const isUploading = useIsImageUploading();
   const yearForm = useYearDetailsForm({
     saved: details,
     save: async (input) => {
@@ -95,6 +99,7 @@ function NewYearForm({ bank, year, details, copiedFrom, onCreated, onClose }: Ne
         eyebrow={t("year.newTitle", { year })}
         onSubmit={yearForm.submit}
         isPending={yearForm.isPending}
+        isLoading={isUploading}
         alertMessage={yearForm.alertMessage}
         onClose={() => leave(onClose)}
       >

@@ -11,6 +11,8 @@ export const I18N_NAMESPACE = {
   USER_ACCESS: "userAccess",
   USER_BANKS: "userBanks",
   BANKS: "banks",
+  /** Javna lista i stranica banke. */
+  PUBLIC_BANKS: "publicBanks",
   /** Administracija poziva. */
   CALLS: "calls",
   /** Javna lista poziva. */

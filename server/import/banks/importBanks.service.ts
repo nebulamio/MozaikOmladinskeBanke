@@ -1,3 +1,4 @@
+import { LOGO_FIELDS } from "@shared/constants/bankYearFields.const";
 import type { BankInput } from "@shared/validation/bank.schema";
 import { db, type Transaction } from "../../db/client";
 import type { BankYearKey } from "../../modules/banks/bankYears.repository";
@@ -155,7 +156,7 @@ async function importYear(
   if (existing) {
     report.years.alreadyImported += 1;
     const changed = [
-      ...differentKeys(existing.details, result.value.details),
+      ...differentKeys(existing.details, result.value.details).filter((key) => !LOGO_COLUMNS.includes(key)),
       ...differentKeys(existing.budget, result.value.budget),
     ];
     if (changed.length > 0) report.notes.push(`${label}: već postoji u novom sistemu i razlikuje se od starog: ${changed.join(", ")}`);
@@ -175,6 +176,9 @@ const yearList = (years: readonly OldBankYear[]) => years.map(({ year }) => year
 function differentKeys<T extends object>(first: T, second: T): string[] {
   return (Object.keys(first) as (keyof T & string)[]).filter((key) => first[key] !== second[key]);
 }
+
+/** Logotipi se ne uvoze, pa logo dodan u novom sistemu nije razlika. */
+const LOGO_COLUMNS: readonly string[] = Object.values(LOGO_FIELDS);
 
 const ROW_COLUMNS: readonly string[] = ["id", "created_at", "updated_at"];
 

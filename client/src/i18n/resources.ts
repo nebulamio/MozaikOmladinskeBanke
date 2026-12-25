@@ -13,6 +13,7 @@ import { callPage as bsCallPage } from "./locales/bs/callPage";
 import { calls as bsCalls } from "./locales/bs/calls";
 import { notifications as bsNotifications } from "./locales/bs/notifications";
 import { packages as bsPackages } from "./locales/bs/packages";
+import { publicBanks as bsPublicBanks } from "./locales/bs/publicBanks";
 import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
 import { security as bsSecurity } from "./locales/bs/security";
 import { support as bsSupport } from "./locales/bs/support";
@@ -33,6 +34,7 @@ import { callPage as enCallPage } from "./locales/en/callPage";
 import { calls as enCalls } from "./locales/en/calls";
 import { notifications as enNotifications } from "./locales/en/notifications";
 import { packages as enPackages } from "./locales/en/packages";
+import { publicBanks as enPublicBanks } from "./locales/en/publicBanks";
 import { publicPages as enPublicPages } from "./locales/en/publicPages";
 import { security as enSecurity } from "./locales/en/security";
 import { support as enSupport } from "./locales/en/support";
@@ -54,6 +56,7 @@ const bs = {
   [I18N_NAMESPACE.USER_ACCESS]: bsUserAccess,
   [I18N_NAMESPACE.USER_BANKS]: bsUserBanks,
   [I18N_NAMESPACE.BANKS]: bsBanks,
+  [I18N_NAMESPACE.PUBLIC_BANKS]: bsPublicBanks,
   [I18N_NAMESPACE.CALLS]: bsCalls,
   [I18N_NAMESPACE.CALL_LIST]: bsCallList,
   [I18N_NAMESPACE.CALL_PAGE]: bsCallPage,
@@ -83,6 +86,7 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.USER_ACCESS]: enUserAccess,
     [I18N_NAMESPACE.USER_BANKS]: enUserBanks,
     [I18N_NAMESPACE.BANKS]: enBanks,
+    [I18N_NAMESPACE.PUBLIC_BANKS]: enPublicBanks,
   [I18N_NAMESPACE.CALLS]: enCalls,
   [I18N_NAMESPACE.CALL_LIST]: enCallList,
   [I18N_NAMESPACE.CALL_PAGE]: enCallPage,

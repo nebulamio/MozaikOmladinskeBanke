@@ -1,5 +1,4 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { bankSlugFromPlace } from "@shared/banks/bankSlug";
 import { bankYearBudgets, bankYears, banks } from "@shared/schema/index";
 import type { BankInput } from "@shared/validation/bank.schema";
 import type { Transaction } from "../../db/client";
@@ -34,7 +33,7 @@ export async function insertImportedBank(
 ): Promise<number | undefined> {
   const [created] = await tx
     .insert(banks)
-    .values({ ...bank, slug: bankSlugFromPlace(bank.place), legacyId, ...oldTimes(times) })
+    .values({ ...bank, legacyId, ...oldTimes(times) })
     .onConflictDoNothing()
     .returning({ id: banks.id });
   return created?.id;

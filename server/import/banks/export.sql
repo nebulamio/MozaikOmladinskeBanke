@@ -6,7 +6,7 @@ SELECT json_build_object(
     SELECT coalesce(json_agg(bank ORDER BY bank.id), '[]'::json)
     FROM (
       SELECT
-        id, name, prefix, ob_id, status, foundation_year, address,
+        id, name, slug, prefix, ob_id, status, foundation_year, address,
         package, description, protocol_oog, date_oog, protocol_fm, date_fm,
         to_char(created_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at,
         to_char(updated_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at

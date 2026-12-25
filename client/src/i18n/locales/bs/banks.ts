@@ -4,6 +4,7 @@ export const banks = {
   namePrefix: "Omladinska banka",
   field: {
     name: "Naziv",
+    slug: "Adresa javne stranice",
     code: "OB ID",
     municipalityType: "Grad, opština ili općina",
     status: "Status",
@@ -32,6 +33,7 @@ export const banks = {
     create: "Nova banka",
     edit: "Uredi: {{name}}",
     view: "Pregled: {{name}}",
+    open: "Javna stranica u novoj kartici: {{name}}",
   },
   form: {
     selectType: "Izaberi",
@@ -53,6 +55,7 @@ export const banks = {
     tooFar: "Banka već ima godine do {{year}}. Nova se može dodati najviše {{bankYearsAhead}} godina unaprijed.",
     section: {
       general: "Opšte",
+      logos: "Logotipi",
       protocols: "Protokoli",
       mayorCity: "Gradonačelnik ili gradonačelnica",
       mayorMunicipality: "Načelnik ili načelnica",
@@ -60,6 +63,7 @@ export const banks = {
       orange: "Narandžasti grant",
       blue: "Plavi grant",
     },
+    logo: { bank: "Logo OB", municipality: "Logo OOG" },
     field: {
       fundingPackage: "Paket",
       description: "Opis banke za ovu godinu",

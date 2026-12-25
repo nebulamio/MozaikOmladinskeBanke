@@ -5,6 +5,10 @@ export const BANK_STATUS = {
 } as const;
 export type BankStatus = (typeof BANK_STATUS)[keyof typeof BANK_STATUS];
 
+/** Statusi koji se nude na javnoj listi, kao u starom sistemu. */
+export const PUBLIC_BANK_STATUS = [BANK_STATUS.ACTIVE, BANK_STATUS.INACTIVE] as const;
+export type PublicBankStatus = (typeof PUBLIC_BANK_STATUS)[number];
+
 /** Kako se zove lokalna zajednica banke; „opština“ i „općina“ su dva naziva koja se ne smiju miješati. */
 export const MUNICIPALITY_TYPE = {
   CITY: "city",

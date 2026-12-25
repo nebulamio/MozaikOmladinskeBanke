@@ -16,7 +16,9 @@ import { EMAIL_MAX_LENGTH } from "../constants/user.const";
 import { versionSchema } from "./bank.schema";
 import { optionalDay } from "./dateFields";
 import { idSchema } from "./list.schema";
+import { pageImageSchema } from "./pageBlock.schema";
 import { COUNT_PATTERN, parseNumber } from "./number";
+import { slugParamsSchema } from "./slug.schema";
 import { cleanMultilineText, optionalText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
@@ -63,6 +65,8 @@ export const bankYearDetailsSchema = z
     mayorPhone: optionalText(MUNICIPALITY_PHONE_MAX_LENGTH),
     mayorEmail: optionalText(EMAIL_MAX_LENGTH),
     representativeName: personName(),
+    logoBank: pageImageSchema.nullable(),
+    logoMunicipality: pageImageSchema.nullable(),
     orangePlannedCount: count,
     orangeMinAmount: amount,
     orangeMaxAmount: amount,
@@ -106,6 +110,8 @@ export const bankYearBudgetUpdateSchema = bankYearBudgetSchema.extend({ version:
 export type BankYearBudgetUpdate = z.infer<typeof bankYearBudgetUpdateSchema>;
 
 export const bankYearParamsSchema = z.object({ id: idSchema, year: idSchema });
+/** Isto, na javnoj stranici banke. */
+export const publicBankYearParamsSchema = slugParamsSchema.extend({ year: idSchema });
 
 /** Unesen tekst kao broj za zbir dok se kuca; prazno i neispravno je 0. */
 export function amountOrZero(value: unknown): number {

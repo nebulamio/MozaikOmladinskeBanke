@@ -19,10 +19,11 @@ interface BankFormOptions {
 export function useBankForm({ bank, save, onSaved }: BankFormOptions) {
   // Kroz `useMutation`, da istekla sesija i oduzeto pravo odmah osvježe prijavu i spisak prava.
   const { mutateAsync } = useMutation({ mutationFn: save });
-  return useApiForm<BankFormValues, BankInput>({
+  const bankForm = useApiForm<BankFormValues, BankInput>({
     schema: bankSchema,
     defaultValues: {
       place: bank?.place ?? "",
+      slug: bank?.slug ?? "",
       municipalityType: bank?.municipalityType ?? MUNICIPALITY_TYPE.CITY,
       code: bank?.code ?? "",
       status: bank?.status ?? BANK_STATUS.IN_PREPARATION,
@@ -33,8 +34,13 @@ export function useBankForm({ bank, save, onSaved }: BankFormOptions) {
       await mutateAsync(input);
       await onSaved(input.place);
     },
-    fieldByErrorKey: { [ErrorKey.BANK.PLACE_TAKEN]: "place", [ErrorKey.BANK.CODE_TAKEN]: "code" },
+    fieldByErrorKey: {
+      [ErrorKey.BANK.PLACE_TAKEN]: "place",
+      [ErrorKey.BANK.CODE_TAKEN]: "code",
+      [ErrorKey.BANK.SLUG_TAKEN]: "slug",
+    },
   });
+  return { ...bankForm, isNew: bank === undefined };
 }
 
 export type BankForm = ReturnType<typeof useBankForm>;

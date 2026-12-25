@@ -8,6 +8,8 @@ interface YearFormProps {
   isPending: boolean;
   isDirty: boolean;
   alertMessage: string | null;
+  /** Slika se još šalje; do tada se ne može sačuvati. */
+  isUploading?: boolean;
   /** Vraća zadnje sačuvano. */
   onUndo: () => void;
   onDirtyChange: (isDirty: boolean) => void;
@@ -15,7 +17,8 @@ interface YearFormProps {
 }
 
 /** Okvir forme u panelu godine: panel ostaje otvoren poslije čuvanja, a dugmad su uvijek na dnu. */
-export function YearForm({ submit, isPending, isDirty, alertMessage, onUndo, onDirtyChange, children }: YearFormProps) {
+export function YearForm(props: YearFormProps) {
+  const { submit, isPending, isDirty, isUploading = false, alertMessage, onUndo, onDirtyChange, children } = props;
   const { t } = useTranslation();
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -25,7 +28,7 @@ export function YearForm({ submit, isPending, isDirty, alertMessage, onUndo, onD
   return (
     <form
       noValidate
-      onSubmit={(event) => (isDirty ? void submit(event) : event.preventDefault())}
+      onSubmit={(event) => (isDirty && !isUploading ? void submit(event) : event.preventDefault())}
       // Traka s dugmadima ne smije prekriti polje do kojeg se skrola ni grešku ispod njega.
       className="[&_:is(input,textarea)]:scroll-mb-40"
     >
@@ -40,7 +43,7 @@ export function YearForm({ submit, isPending, isDirty, alertMessage, onUndo, onD
         >
           {t("dialog.undo")}
         </button>
-        <button type="submit" aria-disabled={!isDirty || isPending} aria-busy={isPending} className={BUTTON_STYLE.primary}>
+        <button type="submit" aria-disabled={!isDirty || isPending || isUploading} aria-busy={isPending} className={BUTTON_STYLE.primary}>
           {t("dialog.save")}
         </button>
       </div>

@@ -12,7 +12,7 @@ interface BankFormDialogProps {
 
 export function BankFormDialog({ title, bankForm, onClose }: BankFormDialogProps) {
   const { title: screenTitle } = useScreenTexts(SCREEN.BANKS);
-  const { form, submit, errorOf, isPending, alertMessage } = bankForm;
+  const { submit, isPending, alertMessage } = bankForm;
   return (
     <FormDialog
       title={title}
@@ -22,7 +22,7 @@ export function BankFormDialog({ title, bankForm, onClose }: BankFormDialogProps
       alertMessage={alertMessage}
       onClose={onClose}
     >
-      <BankFields form={form} errorOf={errorOf} />
+      <BankFields bankForm={bankForm} />
     </FormDialog>
   );
 }

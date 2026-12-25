@@ -22,6 +22,7 @@ const sharedColumns = {
 const oldBankSchema = z.object({
   id: z.number().int(),
   name: z.string(),
+  slug: text,
   prefix: text,
   ob_id: text,
   status: text,

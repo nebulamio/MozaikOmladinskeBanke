@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  BANK_LOGO_KIND,
   BANK_YEAR_DESCRIPTION_MAX_LENGTH,
   BLUE_GRANT_DEFAULT_MAX_AMOUNT,
   BLUE_GRANT_DEFAULT_MIN_AMOUNT,
@@ -11,16 +12,18 @@ import {
   PROTOCOL_MAX_LENGTH,
   type MunicipalityType,
 } from "@shared/constants/bank.const";
-import { GRANT_FIELDS } from "@shared/constants/bankYearFields.const";
+import { GRANT_FIELDS, LOGO_FIELDS } from "@shared/constants/bankYearFields.const";
 import { EMAIL_MAX_LENGTH } from "@shared/constants/user.const";
 import { formatAmount } from "../../../i18n/formatAmount";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { mayorSection } from "../mayorSection";
 import type { YearDetailsForm } from "../useBankYearForms";
+import { ImageField } from "../../images/ImageField";
 import { YearField } from "./YearField";
 import { PanelSection } from "../../../components/ui/PanelSection";
 
 const GRANT_TYPES = Object.values(GRANT_TYPE);
+const LOGO_KINDS = Object.values(BANK_LOGO_KIND);
 
 const FieldGrid = ({ children }: { children: ReactNode }) => (
   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
@@ -46,6 +49,20 @@ export function YearDetailsFields({ yearForm: form, municipalityType }: YearDeta
             isMultiline
           />
         </FieldGrid>
+      </PanelSection>
+      <PanelSection title={t("year.section.logos")}>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {LOGO_KINDS.map((kind) => (
+            <ImageField
+              key={kind}
+              control={form.form.control}
+              name={LOGO_FIELDS[kind]}
+              label={t(`year.logo.${kind}`)}
+              error={form.errorOf(LOGO_FIELDS[kind])}
+              fit="contain"
+            />
+          ))}
+        </div>
       </PanelSection>
       <PanelSection title={t("year.section.protocols")}>
         <FieldGrid>

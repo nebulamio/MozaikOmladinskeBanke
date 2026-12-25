@@ -11,6 +11,7 @@ import { BUDGET_FIELDS, GRANT_FIELDS } from "@shared/constants/bankYearFields.co
 import { bankYearBudgets, bankYearGrants, bankYears, banks } from "@shared/schema/index";
 import type { BankYearBudget, BankYearDetails } from "@shared/validation/bankYear.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
+import { findLogos, saveLogos } from "./bankLogos.repository";
 import { currentYearSql } from "./banks.repository";
 
 export interface BankYearKey {
@@ -24,7 +25,7 @@ const BUDGET_ITEMS = Object.values(BUDGET_SOURCE).flatMap((source) =>
 
 const isYear = ({ bankId, year }: BankYearKey) => and(eq(bankYears.bankId, bankId), eq(bankYears.year, year));
 
-/** Kolone reda godine; grantovi iz istog unosa idu u `bank_year_grants`. */
+/** Kolone reda godine; grantovi i logotipi iz istog unosa idu u svoje tabele. */
 function yearColumns(details: BankYearDetails) {
   return {
     fundingPackage: details.fundingPackage,
@@ -70,11 +71,12 @@ export async function findBankYear(executor: DbExecutor, key: BankYearKey): Prom
 
   // Verzija je pročitana prva: ako neko sačuva između upita, čuvanje sa starom verzijom se odbija.
   const grants = await findGrants(executor, key);
+  const logos = await findLogos(executor, key);
   const budget = await findBudget(executor, key);
   return {
     municipalityType: row.municipalityType,
     version: row.version,
-    details: { ...row.year, ...grants },
+    details: { ...row.year, ...logos, ...grants },
     budget,
   };
 }
@@ -136,6 +138,7 @@ export async function insertBankYear(
 ): Promise<void> {
   await tx.insert(bankYears).values({ ...key, ...yearColumns(details), createdBy: actorId, updatedBy: actorId });
   await saveGrants(tx, key, details, actorId);
+  await saveLogos(tx, key, details, actorId);
 }
 
 /** Nova verzija, ili `undefined` ako godine nema ili `version` više nije zadnja. */

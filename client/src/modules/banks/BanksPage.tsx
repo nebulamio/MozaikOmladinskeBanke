@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ACTION, SCREEN } from "@shared/access/catalog";
 import type { BankListItem } from "@shared/api/bankContract";
-import { BANK_STATUS } from "@shared/constants/bank.const";
+import { BANK_STATUS, bankPath } from "@shared/constants/bank.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
 import { queryKeys } from "../../api/queryKeys";
 import type { Column } from "../../components/list/DataTable";
@@ -12,7 +12,7 @@ import { ListView } from "../../components/list/ListView";
 import { useListQuery } from "../../components/list/useListQuery";
 import { CreateButton } from "../../components/ui/CreateButton";
 import { ICON_BUTTON_STYLE } from "../../components/ui/buttonStyles";
-import { EyeIcon, PencilIcon } from "../../components/ui/icons";
+import { EyeIcon, LinkIcon, PencilIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { ScreenPage } from "../access/ScreenPage";
 import { useCan } from "../access/useMyAccess";
@@ -92,14 +92,25 @@ export function BanksPage() {
       header: t("field.operations"),
       isActions: true,
       cell: (bank) => (
-        <button
-          type="button"
-          onClick={() => openDialog({ kind: canEdit ? "edit" : "view", bank })}
-          aria-label={t(canEdit ? "button.edit" : "button.view", { name: t("name", { place: bank.place }) })}
-          className={ICON_BUTTON_STYLE}
-        >
-          {canEdit ? <PencilIcon /> : <EyeIcon />}
-        </button>
+        <div className="flex justify-end">
+          <a
+            href={bankPath(bank.slug)}
+            target="_blank"
+            rel="noopener"
+            aria-label={t("button.open", { name: t("name", { place: bank.place }) })}
+            className={ICON_BUTTON_STYLE}
+          >
+            <LinkIcon />
+          </a>
+          <button
+            type="button"
+            onClick={() => openDialog({ kind: canEdit ? "edit" : "view", bank })}
+            aria-label={t(canEdit ? "button.edit" : "button.view", { name: t("name", { place: bank.place }) })}
+            className={ICON_BUTTON_STYLE}
+          >
+            {canEdit ? <PencilIcon /> : <EyeIcon />}
+          </button>
+        </div>
       ),
     },
   ];

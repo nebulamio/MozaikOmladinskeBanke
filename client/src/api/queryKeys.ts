@@ -1,6 +1,6 @@
 import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import type { BankListQuery } from "@shared/validation/bank.schema";
+import type { BankListQuery, PublicBankListQuery } from "@shared/validation/bank.schema";
 import type { CallBankOptionsQuery, CallListQuery, PublicCallListQuery } from "@shared/validation/callQuery.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
 import type { NotificationEmailListQuery, NotificationTemplateListQuery } from "@shared/validation/notification.schema";
@@ -49,6 +49,9 @@ export const queryKeys = {
     list: (query: Partial<BankListQuery>) => ["banks", "list", query],
     details: (id: number) => ["banks", "details", id],
     year: (id: number, year: number) => ["banks", "year", id, year],
+    publicList: (query: Partial<PublicBankListQuery>) => ["banks", "list", "public", query],
+    publicDetails: (slug: string) => ["banks", "public-details", slug],
+    publicYear: (slug: string, year: number) => ["banks", "public-year", slug, year],
   },
   /** Tim i Ljudi čitaju iste dodjele, pa se poslije izmjene osvježavaju zajedno. */
   bankTeam: {

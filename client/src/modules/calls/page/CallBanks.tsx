@@ -63,6 +63,7 @@ export function CallBanks({ call }: { call: PublicCallDetails }) {
             key={bank.id}
             name={bank.name}
             place={bank.place}
+            logo={bank.logo}
             budget={bank.budget}
             grantType={call.grantType}
             isAcceptingApplications={call.isAcceptingApplications}

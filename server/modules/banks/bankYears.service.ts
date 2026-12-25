@@ -1,7 +1,9 @@
 import type { BankYear, SavedBankYear } from "@shared/api/bankContract";
 import { BANK_YEARS_AHEAD } from "@shared/constants/bank.const";
-import type { BankYearBudgetUpdate, BankYearCreate, BankYearDetailsUpdate } from "@shared/validation/bankYear.schema";
+import type { BankYearBudgetUpdate, BankYearCreate, BankYearDetails, BankYearDetailsUpdate } from "@shared/validation/bankYear.schema";
 import { db, type Transaction } from "../../db/client";
+import { requireUploadedImage } from "../images/images.service";
+import { saveLogos } from "./bankLogos.repository";
 import { bankNotFound, bankVersionConflict, bankYearNotFound, bankYearNotNext, bankYearTooFar } from "./banksErrors";
 import {
   bankYearExists,
@@ -26,6 +28,7 @@ export async function getBankYear(key: BankYearKey): Promise<BankYear> {
  * Podatke je osoba pregledala na formi; plan budžeta se prepisuje iz najnovije godine.
  */
 export async function addBankYear(actorId: number, bankId: number, { year, ...details }: BankYearCreate): Promise<void> {
+  await requireUploadedLogos(details);
   await db.transaction(async (tx) => {
     if (!(await lockBank(tx, bankId))) throw bankNotFound();
     const { newest, current } = await findYearRange(tx, bankId);
@@ -38,15 +41,17 @@ export async function addBankYear(actorId: number, bankId: number, { year, ...de
   });
 }
 
-export function updateBankYearDetails(
+export async function updateBankYearDetails(
   actorId: number,
   key: BankYearKey,
   { version, ...details }: BankYearDetailsUpdate,
 ): Promise<SavedBankYear> {
+  await requireUploadedLogos(details);
   return db.transaction(async (tx) => {
     const saved = await updateYearRow(tx, key, version, actorId, details);
     if (saved === undefined) throw await yearNotUpdated(tx, key);
     await saveGrants(tx, key, details, actorId);
+    await saveLogos(tx, key, details, actorId);
     return { version: saved };
   });
 }
@@ -62,6 +67,10 @@ export function updateBankYearBudget(
     await saveBudget(tx, key, budget, actorId);
     return { version: saved };
   });
+}
+
+async function requireUploadedLogos({ logoBank, logoMunicipality }: Pick<BankYearDetails, "logoBank" | "logoMunicipality">): Promise<void> {
+  for (const logo of [logoBank, logoMunicipality]) if (logo) await requireUploadedImage(logo.id);
 }
 
 async function yearNotUpdated(tx: Transaction, key: BankYearKey) {

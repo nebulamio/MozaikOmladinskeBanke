@@ -21,6 +21,8 @@ const EMPTY_YEAR: BankYearDetails = {
   mayorPhone: null,
   mayorEmail: null,
   representativeName: null,
+  logoBank: null,
+  logoMunicipality: null,
   orangePlannedCount: null,
   orangeMinAmount: null,
   orangeMaxAmount: null,

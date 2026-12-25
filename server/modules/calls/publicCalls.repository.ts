@@ -5,6 +5,7 @@ import { bankYearBudgets, banks, callBanks, calls } from "@shared/schema/index";
 import type { PublicCallListQuery } from "@shared/validation/callQuery.schema";
 import type { DbExecutor } from "../../db/client";
 import { countWhere } from "../../db/countWhere";
+import { findPublicLogos } from "../banks/bankLogos.repository";
 import { toPageImage } from "../images/pageImage";
 import {
   callStatusSql,
@@ -104,7 +105,7 @@ export async function findCallHeadData(executor: DbExecutor, slug: string) {
 
 /** Banke poziva po abecedi, svaka sa svojim planom za godinu i vrstu granta poziva. */
 export async function findPublicCallBanks(executor: DbExecutor, callId: number): Promise<PublicCallBank[]> {
-  return executor
+  const rows = await executor
     .select({
       id: banks.id,
       place: banks.place,
@@ -117,4 +118,6 @@ export async function findPublicCallBanks(executor: DbExecutor, callId: number):
     .where(eq(callBanks.callId, callId))
     .groupBy(banks.id)
     .orderBy(banks.place, banks.id);
+  const logos = await findPublicLogos(executor, rows.map(({ id }) => id));
+  return rows.map((bank) => ({ ...bank, logo: logos.get(bank.id) ?? null }));
 }

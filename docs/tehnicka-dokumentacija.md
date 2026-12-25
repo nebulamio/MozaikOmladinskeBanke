@@ -100,10 +100,11 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `user_actions` | pojedinačne akcije osobe |
 | `page_contents` | sačuvan sadržaj javne stranice (JSON), jedan red po stranici; `version` raste sa svakim čuvanjem |
 | `images` | učitane slike javnih stranica; fajl je u skladištu pod istim id-jem |
-| `banks` | omladinske banke: mjesto, vrsta (grad, opština, općina), OB ID, status, godina osnivanja, adresa; mjesto je jedinstveno bez razlike u kvačicama i velikim slovima, a OB ID nije obavezan. `legacy_id` je ID banke iz starog sistema i postoji samo kod uvezenih |
+| `banks` | omladinske banke: mjesto, adresa javne stranice (`slug`, jedinstvena), vrsta (grad, opština, općina), OB ID, status, godina osnivanja, adresa; mjesto je jedinstveno bez razlike u kvačicama i velikim slovima, a OB ID nije obavezan. `legacy_id` je ID banke iz starog sistema i postoji samo kod uvezenih |
 | `bank_years` | podaci banke za jednu godinu (paket, opis, protokoli, načelnik ili načelnica, predstavnik ili predstavnica općine); jedan red po banci i godini. Banka s godinama se ne može obrisati |
 | `bank_year_grants` | plan grantova za godinu, jedan red po vrsti (narandžasti, plavi): broj, najmanji i najveći iznos; sve može biti prazno |
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
+| `bank_year_logos` | logotipi banke za godinu, najviše jedan red po vrsti (`bank`, `municipality`), sa slikom i njenim dimenzijama; uklonjen logo briše red |
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
 | `calls` | pozivi: naslov, adresa stranice (`slug`, jedinstven među neobrisanim), opis, vrsta granta, godina, ručno izabran status i oznaka da ga određuju datumi, datumi prijava i crowdfundinga (s vremenom), datumi aktivnosti, rok za izvještaj, granice tima i godina, link za podršku, slika i verzija. Plavi poziv nema tim, gornju granicu godina ni crowdfunding (prazno). Budžet se ne čuva. Briše se kroz `deleted_at` |
@@ -194,10 +195,10 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `PUT /api/users/:id/banks` | `osobe-banke.dodijeli` | 204; tijelo `year` i `bankIds` je cijelo novo stanje te godine; 404 `BANK_YEAR_NOT_FOUND` |
 | `GET /api/banks` | `banke.pregled` | 200 lista s godinama svake banke; filteri `status` i `year`, a `q` traži mjesto i OB ID bez razlike u kvačicama |
 | `GET /api/banks/:id` | `banke.pregled` | 200 detalji i verzija |
-| `POST /api/banks` | `banke.kreiraj` | 201 `{ id }`; pravi i praznu tekuću godinu; 409 `BANK_PLACE_TAKEN`, `BANK_CODE_TAKEN` |
+| `POST /api/banks` | `banke.kreiraj` | 201 `{ id }`; pravi i praznu tekuću godinu; 409 `BANK_PLACE_TAKEN`, `BANK_CODE_TAKEN`, `BANK_SLUG_TAKEN` |
 | `PUT /api/banks/:id` | `banke.uredi` | 204; 409 i `BANK_VERSION_CONFLICT` |
 | `POST /api/banks/:id/years` | `banke.dodaj-godinu` | 204; 409 `BANK_YEAR_NOT_NEXT`, `BANK_YEAR_TOO_FAR` |
-| `GET /api/banks/:id/years/:year` | `banke.pregled` | 200 podaci godine, budžet i verzija; 404 `BANK_YEAR_NOT_FOUND` |
+| `GET /api/banks/:id/years/:year` | `banke.pregled` | 200 podaci godine s logotipima, budžet i verzija; 404 `BANK_YEAR_NOT_FOUND` |
 | `PUT /api/banks/:id/years/:year/details`, `/budget` | `banke.uredi-godinu` | 200 `{ version }`; 409 `BANK_VERSION_CONFLICT` |
 | `GET /api/banks/:id/years/:year/team` | `banke.pregled` | 200 tim s ulogama |
 | `POST /api/banks/:id/years/:year/team` | `banke-ljudi.dodijeli` | 204; 409 `BANK_TEAM_ALREADY_MEMBER`, `BANK_TEAM_ROLE_CONFLICT`, `BANK_TEAM_ONE_BANK_ROLE`, `BANK_TEAM_PERSON_NOT_ACTIVE`; 403 `ACCESS_OWN_ACCESS` |
@@ -208,6 +209,9 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
 | `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
 | `GET /api/bank-options?year=` | `banke-ljudi.pregled` ili `osobe-banke.pregled` | 200 banke koje imaju tu godinu |
+| `GET /api/public-banks?status=&q=` | javna | 200 lista: `slug`, `place`, `logo`; `status` je `active` (zadano) ili `inactive`, a `q` traži naziv bez razlike u kvačicama |
+| `GET /api/public-banks/:slug` | javna | 200 banka bilo kojeg statusa, s logom i javnim godinama; 404 `BANK_NOT_FOUND` |
+| `GET /api/public-banks/:slug/years/:year` | javna | 200 opis, imena, plan i tim godine, bez emaila, telefona, protokola i ID-a osobe; 404 `BANK_YEAR_NOT_FOUND`, i za buduću godinu |
 | `GET /api/calls` | `pozivi.pregled` | 200 lista s budžetom i brojem banaka; filteri `grantType`, `year`, `status` (onaj koji poziv trenutno ima), `applicationsFrom` i `applicationsTo` (period prijava), a `q` traži naslov bez razlike u kvačicama |
 | `GET /api/calls/:id` | `pozivi.pregled` | 200 poziv kako ga čita forma, s bankama i verzijom; 404 `CALL_NOT_FOUND` |
 | `POST /api/calls` | `pozivi.uredi` | 201 `{ id }`; 409 `CALL_SLUG_TAKEN`, `CALL_BANK_NOT_ELIGIBLE` |
@@ -218,7 +222,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET`, `PUT /api/calls/:id/page` | `javne-stranice.uredi` | cijeli sadržaj stranice poziva i verzija (`content` je `null` dok nije sačuvana); `PUT` 204, 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
 | `GET /api/public-calls?status=` | javna | 200 pozivi jednog statusa (obavezan), s budžetom i brojem banaka; `grantType`, `page`, `pageSize` |
 | `GET /api/public-call-stats` | javna | 200 broj poziva po statusu |
-| `GET /api/public-calls/:slug` | javna | 200 poziv, njegove banke s budžetom i sadržaj stranice bez sakrivenih blokova; 404 `CALL_NOT_FOUND` |
+| `GET /api/public-calls/:slug` | javna | 200 poziv, njegove banke s logom i budžetom, i sadržaj stranice bez sakrivenih blokova; 404 `CALL_NOT_FOUND` |
 | `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
 | `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
 | `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
@@ -441,6 +445,21 @@ Ekran „Banke“ (`/banke`, modul „Omladinske banke“) je spisak svih banaka
 - **Nova godina** je uvijek najnovija + 1, najviše 5 godina iza tekuće. Forma se otvori s podacima najnovije godine (i protokolima), a godina se upisuje tek na „Sačuvaj“; plan budžeta tada prepisuje server, uz zaključan red banke.
 - **Nijedno polje** godine ni budžeta nije obavezno. Prazan ili nulti iznos plavog granta znači 1.000 odnosno 6.000 KM (`blueGrantLimits`), a prazan narandžasti znači da granice nema.
 - **Iznosi** se unose sa zarezom ili tačkom za decimale; „1.500“ se odbija, jer nije jasno šta znači.
+- **Adresa javne stranice** (`slug`) kod nove banke prati mjesto (`bankSlugFromPlace`) dok je osoba sama ne promijeni. Kod postojeće banke promjena mjesta je ne mijenja, da link ostane isti. Zauzetu adresu server javlja uz polje. Ikona linka u listi otvara javnu stranicu.
+- **Logotipi** („Logo OB“ i „Logo OOG“) su u „Podacima godine“ i nisu obavezni. Slika se šalje odmah, a uz godinu se upisuje na „Sačuvaj“, u istoj transakciji (`bankLogos.repository.ts`). Nova godina se otvori s logotipima najnovije.
+
+### Javne stranice banaka
+
+Lista je na `/omladinske-banke`, a stranica banke na `/omladinske-banke/:slug`. Kod je u `server/modules/banks/public/` i `client/src/modules/banks/public/`.
+
+- **Lista** nudi aktivne (zadano) i neaktivne banke; banke u pripremi nisu na listi. Stranica se otvara za banku bilo kojeg statusa, kao u starom sistemu.
+- **Javne godine** su godine do tekuće. Banka koja ima samo buduće nema šta prikazati, pa stoji poruka. Pravilo je u SQL-u (`isPublicYear`), pa plan sljedeće godine nije dostupan ni direktnim pozivom.
+- **Logo** je iz najnovije godine banke, i kad je ona u budućnosti; logo općine ima prednost pred logom banke (`findPublicLogos`). Bez loga stoji prvo slovo mjesta. Isti logo je i na kartici banke na stranici poziva.
+- **Opis, imena, tim i plan** su iz izabrane godine. „Odobreni budžet“ je zbir svih šest planiranih iznosa, a „Ukupno planirano“ samo projekti i biznisi.
+- **Lični podaci:** servis polja za javni odgovor navodi jedno po jedno, da se novo polje godine ili osobe ne objavi samo od sebe.
+- **„Uredi banku“** vidi osoba s akcijom `banke.uredi`; otvara ekran Banke u novoj kartici.
+- **SEO** (`bankHead.service.ts`): naslov je naziv banke, opis je opis najnovije javne godine, a slika logo. Adresa banke koja ne postoji nema javne oznake.
+- **Još nema:** prijave i odobreni grantovi, SDG ciljevi, volonteri i korisnici (čeka prijave); uplate, potrošnja, realizacija budžeta, donatori i donacije (čeka finansije); slika i link na profil osobe (čeka javni profil).
 
 ### Tim banke i Ljudi
 
@@ -480,7 +499,7 @@ Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/
 - **Pretraga banaka na stranici poziva** radi u browseru, jer su sve banke poziva već učitane; kao pretraga u listama ne razlikuje velika slova ni kvačice (`shared/text/foldText.ts`).
 - **Zajednički dijelovi nastali uz pozive:** slanje slike (`client/src/modules/images/`), okvir liste sa stanjima i stranicama (`components/list/ListFrame.tsx`; koristi ga i `ListView`), sekcija forme (`components/ui/PanelSection.tsx`), meni dijeljenja (`public-pages/content/ShareMenu.tsx`) i `PageEditor` koji prima shemu stranice.
 - **Uraditi kasnije:** uvod iznad banaka na plavom pozivu je prenesen doslovno i upućuje na „Upravljačka zona“, „Moje aplikacije“ i „Kampus“ (u starom sistemu tab Upravljačke zone koji otvara vanjsku stranicu Kampusa) te na njenu sekciju „Preduzetnici“. Nova aplikacija Upravljačku zonu još nema; kad se prenese, provjeriti da put iz teksta postoji ili tekst uskladiti (`client/src/i18n/locales/bs/callPage.ts`, `banks.lead.blue`).
-- **Još nema:** logotip banke na kartici (stoji prvo slovo mjesta), javna lista banaka na koju vodi „Pronađi ih u njihovim bankama“ (stranica je u pripremi), prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
+- **Još nema:** prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
 
 ### Uređivanje javnih stranica
 

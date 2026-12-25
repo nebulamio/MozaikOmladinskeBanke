@@ -1,12 +1,16 @@
 import { useId } from "react";
+import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { bankSlugFromPlace } from "@shared/banks/bankSlug";
 import {
   BANK_ADDRESS_MAX_LENGTH,
   BANK_CODE_MAX_LENGTH,
   BANK_PLACE_MAX_LENGTH,
   BANK_STATUS,
   MUNICIPALITY_TYPE,
+  bankPath,
 } from "@shared/constants/bank.const";
+import { SLUG_MAX_LENGTH } from "@shared/constants/slug.const";
 import { Field } from "../../../components/form/Field";
 import { INPUT_STYLE } from "../../../components/form/inputStyles";
 import { SelectInput } from "../../../components/form/SelectInput";
@@ -16,10 +20,17 @@ import type { BankForm } from "../useBankForm";
 
 const YEAR_LENGTH = 4;
 
-export function BankFields({ form, errorOf }: Pick<BankForm, "form" | "errorOf">) {
+export function BankFields({ bankForm: { form, errorOf, isNew } }: { bankForm: BankForm }) {
   const { t } = useTranslation(I18N_NAMESPACE.BANKS);
-  const { register } = form;
+  const { register, control } = form;
   const prefixId = useId();
+  const slug = useWatch({ control, name: "slug" });
+
+  /** Nova banka: adresa stranice prati mjesto dok je osoba sama ne promijeni. */
+  function followPlace(place: string): void {
+    if (!isNew || form.getFieldState("slug").isDirty) return;
+    form.setValue("slug", place.trim() ? bankSlugFromPlace(place) : "", { shouldValidate: form.formState.isSubmitted });
+  }
 
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -38,10 +49,18 @@ export function BankFields({ form, errorOf }: Pick<BankForm, "form" | "errorOf">
               autoComplete="off"
               maxLength={BANK_PLACE_MAX_LENGTH}
               className={`${INPUT_STYLE} rounded-l-none`}
-              {...register("place")}
+              {...register("place", { onChange: (event) => followPlace(event.target.value) })}
             />
           </div>
         )}
+      </Field>
+      <Field
+        label={t("field.slug")}
+        error={errorOf("slug")}
+        description={slug && <p className="text-hint wrap-anywhere text-muted">{bankPath(slug)}</p>}
+        className="sm:col-span-full"
+      >
+        {(field) => <TextInput {...field} autoComplete="off" maxLength={SLUG_MAX_LENGTH} {...register("slug")} />}
       </Field>
       <Field label={t("field.municipalityType")} error={errorOf("municipalityType")}>
         {(field) => (

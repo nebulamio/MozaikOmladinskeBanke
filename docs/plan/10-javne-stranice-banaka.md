@@ -1,6 +1,8 @@
 # Javne stranice banaka i logotipi
 
-Prijedlog od 25.12.2026. Obuhvata javnu listu banaka, javnu stranicu banke, logotipe (korak 5 iz `05-banke.md`) i uređivanje tih podataka na ekranu Banke.
+**Status: urađeno 25.12.2026** (koraci 1–6; recenzije u koraku 7 slijede). Što čeka drugi modul je u dijelu 9.
+
+Obuhvata javnu listu banaka, javnu stranicu banke, logotipe (korak 5 iz `05-banke.md`) i uređivanje tih podataka na ekranu Banke.
 
 Stari sistem je pregledan na `origin/development` `210f4a827` (24.12.2026). Putanje su relativne na stari repo. Od `82c0051f8` u ovom dijelu je dodana samo napomena iznad tabele u administraciji (`a43042f21`).
 
@@ -20,7 +22,7 @@ Otvara se za banku bilo kojeg statusa.
 | Dio | Šta prikazuje | Odakle | Novi sistem |
 |---|---|---|---|
 | Zaglavlje | logo, naziv, adresa | `youth_banks` i najnovija godina | **sada** |
-| Zaglavlje | opis banke, ako postoji | `youth_banks.description` | ne; vidi dio 2 |
+| Zaglavlje | opis banke, ako postoji | `youth_banks.description` | ne; dupla kolona, vidi dio 12 |
 | „Dijeli“ | Facebook, LinkedIn, X, kopiranje linka | `client/src/lib/social-sharing.ts` | **sada** |
 | „Uredi banku“ | OB admin i Global admin; otvara ekran Banke | `BankDetailPage.tsx` | **sada**, uz `banke.uredi` |
 | Godina | godine do tekuće; zadana je najnovija od njih | `youth_bank_years` | **sada** |
@@ -33,7 +35,7 @@ Otvara se za banku bilo kojeg statusa.
 | Tab „Članovi i članice izvršnog i programskog tima“ | kartica osobe | dodjele | **sada**; vidi dio 3 |
 | Tab „Narandžasti i plavi grantovi“ | plan: broj grantova, budžet, udio OOG i FM; budžet za razvoj vještina; ukupno planirano | `youth_bank_years` | **sada** |
 | Isti tab | ostale brojke | prijave, isplate | čeka; dio 9 |
-| Tab „Donacije iz zajednice“ | donacije kampanja | crowdfunding | čeka crowdfunding |
+| Tab „Donacije iz zajednice“ | donacije kampanja | crowdfunding | čeka finansije |
 | Tab „SDG ciljevi“ | broj prijava po cilju | `selected_sdgs` prijava | čeka prijave |
 
 Stranica banke ne prikazuje pozive, pa ih ni nova ne prikazuje.
@@ -65,7 +67,7 @@ Logo na javnim stranicama je iz **najnovije** godine banke, i kad je ona u budu�
 | `youth_banks.logo_ob` | ne | da, na stranici banke kad ga najnovija godina nema, i na posteru | ne; uvoz ga čita |
 | `youth_banks.logo_oog` | ne | da, ima prednost pred `logo_oog` godine | ne; uvoz ga čita |
 | `youth_bank_years.description` | da | da | već postoji |
-| `youth_banks.description` | ne | da, u zaglavlju i uz podijeljen link | ne; vidi dio 12 |
+| `youth_banks.description` | ne | da, u zaglavlju i uz podijeljen link | ne; dupla kolona, stranica prikazuje opis izabrane godine (dio 12) |
 | `landing_included` | ne | bira banke u kvizu na početnoj | odlučuje modul Kviz |
 | `featured_image_url`, `gallery_images`, `logo_media_id` | ne | ne; samo ih vraća API | ne |
 | `header_image`, `memo_url`, `memorandum_url`, `contact_person` | ne; nova godina ih prepisuje | ne | ne |
@@ -132,7 +134,7 @@ Drizzle bi napravio `ADD COLUMN "slug" … NOT NULL`, što pada čim tabela ima 
 | `/api/banks/:id/years…` | kao sada | uz `logoBank` i `logoMunicipality` |
 | `GET /api/public-calls/:slug` | javno | banka dobija `logo` |
 
-Javne su samo godine do tekuće. Banka koja ima samo buduće godine prikazuje njih, kao u starom. Pravilo je u SQL-u, pa se plan sljedeće godine ne može dobiti ni direktnim pozivom.
+Javne su samo godine do tekuće. Banka koja ima samo buduće godine prikazuje poruku da podataka još nema; stari sistem je prikazivao buduće. Pravilo je u SQL-u, pa se plan sljedeće godine ne može dobiti ni direktnim pozivom.
 
 ## 7. Adrese i zaglavlje
 
@@ -151,13 +153,15 @@ SEO: naslov je naziv banke. Opis je opis najnovije javne godine, skraćen; ako g
 | Pretraga razlikuje kvačice | ne razlikuje | pravilo za liste |
 | Lista propušta banke sa starim zapisom statusa `active` | jedan zapis statusa | status je konstanta |
 | Učitavanje skrolom | stranice kao na ostalim listama | podnožje ostaje dostupno, radi i tastaturom |
-| Buduće godine su u javnom odgovoru | nisu | nacrt plana nije za javnost |
+| Buduće godine su u javnom odgovoru, a banka koja ima samo njih ih i prikazuje | nisu, nikad; iz njih dolazi samo logo | nacrt plana nije za javnost |
 | Javni API vraća telefon, email i protokole | ne vraća | lični podaci |
 | Tim ima i komisiju i predstavnike OOG | samo 4 uloge | odluka 23.12.2026 |
 | Slika osobe i link na profil | inicijali, bez linka | toga u novom sistemu još nema |
 | Logo se ne može ukloniti | dugme „Ukloni“ | isto kao slika poziva |
 | Logo do 5 MB, i GIF | do 10 MB; JPG, PNG i WebP | zajednički modul slika |
 | Logo općine ima tri kolone, pa se izmjena možda ne vidi | jedan logo općine po godini | `05-banke.md`, dio 2 |
+| Tabovi | dvije cjeline jedna ispod druge: tim, pa grantovi | ostala su samo dva dijela |
+| Banka bez loga ima znak OB | prvo slovo mjesta | isto kao na stranici poziva; banke se na listi razlikuju |
 | Tabovi Donacije i SDG bez podataka | dolaze sa svojim modulom | nemaju šta prikazati |
 
 ## 9. Čeka drugi modul
@@ -167,19 +171,19 @@ SEO: naslov je naziv banke. Opis je opis najnovije javne godine, skraćen; ako g
 | Broj narandžastih i plavih prijava | `orange_grant_applications`, `blue_grant_applications`, po banci i godini poziva | prijave |
 | Odobreno i Odobreno/Planirano, za svaku vrstu; „Odobreno (potpisan ugovor)“ | iste tabele, statusi od potpisanog ugovora | prijave |
 | Aplikanti i Članovi tima | prijave koje nisu nacrt; `team_members`, a za plave `team_members` u prijavi | prijave |
-| Donatori i Potvrđeni donatori | `donation_confirmations` | prijave |
+| Donatori i Potvrđeni donatori | `donation_confirmations` | finansije |
 | SDG ciljevi: prva tri, po cilju i vrsti granta, broj prijava s ciljem | `selected_sdgs` obje prijave | prijave |
 | „Pregledaj sve aplikacije“ (dva dugmeta) | stranice pregleda prijava | prijave |
 | Stvarna potrošnja i Realizacija budžeta po vrsti granta | `payment_requests` u statusu plaćeno | finansije |
-| Realizacija budžeta banke, „Ukupno dodijeljeno“ | `ob_bank_payments` | finansije |
-| Donacije iz zajednice | `crowdfunding_donations` | crowdfunding |
+| Realizacija budžeta banke, „Ukupno dodijeljeno“, uplate, prenos i zaključivanje godine | `ob_bank_payments` | finansije |
+| Donacije iz zajednice | `crowdfunding_donations` | finansije |
 | Volonteri, sati, korisnici i korisnice | kolone godine bez današnje forme | prijave i aktivnosti |
 | Slika i link na profil člana ili članice tima | `individual_profiles`, `/profile/…` | javni profil |
 | Logotipi na posteru | `posterData.service.ts` | prijave |
 
 ## 10. Mapiranje za uvoz
 
-Ide u `uvoz-podataka.md`, dio 4, kad se kod napravi.
+Upisano u `uvoz-podataka.md`, dio 4.
 
 | Staro | Novo | Pretvaranje |
 |---|---|---|
@@ -201,6 +205,6 @@ Prenos fajlova loga ide s ostalim fajlovima. Sada se u skripti mijenja samo slug
 | 6 | SEO zaglavlje | tačan naslov, opis i slika za listu, banku i nepostojeću adresu |
 | 7 | recenzenti, tehnička dokumentacija, mapa prenosa, mapiranje za uvoz | nema otvorenih nalaza |
 
-## 12. Otvoreno pitanje
+## 12. Opis banke: riješeno
 
-**Opis banke u zaglavlju** (`youth_banks.description`): prikazuje se ako postoji, a danas ga nijedna forma ne unosi. Prijedlog: ne prenosi se; stranica ima opis godine.
+`youth_banks.description` se ne prenosi, jer je dupla kolona. Prema pregledu starog koda koji je uradio koordinator (25.12.2026), raniji obrazac u starom sistemu (obrisan u `6a23fe807`) imao je jedno polje, „Opis banke (promjenjiv po godini)“, i isti tekst slao i u godinu i u `youth_banks.description`. Današnji stari obrazac i novi sistem imaju „Opis banke za ovu godinu“ (`bank_years.description`), i njega javna stranica prikazuje za izabranu godinu.

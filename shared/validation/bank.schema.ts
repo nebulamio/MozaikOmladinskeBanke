@@ -7,10 +7,12 @@ import {
   BANK_PLACE_MAX_LENGTH,
   BANK_STATUS,
   MUNICIPALITY_TYPE,
+  PUBLIC_BANK_STATUS,
 } from "../constants/bank.const";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { yearParam } from "./dateFields";
 import { listQuerySchema, optionalParam } from "./list.schema";
+import { slugSchema } from "./slug.schema";
 import { cleanText, optionalText, requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
@@ -35,8 +37,15 @@ export const bankListQuerySchema = listQuerySchema.extend({
 });
 export type BankListQuery = z.infer<typeof bankListQuerySchema>;
 
+/** Javna lista: aktivne ili neaktivne; banke u pripremi se ne prikazuju. */
+export const publicBankListQuerySchema = listQuerySchema.extend({
+  status: z.enum(PUBLIC_BANK_STATUS).default(BANK_STATUS.ACTIVE),
+});
+export type PublicBankListQuery = z.infer<typeof publicBankListQuerySchema>;
+
 export const bankSchema = z.object({
   place: requiredText(KEY.BANK_PLACE_REQUIRED, KEY.TEXT_TOO_LONG, BANK_PLACE_MAX_LENGTH, singleSpaced),
+  slug: slugSchema,
   municipalityType: z.enum(MUNICIPALITY_TYPE, { error: KEY.MUNICIPALITY_TYPE_REQUIRED }),
   code: optionalText(BANK_CODE_MAX_LENGTH, (value) => singleSpaced(value).toUpperCase()),
   status: z.enum(BANK_STATUS, { error: KEY.BANK_STATUS_REQUIRED }),

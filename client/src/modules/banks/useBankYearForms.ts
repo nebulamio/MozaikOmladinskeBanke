@@ -10,7 +10,7 @@ import {
 import { queryKeys } from "../../api/queryKeys";
 import { useApiForm } from "../../components/form/useApiForm";
 import { updateBankYearBudget, updateBankYearDetails, type BankYearRef } from "./banks.api";
-import { toFieldTexts } from "./yearFormValues";
+import { toDetailsValues, toFieldTexts } from "./yearFormValues";
 
 interface YearFormOptions<T> {
   saved: T;
@@ -21,11 +21,11 @@ export function useYearDetailsForm({ saved, save }: YearFormOptions<BankYearDeta
   const { mutateAsync } = useMutation({ mutationFn: save });
   const yearForm = useApiForm<z.input<typeof bankYearDetailsSchema>, BankYearDetails>({
     schema: bankYearDetailsSchema,
-    defaultValues: toFieldTexts(saved),
+    defaultValues: toDetailsValues(saved),
     onSubmit: async (input) => {
       await mutateAsync(input);
       // Poslije čuvanja forma kreće od sačuvanog, pa više nema izmjena.
-      yearForm.form.reset(toFieldTexts(input));
+      yearForm.form.reset(toDetailsValues(input));
     },
   });
   return yearForm;

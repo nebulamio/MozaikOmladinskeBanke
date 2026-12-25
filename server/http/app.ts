@@ -5,6 +5,7 @@ import { env } from "../config/env";
 import { accountRoutes } from "../modules/account/account.routes";
 import { accessRoutes } from "../modules/access/access.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
+import { publicBanksRoutes } from "../modules/banks/public/publicBanks.routes";
 import { bankTeamRoutes } from "../modules/banks/team/bankTeam.routes";
 import { banksRoutes } from "../modules/banks/banks.routes";
 import { callsRoutes } from "../modules/calls/calls.routes";
@@ -65,6 +66,7 @@ export async function createApp(options: {
     ...userAccessRoutes,
     ...userBanksRoutes,
     ...banksRoutes,
+    ...publicBanksRoutes,
     ...bankTeamRoutes,
     ...callsRoutes,
     ...notificationTemplatesRoutes,

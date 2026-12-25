@@ -1,11 +1,14 @@
-import type { BankStatus, MunicipalityType } from "../constants/bank.const";
+import type { BankStatus, GrantType, MunicipalityType } from "../constants/bank.const";
 import type { TeamRole } from "../constants/teamRole.const";
 import type { BankYearBudget, BankYearDetails } from "../validation/bankYear.schema";
+import type { PageImage } from "../validation/pageBlock.schema";
 import type { Person } from "./authContract";
 
 export interface BankListItem {
   id: number;
   place: string;
+  /** Dio javne adrese. */
+  slug: string;
   municipalityType: MunicipalityType;
   code: string | null;
   status: BankStatus;
@@ -44,6 +47,30 @@ export interface BankOption {
   id: number;
   place: string;
   status: BankStatus;
+}
+
+// Javne stranice: bez emaila, telefona, protokola i ID-a osobe
+export interface PublicBankListItem {
+  slug: string;
+  place: string;
+  /** Logo iz najnovije godine: općine, a ako ga nema, banke. */
+  logo: PageImage | null;
+}
+
+export interface PublicBankDetails extends PublicBankListItem {
+  municipalityType: MunicipalityType;
+  address: string | null;
+  /** Javne godine, od najnovije. */
+  years: number[];
+}
+
+export type PublicBankTeamMember = Pick<Person, "firstName" | "lastName"> & { teamRole: TeamRole };
+
+export interface PublicBankYear extends Pick<BankYearDetails, "mayorName" | "representativeName" | "description"> {
+  /** Planirani broj grantova; prazno dok ga banka ne upiše. */
+  plannedGrants: Record<GrantType, number | null>;
+  budget: BankYearBudget;
+  team: PublicBankTeamMember[];
 }
 
 // Tim i Ljudi

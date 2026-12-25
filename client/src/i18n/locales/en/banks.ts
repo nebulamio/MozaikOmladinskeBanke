@@ -5,6 +5,7 @@ export const banks: typeof bs = {
   namePrefix: "Youth Bank",
   field: {
     name: "Name",
+    slug: "Public page address",
     code: "OB ID",
     municipalityType: "City or municipality",
     status: "Status",
@@ -33,6 +34,7 @@ export const banks: typeof bs = {
     create: "New bank",
     edit: "Edit: {{name}}",
     view: "View: {{name}}",
+    open: "Public page in a new tab: {{name}}",
   },
   form: {
     selectType: "Select",
@@ -54,6 +56,7 @@ export const banks: typeof bs = {
     tooFar: "The bank already has years up to {{year}}. A new one can be added at most {{bankYearsAhead}} years ahead.",
     section: {
       general: "General",
+      logos: "Logos",
       protocols: "Protocols",
       mayorCity: "City mayor",
       mayorMunicipality: "Municipality mayor",
@@ -61,6 +64,7 @@ export const banks: typeof bs = {
       orange: "Orange grant",
       blue: "Blue grant",
     },
+    logo: { bank: "OB logo", municipality: "OOG logo" },
     field: {
       fundingPackage: "Package",
       description: "Bank description for this year",

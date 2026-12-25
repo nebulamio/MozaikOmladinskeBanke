@@ -77,7 +77,7 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |
 | Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing, a pravnih na `terms-of-use` i `privacy-policy`: stari blokovi u nove vrste, HTML tekst u stablo, slike u novo skladište, boje se prenose tačno; ostale stranice (pozivi, članci, rezultati) mapira njihov modul | djelimično (landing i pravne) |
 | Banke | `youth_banks` | `banks` | dio 4 | zapisano |
-| Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4 | provjereno s tabelama, osim logotipa |
+| Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4; logotipi u `bank_year_logos` | provjereno s tabelama; fajlovi logotipa se još ne prenose |
 | Banke | `ob_committee_assignments` | `bank_team`, `user_banks` | dio 4 | zapisano; provjerava se kad tabele budu napravljene |
 | Sigurnost | `ip_blocks`, `ip_exceptions` | `ip_blocks`, `ip_exceptions` | adresa ili opseg u CIDR zapis; istekle blokade se ne prenose | zapisano |
 | Sigurnost | `geo_allowed_countries` | `allowed_countries` | kod zemlje; stara lista zamjenjuje početnu | zapisano |
@@ -87,7 +87,7 @@ Uloga se u starom čuva i u `users.role` i `users.secondary_role`, pa mapiranje 
 
 ## 4. Banke: kako se prenose podaci
 
-Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabele za banke, godine, grantove i budžet postoje, i mapiranje je s njima provjereno. Logotipi i tim dolaze u koracima 4 i 5 plana, pa se njihov dio tada provjerava ponovo. Od stvarnih podataka provjereni su samo narandžasti iznosi i raspon godina (2024–2026); ostalo nije pregledano.
+Upisano 23.12.2026, prema starom kodu na `82c0051f8` i planu `05-banke.md`. Tabele za banke, godine, grantove i budžet postoje, i mapiranje je s njima provjereno. Tabela logotipa postoji od 25.12.2026, a skripta ih još ne prenosi (vidi „Logotipi“). Od stvarnih podataka provjereni su samo narandžasti iznosi i raspon godina (2024–2026); ostalo nije pregledano.
 
 ### Kako se pokreće
 
@@ -104,13 +104,14 @@ Skripta `server/import/banks/` prenosi banke, godine, grantove i budžet. Radi n
 
 **Redoslijed:** `banks` → `bank_years` → grantovi i budžet → logotipi → tim i dodjele (poslije osoba).
 
-Stari ID banke ostaje u `banks.legacy_id`, a veza preko njega treba svim kasnijim modulima, jer stare permisije pokazuju na banku slugom (`slug` ili `slug:godina`), a neki stari redovi ID-em. `slug` zato još nije u izvozu; dodaje se kad nova tabela dobije tu kolonu (javna stranica banke) ili kad ga zatreba uvoz permisija, da stare adrese ostanu iste.
+Stari ID banke ostaje u `banks.legacy_id`, a veza preko njega treba svim kasnijim modulima, jer stare permisije pokazuju na banku slugom (`slug` ili `slug:godina`), a neki stari redovi ID-em. `slug` je u izvozu od 25.12.2026, da dio adrese ostane isti; stari izvoz bez njega se mora napraviti ponovo.
 
 ### `youth_banks` → `banks`
 
 | Staro | Novo | Pretvaranje |
 |---|---|---|
 | `name` | `place` | skida se „Omladinska banka“ s početka; višak razmaka se briše; najviše 100 znakova (staro do 255) |
+| `slug` | `slug` | isti ako je ispravnog oblika (mala slova bez kvačica, brojevi i pojedinačne crtice); inače se pravi iz mjesta i ide u izvještaj. Ako ga u novom sistemu već ima druga banka, red se odbija |
 | `prefix` | `municipality_type` | Grad → `city`, Opština → `opstina`, Općina → `opcina`; prazno ili drugo se ne pogađa, nego admin odredi |
 | `ob_id` | `code` | bez razmaka na krajevima, velikim slovima; prazno → `NULL` |
 | `status` | `status` | „aktivna“ i „active“ → `active`; „neaktivna“ → `inactive`; „u pripremi“ i „u_pripremi“ → `in_preparation`; prazno → `in_preparation` (tako ga čita i stara forma); ostalo u izvještaj |
@@ -161,7 +162,9 @@ Od jednog starog reda nastaju do dva: narandžasti i plavi.
 
 Šest zbirova (`budget_program_total`, `budget_projects_total`, `budget_micro_total`, `budget_total_oog`, `budget_total_mozaik`, `budget_total_bank`) se ne prenosi, jer se računaju. Skripta ih poredi s izračunatim i razliku upisuje u izvještaj.
 
-### Logotipi (korak 5)
+### Logotipi: `youth_bank_years`, `youth_banks` → `bank_year_logos`
+
+Jedan red po banci, godini i vrsti (`bank`, `municipality`), sa slikom iz tabele `images` i njenim dimenzijama. Prenose se zajedno s ostalim fajlovima; skripta za banke ih sada preskače.
 
 - **Logo banke:** `youth_bank_years.logo_ob`, a ako je prazan `youth_banks.logo_ob`.
 - **Logo općine:** `youth_bank_years.logo_municipality` → `youth_banks.logo_oog` → `youth_bank_years.logo_oog`, prvi koji postoji. Taj redoslijed koristi stara javna stranica. Admin je mijenjao samo `youth_bank_years.logo_oog`, pa kad se razlikuju, admin bira ispravan.

@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { bankSlugFromPlace } from "@shared/banks/bankSlug";
 import {
   BANK_FOUNDED_YEAR_MAX,
   BANK_FOUNDED_YEAR_MIN,
@@ -17,6 +18,7 @@ import {
   type BankYearBudget,
   type BankYearDetails,
 } from "@shared/validation/bankYear.schema";
+import { slugSchema } from "@shared/validation/slug.schema";
 import { hasImage, htmlToText } from "./htmlToText";
 import type { OldBank, OldBankYear } from "./oldBanks.schema";
 
@@ -66,10 +68,14 @@ export function convertBank(old: OldBank): Converted<BankInput> {
     ...(status ? [] : [`nepoznat status „${old.status ?? ""}“`]),
   ];
 
+  const place = old.name.trim().replace(NAME_PREFIX, "");
+  // Stara adresa ostaje ista ako je ispravna; inače se pravi iz mjesta, kao u formi.
+  const oldSlug = slugSchema.safeParse(old.slug ?? "");
   const year = old.foundation_year;
   const isYearValid = year === null || (year >= BANK_FOUNDED_YEAR_MIN && year <= BANK_FOUNDED_YEAR_MAX);
   const parsed = bankSchema.safeParse({
-    place: old.name.trim().replace(NAME_PREFIX, ""),
+    place,
+    slug: oldSlug.success ? oldSlug.data : bankSlugFromPlace(place),
     // Zamjena služi samo da shema provjeri i ostala polja; red s problemom se ne uvozi.
     municipalityType: municipalityType ?? MUNICIPALITY_TYPE.CITY,
     status: status ?? BANK_STATUS.IN_PREPARATION,
@@ -79,13 +85,14 @@ export function convertBank(old: OldBank): Converted<BankInput> {
   });
   if (!parsed.success) problems.push(...describeIssues(parsed.error));
   if (!parsed.success || problems.length > 0) return { problems };
-  const { place } = parsed.data;
+  const bank = parsed.data;
   return {
-    value: parsed.data,
+    value: bank,
     notes: [
+      ...(oldSlug.success ? [] : [`stara adresa „${old.slug ?? ""}“ nije ispravna; nova je „${bank.slug}“`]),
       ...(isYearValid ? [] : [`godina osnivanja ${year} nije ispravna, ostaje prazna`]),
       ...(NAME_PREFIX.test(old.name.trim()) ? [] : ["naziv ne počinje s „Omladinska banka“; da li je ovo prava banka?"]),
-      ...(SUSPICIOUS_PLACE.test(place) ? [`„${place}“ ne izgleda kao samo mjesto`] : []),
+      ...(SUSPICIOUS_PLACE.test(bank.place) ? [`„${bank.place}“ ne izgleda kao samo mjesto`] : []),
     ],
   };
 }
@@ -113,6 +120,9 @@ export function convertYear(old: OldBankYear): Converted<ConvertedYear> {
     mayorPhone: old.mayor_phone,
     mayorEmail: old.mayor_email,
     representativeName: old.rep_position,
+    // Logotipi dolaze s prenosom fajlova.
+    logoBank: null,
+    logoMunicipality: null,
     orangePlannedCount: old.grants_projects_count,
     orangeMinAmount: limit(old.min_grant_amount),
     orangeMaxAmount: limit(old.max_grant_amount),

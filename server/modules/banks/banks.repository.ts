@@ -1,5 +1,4 @@
 import { and, asc, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
-import { bankSlugFromPlace } from "@shared/banks/bankSlug";
 import type { BankDetails, BankListItem } from "@shared/api/bankContract";
 import { BANK_NAME_PREFIX } from "@shared/constants/bank.const";
 import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
@@ -11,17 +10,21 @@ import { containsFoldedText } from "../../db/search";
 const summaryColumns = {
   id: banks.id,
   place: banks.place,
+  slug: banks.slug,
   municipalityType: banks.municipalityType,
   code: banks.code,
   status: banks.status,
 };
+
+/** Puni naziv, po kojem se banka i traži. */
+export const bankNameSql = sql`${BANK_NAME_PREFIX}::text || ' ' || ${banks.place}`;
 
 export async function findBanks(
   executor: DbExecutor,
   { page, pageSize, q, status, year }: BankListQuery,
 ): Promise<{ items: Omit<BankListItem, "years" | "team">[]; total: number }> {
   const where: SQL | undefined = and(
-    q === undefined ? undefined : or(containsFoldedText(sql`${BANK_NAME_PREFIX}::text || ' ' || ${banks.place}`, q), containsFoldedText(banks.code, q)),
+    q === undefined ? undefined : or(containsFoldedText(bankNameSql, q), containsFoldedText(banks.code, q)),
     status === undefined ? undefined : eq(banks.status, status),
     year === undefined
       ? undefined
@@ -72,7 +75,7 @@ export async function findBank(executor: DbExecutor, bankId: number): Promise<Ba
 export async function insertBank(tx: Transaction, input: BankInput, actorId: number): Promise<number> {
   const [created] = await tx
     .insert(banks)
-    .values({ ...input, slug: bankSlugFromPlace(input.place), createdBy: actorId, updatedBy: actorId })
+    .values({ ...input, createdBy: actorId, updatedBy: actorId })
     .returning({ id: banks.id });
   if (!created) throw new Error("Bank insert returned no row");
   return created.id;

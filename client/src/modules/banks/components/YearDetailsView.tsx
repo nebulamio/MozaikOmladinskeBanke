@@ -1,15 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { GRANT_TYPE, type MunicipalityType } from "@shared/constants/bank.const";
-import { GRANT_FIELDS } from "@shared/constants/bankYearFields.const";
+import { BANK_LOGO_KIND, GRANT_TYPE, type MunicipalityType } from "@shared/constants/bank.const";
+import { GRANT_FIELDS, LOGO_FIELDS } from "@shared/constants/bankYearFields.const";
 import type { BankYearDetails } from "@shared/validation/bankYear.schema";
 import { Detail, DetailList } from "../../../components/ui/DetailList";
 import { formatAmount } from "../../../i18n/formatAmount";
 import { formatDate } from "../../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import { PageImageView } from "../../images/PageImageView";
 import { mayorSection } from "../mayorSection";
 import { PanelSection } from "../../../components/ui/PanelSection";
 
 const GRANT_TYPES = Object.values(GRANT_TYPE);
+const LOGO_KINDS = Object.values(BANK_LOGO_KIND);
 
 interface YearDetailsViewProps {
   details: BankYearDetails;
@@ -31,6 +33,18 @@ export function YearDetailsView({ details, municipalityType }: YearDetailsViewPr
           <Detail label={t("year.field.description")} isWide>
             <span className="whitespace-pre-line">{details.description ?? missing}</span>
           </Detail>
+        </DetailList>
+      </PanelSection>
+      <PanelSection title={t("year.section.logos")}>
+        <DetailList>
+          {LOGO_KINDS.map((kind) => {
+            const logo = details[LOGO_FIELDS[kind]];
+            return (
+              <Detail key={kind} label={t(`year.logo.${kind}`)}>
+                {logo ? <PageImageView image={logo} alt={t(`year.logo.${kind}`)} className="h-24 w-40 object-contain" /> : missing}
+              </Detail>
+            );
+          })}
         </DetailList>
       </PanelSection>
       <PanelSection title={t("year.section.protocols")}>

@@ -56,7 +56,7 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 
 - Iznosi su `numeric(14,2)`. Vrijednosti iz konstanti i rasponi godina imaju CHECK.
 - `version` je na `banks` i `bank_years`; čuvanje grantova ili budžeta provjerava i povećava verziju godine.
-- `slug` se odgađa: dolazi s javnom stranicom banke, jer ga prije toga ništa ne koristi.
+- `slug` i logotipi (tabela `bank_year_logos`) su dodani s javnim stranicama: `10-javne-stranice-banaka.md`.
 - Ista osoba može za istu banku i godinu biti u obje tabele. Uklanjanje iz tima briše red u `bank_team` i osoba odmah gubi sva prava te uloge za tu banku i godinu. Red u `user_banks` postoji samo ako ga je system admin posebno dodao i sam ne daje nijedno pravo: važi samo uz paket ili akciju koju je osoba dobila od njega.
 - Vrsta granta, kategorija i izvor su redovi, pa nova vrijednost ne traži novu kolonu.
 - Dvije tabele, jer dodjele imaju različito značenje i upisuju ih različite osobe: `bank_team` osoba s akcijom na ekranu Ljudi, `user_banks` samo system admin. Tako uređivanje tima ne može obrisati ono što je dodijelio admin, ni obrnuto.
@@ -106,7 +106,7 @@ Uplate, potrošnja, donos i zaključivanje godine zavise od zahtjeva za plaćanj
 | 3 (urađeno) | `bank_year_grants` i `bank_year_budgets`; dodaj godinu, podaci, plan budžeta; filter godine u listi | nova godina ima podatke iz prethodne; istovremena izmjena se odbija |
 | 4 (urađeno; helper za opseg dolazi s prvom akcijom koja važi po banci) | `bank_team` i `user_banks`; Tim u panelu godine; Ljudi: panel osobe, pa grupna dodjela; Osobe i banke; helper za opseg; broj osoba po paketu uloge | druga banka za koordinatora se odbija; helper vraća akcije uloge samo za njenu banku i godinu (kroz ekran se vidi s prvom akcijom koja ima opseg banke); system admin dodijeli banku bez uloge |
 | | Proba poslije svakog koraka | system admin dodijeli nove akcije testnom korisniku, koji ih isproba; bez akcije server vraća 403 |
-| 5 | logotipi | slika se učita i vidi poslije čuvanja |
+| 5 | logotipi (urađeno 25.12.2026, `10-javne-stranice-banaka.md`) | slika se učita i vidi poslije čuvanja |
 | 6 | recenzenti, desktop i 390 px, tehnička dokumentacija, mapa prenosa; provjera mapiranja za uvoz (`uvoz-podataka.md`, dio 4) | nema otvorenih nalaza |
 
 ## 7. Odluke

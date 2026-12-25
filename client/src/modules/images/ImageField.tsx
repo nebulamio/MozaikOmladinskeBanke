@@ -9,17 +9,21 @@ import { ImageIcon, TrashIcon } from "../../components/ui/icons";
 import { PageImageView } from "./PageImageView";
 import { useImageUpload } from "./useImageUpload";
 
+const PREVIEW_FIT_STYLE = { cover: "object-cover", contain: "border border-divider bg-card object-contain p-1" } as const;
+
 interface ImageFieldProps<TValues extends FieldValues, TTransformed> {
   /** Polje čija je vrijednost `PageImage | null`. */
   control: Control<TValues, unknown, TTransformed>;
   name: FieldPath<TValues>;
   label: string;
   error: string | undefined;
+  /** `contain` pokazuje cijelu sliku, npr. logo; inače slika popuni okvir. */
+  fit?: keyof typeof PREVIEW_FIT_STYLE;
 }
 
 /** Izbor slike u formi: slika se šalje odmah, a uz zapis se upisuje kad se forma sačuva. */
 export function ImageField<TValues extends FieldValues, TTransformed>(props: ImageFieldProps<TValues, TTransformed>) {
-  const { control, name, label } = props;
+  const { control, name, label, fit = "cover" } = props;
   const { t } = useTranslation();
   const labelId = useId();
   const errorId = useId();
@@ -47,7 +51,7 @@ export function ImageField<TValues extends FieldValues, TTransformed>(props: Ima
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {image && (
-          <PageImageView image={image} alt={t("image.preview")} className="h-24 w-40 rounded-field object-cover" />
+          <PageImageView image={image} alt={t("image.preview")} className={`h-24 w-40 rounded-field ${PREVIEW_FIT_STYLE[fit]}`} />
         )}
         <label
           className={`${BUTTON_STYLE.secondary} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand`}
