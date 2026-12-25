@@ -11,7 +11,7 @@ import {
 } from "../constants/bank.const";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { yearParam } from "./dateFields";
-import { listQuerySchema, optionalParam } from "./list.schema";
+import { listQuerySchema, optionalParam, versionSchema } from "./list.schema";
 import { slugSchema } from "./slug.schema";
 import { cleanText, optionalText, requiredText } from "./text";
 
@@ -53,9 +53,6 @@ export const bankSchema = z.object({
   address: optionalText(BANK_ADDRESS_MAX_LENGTH),
 });
 export type BankInput = z.infer<typeof bankSchema>;
-
-/** Verzija s kojom je forma otvorena; u bazi je `integer`. */
-export const versionSchema = z.int32().min(1);
 
 export const bankUpdateSchema = bankSchema.extend({ version: versionSchema });
 export type BankUpdate = z.infer<typeof bankUpdateSchema>;

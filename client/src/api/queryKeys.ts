@@ -14,6 +14,7 @@ import type {
   SecurityEventListQuery,
   SuspiciousAddressListQuery,
 } from "@shared/validation/security.schema";
+import type { QuizListQuery, QuizSubmissionFilter, QuizSubmissionListQuery } from "@shared/validation/quizQuery.schema";
 import type { SupportTicketListQuery } from "@shared/validation/support.schema";
 import type { UserBanksListQuery } from "@shared/validation/userBanks.schema";
 import type { PackageListQuery, UserAccessListQuery } from "@shared/validation/access.schema";
@@ -133,6 +134,23 @@ export const queryKeys = {
     stats: ["support", "tickets", "stats"],
     details: (id: number) => ["support", "tickets", "details", id],
     assignees: ["support", "assignees"],
+  },
+  quizzes: {
+    lists: ["quizzes", "list"],
+    list: (query: Partial<QuizListQuery>) => ["quizzes", "list", query],
+    details: (id: number) => ["quizzes", "details", id],
+    /** Odvojeno od pregleda: forma uvijek kreće od svježih podataka, zbog verzije. */
+    form: (id: number) => ["quizzes", "form", id],
+    bankOptions: (id: number) => ["quizzes", "bank-options", id],
+    /** Objavljeni kvizovi za blok na stranici. */
+    options: ["quizzes", "options"],
+    publicDetails: (slug: string) => ["quizzes", "public-details", slug],
+  },
+  quizResults: {
+    quizzes: ["quiz-results", "quizzes"],
+    list: (query: Partial<QuizSubmissionListQuery>) => ["quiz-results", "list", query],
+    stats: (filter: Partial<QuizSubmissionFilter>) => ["quiz-results", "stats", filter],
+    details: (id: number) => ["quiz-results", "details", id],
   },
   security: {
     /** Svaka izmjena pravila je i događaj, pa se poslije nje osvježava sve. */

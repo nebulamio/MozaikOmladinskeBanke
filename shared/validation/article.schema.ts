@@ -9,8 +9,7 @@ import {
   ARTICLE_TITLE_MAX_LENGTH,
 } from "../constants/article.const";
 import { ErrorKey } from "../constants/errorKeys.const";
-import { versionSchema } from "./bank.schema";
-import { bodyIdSchema } from "./list.schema";
+import { bodyIdSchema, versionSchema } from "./list.schema";
 import { parseNumber } from "./number";
 import { iconSchema, pageImageSchema } from "./pageBlock.schema";
 import { blockPageSchema, pageVersionSchema } from "./pageContent.schema";

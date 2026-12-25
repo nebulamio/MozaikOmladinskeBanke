@@ -86,6 +86,14 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Sigurnost | `ip_blocks`, `ip_exceptions` | `ip_blocks`, `ip_exceptions` | adresa ili opseg u CIDR zapis; istekle blokade se ne prenose | zapisano |
 | Sigurnost | `geo_allowed_countries` | `allowed_countries` | kod zemlje; stara lista zamjenjuje početnu | zapisano |
 | Sigurnost | `blocked_domains` | `blocked_email_domains` | dodaju se domeni kojih nema, s razlogom | zapisano |
+| Kviz | `quizzes` | `quizzes` | `mob_recruitment` → `recruitment`, `mob_orange` → `orange`, `mob_blue` → `blue`; `allow_anonymous` → `is_anonymous_allowed` (za izbor asistenata uvijek isključeno). Adresa koja ne prolazi `SLUG_PATTERN` (npr. dupla ili rubna crtica) ide u izvještaj uvoza, jer promjena adrese gasi podijeljene linkove. Objavljen kviz bez adrese dobija adresu ili ide u nacrt | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `quiz_steps`, `quiz_questions`, `quiz_answers` | isto | `step_number` i `order_number` → `position`; pitanje sa slobodnim tekstom čiji su svi odgovori sakriveni zadržava ih sakrivene; negativni bodovi i predugi tekstovi idu u izvještaj uvoza | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `quiz_results` | `quiz_results` | isto; preklopljeni rasponi idu u izvještaj uvoza | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `quiz_youth_banks` | `quiz_banks` | veza na uvezenu banku | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `quiz_submissions` | `quiz_submissions` | samo završene (bez `pending`); `completed_at` → `created_at`; `approved` i `rejected` čekaju kolone odluke (`11-kviz.md`, dio 7) | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `anonymous_quiz_submissions` | `quiz_submissions` | email malim slovima; pokušaji se ponovo broje gdje se emailovi spoje | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `quiz_submission_answers`, `anonymous_quiz_submission_answers` | `quiz_submission_answers` | tekst i bodovi iz trenutnog kviza, jer stari iz vremena predaje nisu sačuvani | zapisano; stvarni podaci nisu pregledani |
+| Kviz | `mob_recruitment_applications` | `quiz_submissions.bank_id` | ko je i kada odlučio čeka `11-kviz.md`, dio 7; ostale kolone se ne prenose jer se u starom ne pune ili ne čitaju | djelimično |
 
 Uloga se u starom čuva i u `users.role` i `users.secondary_role`, pa mapiranje na pakete mora obuhvatiti i njih.
 

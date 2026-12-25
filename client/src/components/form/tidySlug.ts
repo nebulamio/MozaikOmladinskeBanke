@@ -1,5 +1,5 @@
 import { dashedSlug } from "@shared/text/slug";
-import type { SlugForm } from "../../../components/form/useFollowingSlug";
+import type { SlugForm } from "./useFollowingSlug";
 
 /**
  * Razmaci, kvačice i velika slova u upisanoj adresi se sami pretvaraju, kao u starom sistemu: kad osoba napusti

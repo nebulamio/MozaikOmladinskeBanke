@@ -1,6 +1,5 @@
 import { lazy, type ComponentType } from "react";
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
-import { ScreenPlaceholder } from "../modules/placeholder/ScreenPlaceholder";
 import { SCREEN_ROUTE } from "./clientRoutes.const";
 
 // Svaki ekran je zaseban fajl u buildu: osoba preuzima samo ekrane koje otvori.
@@ -14,6 +13,8 @@ const PackagesPage = lazy(() => import("../modules/packages/PackagesPage").then(
 const CallsAdminPage = lazy(() => import("../modules/calls/admin/CallsAdminPage").then((module) => ({ default: module.CallsAdminPage })));
 const LegalPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.LegalPagesPage })));
 const PublicPagesPage = lazy(() => import("../modules/public-pages/PublicPagesPage").then((module) => ({ default: module.PublicPagesPage })));
+const QuizResultsPage = lazy(() => import("../modules/quizzes/results/QuizResultsPage").then((module) => ({ default: module.QuizResultsPage })));
+const QuizzesPage = lazy(() => import("../modules/quizzes/admin/QuizzesPage").then((module) => ({ default: module.QuizzesPage })));
 const SecurityLogsPage = lazy(() => import("../modules/security/SecurityLogsPage").then((module) => ({ default: module.SecurityLogsPage })));
 const SecurityEventsPage = lazy(() => import("../modules/security/SecurityEventsPage").then((module) => ({ default: module.SecurityEventsPage })));
 const SecurityRestrictionsPage = lazy(() => import("../modules/security/SecurityRestrictionsPage").then((module) => ({ default: module.SecurityRestrictionsPage })));
@@ -41,8 +42,8 @@ export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType 
   [SCREEN.LEGAL_PAGES]: { path: SCREEN_ROUTE[SCREEN.LEGAL_PAGES], Page: LegalPagesPage },
   [SCREEN.ARTICLES]: { path: SCREEN_ROUTE[SCREEN.ARTICLES], Page: ArticlesPage },
   [SCREEN.ARTICLE_CATEGORIES]: { path: SCREEN_ROUTE[SCREEN.ARTICLE_CATEGORIES], Page: ArticleCategoriesPage },
-  [SCREEN.QUIZZES]: { path: SCREEN_ROUTE[SCREEN.QUIZZES], Page: ScreenPlaceholder },
-  [SCREEN.QUIZ_RESULTS]: { path: SCREEN_ROUTE[SCREEN.QUIZ_RESULTS], Page: ScreenPlaceholder },
+  [SCREEN.QUIZZES]: { path: SCREEN_ROUTE[SCREEN.QUIZZES], Page: QuizzesPage },
+  [SCREEN.QUIZ_RESULTS]: { path: SCREEN_ROUTE[SCREEN.QUIZ_RESULTS], Page: QuizResultsPage },
   [SCREEN.SUPPORT]: { path: SCREEN_ROUTE[SCREEN.SUPPORT], Page: SupportPage },
   [SCREEN.SECURITY_LOGS]: { path: SCREEN_ROUTE[SCREEN.SECURITY_LOGS], Page: SecurityLogsPage },
   [SCREEN.SECURITY_EVENTS]: { path: SCREEN_ROUTE[SCREEN.SECURITY_EVENTS], Page: SecurityEventsPage },

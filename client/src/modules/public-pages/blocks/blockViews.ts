@@ -5,6 +5,7 @@ import { ButtonBlock } from "./ButtonBlock";
 import { ColumnsBlock } from "./ColumnsBlock";
 import { CardsBlock, ChecklistBlock, FaqBlock, StatsBlock, StepsBlock } from "./ListBlocks";
 import { ImageBlock, TestimonialBlock, VideoBlock, YoutubeBlock } from "./MediaBlocks";
+import { QuizBlock } from "./QuizBlock";
 import { BannerBlock, HeadingBlock, SubheadingBlock, TextBlock } from "./TextBlocks";
 
 export interface BlockViewProps {
@@ -31,6 +32,7 @@ export const BLOCK_VIEW: Record<BlockType, ComponentType<BlockViewProps>> = {
   [BLOCK_TYPE.TESTIMONIAL]: TestimonialBlock,
   [BLOCK_TYPE.BANNER]: BannerBlock,
   [BLOCK_TYPE.ARTICLES]: ArticlesBlock,
+  [BLOCK_TYPE.QUIZ]: QuizBlock,
   [BLOCK_TYPE.COLUMNS]: ColumnsBlock,
 };
 

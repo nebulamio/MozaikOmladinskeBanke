@@ -33,6 +33,11 @@ export const RATE_LIMIT_RULE = {
   /** Poruke podršci: prijavljenoj osobi se broji račun, posjetiocu IP. */
   SUPPORT_TICKET_PER_USER: { keyPrefix: "support_ticket_user", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },
   SUPPORT_TICKET_PER_IP: { keyPrefix: "support_ticket_ip", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },
+  /** Predaja kviza: prijavljenoj osobi se broji račun, posjetiocu IP. */
+  QUIZ_SUBMIT_PER_USER: { keyPrefix: "quiz_submit_user", max: 60, windowMinutes: 10 },
+  QUIZ_SUBMIT_PER_IP: { keyPrefix: "quiz_submit_ip", max: 60, windowMinutes: 10 },
+  /** Odgovor otkriva da li email ima račun, pa je granica niska. */
+  QUIZ_EMAIL_CHECK_PER_IP: { keyPrefix: "quiz_email_check_ip", max: 10, windowMinutes: 1 },
   /** Pogrešna lozinka pri promjeni lozinke i deaktivaciji, zajedno po osobi. */
   ACCOUNT_PASSWORD_FAILED_PER_USER: {
     keyPrefix: "account_password_failed_user",

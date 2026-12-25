@@ -175,6 +175,7 @@ export const API_ROUTES = {
     /** Broj izbora po odgovoru. */
     STATS: `${API_PREFIX}/quiz-submission-stats`,
     EXPORT: `${API_PREFIX}/quiz-submission-export`,
+    PDF: `${API_PREFIX}/quiz-submissions/:id/pdf`,
   },
   PUBLIC_QUIZZES: {
     DETAILS: `${API_PREFIX}/public-quizzes/:slug`,

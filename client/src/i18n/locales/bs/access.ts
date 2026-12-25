@@ -70,7 +70,7 @@ export const access = {
     },
     "rezultati-kvizova": {
       pregled: "Pregled popunjenih kvizova, s ličnim podacima i odgovorima",
-      izvezi: "Preuzimanje rezultata u Excelu",
+      izvezi: "Preuzimanje rezultata u Excelu i popunjenog kviza u PDF-u",
     },
     podrska: {
       pregled: "Pregled poruka iz obrasca „Kontaktiraj nas“, sa slikama, napomenama i historijom",

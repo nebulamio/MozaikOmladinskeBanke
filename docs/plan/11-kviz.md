@@ -1,6 +1,6 @@
 # Kviz
 
-Status: **prijedlog, 25.12.2026** (čeka potvrdu; kod još nije pisan). Prijedlog šeme: `shared/schema/quizzes.table.ts`, konstante: `shared/constants/quiz.const.ts`.
+Status: **urađeno 25.12.2026**, osim dijela 7 (Prijave za asistente), koji je odgođen. Šema: `shared/schema/quizzes.table.ts`, konstante: `shared/constants/quiz.const.ts`. Kako radi: `docs/tehnicka-dokumentacija.md`, dio 7, „Kvizovi“.
 
 Stari sistem: Builder › Kviz, javna stranica `/kviz/:slug`, Analitika › Kviz i kviz blok u inline editoru. Pregledano na `origin/development` `210f4a827` (25.12.2026). Od `5c416e3e0` je na kvizu 5 izmjena (`4ccba40b7`, `a6d182de2`, `cb705b78e`, `98bbb2dbd`, `2a1e9f1b2`); sve su ovdje uračunate.
 
@@ -79,9 +79,9 @@ U novom su to dva ekrana u modulu Sadržaj, **Kvizovi** (`/kvizovi`) i **Rezulta
 | `kvizovi.objavi` | objava, arhiviranje i vraćanje u nacrt |
 | `kvizovi.obrisi` | brisanje kviza bez predaja |
 | `rezultati-kvizova.pregled` | predaje, odgovori jedne osobe, analitika |
-| `rezultati-kvizova.izvezi` | Excel (i PDF kad dođe) |
+| `rezultati-kvizova.izvezi` | Excel i PDF jednog popunjenog kviza |
 
-Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih vidjeti. Ko bira kviz za blok, treba samo akciju uređivanja stranica. U starom su jedna dozvola pokrivala uređivanje, a druga čitanje.
+Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih vidjeti. Ko bira kviz za blok, treba samo akciju uređivanja stranica ili članaka. U starom su jedna dozvola pokrivala uređivanje, a druga čitanje.
 
 ## 3. Baza
 
@@ -100,7 +100,7 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 - **Izmjena kviza ne mijenja stare predaje:** tekst pitanja, tekst odgovora i bodovi se prepisuju u predaju. Analitika i dalje broji po ID-u pitanja i odgovora. Naziv i tip rezultata te oznake pitanja čitaju se iz kviza, kao u starom.
 - `bank_id` na predaji zamjenjuje `mob_recruitment_applications`: predaja i izbor banke nastaju u istom upisu, pa ne može ostati predaja bez prijave.
 - Baza sama odbija: objavljen kviz bez adrese, recruitment otvoren posjetiocima, zauzetu adresu, Big Five bez Firewalla ili s bodovanjem, odgovor koji ne pripada pitanju, isti broj pokušaja dvaput i brisanje pitanja, odgovora i rezultata koji su u predajama. Sam kviz se briše preko `deleted_at`, pa to pravilo provjerava server: brisanje i predaja zaključaju isti red kviza u svojoj transakciji.
-- Kviz se čuva kao cjelina (sekcije, pitanja, odgovori i rezultati u jednom zahtjevu), uz `version` i 409.
+- Kviz se čuva kao cjelina (sekcije, pitanja, odgovori i rezultati u jednom zahtjevu), uz `version` i 409. Izbor banaka se čuva zasebno, uz istu verziju.
 - Preklapanje raspona, bar jedno pitanje, bar jedan (Big Five četiri) odgovora i banka iz ponude kviza provjerava server.
 
 ## 4. API
@@ -116,12 +116,13 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 | `POST /api/quizzes/:id/duplicate` | `kvizovi.uredi` |
 | `PUT /api/quizzes/:id/banks` | `kvizovi.uredi` |
 | `GET /api/quiz-bank-options` (aktivne banke, a uz `quizId` i one koje kviz već ima) | `kvizovi.uredi` |
-| `GET /api/quiz-options` (objavljeni, za blok) | uređivanje javnih ili pravnih stranica |
+| `GET /api/quiz-options` (objavljeni, za blok) | uređivanje javnih stranica, pravnih stranica ili članaka |
 | `GET /api/quiz-submission-quizzes` (izbor kviza na ekranu rezultata) | `rezultati-kvizova.pregled` |
 | `GET /api/quiz-submissions?quizId=` | `rezultati-kvizova.pregled` |
 | `GET /api/quiz-submissions/:id` | `rezultati-kvizova.pregled` |
 | `GET /api/quiz-submission-stats?quizId=` (analitika po pitanju) | `rezultati-kvizova.pregled` |
 | `GET /api/quiz-submission-export?quizId=` (Excel, isti filteri kao lista) | `rezultati-kvizova.izvezi` |
+| `GET /api/quiz-submissions/:id/pdf` (PDF jednog popunjenog kviza) | `rezultati-kvizova.izvezi` |
 | `GET /api/public-quizzes/:slug` | javno |
 | `POST /api/public-quizzes/:slug/email-check` | javno |
 | `POST /api/public-quizzes/:slug/submissions` | javno |
@@ -141,10 +142,15 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 | Banka iz zahtjeva se ne provjerava | Mora biti u ponudi kviza i aktivna | isto |
 | Provjera emaila vraća datum popunjavanja | Samo da je kviz već popunjen | posjetilac može upisati tuđi email |
 | Email koji ima račun zaustavlja samo klijent | I server (409) | isto pravilo na oba mjesta |
-| Recruitment se može objaviti bez adrese | Adresa je obavezna za objavu | bez kviza na landingu takav se ne bi mogao otvoriti |
+| Recruitment se može objaviti bez adrese | Adresa je obavezna za objavu (potvrdila vlasnica 25.12.2026) | bez kviza na landingu takav se ne bi mogao otvoriti |
+| Adresa smije imati duple i rubne crtice | Zajednički `SLUG_PATTERN` ih ne prima; adresa u novom kvizu prati naslov dok je osoba ne promijeni | isto pravilo kao pozivi |
 | Rezultati se čuvaju zasebno, poslije kviza | Dio forme kviza | jedno čuvanje, jedna verzija |
 | Zadnje čuvanje prepisuje tuđe | Verzija i 409 | dvije osobe ne smiju jedna drugoj obrisati izmjenu |
-| Status se bira i u formi | Samo radnjama u listi | objava je zasebna akcija |
+| Status se bira i u formi, i radnjama u listi | Samo iz pregleda kviza | objava je zasebna akcija |
+| Pitanje se uređuje u istoj formi | U svom prozoru („Primijeni“), a kviz se čuva cijeli | duga forma na telefonu |
+| Brisanje stavke koja je u predajama odbija server | Forma ga ni ne nudi, a server odbija | osoba ne gubi unos |
+| Posjetilac vidi datum ranijeg popunjavanja; prijavljena osoba ima i dugme „Zatvori“ | Bez datuma i bez „Zatvori“ | email može upisati bilo ko; browser zatvara samo karticu koju je otvorila skripta |
+| PDF pravi Chromium, s oznakom „Završeno“ i linkom na profil osobe | `pdfkit`, isti podaci i odgovori bez to dvoje | sačuvane su samo završene predaje, a javnog profila još nema |
 | Objavljenom recruitment kvizu se mogu skinuti sve banke | Odbija se | niko ga ne bi mogao popuniti |
 | Kviz bez pitanja se ne vidi u listi | Vidi se svaki | sakriven red izgleda kao obrisan |
 | Lista bez stranica; predaje bez pretrage i datuma | Paginacija, pretraga (naziv; ime, email), datum od–do, filter banke | pravilo za liste |
@@ -156,13 +162,12 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 |---|---|
 | Kviz na `/ob/landing-a` i njegovi događaji za Tag Manager | u starom sakriven od 3.3.2026; landing isti kviz može dobiti kroz blok |
 | UTM, `channel_owner`, `landing_url`, `landing_type`, `result_expire`, status `pending` | u starom se ne pune ili se ne čitaju |
-| PDF jedne predaje | čeka zajednički način pravljenja PDF-a (u starom Chromium, isti za forme i kviz) |
-| Prijave za asistente u odboru | dio 7 |
+| Prijave za asistente u odboru | odgođeno (dio 7) |
 | Obavijesti | staro ih za kviz ne šalje |
 
 ## 7. Prijave za asistente (ekran odbora)
 
-**Odluka (25.12.2026):** radi se odmah poslije kviza, kao zaseban ekran koji se dodjeljuje kroz „Osobe i ekrani“ ili paket. Osoba vidi samo prijave banaka koje su joj dodijeljene (`05-banke.md`, dio 4).
+**Odgođeno 25.12.2026 (vlasnica):** ne radi se uz kviz.
 
 Stari kod: `client/src/components/ob/odbor/tabs/team/RezultatiKviza.tsx`, `components/quiz/*`, `server/services/quiz.service.ts`.
 
@@ -183,11 +188,14 @@ Podaci se ne gube ako ekran dođe kasnije: predaja od početka čuva osobu, bank
 
 | Šta | Od čega |
 |---|---|
-| Povratak na kviz poslije prijave i registracije (i popunjen email) | `returnUrl` ne postoji u novom (`mapa-prenosa.md`, dio 6, red 7); bez njega recruitment poslije prijave vodi na početnu |
-| Excel | nova biblioteka (`exceljs`, ista kao u starom) |
+| Povratak na kviz poslije prijave i registracije (i popunjen email) | urađeno uz kviz kao opšti dio modula `auth` (`useReturnAfterSignIn.ts`) |
+| Excel | `exceljs`, ista biblioteka kao u starom; ranjive zavisnosti `unzipper` i `uuid` su podignute kroz `overrides` u `package.json` |
+| PDF | `pdfkit`: bez Chromiuma na serveru, MIT, održava se i `npm audit` ne javlja ranjivosti. `pdfmake` je omotač oko njega i donio bi još jednu zavisnost, a raspored je jednostavan |
 | Kviz u člancima i na stranicama banaka | blok je zajednički, pa radi čim te stranice koriste isti editor |
 
 ## 9. Koraci
+
+Koraci 1–6 su urađeni; od koraka 7 ostaju recenzenti.
 
 | # | Šta | Gotovo kad |
 |---|---|---|
@@ -196,20 +204,9 @@ Podaci se ne gube ako ekran dođe kasnije: predaja od početka čuva osobu, bank
 | 3 | Bodovanje i eliminacija kao čista funkcija s testovima | pokrivena sva pravila iz dijela 1 |
 | 4 | Javna stranica i predaja | sva tri tipa, prijavljena osoba i posjetilac, ponovno popunjavanje; javni odgovor bez bodova |
 | 5 | Blok „Kviz“ u editoru, isti prikaz kao stranica | dodaje se, bira i prikazuje na javnoj stranici |
-| 6 | Ekran Rezultati kvizova: lista, predaja, analitika, Excel | izmjena kviza ne mijenja staru predaju |
+| 6 | Ekran Rezultati kvizova: lista, predaja, analitika, Excel, PDF | izmjena kviza ne mijenja staru predaju |
 | 7 | Recenzenti, 1280 i 390 px, tehnička dokumentacija, mapa prenosa, mapiranje za uvoz | nema otvorenih nalaza |
 
 ## 10. Mapiranje za uvoz
 
-Upisuje se u `uvoz-podataka.md` (dio 3) kad modul bude gotov.
-
-| Stara tabela | Nova tabela | Pretvaranje |
-|---|---|---|
-| `quizzes` | `quizzes` | `mob_recruitment` → `recruitment`, `mob_orange` → `orange`, `mob_blue` → `blue`; `allow_anonymous` → `is_anonymous_allowed`; objavljen recruitment bez adrese dobija adresu ili ide u nacrt |
-| `quiz_steps`, `quiz_questions`, `quiz_answers` | isto | `step_number` i `order_number` → `position`; negativni bodovi i predugi tekstovi idu u izvještaj uvoza |
-| `quiz_results` | `quiz_results` | isto; preklopljeni rasponi u izvještaj |
-| `quiz_youth_banks` | `quiz_banks` | veza na uvezenu banku |
-| `quiz_submissions` | `quiz_submissions` | samo završene (bez `pending`); `completed_at` → `created_at`; `approved` i `rejected` čekaju kolone odluke (dio 7) |
-| `anonymous_quiz_submissions` | `quiz_submissions` | email malim slovima; pokušaji se ponovo broje gdje se emailovi spoje |
-| `quiz_submission_answers`, `anonymous_quiz_submission_answers` | `quiz_submission_answers` | tekst i bodovi iz trenutnog kviza, jer stari iz vremena predaje nisu sačuvani |
-| `mob_recruitment_applications` | `quiz_submissions.bank_id` | ko je i kada odlučio čeka dio 7; ostale kolone se ne prenose (dio 6) |
+Upisano u `uvoz-podataka.md`, dio 3 (modul „Kviz“).

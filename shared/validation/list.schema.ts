@@ -22,6 +22,9 @@ export const bodyIdSchema = z.number().int().positive().max(ID_MAX);
 export const idSchema = z.string().regex(/^\d+$/).transform(Number).pipe(bodyIdSchema);
 export const idParamsSchema = z.object({ id: idSchema });
 
+/** Verzija s kojom je forma otvorena; u bazi je `integer`. */
+export const versionSchema = z.int32().min(1);
+
 /** Zajednički parametri svake liste; modul dodaje svoje filtere kroz `.extend`. */
 export const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(1_000_000).default(1),

@@ -15,6 +15,7 @@ import { notificationEmailsRoutes } from "../modules/notification-emails/notific
 import { notificationTemplatesRoutes } from "../modules/notification-templates/notificationTemplates.routes";
 import { packagesRoutes } from "../modules/packages/packages.routes";
 import { publicPagesRoutes } from "../modules/public-pages/publicPages.routes";
+import { quizzesRoutes } from "../modules/quizzes/quizzes.routes";
 import { securityRoutes } from "../modules/security/security.routes";
 import { supportRoutes } from "../modules/support/support.routes";
 import { userAccessRoutes } from "../modules/user-access/userAccess.routes";
@@ -26,7 +27,7 @@ import { apiNotFound, errorHandler } from "./errorHandler";
 import { mountRoutes } from "./route";
 import { securityHeaders } from "./securityHeaders";
 
-/** Stranica s mnogo blokova i tekst šablona mogu biti veći od zadanih 100 kB. */
+/** Stranica s mnogo blokova, tekst šablona, kviz i njegovi odgovori mogu biti veći od zadanih 100 kB. */
 const LONG_TEXT_BODY_LIMIT = "1mb";
 
 export type ClientAttacher = (app: Express) => void | Promise<void>;
@@ -59,6 +60,9 @@ export async function createApp(options: {
       API_ROUTES.CALLS.PAGE,
       API_ROUTES.ARTICLES.PAGE,
       API_ROUTES.NOTIFICATION_TEMPLATES.DETAILS,
+      API_ROUTES.QUIZZES.LIST,
+      API_ROUTES.QUIZZES.DETAILS,
+      API_ROUTES.PUBLIC_QUIZZES.SUBMISSIONS,
     ],
     express.json({ limit: LONG_TEXT_BODY_LIMIT }),
   );
@@ -80,6 +84,7 @@ export async function createApp(options: {
     ...notificationEmailsRoutes,
     ...imagesRoutes,
     ...publicPagesRoutes,
+    ...quizzesRoutes,
     ...supportRoutes,
     ...securityRoutes,
   ]);

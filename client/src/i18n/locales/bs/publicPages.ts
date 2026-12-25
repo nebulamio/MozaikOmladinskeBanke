@@ -91,6 +91,7 @@ export const publicPages = {
     testimonial: { name: "Testimonial", description: "Citat s imenom i slikom" },
     banner: { name: "Banner", description: "Istaknuta traka s ikonom" },
     articles: { name: "Kategorije i članci", description: "Objavljene kategorije s člancima" },
+    quiz: { name: "Kviz", description: "Objavljen kviz za popunjavanje" },
     columns: { name: "Layout", description: "2 ili 3 kolone s blokovima" },
   },
   item: {

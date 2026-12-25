@@ -21,10 +21,12 @@ import { SentTo } from "../components/SentTo";
 import { usePendingVerification, type PendingVerification } from "../PendingVerificationContext";
 import { VERIFICATION_INTERRUPTED } from "../signInState";
 import { useSetCurrentUser } from "../useCurrentUser";
+import { useReturnAfterSignIn } from "../useReturnAfterSignIn";
 
 export function VerifyEmailPage() {
   const { pending, markCodeSent } = usePendingVerification();
-  if (!pending) return <Redirect to={CLIENT_ROUTE.SIGN_IN} replace state={VERIFICATION_INTERRUPTED} />;
+  const { keepReturn } = useReturnAfterSignIn();
+  if (!pending) return <Redirect to={keepReturn(CLIENT_ROUTE.SIGN_IN)} replace state={VERIFICATION_INTERRUPTED} />;
   return <VerifyEmailForm {...pending} onResent={markCodeSent} />;
 }
 
@@ -44,12 +46,13 @@ interface VerifyEmailFormProps extends PendingVerification {
 
 function VerifyEmailForm({ email, password, codeSentAt, onResent }: VerifyEmailFormProps) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
+  const { keepReturn } = useReturnAfterSignIn();
   const setCurrentUser = useSetCurrentUser();
   const [isResent, setIsResent] = useState(false);
   const { form, submit, errorOf, isPending, alertMessage } = useApiForm<VerifyEmailInput, VerifyEmailInput>({
     schema: verifyEmailSchema,
     defaultValues: { email, password, code: "" },
-    // Ispravan kod odmah prijavljuje osobu; GuestRoute je vodi na početnu.
+    // Ispravan kod odmah prijavljuje osobu; GuestRoute je vodi dalje.
     onSubmit: async (values) => {
       setIsResent(false);
       await setCurrentUser(await verifyCode(values));
@@ -81,7 +84,7 @@ function VerifyEmailForm({ email, password, codeSentAt, onResent }: VerifyEmailF
         <SubmitButton isPending={isPending}>{t("verify.submit")}</SubmitButton>
       </form>
       <ResendCode email={email} codeSentAt={codeSentAt} isResent={isResent} onResent={handleResent} />
-      <Link href={CLIENT_ROUTE.REGISTER} className={TEXT_LINK_STYLE}>
+      <Link href={keepReturn(CLIENT_ROUTE.REGISTER)} className={TEXT_LINK_STYLE}>
         {t("verify.changeEmail")}
       </Link>
     </AuthPage>

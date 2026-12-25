@@ -1,3 +1,4 @@
+import { APP_NAME } from "@shared/constants/app.const";
 import { DEFAULT_LOCALE } from "@shared/constants/locale.const";
 import { PAGE_TEXT_MAX_LENGTH } from "@shared/constants/publicPage.const";
 import { SLUG_PATTERN } from "@shared/constants/slug.const";
@@ -14,7 +15,8 @@ import { renderPageHead, type PageHead } from "./renderPageHead";
 const LOCALE = DEFAULT_LOCALE;
 
 interface HeadTexts {
-  title: string;
+  /** `null` = samo naziv platforme. */
+  title: string | null;
   description: string;
 }
 
@@ -69,7 +71,7 @@ function render(path: string, { title, description, image, seo }: RecordHeadData
   const head: PageHead = {
     title: getTabTitle(own, title),
     description: describe(PAGE_TEXT_MAX_LENGTH.SEO_DESCRIPTION),
-    socialTitle: own.socialTitle || own.title || title,
+    socialTitle: own.socialTitle || own.title || title || APP_NAME,
     socialDescription: own.socialDescription || describe(PAGE_TEXT_MAX_LENGTH.SOCIAL_DESCRIPTION),
     image: own.image ?? image,
     path,

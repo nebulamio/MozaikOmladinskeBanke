@@ -71,7 +71,7 @@ export const access: typeof bsAccess = {
     },
     "rezultati-kvizova": {
       pregled: "View completed quizzes, with personal data and answers",
-      izvezi: "Download results as an Excel file",
+      izvezi: "Download results as an Excel file and a completed quiz as a PDF",
     },
     podrska: {
       pregled: "View messages from the “Contact us” form, with images, notes and history",

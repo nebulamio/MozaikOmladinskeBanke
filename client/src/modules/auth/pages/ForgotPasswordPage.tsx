@@ -11,10 +11,12 @@ import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { requestPasswordReset } from "../auth.api";
 import { AuthPage } from "../components/AuthPage";
 import { EmailField } from "../components/EmailField";
+import { useReturnAfterSignIn } from "../useReturnAfterSignIn";
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const [, navigate] = useLocation();
+  const { keepReturn } = useReturnAfterSignIn();
   const previous = emailOnlySchema.safeParse(useHistoryState());
   const { form, submit, errorOf, isPending, alertMessage } = useApiForm<EmailOnlyInput, EmailOnlyInput>({
     schema: emailOnlySchema,
@@ -35,7 +37,7 @@ export function ForgotPasswordPage() {
         <SubmitButton isPending={isPending}>{t("forgot.submit")}</SubmitButton>
       </form>
       <p className="mt-2">
-        <Link href={CLIENT_ROUTE.SIGN_IN} className={TEXT_LINK_STYLE}>
+        <Link href={keepReturn(CLIENT_ROUTE.SIGN_IN)} className={TEXT_LINK_STYLE}>
           {t("forgot.back")}
         </Link>
       </p>

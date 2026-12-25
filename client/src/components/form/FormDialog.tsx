@@ -12,6 +12,8 @@ interface FormDialogProps {
   /** Podaci forme se još učitavaju; do tada se ne može poslati. */
   isLoading?: boolean;
   alertMessage: string | null;
+  /** Izostavljen: „Sačuvaj“. */
+  submitLabel?: string;
   /** Lijevo od dugmadi u podnožju. */
   footerNote?: ReactNode;
   className?: string;
@@ -21,7 +23,7 @@ interface FormDialogProps {
 
 /** Forma u panelu s desne strane: poruka na vrhu, a „Odustani“ i „Sačuvaj“ uvijek vidljivi u podnožju. */
 export function FormDialog(props: FormDialogProps) {
-  const { title, eyebrow, onSubmit, isPending, isLoading = false, alertMessage, footerNote, className, children, onClose } = props;
+  const { title, eyebrow, onSubmit, isPending, isLoading = false, alertMessage, submitLabel, footerNote, className, children, onClose } = props;
   const { t } = useTranslation();
   const formId = useId();
 
@@ -55,7 +57,7 @@ export function FormDialog(props: FormDialogProps) {
             aria-busy={isPending}
             className={BUTTON_STYLE.primary}
           >
-            {t("dialog.save")}
+            {submitLabel ?? t("dialog.save")}
           </button>
         </>
       }

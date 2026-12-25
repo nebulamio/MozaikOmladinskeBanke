@@ -19,7 +19,7 @@ Pokretanje i komande: `README.md`.
 
 ### Testovi i CI
 
-`npm test` pokreće testove iz `tests/` Node-ovim pokretačem testova (kroz `tsx`, bez dodatne biblioteke). Za sada pokrivaju čista pravila iz `shared/`: tim banke, katalog pristupa i granice plavog granta.
+`npm test` pokreće testove iz `tests/` Node-ovim pokretačem testova (kroz `tsx`, bez dodatne biblioteke). Pokrivaju čista pravila: tim banke, katalog pristupa, granice plavog granta, kviz (bodovanje, pravila unosa, provjera odgovora) i povratak na stranicu poslije prijave.
 
 CI (`.github/workflows/ci.yml`) na svakom pull requestu i na `main` radi: `check`, `test`, `build`, pa nad praznom Postgres 16 bazom `drizzle-kit check`, redoslijed migracija (`scripts/check-migration-order.mjs`: rastući red, a nova migracija mora biti novija od svih na `main`), sve migracije, seed i provjeru da `db:generate` ne pravi novu migraciju (šema u kodu i migracije se slažu). Redoslijed se provjerava zato što Drizzle primjenjuje samo migracije novije od zadnje primijenjene: migracija starijeg datuma, spojena s druge grane, na bazi koja je otišla dalje bi se tiho preskočila.
 
@@ -33,6 +33,8 @@ CI (`.github/workflows/ci.yml`) na svakom pull requestu i na `main` radi: `check
 | `modules/access/` | prava pristupa: odluka, pravila za izmjene, spisak prava, dnevnik izmjena |
 | `modules/users/`, `packages/`, `user-access/` | admin ekrani |
 | `modules/public-pages/` | sadržaj javnih stranica |
+| `modules/quizzes/` | kvizovi, javno popunjavanje, rezultati, Excel i PDF |
+| `pdf/` | PDF jedne popunjene predaje; ne zna za kviz |
 | `http/` | aplikacija, rute, CSRF, kolačić, parsiranje ulaza, handler grešaka |
 | `rate-limit/` | ograničenje pokušaja |
 | `security/` | lozinke i heš s tajnom |
@@ -114,6 +116,12 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `articles` | članci: naslov, adresa stranice (`slug`, jedinstven među neobrisanim), kratki opis, status, naslovna fotografija i verzija. Briše se kroz `deleted_at` |
 | `article_category_links` | kategorije članka, jedan red po paru. Red obrisane kategorije ostaje, a upiti ga preskaču |
 | `article_pages` | tekst članka (blokovi i SEO podaci, JSON) s vlastitom verzijom; jedan red po članku, nastaje pri prvom čuvanju |
+| `quizzes` | kviz: naslov, tip (`recruitment`, `orange`, `blue`), adresa (`slug`, jedinstvena među neobrisanim; prazna samo dok kviz nije objavljen), da li ga smije popuniti posjetilac, status i verzija. Briše se kroz `deleted_at` |
+| `quiz_steps`, `quiz_questions`, `quiz_answers` | sekcije, pitanja i ponuđeni odgovori s redoslijedom, bodovima i oznakama Bodovanje, Firewall i Big Five |
+| `quiz_results` | rezultati: naziv, raspon zbira, opis i tip (`yes`, `maybe`, `no` ili prazno) |
+| `quiz_banks` | banke koje kviz za izbor asistenata nudi |
+| `quiz_submissions` | jedan red po popunjavanju: osoba s računom ili email posjetioca (tačno jedno), redni broj pokušaja, banka, zbir i rezultat |
+| `quiz_submission_answers` | odgovori jednog popunjavanja, s tekstom pitanja, tekstom odgovora i bodovima iz tog trenutka |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga `db:migrate` drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
@@ -241,6 +249,24 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/public-articles?categoryId=` | javna | 200 objavljeni članci objavljene kategorije (obavezna), od najstarijeg; `page`, `pageSize` |
 | `GET /api/public-article-categories` | javna | 200 objavljene kategorije po redoslijedu |
 | `GET /api/public-articles/:slug` | javna | 200 objavljen članak bez sakrivenih blokova; 404 `ARTICLE_NOT_FOUND` |
+| `GET /api/quizzes` | `kvizovi.pregled` | 200 lista s brojem sekcija i pitanja; filteri `type` i `status`, a `q` traži naslov |
+| `GET /api/quizzes/:id` | `kvizovi.pregled` | 200 cijeli kviz s verzijom; `isInSubmissions` kaže koje se pitanje, odgovor ili rezultat ne može obrisati |
+| `POST /api/quizzes`, `PUT …/:id` | `kvizovi.uredi` | 201 `{ id }`, 204; 409 `QUIZ_SLUG_TAKEN`, `QUIZ_VERSION_CONFLICT`, a za objavljen kviz i `QUIZ_SLUG_REQUIRED`, `QUIZ_BANKS_REQUIRED` |
+| `PUT /api/quizzes/:id/banks` | `kvizovi.uredi` | 204; tijelo `bankIds` i `version` |
+| `POST /api/quizzes/:id/duplicate` | `kvizovi.uredi` | 201 `{ id }`; kopija je nacrt bez adrese |
+| `PUT /api/quizzes/:id/status` | `kvizovi.objavi` | 204; 409 `QUIZ_STATUS_NOT_ALLOWED`, `QUIZ_SLUG_REQUIRED`, `QUIZ_BANKS_REQUIRED` |
+| `DELETE /api/quizzes/:id` | `kvizovi.obrisi` | 204; 409 `QUIZ_HAS_SUBMISSIONS` |
+| `GET /api/quiz-bank-options` | `kvizovi.uredi` | 200 aktivne banke; uz `quizId` i one koje kviz već ima |
+| `GET /api/quiz-options` | uređivanje javnih stranica, pravnih stranica ili članaka | 200 objavljeni kvizovi za blok |
+| `GET /api/quiz-submission-quizzes` | `rezultati-kvizova.pregled` | 200 kvizovi za izbor na ekranu rezultata |
+| `GET /api/quiz-submissions?quizId=` | `rezultati-kvizova.pregled` | 200 lista; filteri `respondent`, `resultType`, `bankId`, `submittedFrom`, `submittedTo`, a `q` traži ime i email |
+| `GET /api/quiz-submissions/:id` | `rezultati-kvizova.pregled` | 200 jedno popunjavanje sa svim odgovorima |
+| `GET /api/quiz-submission-stats?quizId=` | `rezultati-kvizova.pregled` | 200 broj izbora po odgovoru, uz iste filtere |
+| `GET /api/quiz-submission-export?quizId=` | `rezultati-kvizova.izvezi` | 200 Excel, uz iste filtere; 409 `QUIZ_TOO_MANY_TO_EXPORT` preko 50.000 redova |
+| `GET /api/quiz-submissions/:id/pdf` | `rezultati-kvizova.izvezi` | 200 PDF jednog popunjavanja |
+| `GET /api/public-quizzes/:slug` | javna | 200 objavljen kviz bez bodova, raspona, oznaka i sakrivenih odgovora; 404 `QUIZ_NOT_FOUND` |
+| `POST /api/public-quizzes/:slug/email-check` | javna | 200 da li email ima račun i da li je kviz već popunjen |
+| `POST /api/public-quizzes/:slug/submissions` | javna | 201 naziv i opis rezultata; pravila su u dijelu 7, „Kvizovi“ |
 | `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
 | `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
 | `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
@@ -311,6 +337,7 @@ Tek poslije potvrde osoba se šalje u Brevo kontakte.
 - Nepostojeći račun i pogrešna lozinka imaju isti odgovor i isto trajanje.
 - Da je račun suspendovan ili nepotvrđen vidi se tek uz tačnu lozinku.
 - Nepotvrđenom računu se šalje novi kod, osim ako je dostignuta neka od granica za slanje.
+- **Povratak na stranicu** s koje je osoba krenula na prijavu ide kroz parametar `povratak` u adresi (`useReturnAfterSignIn`). Zadržava se kroz registraciju, potvrdu emaila, zaboravljenu lozinku i dopunu podataka. Vrijednost može napisati bilo ko, pa `safeReturnPath` prima samo putanju unutar aplikacije; sve ostalo vodi na Početnu. Stranica koja šalje na prijavu link pravi s `withReturnPath`. Zaštićeni ekrani povratak za sada ne dodaju, kao ni u starom sistemu.
 
 ### Dopuna podataka
 
@@ -418,6 +445,7 @@ Migracija nije potrebna.
 - Forme idu kroz `useApiForm`: ista zod shema kao na serveru, greška servera uz polje na koje se odnosi.
 - Filteri liste su u `FilterBar` (`components/list/filters.tsx`): mreža jednakih kolona s natpisom iznad svakog polja. Pretraga i rasponi zauzimaju dvije kolone. Raspon datuma je jedno polje (`components/list/DateRangeFilter.tsx`): otvara kalendar (`react-day-picker`) u kojem prvi klik bira početak (lista je tada „od“ tog dana), drugi kraj, a naredni počinje novi raspon. Kartica polja (`Popover` s `anchor="field"`) lebdi iznad stranice uz dugme i ne pomjera tabelu. Glavna radnja ekrana stoji u svom redu iznad filtera.
 - Liste idu kroz `useListQuery` i `ListView`; tabela na uskom ekranu postaje niz kartica.
+- Fajl s podacima (Excel, PDF) preuzima se kroz `apiDownload`, ne kao link, pa greška servera ostaje poruka na ekranu.
 - Svaki poziv servera ide kroz TanStack Query (`useQuery`, `useMutation`), i iz forme, jer se 401, 403 i „ne postoji“ obrađuju na jednom mjestu (`app/queryClient.ts`). Forme računa prije prijave su izuzetak.
 - Kad paket, osoba ili banka više ne postoji, liste se same osvježe.
 - `zodConfig.ts` se uvozi prvi: isključuje `new Function` u zodu, koji CSP u produkciji odbija.
@@ -517,7 +545,7 @@ Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/
 - **Pretraga banaka na stranici poziva** radi u browseru, jer su sve banke poziva već učitane; kao pretraga u listama ne razlikuje velika slova ni kvačice (`shared/text/foldText.ts`).
 - **Zajednički dijelovi nastali uz pozive:** slanje slike (`client/src/modules/images/`), okvir liste sa stanjima i stranicama (`components/list/ListFrame.tsx`; koristi ga i `ListView`), sekcija forme (`components/ui/PanelSection.tsx`), meni dijeljenja (`public-pages/content/ShareMenu.tsx`) i `PageEditor` koji prima shemu stranice.
 - **Uraditi kasnije:** uvod iznad banaka na plavom pozivu je prenesen doslovno i upućuje na „Upravljačka zona“, „Moje aplikacije“ i „Kampus“ (u starom sistemu tab Upravljačke zone koji otvara vanjsku stranicu Kampusa) te na njenu sekciju „Preduzetnici“. Nova aplikacija Upravljačku zonu još nema; kad se prenese, provjeriti da put iz teksta postoji ili tekst uskladiti (`client/src/i18n/locales/bs/callPage.ts`, `banks.lead.blue`).
-- **Još nema:** prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
+- **Još nema:** prijava na poziv (dugme po banci), crowdfunding stranica poziva i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
 
 ### Članci i kategorije
 
@@ -525,20 +553,36 @@ Kod je u `server/modules/articles/` i `client/src/modules/articles/` (`admin/`, 
 
 - **Ekrani „Članci“** (`/clanci`) i **„Kategorije članaka“** (`/clanci-kategorije`) u modulu „Sadržaj“ imaju svaki svoje akcije `pregled`, `uredi` i `obrisi`. Dodjeljuje ih system admin; sam ove ekrane nema. Članci nemaju opseg banke.
 - **Status** (nacrt, objavljeno, arhivirano) je isti za članak i kategoriju i bira se ručno. Posjetilac vidi samo objavljeno. U bloku se članak vidi kad je objavljen i on i bar jedna njegova kategorija; njegova stranica od kategorija ne zavisi.
-- **Adresa** novog zapisa prati naslov dok je osoba sama ne promijeni (`useFollowingSlug`), a upisani razmaci, kvačice i velika slova se pretvaraju kad osoba napusti polje (`admin/slugField.ts`). Kasnija promjena naslova adresu ne mijenja.
+- **Adresa** novog zapisa prati naslov dok je osoba sama ne promijeni (`useFollowingSlug`), a upisani razmaci, kvačice i velika slova se pretvaraju kad osoba napusti polje (`components/form/tidySlug.ts`). Kasnija promjena naslova adresu ne mijenja.
 - **Stranica članka** (`/nasi-rezultati/:slug`) je stranica od blokova i uređuje se na istoj adresi, s akcijom `clanci.uredi` (ne `javne-stranice.uredi`). Ko ima `clanci.pregled` vidi i neobjavljen članak, s napomenom o statusu; ostali dobijaju „Stranica ne postoji“. Bez vidljivih blokova prikazuju se naslov i kratki opis iz forme. „Podijeli“ postoji samo na objavljenom članku.
 - **Podaci i tekst** imaju odvojene verzije (`articles.version`, `article_pages.version`), pa izmjena naslova ne odbija čuvanje teksta. Tekst je vezan za ID članka i promjena adrese ga ne dira.
 - **Blok „Kategorije i članci“** prikazuje sve objavljene kategorije; prva je izabrana. Članci izabrane kategorije se čitaju po `PUBLIC_ARTICLES_PAGE_SIZE`, od najstarijeg. U bloku se uređuju naslov i dvije boje.
 - **Zaglavlje za pretraživače i dijeljenje** (`articleHead.service.ts`): SEO podaci sa stranice članka, a gdje su prazni, naslov, kratki opis i fotografija; `og:type` je `article`. Neobjavljen ili nepostojeći članak dobija `noindex`.
 - **Zajednički dijelovi nastali uz članke:** `readSavedPage` (čita sačuvan sadržaj javnih stranica, poziva i članaka) i `EMPTY_BLOCK_PAGE`.
-- **Još nema:** blokovi „Kviz“ i „Forma“ u tekstu članka; dolaze sa svojim modulima.
+- **Još nema:** blok „Forma“ u tekstu članka; dolazi s formama.
+
+### Kvizovi
+
+Kod je u `server/modules/quizzes/` i `client/src/modules/quizzes/` (`admin/`, `page/`, `results/`); pravila unosa su u `shared/validation/quiz.schema.ts`, a stari sistem je pregledan na commitu `210f4a827`. Razlike prema starom su u `docs/plan/11-kviz.md`, dio 5.
+
+- **Ekran „Kvizovi“** (`/kvizovi`) ima akcije `kvizovi.pregled`, `.uredi`, `.objavi` i `.obrisi`; **„Rezultati kvizova“** (`/rezultati-kvizova`) ima `rezultati-kvizova.pregled` i `.izvezi` (Excel i PDF). Odvojeni su jer rezultati nose lične podatke. Javna stranica je `/kviz/:slug`, ista adresa kao u starom sistemu.
+- **Tipovi:** kviz za izbor asistenata i asistentica traži prijavu na račun i izbor banke, i ne može se otvoriti posjetiocima. Narandžasti i plavi se razlikuju samo nazivom.
+- **Status:** nacrt → objavljen → arhiviran, a arhiviran se može vratiti u oba (`QUIZ_NEXT_STATUSES`). Mijenja se iz pregleda kviza. Za objavu je obavezna adresa, a kod izbora asistenata i bar jedna banka; isto važi dok je objavljen.
+- **Čuvanje:** kviz sa sekcijama, pitanjima, odgovorima i rezultatima ide u jednom zahtjevu, uz `version` i 409. Pitanje se uređuje u svom prozoru, a u bazu ide tek kad se sačuva cijeli kviz. Banke imaju svoj prozor i istu verziju.
+- **Bodovanje** je čista funkcija (`shared/quiz/quizScore.ts`): zbir bodova izabranih odgovora, ali 0 ako osoba izabere dva ili više Firewall odgovora s 0 bodova ili četvrti odgovor u Big Five pitanju. Rezultat je onaj u čiji raspon zbir pada. „Bodovanje“ na pitanju utiče samo na to da li se bodovi prikazuju. Osobi se ne kaže da je eliminisana.
+- **Popunjavanje** (`publicQuiz.service.ts`) zaključa red kviza do kraja upisa, pa se objava, brisanje i broj pokušaja ne mogu promijeniti usred predaje. Server provjerava prijavu ili email (email s računom vodi na prijavu), banku, da odgovori pripadaju kvizu i da su vidljivi i da su odgovorena sva pitanja s ponuđenim odgovorima. Slobodan tekst nije obavezan. Ponovno popunjavanje je dozvoljeno i svako je novi pokušaj.
+- **Stare predaje se ne mijenjaju:** tekst pitanja, tekst odgovora i bodovi se prepisuju u predaju. Naziv i tip rezultata se čitaju iz kviza. Kviz s predajama se ne briše, ni pitanje, odgovor ili rezultat koji su u predajama; forma im ne nudi brisanje.
+- **Blok „Kviz“** (`public-pages/blocks/QuizBlock.tsx`) čuva adresu i naziv izabranog kviza, a prikazuje isto što i javna stranica (`QuizFill`). U uređivanju se ne može popunjavati. Kviz koji više nije objavljen na stranici daje poruku da trenutno nije dostupan, pa promjena adrese kviza traži i novi izbor u bloku.
+- **Excel** (`exceljs`) se piše u odgovor po dijelovima, bez cijelog fajla u memoriji: list „Rezultati“ i list „Analitika“. Tekst koji počinje znakom `=`, `+`, `-` ili `@` ostaje tekst.
+- **PDF** (`server/pdf/responsePdf.ts`, `pdfkit`) prima naslov, podatke i parove pitanje–odgovor. Font Inter (`@expo-google-fonts/inter`) se ugrađuje jer ugrađeni PDF fontovi nemaju č, ć, š, ž ni đ.
+- **Još nema:** ekran s prijavama za asistente i odlukom Prihvati ili Odbij (`docs/plan/11-kviz.md`, dio 7). Predaja već čuva osobu, banku, rezultat i vrijeme.
 
 ### Uređivanje javnih stranica
 
 Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Svaka stranica, i landing na `/`, uređuje se na svojoj javnoj adresi: osoba s pravom tamo dolje desno vidi žuto dugme „Uredi stranicu“ oko kojeg se širi prsten (`EditPageButton`), a u uređivanju na istom mjestu „SEO podaci“, „Odustani“ i „Sačuvaj“ (`EditorBar`). Ostali vide samo stranicu. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
-- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner, kategorije i članci te layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
+- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner, kategorije i članci, kviz te layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
 - **Uređivanje bloka:** na stranici stoji pregled bloka s trakom (gore, dolje, sakrij, uredi, obriši), a olovka otvara prozor s poljima i izgledom (`BlockDialog`). „Primijeni“ upisuje blok u stranicu, a stranicu čuva tek „Sačuvaj“. Novi blok nije na stranici dok se ne primijeni.
 - **Formatiran tekst** uređuje Tiptap, a čuva se kao stablo (`richText.schema.ts`), nikad kao HTML. Prolazi samo ono što shema nabraja: podebljano, kurziv, podvučeno, precrtano, link, boja i veličina slova, podnaslov, liste do tri nivoa i poravnanje pasusa. Prikaz crta `RichTextView`; editor se učitava tek u uređivanju.
 - **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `http://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
@@ -642,6 +686,8 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Postavljanje nove lozinke | 30 u 15 min po IP-u |
 | Provjera linka za novu lozinku | 30 u 15 min po IP-u, odvojeno od postavljanja lozinke |
 | Poruka podršci | 5 u 15 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
+| Predaja kviza | 60 u 10 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
+| Provjera emaila na kvizu | 10 u minuti po IP-u |
 | Potvrda lozinkom u Postavkama (promjena lozinke, deaktivacija), neuspjela | 10 u 15 min po osobi |
 
 - Pokušaj se broji prije provjere; kod poruke podršci i prije čitanja forme, pa se broji i poruka koja ne prođe provjeru. Gdje se broje samo neuspjeli (prijava, potvrda koda, potvrda lozinkom), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.

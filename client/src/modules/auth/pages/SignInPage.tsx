@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
 import { useHistoryState } from "wouter/use-browser-location";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
-import { loginSchema, type LoginInput } from "@shared/validation/auth.schema";
+import { emailOnlySchema, loginSchema, type LoginInput } from "@shared/validation/auth.schema";
 import { hasErrorKey } from "../../../api/apiError";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { Field } from "../../../components/form/Field";
@@ -19,28 +19,31 @@ import { EmailField } from "../components/EmailField";
 import { usePendingVerification } from "../PendingVerificationContext";
 import { isVerificationInterrupted } from "../signInState";
 import { useSetCurrentUser } from "../useCurrentUser";
+import { useReturnAfterSignIn } from "../useReturnAfterSignIn";
 
 export function SignInPage() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const [, navigate] = useLocation();
   const historyState: unknown = useHistoryState();
+  const { keepReturn } = useReturnAfterSignIn();
   const setCurrentUser = useSetCurrentUser();
   const { startVerification } = usePendingVerification();
 
   async function handleSignIn(values: LoginInput): Promise<void> {
     try {
-      // GuestRoute prijavljenu osobu sam vodi na početnu.
+      // GuestRoute prijavljenu osobu sam vodi dalje.
       await setCurrentUser(await signIn(values));
     } catch (error) {
       if (!hasErrorKey(error, ErrorKey.AUTH.EMAIL_NOT_VERIFIED)) throw error;
       startVerification({ ...values, codeSentAt: null });
-      navigate(CLIENT_ROUTE.VERIFY_EMAIL);
+      navigate(keepReturn(CLIENT_ROUTE.VERIFY_EMAIL));
     }
   }
 
   const { form, submit, errorOf, isPending, alertMessage } = useApiForm<LoginInput, LoginInput>({
     schema: loginSchema,
-    defaultValues: { email: "", password: "" },
+    // Email stiže sa stranice koja je već utvrdila da pripada računu.
+    defaultValues: { email: emailOnlySchema.safeParse(historyState).data?.email ?? "", password: "" },
     onSubmit: handleSignIn,
   });
 
@@ -58,7 +61,7 @@ export function SignInPage() {
           </Field>
         </div>
         <div className="mt-1 flex justify-end">
-          <Link href={CLIENT_ROUTE.FORGOT_PASSWORD} className={TEXT_LINK_STYLE}>
+          <Link href={keepReturn(CLIENT_ROUTE.FORGOT_PASSWORD)} className={TEXT_LINK_STYLE}>
             {t("signIn.forgot")}
           </Link>
         </div>
@@ -66,7 +69,7 @@ export function SignInPage() {
       </form>
       <p className="mt-2 text-muted">
         {t("signIn.noAccount")}{" "}
-        <Link href={CLIENT_ROUTE.REGISTER} className={TEXT_LINK_STYLE}>
+        <Link href={keepReturn(CLIENT_ROUTE.REGISTER)} className={TEXT_LINK_STYLE}>
           {t("signIn.register")}
         </Link>
       </p>

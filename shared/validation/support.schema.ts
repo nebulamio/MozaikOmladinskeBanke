@@ -12,8 +12,7 @@ import {
   SUPPORT_TICKET_CATEGORY,
 } from "../constants/support.const";
 import { emailField } from "./auth.schema";
-import { versionSchema } from "./bank.schema";
-import { bodyIdSchema, dateParam, idSchema, listQuerySchema, optionalParam } from "./list.schema";
+import { bodyIdSchema, dateParam, idSchema, listQuerySchema, optionalParam, versionSchema } from "./list.schema";
 import { boundedText, cleanMultilineText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;

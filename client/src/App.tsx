@@ -40,6 +40,7 @@ import { PlaceholderPage } from "./modules/placeholder/PlaceholderPage";
 import { PublicPlaceholderPage } from "./modules/placeholder/PublicPlaceholderPage";
 import { LegalPage } from "./modules/legal/LegalPage";
 import { LEGAL_PAGE_KEYS } from "./modules/legal/legalPages.const";
+import { QuizPage } from "./modules/quizzes/page/QuizPage";
 import { LandingPage } from "./modules/public-pages/landing/LandingPage";
 import { ResultsPage } from "./modules/public-pages/results/ResultsPage";
 
@@ -89,6 +90,7 @@ export function App() {
                   <Route path={CLIENT_ROUTE.ARTICLE} component={ArticlePage} />
                   <Route path={CLIENT_ROUTE.CALLS} component={CallsPage} />
                   <Route path={CLIENT_ROUTE.CALL} component={CallPage} />
+                  <Route path={CLIENT_ROUTE.QUIZ} component={QuizPage} />
                   {Object.values(SCREEN).map((screen) => {
                     const { path, Page } = SCREEN_PAGE[screen];
                     return (

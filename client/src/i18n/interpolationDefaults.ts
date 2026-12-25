@@ -12,6 +12,11 @@ import {
 import { AUTO_BLOCK_STATS_HOURS, IP_AUTO_BLOCK } from "@shared/constants/ipAccess.const";
 import { IMAGE_MAX_MEGABYTES } from "@shared/constants/image.const";
 import { PASSWORD_MIN_LENGTH } from "@shared/constants/password.const";
+import {
+  QUIZ_ANSWER_SCORE_MAX,
+  QUIZ_ANSWER_SCORE_MIN,
+  QUIZ_BIG_FIVE_ELIMINATING_POSITION,
+} from "@shared/constants/quiz.const";
 import { RATE_LIMIT_RULE } from "@shared/constants/rateLimit.const";
 import {
   SUPPORT_ATTACHMENT_MAX_COUNT,
@@ -39,6 +44,9 @@ export const INTERPOLATION_DEFAULTS = {
   callReportDaysMax: CALL_REPORT_DEADLINE_DAYS_MAX,
   articleSortOrderMin: ARTICLE_CATEGORY_SORT_ORDER.MIN,
   articleSortOrderMax: ARTICLE_CATEGORY_SORT_ORDER.MAX,
+  quizBigFiveAnswersMin: QUIZ_BIG_FIVE_ELIMINATING_POSITION,
+  quizScoreMin: QUIZ_ANSWER_SCORE_MIN,
+  quizScoreMax: QUIZ_ANSWER_SCORE_MAX,
   imageMaxMegabytes: IMAGE_MAX_MEGABYTES,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   codeTtlMinutes: AUTH_CODE_TTL_MINUTES,

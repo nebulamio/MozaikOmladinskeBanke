@@ -36,6 +36,21 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   return response;
 }
 
+/** Fajl s podacima osobe se ne otvara kao link, jer bi greška servera zamijenila stranicu; ovako ostaje poruka na ekranu. */
+export async function apiDownload(
+  url: string,
+  fileName: string,
+  query: Record<string, string | number | undefined> = {},
+): Promise<void> {
+  const response = await send(withQuery(url, query), {});
+  const fileUrl = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = fileUrl;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(fileUrl);
+}
+
 /** Izostavljeni filteri se ne šalju. */
 function withQuery(url: string, query: Record<string, string | number | undefined>): string {
   const params = new URLSearchParams();

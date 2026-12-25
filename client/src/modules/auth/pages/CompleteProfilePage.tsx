@@ -7,7 +7,6 @@ import type { CurrentUser } from "@shared/api/authContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { completeProfileSchema, type CompleteProfileInput } from "@shared/validation/auth.schema";
 import { hasErrorKey } from "../../../api/apiError";
-import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { SubmitButton } from "../../../components/form/SubmitButton";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
@@ -19,20 +18,23 @@ import { PersonNameFields } from "../components/PersonNameFields";
 import { TermsField } from "../components/TermsField";
 import { FORM_SECTION_STYLE } from "../formStyles";
 import { useCurrentUser, useSetCurrentUser } from "../useCurrentUser";
+import { useReturnAfterSignIn } from "../useReturnAfterSignIn";
 
 type CompleteProfileFormInput = z.input<typeof completeProfileSchema>;
 
 /** Jedini ekran računa bez ličnih podataka; ko ih ima, ovdje nema šta raditi. */
 export function CompleteProfilePage() {
   const { data: user, refetch } = useCurrentUser();
+  const { destination } = useReturnAfterSignIn();
   if (!user) return null;
-  if (!user.mustCompleteProfile) return <Redirect to={CLIENT_ROUTE.HOME} replace />;
+  if (!user.mustCompleteProfile) return <Redirect to={destination} replace />;
   return <CompleteProfileForm user={user} refetch={refetch} />;
 }
 
 function CompleteProfileForm({ user, refetch }: { user: CurrentUser; refetch: () => Promise<unknown> }) {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const [, navigate] = useLocation();
+  const { destination } = useReturnAfterSignIn();
   const setCurrentUser = useSetCurrentUser();
   // Kroz `useMutation`, da istekla sesija odmah osvježi prijavu.
   const { mutateAsync } = useMutation({ mutationFn: completeProfile });
@@ -53,12 +55,12 @@ function CompleteProfileForm({ user, refetch }: { user: CurrentUser; refetch: ()
       try {
         await setCurrentUser(await mutateAsync(values));
       } catch (error) {
-        // Dopunjeno u drugoj kartici: novo stanje samo vodi na početnu.
+        // Dopunjeno u drugoj kartici: novo stanje samo vodi dalje.
         if (!hasErrorKey(error, ErrorKey.AUTH.PROFILE_ALREADY_COMPLETE)) throw error;
         await refetch();
         return;
       }
-      navigate(CLIENT_ROUTE.HOME, { replace: true });
+      navigate(destination, { replace: true });
     },
   });
 

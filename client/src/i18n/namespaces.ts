@@ -22,6 +22,10 @@ export const I18N_NAMESPACE = {
   PUBLIC_PAGES: "publicPages",
   /** Članci i kategorije: administracija, stranica članka i blok na javnim stranicama. */
   ARTICLES: "articles",
+  /** Administracija kvizova i ekran rezultata. */
+  QUIZZES: "quizzes",
+  /** Popunjavanje kviza, na svojoj stranici i u bloku. */
+  QUIZ_PAGE: "quizPage",
   HELP: "help",
   SUPPORT: "support",
   SECURITY: "security",

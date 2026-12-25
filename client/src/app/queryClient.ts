@@ -49,6 +49,8 @@ function handleError(error: unknown): void {
     void queryClient.invalidateQueries({ queryKey: queryKeys.articles.categoryOptions });
   } else if (hasErrorKey(error, ErrorKey.ARTICLE_CATEGORY.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.articles.categoryLists });
+  } else if (hasErrorKey(error, ErrorKey.QUIZ.NOT_FOUND) || hasErrorKey(error, ErrorKey.QUIZ.STATUS_NOT_ALLOWED)) {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.lists });
   }
 }
 

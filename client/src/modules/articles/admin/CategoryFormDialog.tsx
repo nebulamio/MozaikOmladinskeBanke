@@ -9,12 +9,12 @@ import { FormDialog } from "../../../components/form/FormDialog";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { TextArea } from "../../../components/form/TextArea";
 import { TextInput } from "../../../components/form/TextInput";
+import { tidySlug } from "../../../components/form/tidySlug";
 import { useFollowingSlug } from "../../../components/form/useFollowingSlug";
 import { useLeaveGuard } from "../../../components/ui/useLeaveGuard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useScreenTexts } from "../../access/useScreenTexts";
 import { CategoryIconField } from "./CategoryIconField";
-import { tidySlug } from "./slugField";
 import type { CategoryForm } from "./useCategoryForm";
 import { useStatusOptions } from "./useStatusOptions";
 

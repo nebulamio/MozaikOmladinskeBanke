@@ -29,9 +29,8 @@ import { users } from "./users.table";
 
 /** Server po ovom imenu prepoznaje zauzetu adresu kviza. */
 export const QUIZZES_SLUG_UNIQUE = "quizzes_slug_unique";
-/** Server po ovim imenima prepoznaje dvije istovremene predaje iste osobe i pokušava ponovo sa sljedećim brojem. */
-export const QUIZ_SUBMISSIONS_USER_ATTEMPT_UNIQUE = "quiz_submissions_quiz_user_attempt_unique";
-export const QUIZ_SUBMISSIONS_EMAIL_ATTEMPT_UNIQUE = "quiz_submissions_quiz_email_attempt_unique";
+const QUIZ_SUBMISSIONS_USER_ATTEMPT_UNIQUE = "quiz_submissions_quiz_user_attempt_unique";
+const QUIZ_SUBMISSIONS_EMAIL_ATTEMPT_UNIQUE = "quiz_submissions_quiz_email_attempt_unique";
 
 /**
  * Kviz se čuva kao cjelina: sekcije, pitanja, odgovori i rezultati se mijenjaju samo uz povećanje `version`,

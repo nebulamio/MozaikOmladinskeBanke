@@ -16,6 +16,8 @@ import { notifications as bsNotifications } from "./locales/bs/notifications";
 import { packages as bsPackages } from "./locales/bs/packages";
 import { publicBanks as bsPublicBanks } from "./locales/bs/publicBanks";
 import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
+import { quizPage as bsQuizPage } from "./locales/bs/quizPage";
+import { quizzes as bsQuizzes } from "./locales/bs/quizzes";
 import { security as bsSecurity } from "./locales/bs/security";
 import { support as bsSupport } from "./locales/bs/support";
 import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
@@ -38,6 +40,8 @@ import { notifications as enNotifications } from "./locales/en/notifications";
 import { packages as enPackages } from "./locales/en/packages";
 import { publicBanks as enPublicBanks } from "./locales/en/publicBanks";
 import { publicPages as enPublicPages } from "./locales/en/publicPages";
+import { quizPage as enQuizPage } from "./locales/en/quizPage";
+import { quizzes as enQuizzes } from "./locales/en/quizzes";
 import { security as enSecurity } from "./locales/en/security";
 import { support as enSupport } from "./locales/en/support";
 import { userAccess as enUserAccess } from "./locales/en/userAccess";
@@ -64,6 +68,8 @@ const bs = {
   [I18N_NAMESPACE.CALL_PAGE]: bsCallPage,
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
   [I18N_NAMESPACE.ARTICLES]: bsArticles,
+  [I18N_NAMESPACE.QUIZZES]: bsQuizzes,
+  [I18N_NAMESPACE.QUIZ_PAGE]: bsQuizPage,
   [I18N_NAMESPACE.HELP]: bsHelp,
   [I18N_NAMESPACE.SUPPORT]: bsSupport,
   [I18N_NAMESPACE.SECURITY]: bsSecurity,
@@ -95,6 +101,8 @@ export const resources: Record<Locale, Resources> = {
   [I18N_NAMESPACE.CALL_PAGE]: enCallPage,
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
     [I18N_NAMESPACE.ARTICLES]: enArticles,
+    [I18N_NAMESPACE.QUIZZES]: enQuizzes,
+    [I18N_NAMESPACE.QUIZ_PAGE]: enQuizPage,
     [I18N_NAMESPACE.HELP]: enHelp,
     [I18N_NAMESPACE.SUPPORT]: enSupport,
     [I18N_NAMESPACE.SECURITY]: enSecurity,

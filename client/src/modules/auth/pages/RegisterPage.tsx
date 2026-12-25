@@ -20,12 +20,14 @@ import { TermsField } from "../components/TermsField";
 import { usePendingVerification } from "../PendingVerificationContext";
 import { FORM_SECTION_STYLE } from "../formStyles";
 import { REGISTER_DEFAULT_VALUES, type RegisterFormInput } from "../registerForm";
+import { useReturnAfterSignIn } from "../useReturnAfterSignIn";
 
 const SECTION_TITLE_STYLE = "mb-3 font-heading text-base font-bold";
 
 export function RegisterPage() {
   const { t } = useTranslation(I18N_NAMESPACE.AUTH);
   const [, navigate] = useLocation();
+  const { keepReturn } = useReturnAfterSignIn();
   const { startVerification } = usePendingVerification();
   const { form, submit, errorOf, isPending, alertMessage } = useApiForm<RegisterFormInput, RegisterInput>({
     schema: registerSchema,
@@ -33,7 +35,7 @@ export function RegisterPage() {
     onSubmit: async (values) => {
       const { email } = await registerAccount(values);
       startVerification({ email, password: values.password, codeSentAt: Date.now() });
-      navigate(CLIENT_ROUTE.VERIFY_EMAIL);
+      navigate(keepReturn(CLIENT_ROUTE.VERIFY_EMAIL));
     },
     fieldByErrorKey: { [ErrorKey.AUTH.EMAIL_TAKEN]: "email", [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "email" },
   });
@@ -76,7 +78,7 @@ export function RegisterPage() {
       </FormProvider>
       <p className="mt-2 text-muted">
         {t("register.hasAccount")}{" "}
-        <Link href={CLIENT_ROUTE.SIGN_IN} className={TEXT_LINK_STYLE}>
+        <Link href={keepReturn(CLIENT_ROUTE.SIGN_IN)} className={TEXT_LINK_STYLE}>
           {t("register.signIn")}
         </Link>
       </p>

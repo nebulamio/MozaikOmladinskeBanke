@@ -62,6 +62,7 @@ const EMPTY_DATA: { [TType in BlockType]: () => BlockData[TType] } = {
     align: LEFT,
   }),
   [BLOCK_TYPE.ARTICLES]: () => ({ title: "", chipColor: CONTENT_COLOR.ARTICLES, linkColor: CONTENT_COLOR.ARTICLES }),
+  [BLOCK_TYPE.QUIZ]: () => ({ slug: "", title: "" }),
   [BLOCK_TYPE.COLUMNS]: () => ({ columns: Array.from({ length: COLUMN_COUNT.MIN }, () => ({ blocks: [] })) }),
 };
 

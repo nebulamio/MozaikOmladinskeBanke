@@ -16,6 +16,7 @@ export const BLOCK_TYPE = {
   BANNER: "banner",
   /** Objavljene kategorije i njihovi članci. */
   ARTICLES: "articles",
+  QUIZ: "quiz",
   COLUMNS: "columns",
 } as const;
 export type BlockType = (typeof BLOCK_TYPE)[keyof typeof BLOCK_TYPE];

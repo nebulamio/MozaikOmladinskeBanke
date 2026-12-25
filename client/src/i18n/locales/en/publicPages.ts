@@ -35,6 +35,7 @@ export const publicPages: typeof bsPublicPages = {
     testimonial: { name: "Testimonial", description: "A quote with a name and image" },
     banner: { name: "Banner", description: "A highlighted strip with an icon" },
     articles: { name: "Categories and articles", description: "Published categories with articles" },
+    quiz: { name: "Quiz", description: "Published quiz to fill in" },
     columns: { name: "Layout", description: "2 or 3 columns with blocks" },
   },
   item: {

@@ -13,9 +13,8 @@ import {
 } from "../constants/bank.const";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { EMAIL_MAX_LENGTH } from "../constants/user.const";
-import { versionSchema } from "./bank.schema";
 import { optionalDay } from "./dateFields";
-import { idSchema } from "./list.schema";
+import { idSchema, versionSchema } from "./list.schema";
 import { pageImageSchema } from "./pageBlock.schema";
 import { COUNT_PATTERN, parseNumber } from "./number";
 import { slugParamsSchema } from "./slug.schema";

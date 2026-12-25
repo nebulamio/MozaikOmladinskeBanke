@@ -18,6 +18,8 @@ import {
   type BlockType,
 } from "../constants/pageBlock.const";
 import { PAGE_TEXT_MAX_LENGTH } from "../constants/publicPage.const";
+import { QUIZ_TITLE_MAX_LENGTH } from "../constants/quiz.const";
+import { SLUG_PATTERN } from "../constants/slug.const";
 import { BLOCK_ID_PATTERN, buttonLinkSchema, linkedBlockId, videoUrlSchema, youtubeUrlSchema } from "./contentLink";
 import { richTextSchema } from "./richText.schema";
 import { cleanText, HEX_COLOR_PATTERN, requiredText } from "./text";
@@ -153,6 +155,8 @@ const SIMPLE_BLOCKS = [
     z.object({ text: titleText, icon: iconSchema, color, width: z.enum(BANNER_WIDTH), align }),
   ),
   block(BLOCK_TYPE.ARTICLES, z.object({ title: optionalText, chipColor: color, linkColor: color })),
+  // Naziv služi samo da se blok prepozna u uređivanju; stranica prikazuje onaj iz kviza.
+  block(BLOCK_TYPE.QUIZ, z.object({ slug: z.string().regex(SLUG_PATTERN, { error: KEY.QUIZ_REQUIRED }), title: z.string().max(QUIZ_TITLE_MAX_LENGTH) })),
 ] as const;
 
 function blockList<TBlock extends z.ZodType>(item: TBlock) {

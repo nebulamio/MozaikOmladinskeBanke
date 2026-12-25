@@ -15,10 +15,9 @@ import {
 } from "../constants/call.const";
 import { ErrorKey, type ErrorKeyValue } from "../constants/errorKeys.const";
 import { fromAppTime } from "../time/appTime";
-import { versionSchema } from "./bank.schema";
 import { isWebLink } from "./contentLink";
 import { optionalDay } from "./dateFields";
-import { bodyIdSchema } from "./list.schema";
+import { bodyIdSchema, versionSchema } from "./list.schema";
 import { COUNT_PATTERN, parseNumber } from "./number";
 import { pageImageSchema } from "./pageBlock.schema";
 import { slugSchema } from "./slug.schema";
