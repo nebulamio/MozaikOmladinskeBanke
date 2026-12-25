@@ -3,10 +3,10 @@ import { articlePages, articles } from "@shared/schema/index";
 import type { BlockPageContent } from "@shared/validation/pageContent.schema";
 import type { DbExecutor } from "../../db/client";
 import { toPageImage } from "../images/pageImage";
-import { imageColumns } from "./articleSql";
+import { imageColumns, isActiveArticle, isPublicArticle } from "./articleSql";
 
 /** Članak na adresi `slug` koji ispunjava uslov, sa sačuvanim tekstom ako ga ima. */
-export async function findArticleWithPage(executor: DbExecutor, slug: string, condition: SQL | undefined) {
+async function findArticleWithPage(executor: DbExecutor, slug: string, condition: SQL | undefined) {
   const [row] = await executor
     .select({
       id: articles.id,
@@ -23,6 +23,13 @@ export async function findArticleWithPage(executor: DbExecutor, slug: string, co
     .where(and(eq(articles.slug, slug), condition));
   return row && { ...row, image: toPageImage(row) };
 }
+
+export const findPublicArticleWithPage = (executor: DbExecutor, slug: string) =>
+  findArticleWithPage(executor, slug, isPublicArticle);
+
+/** Članak bilo kojeg statusa. */
+export const findActiveArticleWithPage = (executor: DbExecutor, slug: string) =>
+  findArticleWithPage(executor, slug, isActiveArticle);
 
 /** Vraća `false` ako je tekst u međuvremenu sačuvao neko drugi. */
 export async function insertArticlePage(

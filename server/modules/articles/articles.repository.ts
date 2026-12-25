@@ -1,4 +1,4 @@
-import { and, desc, eq, exists, inArray, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import type { ArticleListItem } from "@shared/api/articleContract";
 import type { auditColumns, softDeleteColumns } from "@shared/schema/audit";
 import { articleCategories, articleCategoryLinks, articles } from "@shared/schema/index";
@@ -6,23 +6,12 @@ import type { ArticleListQuery } from "@shared/validation/articleQuery.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { isWithinDays } from "../../db/dateRange";
 import { containsFoldedText } from "../../db/search";
-import { CATEGORY_ORDER, isActiveArticle, isActiveCategory } from "./articleSql";
+import { CATEGORY_ORDER, isActiveArticle, isActiveCategory, isInCategory } from "./articleSql";
 
 type ArticleRow = typeof articles.$inferSelect;
 type AuditField = keyof ReturnType<typeof auditColumns> | keyof ReturnType<typeof softDeleteColumns>;
 /** Kolone koje upisuje forma članka. */
 export type ArticleValues = Omit<typeof articles.$inferInsert, "id" | "version" | AuditField>;
-
-/** Članak je u kategoriji koja postoji i ispunjava uslov. */
-export function isInCategory(executor: DbExecutor, categoryId: number, condition: SQL | undefined): SQL {
-  return exists(
-    executor
-      .select({ found: sql`1` })
-      .from(articleCategoryLinks)
-      .innerJoin(articleCategories, eq(articleCategories.id, articleCategoryLinks.categoryId))
-      .where(and(eq(articleCategoryLinks.articleId, articles.id), eq(articleCategoryLinks.categoryId, categoryId), condition)),
-  );
-}
 
 export async function findArticles(
   executor: DbExecutor,

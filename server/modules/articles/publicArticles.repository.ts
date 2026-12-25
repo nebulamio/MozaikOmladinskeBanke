@@ -4,8 +4,7 @@ import { articleCategories, articles } from "@shared/schema/index";
 import type { PublicArticleListQuery } from "@shared/validation/articleQuery.schema";
 import type { DbExecutor } from "../../db/client";
 import { toPageImage } from "../images/pageImage";
-import { isInCategory } from "./articles.repository";
-import { CATEGORY_ORDER, imageColumns, isPublicArticle, isPublicCategory } from "./articleSql";
+import { CATEGORY_ORDER, imageColumns, isInCategory, isPublicArticle, isPublicCategory } from "./articleSql";
 
 export function findPublicCategories(executor: DbExecutor): Promise<PublicArticleCategory[]> {
   return executor

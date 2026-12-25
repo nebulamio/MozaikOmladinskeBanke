@@ -5,18 +5,18 @@ import { withoutHiddenBlocks } from "@shared/validation/pageBlock.schema";
 import { blockPageSchema, collectPageImageIds, type BlockPageContent } from "@shared/validation/pageContent.schema";
 import { db } from "../../db/client";
 import { requireImages } from "../images/images.service";
+import type { RecordHeadData } from "../public-pages/head/recordHead";
 import { readSavedPage } from "../public-pages/readSavedPage";
-import { findArticleWithPage, insertArticlePage, updateArticlePage } from "./articlePage.repository";
+import { findActiveArticleWithPage, findPublicArticleWithPage, insertArticlePage, updateArticlePage } from "./articlePage.repository";
 import { findArticle } from "./articles.repository";
 import { articleNotFound, articlePageUnreadable, articlePageVersionConflict } from "./articlesErrors";
-import { isActiveArticle, isPublicArticle } from "./articleSql";
 
 const readContent = (articleId: number, saved: unknown): BlockPageContent | null =>
   readSavedPage(blockPageSchema, `article ${articleId}`, saved);
 
 /** Javno: samo objavljen članak, bez sakrivenih blokova. Nečitljiv tekst ne ruši stranicu, nego se prikazuje kao da ga nema. */
 export async function getPublicArticle(slug: string): Promise<PublicArticleDetails> {
-  const article = await findArticleWithPage(db, slug, isPublicArticle);
+  const article = await findPublicArticleWithPage(db, slug);
   if (!article) throw articleNotFound();
   const { id, title, shortDescription, content } = article;
   return {
@@ -29,7 +29,7 @@ export async function getPublicArticle(slug: string): Promise<PublicArticleDetai
 }
 
 export async function getArticleDraft(slug: string): Promise<ArticleDraft> {
-  const article = await findArticleWithPage(db, slug, isActiveArticle);
+  const article = await findActiveArticleWithPage(db, slug);
   if (!article) throw articleNotFound();
   const { id, title, shortDescription, status, content: saved, contentVersion } = article;
   const content = saved && readContent(id, saved);
@@ -56,10 +56,10 @@ export async function saveArticlePage(actorId: number, articleId: number, { cont
   if (!isSaved) throw articlePageVersionConflict();
 }
 
-/** SEO podaci članka za zaglavlje stranice; `undefined` = objavljenog članka na toj adresi nema. */
-export async function findArticleHeadData(slug: string) {
-  const article = await findArticleWithPage(db, slug, isPublicArticle);
-  if (!article) return undefined;
+/** Podaci za zaglavlje stranice; `null` = objavljenog članka na toj adresi nema. */
+export async function findArticleHeadData(slug: string): Promise<RecordHeadData | null> {
+  const article = await findPublicArticleWithPage(db, slug);
+  if (!article) return null;
   const { id, title, shortDescription, image, content } = article;
-  return { slug: article.slug, title, shortDescription, image, seo: content && (readContent(id, content)?.seo ?? null) };
+  return { title, description: shortDescription ?? "", image, seo: content && (readContent(id, content)?.seo ?? null) };
 }
