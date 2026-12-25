@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { NotificationVariable } from "@shared/constants/notification.const";
 import { emailLinkSchema } from "@shared/validation/contentLink";
 import type { TemplateTextInput } from "@shared/validation/notification.schema";
+import { EDITOR_DOM_EVENTS } from "../../../components/form/editorDomEvents";
 import { FieldError, RequiredLabel } from "../../../components/form/FieldLabel";
 import { PlusIcon } from "../../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
@@ -40,6 +41,7 @@ export default function TemplateBodyEditor({ field, initialHtml, label, error, v
     onUpdate: ({ editor: current }) => field.onChange(fromEditorHtml(current.getHTML())),
     onBlur: field.onBlur,
     editorProps: {
+      handleDOMEvents: EDITOR_DOM_EVENTS,
       transformPastedHTML: cleanPastedHtml,
       attributes: {
         role: "textbox",

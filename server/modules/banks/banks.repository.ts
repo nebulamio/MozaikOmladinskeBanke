@@ -1,5 +1,6 @@
 import { and, asc, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { BankDetails, BankListItem } from "@shared/api/bankContract";
+import { BANK_NAME_PREFIX } from "@shared/constants/bank.const";
 import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
 import { bankYears, banks } from "@shared/schema/index";
 import type { BankInput, BankListQuery } from "@shared/validation/bank.schema";
@@ -19,7 +20,7 @@ export async function findBanks(
   { page, pageSize, q, status, year }: BankListQuery,
 ): Promise<{ items: Omit<BankListItem, "years" | "team">[]; total: number }> {
   const where: SQL | undefined = and(
-    q === undefined ? undefined : or(containsFoldedText(banks.place, q), containsFoldedText(banks.code, q)),
+    q === undefined ? undefined : or(containsFoldedText(sql`${BANK_NAME_PREFIX}::text || ' ' || ${banks.place}`, q), containsFoldedText(banks.code, q)),
     status === undefined ? undefined : eq(banks.status, status),
     year === undefined
       ? undefined

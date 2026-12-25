@@ -5,6 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { TEXT_ALIGN } from "@shared/constants/pageBlock.const";
 import { textLinkSchema } from "@shared/validation/contentLink";
 import { RICH_TEXT_STYLE } from "../content/RichTextView";
+import { EDITOR_DOM_EVENTS } from "../../../components/form/editorDomEvents";
 import { FieldErrorBox } from "./FieldErrorBox";
 import { RichTextToolbar } from "./RichTextToolbar";
 import { TextStyleMark } from "./textStyleMark";
@@ -42,6 +43,7 @@ export default function RichTextEditor({ name, label, className = "" }: RichText
     onUpdate: ({ editor: current }) => field.onChange(current.getJSON()),
     onBlur: field.onBlur,
     editorProps: {
+      handleDOMEvents: EDITOR_DOM_EVENTS,
       attributes: {
         role: "textbox",
         "aria-multiline": "true",

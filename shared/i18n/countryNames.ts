@@ -1,4 +1,5 @@
 import { LOCALES, type Locale } from "../constants/locale.const";
+import { textCollator } from "./textCollator";
 
 /**
  * Zemlje po ISO 3166-1 alpha-2, uz XK (Kosovo), kako ih vraća provjera adrese. Bosanski nazivi su ovdje jer ih
@@ -269,6 +270,6 @@ export function countryName(code: string, locale: Locale): string {
 
 /** Bosanska abeceda, da „Češka“ bude iza „C“, a ne na kraju. */
 export function sortedCountryCodes(locale: Locale): string[] {
-  const { compare } = new Intl.Collator(locale);
+  const { compare } = textCollator(locale);
   return [...COUNTRY_CODES].sort((a, b) => compare(countryName(a, locale), countryName(b, locale)));
 }

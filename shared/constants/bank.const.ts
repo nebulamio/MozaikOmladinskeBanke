@@ -13,6 +13,9 @@ export const MUNICIPALITY_TYPE = {
 } as const;
 export type MunicipalityType = (typeof MUNICIPALITY_TYPE)[keyof typeof MUNICIPALITY_TYPE];
 
+/** U bazi stoji samo mjesto, a pretraga prima i puni naziv, npr. „Omladinska banka Doboj“. */
+export const BANK_NAME_PREFIX = "Omladinska banka";
+
 export const BANK_PLACE_MAX_LENGTH = 100;
 /** OB ID, npr. „GRČ“. */
 export const BANK_CODE_MAX_LENGTH = 10;
