@@ -38,7 +38,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.CITY_TOO_LONG]: "The city name is too long. Enter a shorter name.",
   [ErrorKey.VALIDATION.BIRTH_DATE_REQUIRED]: "Select the day, month and year.",
   [ErrorKey.VALIDATION.BIRTH_DATE_INVALID]: "That date does not exist.",
-  [ErrorKey.VALIDATION.AGE_BELOW_MINIMUM]: "You must be at least {{minAge}} years old to register.",
+  [ErrorKey.VALIDATION.AGE_BELOW_MINIMUM]: "You must be at least {{minAge}} years old.",
   [ErrorKey.VALIDATION.GENDER_REQUIRED]: "Select a gender.",
   [ErrorKey.VALIDATION.SOCIAL_CATEGORY_REQUIRED]: "Select at least one option or “None of the above”.",
   [ErrorKey.VALIDATION.SOCIAL_CATEGORY_NONE_EXCLUSIVE]: "“None of the above” cannot be selected with other options.",

@@ -11,7 +11,7 @@ import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { Dialog } from "../../../components/ui/Dialog";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { PageEditProvider } from "./PageContentContext";
-import { useUnsavedChanges } from "./useUnsavedChanges";
+import { useUnsavedChanges } from "../../../components/ui/useUnsavedChanges";
 
 const FIRST_FIELD = "textarea, input:not([type=file], [type=checkbox])";
 

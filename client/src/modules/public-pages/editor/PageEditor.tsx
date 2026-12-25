@@ -17,7 +17,7 @@ import { EditorBar } from "./EditorBar";
 import { SeoButton } from "./SeoButton";
 import { INVALID_BLOCK_SELECTOR } from "./editorStyles";
 import { PageEditProvider } from "./PageContentContext";
-import { useUnsavedChanges } from "./useUnsavedChanges";
+import { useUnsavedChanges } from "../../../components/ui/useUnsavedChanges";
 
 interface PageEditorProps<TInput extends FieldValues, TContent extends FieldValues & { seo: PageSeo }> {
   /** Ista shema iz `shared/` kojom server provjerava sadržaj. */

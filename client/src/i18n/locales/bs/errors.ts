@@ -38,7 +38,7 @@ export const errors = {
   [ErrorKey.VALIDATION.CITY_TOO_LONG]: "Naziv grada je predug. Upiši kraći naziv.",
   [ErrorKey.VALIDATION.BIRTH_DATE_REQUIRED]: "Izaberi dan, mjesec i godinu.",
   [ErrorKey.VALIDATION.BIRTH_DATE_INVALID]: "Taj datum ne postoji.",
-  [ErrorKey.VALIDATION.AGE_BELOW_MINIMUM]: "Registracija je moguća od {{minAge}} godina.",
+  [ErrorKey.VALIDATION.AGE_BELOW_MINIMUM]: "Moraš imati najmanje {{minAge}} godina.",
   [ErrorKey.VALIDATION.GENDER_REQUIRED]: "Izaberi spol.",
   [ErrorKey.VALIDATION.SOCIAL_CATEGORY_REQUIRED]: "Izaberi bar jednu opciju ili „Ništa od navedenog“.",
   [ErrorKey.VALIDATION.SOCIAL_CATEGORY_NONE_EXCLUSIVE]: "„Ništa od navedenog“ se ne može birati uz druge opcije.",
