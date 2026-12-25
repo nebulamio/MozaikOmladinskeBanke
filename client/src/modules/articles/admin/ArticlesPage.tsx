@@ -67,10 +67,12 @@ export function ArticlesPage() {
         assigned.length === 0 ? (
           tCommon("list.none")
         ) : (
-          <ul className="flex flex-wrap gap-1">
+          <ul className="flex min-w-0 flex-wrap gap-1">
             {assigned.map(({ id, name }) => (
               <li key={id} className="min-w-0">
-                <Tag tone="neutral">{name}</Tag>
+                <Tag tone="neutral">
+                  <span className="min-w-0 wrap-anywhere">{name}</span>
+                </Tag>
               </li>
             ))}
           </ul>

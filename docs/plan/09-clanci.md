@@ -106,10 +106,10 @@ Filteri liste članaka: pretraga (naslov i adresa), kategorija, status, kreirano
 
 ## Zajednički kod koji se mijenja
 
-- **Blok:** `BLOCK_TYPE.ARTICLES`, shema (među blokovima koji smiju u kolonu), `BLOCK_VIEW`, `createBlock`, `BlockSettings` (dvije boje), `COLOR_SETTINGS`, `CONTENT_COLOR` (zadana boja je ista kao u starom, `#2563eb`) i katalog `publicPages`. Iste fajlove mijenja i blok „Kviz“.
+- **Blok:** `BLOCK_TYPE.ARTICLES`, shema (među blokovima koji smiju u kolonu), `BLOCK_VIEW`, `createBlock`, `BlockSettings` (dvije boje), `COLOR_SETTINGS`, `CONTENT_COLOR` (zadana je plava iz dizajna, `#1d6491`; stara `#2563eb` na svojoj svijetloj podlozi nema dovoljan kontrast, a može se izabrati) i katalog `publicPages`. Iste fajlove mijenja i blok „Kviz“.
 - **Uređivanje na stranici:** `EditablePage` i `EditableCallPage` imaju isti tok (nacrt, verzija, fokus, poruka). Članak bi bio treća kopija, pa se tok izdvaja u jednu komponentu u `public-pages/editor/`.
 - **Slika u formi:** `CallImageField` i `toPageImage` (`callSql.ts`) postaju zajednički.
-- **Slug:** `slugFromTitle`, granica i obrazac iz poziva postaju zajednički, uz pretvaranje pri kucanju iz starog Buildera. Dva stara pravila se razlikuju: pozivi interpunkciju brišu, a Builder je mijenja crticom.
+- **Slug:** granica i obrazac iz poziva su zajednički, a dva stara pravila ostaju: pozivi interpunkciju brišu (`slugFromTitle`), a Builder i banke je mijenjaju crticom (`dashedSlug`). Upisana adresa se pretvara kad osoba napusti polje i prije slanja.
 - **SEO:** `server/http/clientPage.ts` pita i za adresu članka; `PageHead` dobija vrstu (`website` ili `article`).
 - **Slanje slike:** `UPLOAD_ACTIONS` u `server/modules/images/images.routes.ts` dobija `clanci.uredi`.
 - **Javne rute:** `isPublicRoute` mora prepoznati i `/nasi-rezultati/…`.

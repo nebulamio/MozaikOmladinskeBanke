@@ -178,7 +178,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/public-pages/:key/content` | javno | 200 sadržaj bez sakrivenih blokova; `content` je `null` dok stranica nije sačuvana |
 | `GET /api/public-pages/:key/draft` | akcija ekrana kojem stranica pripada | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
 | `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
-| `POST /api/images` | uređivanje bar jedne vrste stranica, `pozivi.uredi` ili `clanci.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
+| `POST /api/images` | uređivanje bar jedne vrste stranica, `pozivi.uredi`, `clanci.uredi`, `banke.dodaj-godinu` ili `banke.uredi-godinu` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
 | `POST /api/support-tickets` | javno | forma s fajlovima; 204 |
 | `GET /api/support-tickets` | `podrska.pregled` | 200 lista |

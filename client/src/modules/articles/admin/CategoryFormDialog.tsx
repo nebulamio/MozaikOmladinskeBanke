@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SCREEN } from "@shared/access/catalog";
 import { ARTICLE_CATEGORY_DESCRIPTION_MAX_LENGTH, ARTICLE_CATEGORY_NAME_MAX_LENGTH } from "@shared/constants/article.const";
 import { SLUG_MAX_LENGTH } from "@shared/constants/slug.const";
-import { slugFromTitle } from "@shared/text/slug";
+import { dashedSlug } from "@shared/text/slug";
 import { Field } from "../../../components/form/Field";
 import { FormDialog } from "../../../components/form/FormDialog";
 import { SelectInput } from "../../../components/form/SelectInput";
@@ -31,7 +31,7 @@ export function CategoryFormDialog({ title, categoryForm, isNew, onClose }: Cate
   const statusOptions = useStatusOptions();
   const { form, submit, errorOf, isPending, alertMessage } = categoryForm;
   const { register } = form;
-  const followTitle = useFollowingSlug(form, slugFromTitle);
+  const followTitle = useFollowingSlug(form, dashedSlug);
 
   const { setHasChanges, leave, question } = useLeaveGuard();
   const { isDirty } = form.formState;
@@ -42,7 +42,10 @@ export function CategoryFormDialog({ title, categoryForm, isNew, onClose }: Cate
       <FormDialog
         title={title}
         eyebrow={screenTitle}
-        onSubmit={submit}
+        onSubmit={(event) => {
+          tidySlug(form);
+          return submit(event);
+        }}
         isPending={isPending}
         alertMessage={alertMessage}
         className="grid gap-5 sm:grid-cols-2"
@@ -66,7 +69,7 @@ export function CategoryFormDialog({ title, categoryForm, isNew, onClose }: Cate
               autoComplete="off"
               readOnly={isPending}
               maxLength={SLUG_MAX_LENGTH}
-              {...register("slug", { onBlur: (event) => tidySlug(form, event.target.value) })}
+              {...register("slug", { onBlur: () => tidySlug(form) })}
             />
           )}
         </Field>

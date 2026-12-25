@@ -4,6 +4,7 @@ import { ARTICLE_CATEGORY_SORT_ORDER, ARTICLE_STATUS } from "../../shared/consta
 import { ErrorKey } from "../../shared/constants/errorKeys.const";
 import { BLOCK_TYPE } from "../../shared/constants/pageBlock.const";
 import { articleCategorySchema, articleSchema } from "../../shared/validation/article.schema";
+import { dashedSlug } from "../../shared/text/slug";
 import { pageBlockSchema } from "../../shared/validation/pageBlock.schema";
 
 const ARTICLE = {
@@ -61,4 +62,10 @@ const articlesBlock = (chipColor: string) => ({
 test("blok „Kategorije i članci“ prima samo boju u ispravnom obliku", () => {
   assert.equal(pageBlockSchema.safeParse(articlesBlock("#2563eb")).success, true);
   assert.equal(pageBlockSchema.safeParse(articlesBlock("plava")).success, false);
+});
+
+test("adresa članka: interpunkcija postaje crtica, a kvačice i strana slova osnovna", () => {
+  assert.equal(dashedSlug("Mladi/Zajednica – Kafić é"), "mladi-zajednica-kafic-e");
+  assert.equal(dashedSlug(" Đački   parlament! "), "dacki-parlament");
+  assert.equal(dashedSlug("!!!"), "");
 });

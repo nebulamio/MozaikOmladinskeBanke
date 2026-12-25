@@ -27,10 +27,10 @@ export function ArticleCategoryField({ articleForm }: { articleForm: ArticleForm
   // Kategorija obrisana dok je forma otvorena nema svoju kvačicu, pa se iz izbora skida sama. `setValue`, jer bi
   // `onChange` obrisao i poruku servera koja to objašnjava.
   useEffect(() => {
-    if (!categories || isFetching) return;
+    if (!categories || isFetching || error) return;
     const kept = selectedIds.filter((id) => categories.some((category) => category.id === id));
     if (kept.length !== selectedIds.length) setValue("categoryIds", kept, { shouldDirty: true });
-  }, [categories, isFetching, selectedIds, setValue]);
+  }, [categories, isFetching, error, selectedIds, setValue]);
 
   return (
     <FieldGroup

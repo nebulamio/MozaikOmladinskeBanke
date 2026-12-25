@@ -28,8 +28,10 @@ export async function listArticles(query: ArticleListQuery): Promise<ListRespons
 }
 
 export async function getArticle(articleId: number): Promise<ArticleDetails> {
-  const [article, categoryIds] = await Promise.all([findArticle(db, articleId), findArticleCategoryIds(db, articleId)]);
+  // Verzija se čita prva: ako neko sačuva između upita, čuvanje sa starom verzijom se odbija.
+  const article = await findArticle(db, articleId);
   if (!article) throw articleNotFound();
+  const categoryIds = await findArticleCategoryIds(db, articleId);
   const { id, version, title, slug, shortDescription, status } = article;
   return { id, version, title, slug, shortDescription, status, image: toPageImage(article), categoryIds };
 }

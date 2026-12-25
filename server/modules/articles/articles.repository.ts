@@ -120,16 +120,23 @@ export async function markArticleDeleted(executor: DbExecutor, articleId: number
   return rows.length > 0;
 }
 
-/** Kategorije članka postaju tačno `categoryIds`: skinute se brišu, a nove dodaju. */
+/** Kategorije članka postaju tačno `categoryIds`: skinute se brišu, a nove dodaju. Veza s obrisanom kategorijom ostaje. */
 export async function replaceArticleCategories(
   tx: Transaction,
   articleId: number,
   categoryIds: readonly number[],
   actorId: number,
 ): Promise<void> {
+  const activeCategoryIds = tx.select({ id: articleCategories.id }).from(articleCategories).where(isActiveCategory);
   await tx
     .delete(articleCategoryLinks)
-    .where(and(eq(articleCategoryLinks.articleId, articleId), notInArray(articleCategoryLinks.categoryId, [...categoryIds])));
+    .where(
+      and(
+        eq(articleCategoryLinks.articleId, articleId),
+        notInArray(articleCategoryLinks.categoryId, [...categoryIds]),
+        inArray(articleCategoryLinks.categoryId, activeCategoryIds),
+      ),
+    );
   if (categoryIds.length === 0) return;
   await tx
     .insert(articleCategoryLinks)

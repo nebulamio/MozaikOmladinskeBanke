@@ -35,7 +35,8 @@ export function ArticlePage() {
   });
   const { data: article, error, refetch } = canView ? draft : published;
 
-  if (hasErrorKey(error, ErrorKey.ARTICLE.NOT_FOUND)) return <NotFoundPage />;
+  // Greška ponovnog čitanja ne zatvara već otvoren članak, da se ne izgubi započeto uređivanje.
+  if (!article && hasErrorKey(error, ErrorKey.ARTICLE.NOT_FOUND)) return <NotFoundPage />;
   if (!article) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <LoadingState />;
   // Drugi članak na istoj adresi ne nasljeđuje započeto uređivanje.
   return <EditableArticle key={article.id} article={article} />;

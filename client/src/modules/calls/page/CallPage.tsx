@@ -18,7 +18,8 @@ export function CallPage() {
     queryFn: () => fetchPublicCall(slug),
   });
 
-  if (hasErrorKey(error, ErrorKey.CALL.NOT_FOUND)) return <NotFoundPage />;
+  // Greška ponovnog čitanja ne zatvara već otvoren poziv, da se ne izgubi započeto uređivanje.
+  if (!call && hasErrorKey(error, ErrorKey.CALL.NOT_FOUND)) return <NotFoundPage />;
   if (!call) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <LoadingState />;
   return (
     <div className={PAGE_STYLE}>

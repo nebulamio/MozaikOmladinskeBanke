@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SCREEN } from "@shared/access/catalog";
 import { ARTICLE_SHORT_DESCRIPTION_MAX_LENGTH, ARTICLE_TITLE_MAX_LENGTH, articlePath } from "@shared/constants/article.const";
 import { SLUG_MAX_LENGTH } from "@shared/constants/slug.const";
-import { slugFromTitle } from "@shared/text/slug";
+import { dashedSlug } from "@shared/text/slug";
 import { Field } from "../../../components/form/Field";
 import { FormDialog } from "../../../components/form/FormDialog";
 import { SelectInput } from "../../../components/form/SelectInput";
@@ -37,7 +37,7 @@ export function ArticleFormDialog({ title, articleForm, isNew, onClose }: Articl
   const slug = useWatch({ control, name: "slug" });
   // Slika u članak ulazi tek kad se pošalje do kraja.
   const isUploading = useIsImageUploading();
-  const followTitle = useFollowingSlug(form, slugFromTitle);
+  const followTitle = useFollowingSlug(form, dashedSlug);
 
   const { setHasChanges, leave, question } = useLeaveGuard();
   const { isDirty } = form.formState;
@@ -48,7 +48,10 @@ export function ArticleFormDialog({ title, articleForm, isNew, onClose }: Articl
       <FormDialog
         title={title}
         eyebrow={screenTitle}
-        onSubmit={submit}
+        onSubmit={(event) => {
+          tidySlug(form);
+          return submit(event);
+        }}
         isPending={isPending}
         isLoading={isUploading}
         alertMessage={alertMessage}
@@ -78,7 +81,7 @@ export function ArticleFormDialog({ title, articleForm, isNew, onClose }: Articl
               autoComplete="off"
               readOnly={isPending}
               maxLength={SLUG_MAX_LENGTH}
-              {...register("slug", { onBlur: (event) => tidySlug(form, event.target.value) })}
+              {...register("slug", { onBlur: () => tidySlug(form) })}
             />
           )}
         </Field>
