@@ -56,11 +56,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
-      {/* Na uskom ekranu bi prekrila polja i dugme za slanje, pa ih nema dok je na stranici forma. */}
-      <div className="max-lg:group-has-[main_form]/layout:hidden">
-        {isInMySpace && <WaitingDock />}
-        <CookieSettingsCornerButton hasDock={isInMySpace} />
-      </div>
+      {isInMySpace && <WaitingDock />}
+      <CookieSettingsCornerButton hasDock={isInMySpace} />
     </div>
   );
 }
