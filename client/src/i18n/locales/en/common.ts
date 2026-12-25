@@ -83,6 +83,15 @@ export const common: typeof bsCommon = {
     leaveText: "Your changes have not been saved. If you continue, they will be lost.",
     leaveConfirm: "Discard changes",
   },
+  image: {
+    choose: "Choose an image",
+    replace: "Replace image",
+    remove: "Remove image",
+    uploading: "Uploading image…",
+    uploaded: "Image uploaded.",
+    removed: "The image was removed.",
+    preview: "Selected image",
+  },
   list: {
     search: "Search",
     allDates: "All dates",

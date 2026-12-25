@@ -1,8 +1,11 @@
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
 import { NEW_PASSWORD_PATH } from "@shared/constants/passwordResetLink.const";
 import { normalizePath } from "@shared/pages/normalizePath";
+import { ARTICLE_PATH_PATTERN } from "@shared/constants/article.const";
+import { BANK_PATH_PATTERN, BANKS_PATH } from "@shared/constants/bank.const";
 import { CALL_PATH_PATTERN, CALLS_PATH } from "@shared/constants/call.const";
 import { PUBLIC_PAGE, PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
+import { QUIZ_PATH_PATTERN, QUIZZES_PATH } from "@shared/constants/quiz.const";
 
 export const CLIENT_ROUTE = {
   /** Javna početna; vide je i posjetilac i prijavljena osoba. */
@@ -19,12 +22,16 @@ export const CLIENT_ROUTE = {
   TERMS_OF_USE: PUBLIC_PAGE_PATH[PUBLIC_PAGE.TERMS_OF_USE],
   PRIVACY_POLICY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PRIVACY_POLICY],
   PAYMENT_SECURITY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PAYMENT_SECURITY],
-  YOUTH_BANKS: "/omladinske-banke",
+  YOUTH_BANKS: BANKS_PATH,
+  /** Javna stranica jedne banke. */
+  YOUTH_BANK: BANK_PATH_PATTERN,
   CALLS: CALLS_PATH,
   /** Javna stranica jednog poziva. */
   CALL: CALL_PATH_PATTERN,
   SUPPORT_PROJECTS: "/podrzi-projekte",
   RESULTS: PUBLIC_PAGE_PATH[PUBLIC_PAGE.RESULTS],
+  ARTICLE: ARTICLE_PATH_PATTERN,
+  QUIZ: QUIZ_PATH_PATTERN,
   CALENDAR: "/kalendar",
   NOTIFICATIONS: "/obavjestenja",
   MESSAGES: "/poruke",
@@ -65,6 +72,10 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.NOTIFICATION_LOG]: "/dnevnik-slanja",
   [SCREEN.PUBLIC_PAGES]: "/javne-stranice",
   [SCREEN.LEGAL_PAGES]: "/pravne-stranice",
+  [SCREEN.ARTICLES]: "/clanci",
+  [SCREEN.ARTICLE_CATEGORIES]: "/clanci-kategorije",
+  [SCREEN.QUIZZES]: "/kvizovi",
+  [SCREEN.QUIZ_RESULTS]: "/rezultati-kvizova",
   [SCREEN.SUPPORT]: "/podrska",
   [SCREEN.SECURITY_LOGS]: "/sigurnost-logovi",
   [SCREEN.SECURITY_EVENTS]: "/sigurnost-dogadjaji",
@@ -74,29 +85,29 @@ export const SCREEN_ROUTE: Record<ScreenKey, string> = {
 
 const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   CLIENT_ROUTE.LANDING,
-  CLIENT_ROUTE.YOUTH_BANKS,
-  CLIENT_ROUTE.CALLS,
   CLIENT_ROUTE.SUPPORT_PROJECTS,
-  CLIENT_ROUTE.RESULTS,
   CLIENT_ROUTE.TERMS_OF_USE,
   CLIENT_ROUTE.PRIVACY_POLICY,
   CLIENT_ROUTE.PAYMENT_SECURITY,
   CLIENT_ROUTE.HELP,
 ]);
 
-/** Javna lista poziva ili stranica jednog poziva. */
-export function isCallsRoute(location: string): boolean {
+/** Javne stranice koje ispod sebe imaju i stranicu po stavci (poziv, banka, članak, kviz). */
+const PUBLIC_SECTIONS = [CLIENT_ROUTE.CALLS, CLIENT_ROUTE.YOUTH_BANKS, CLIENT_ROUTE.RESULTS, QUIZZES_PATH] as const;
+
+/** Adresa `route` ili stranica ispod nje. */
+function isWithin(location: string, route: string): boolean {
   const path = normalizePath(location);
-  return path === CLIENT_ROUTE.CALLS || path.startsWith(`${CLIENT_ROUTE.CALLS}/`);
+  return path === route || path.startsWith(`${route}/`);
 }
+
+/** Javna lista poziva ili stranica jednog poziva. */
+export const isCallsRoute = (location: string): boolean => isWithin(location, CLIENT_ROUTE.CALLS);
 
 /** Javna stranica: prijavljena osoba je vidi kao posjetilac, bez menija aplikacije. */
 export function isPublicRoute(location: string): boolean {
-  return PUBLIC_ROUTES.has(normalizePath(location)) || isCallsRoute(location);
+  return PUBLIC_ROUTES.has(normalizePath(location)) || PUBLIC_SECTIONS.some((route) => isWithin(location, route));
 }
 
 /** Adresa ekrana ili stranice ispod njega. */
-export function isScreenOpen(location: string, screen: ScreenKey): boolean {
-  const route = SCREEN_ROUTE[screen];
-  return location === route || location.startsWith(`${route}/`);
-}
+export const isScreenOpen = (location: string, screen: ScreenKey): boolean => isWithin(location, SCREEN_ROUTE[screen]);

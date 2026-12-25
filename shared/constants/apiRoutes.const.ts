@@ -126,6 +126,62 @@ export const API_ROUTES = {
     /** Sadržaj od kojeg uređivanje kreće, i sa sakrivenim blokovima. */
     DRAFT: `${API_PREFIX}/public-pages/:key/draft`,
   },
+  ARTICLES: {
+    /** GET lista, POST novi članak. */
+    LIST: `${API_PREFIX}/articles`,
+    /** GET članak u obliku forme, PUT izmjena, DELETE brisanje. */
+    DETAILS: `${API_PREFIX}/articles/:id`,
+    /** Upis cijelog novog sadržaja stranice članka. */
+    PAGE: `${API_PREFIX}/articles/:id/page`,
+    /** Članak bilo kojeg statusa sa sadržajem od kojeg uređivanje kreće, i sa sakrivenim blokovima. */
+    DRAFT: `${API_PREFIX}/article-drafts/:slug`,
+    /** Kategorije za padajuće izbore. */
+    CATEGORY_OPTIONS: `${API_PREFIX}/article-category-options`,
+  },
+  ARTICLE_CATEGORIES: {
+    LIST: `${API_PREFIX}/article-categories`,
+    DETAILS: `${API_PREFIX}/article-categories/:id`,
+  },
+  /** Ono što vidi posjetilac: samo objavljeno. */
+  PUBLIC_ARTICLES: {
+    LIST: `${API_PREFIX}/public-articles`,
+    DETAILS: `${API_PREFIX}/public-articles/:slug`,
+    CATEGORIES: `${API_PREFIX}/public-article-categories`,
+  },
+  PUBLIC_BANKS: {
+    LIST: `${API_PREFIX}/public-banks`,
+    DETAILS: `${API_PREFIX}/public-banks/:slug`,
+    YEAR: `${API_PREFIX}/public-banks/:slug/years/:year`,
+  },
+  QUIZZES: {
+    /** GET lista, POST novi kviz. */
+    LIST: `${API_PREFIX}/quizzes`,
+    /** GET cijeli kviz u obliku forme, PUT izmjena, DELETE brisanje. */
+    DETAILS: `${API_PREFIX}/quizzes/:id`,
+    STATUS: `${API_PREFIX}/quizzes/:id/status`,
+    DUPLICATE: `${API_PREFIX}/quizzes/:id/duplicate`,
+    /** Banke koje se nude u kvizu za izbor asistenata i asistentica. */
+    BANKS: `${API_PREFIX}/quizzes/:id/banks`,
+    BANK_OPTIONS: `${API_PREFIX}/quiz-bank-options`,
+    /** Objavljeni kvizovi, za izbor u bloku na javnoj stranici. */
+    OPTIONS: `${API_PREFIX}/quiz-options`,
+  },
+  /** Popunjeni kvizovi. */
+  QUIZ_SUBMISSIONS: {
+    LIST: `${API_PREFIX}/quiz-submissions`,
+    DETAILS: `${API_PREFIX}/quiz-submissions/:id`,
+    /** Kvizovi za izbor na ekranu rezultata. */
+    QUIZZES: `${API_PREFIX}/quiz-submission-quizzes`,
+    /** Broj izbora po odgovoru. */
+    STATS: `${API_PREFIX}/quiz-submission-stats`,
+    EXPORT: `${API_PREFIX}/quiz-submission-export`,
+  },
+  PUBLIC_QUIZZES: {
+    DETAILS: `${API_PREFIX}/public-quizzes/:slug`,
+    /** POST, da email ne ostane u dnevnicima pristupa. */
+    EMAIL_CHECK: `${API_PREFIX}/public-quizzes/:slug/email-check`,
+    SUBMISSIONS: `${API_PREFIX}/public-quizzes/:slug/submissions`,
+  },
   SUPPORT: {
     /** POST: poruka iz obrasca „Kontaktiraj nas“, šalje je i posjetilac. GET: lista za ekran Podrška. */
     TICKETS: `${API_PREFIX}/support-tickets`,

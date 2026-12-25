@@ -8,9 +8,6 @@ export type CallStatus = (typeof CALL_STATUS)[keyof typeof CALL_STATUS];
 
 export const CALL_TITLE_MAX_LENGTH = 255;
 export const CALL_DESCRIPTION_MAX_LENGTH = 5000;
-export const CALL_SLUG_MAX_LENGTH = 255;
-/** Dio javne adrese poziva: mala slova bez kvačica, brojevi i pojedinačne crtice. */
-export const CALL_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const CALL_SUPPORT_URL_MAX_LENGTH = 500;
 
 export const CALL_TEAM_MEMBERS_MIN = 1;

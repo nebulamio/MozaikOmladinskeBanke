@@ -70,5 +70,18 @@ export const GRANT_BUDGET_CATEGORY = {
   [GRANT_TYPE.BLUE]: BUDGET_CATEGORY.BUSINESSES,
 } as const satisfies Record<GrantType, BudgetCategory>;
 
+/** Logotipi koje banka ima za godinu; na javnim stranicama logo općine ima prednost, kao u starom sistemu. */
+export const BANK_LOGO_KIND = {
+  BANK: "bank",
+  /** Grb ili logo grada, opštine ili općine. */
+  MUNICIPALITY: "municipality",
+} as const;
+export type BankLogoKind = (typeof BANK_LOGO_KIND)[keyof typeof BANK_LOGO_KIND];
+
+/** Javna lista banaka; adresa jedne banke je ispod nje. */
+export const BANKS_PATH = "/omladinske-banke";
+export const BANK_PATH_PATTERN = `${BANKS_PATH}/:slug`;
+export const bankPath = (slug: string) => `${BANKS_PATH}/${slug}`;
+
 /** Najviše banaka koje jedna osoba može dobiti za godinu; BiH ima manje općina i gradova. */
 export const USER_BANKS_MAX = 200;

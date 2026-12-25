@@ -10,6 +10,9 @@ export const bankPlaceTaken = () =>
 export const bankCodeTaken = () =>
   new AppError("Bank code is already taken", HTTP_STATUS.CONFLICT, ErrorKey.BANK.CODE_TAKEN);
 
+export const bankSlugTaken = () =>
+  new AppError("Bank page address is already taken", HTTP_STATUS.CONFLICT, ErrorKey.BANK.SLUG_TAKEN);
+
 export const bankVersionConflict = () =>
   new AppError("Bank was changed by someone else", HTTP_STATUS.CONFLICT, ErrorKey.BANK.VERSION_CONFLICT);
 

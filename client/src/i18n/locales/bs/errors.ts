@@ -67,6 +67,7 @@ export const errors = {
   [ErrorKey.BANK.NOT_FOUND]: "Banka ne postoji. Osvježi listu.",
   [ErrorKey.BANK.PLACE_TAKEN]: "Banka s ovim nazivom već postoji. Upiši drugi naziv.",
   [ErrorKey.BANK.CODE_TAKEN]: "Ovaj OB ID već ima druga banka. Upiši drugi.",
+  [ErrorKey.BANK.SLUG_TAKEN]: "Ovu adresu već ima druga banka. Promijeni je.",
   [ErrorKey.BANK.VERSION_CONFLICT]: "Podatke banke je u međuvremenu promijenila druga osoba. Zatvori prozor i otvori banku ponovo.",
   [ErrorKey.BANK.YEAR_NOT_FOUND]: "Banka nema ovu godinu. Osvježi listu.",
   [ErrorKey.BANK.YEAR_NOT_NEXT]: "Ovu godinu je u međuvremenu dodala druga osoba. Zatvori prozor i otvori banku ponovo.",
@@ -98,9 +99,6 @@ export const errors = {
     "Neka od izabranih banaka više nije aktivna ili nema izabranu godinu. Provjeri izbor banaka.",
   [ErrorKey.VALIDATION.CALL_TITLE_REQUIRED]: "Upiši naslov poziva.",
   [ErrorKey.VALIDATION.CALL_DESCRIPTION_REQUIRED]: "Upiši opis poziva.",
-  [ErrorKey.VALIDATION.CALL_SLUG_REQUIRED]: "Upiši adresu stranice.",
-  [ErrorKey.VALIDATION.CALL_SLUG_INVALID]:
-    "Adresa smije imati samo mala slova bez kvačica, brojeve i crtice, npr. poziv-2027.",
   [ErrorKey.VALIDATION.CALL_GRANT_TYPE_REQUIRED]: "Izaberi vrstu granta.",
   [ErrorKey.VALIDATION.CALL_YEAR_REQUIRED]: "Izaberi godinu.",
   [ErrorKey.VALIDATION.CALL_STATUS_REQUIRED]: "Izaberi status.",
@@ -115,6 +113,9 @@ export const errors = {
   [ErrorKey.VALIDATION.PERIOD_INVALID]: "Kraj ne može biti prije početka.",
   [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
     "Stranicu je u međuvremenu promijenila druga osoba. Kopiraj svoj tekst, odustani, pa uredi novu verziju.",
+  [ErrorKey.VALIDATION.SLUG_REQUIRED]: "Upiši adresu stranice.",
+  [ErrorKey.VALIDATION.SLUG_INVALID]:
+    "Adresa smije imati samo mala slova bez kvačica, brojeve i crtice, npr. naziv-stranice-2027.",
   [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Upiši tekst.",
   [ErrorKey.VALIDATION.TEXT_TOO_LONG]: "Tekst je predug. Skrati ga.",
   [ErrorKey.NOTIFICATION_TEMPLATE.NOT_FOUND]: "Šablon ne postoji. Osvježi listu.",

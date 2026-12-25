@@ -82,6 +82,15 @@ export const common = {
     leaveText: "Izmjene nisu sačuvane. Ako nastaviš, gube se.",
     leaveConfirm: "Odbaci izmjene",
   },
+  image: {
+    choose: "Izaberi sliku",
+    replace: "Promijeni sliku",
+    remove: "Ukloni sliku",
+    uploading: "Slika se učitava…",
+    uploaded: "Slika je učitana.",
+    removed: "Slika je uklonjena.",
+    preview: "Izabrana slika",
+  },
   list: {
     search: "Pretraga",
     allDates: "Svi datumi",

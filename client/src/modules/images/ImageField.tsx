@@ -1,29 +1,37 @@
 import { useId, useRef, useState } from "react";
-import { useController } from "react-hook-form";
+import { useController, type Control, type FieldPath, type FieldValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { IMAGE_UPLOAD_TYPES } from "@shared/constants/image.const";
-import { FieldError } from "../../../components/form/FieldLabel";
-import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
-import { ImageIcon, TrashIcon } from "../../../components/ui/icons";
-import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { PageImageView } from "../../public-pages/content/PageImageView";
-import { useImageUpload } from "../../images/useImageUpload";
-import type { CallForm } from "./useCallForm";
+import type { PageImage } from "@shared/validation/pageBlock.schema";
+import { FieldError } from "../../components/form/FieldLabel";
+import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
+import { ImageIcon, TrashIcon } from "../../components/ui/icons";
+import { PageImageView } from "./PageImageView";
+import { useImageUpload } from "./useImageUpload";
 
-/** Slika poziva: šalje se odmah po izboru, a uz poziv se upisuje kad se forma sačuva. */
-export function CallImageField({ callForm }: { callForm: CallForm }) {
-  const { t } = useTranslation(I18N_NAMESPACE.CALLS);
+interface ImageFieldProps<TValues extends FieldValues, TTransformed> {
+  /** Polje čija je vrijednost `PageImage | null`. */
+  control: Control<TValues, unknown, TTransformed>;
+  name: FieldPath<TValues>;
+  label: string;
+  error: string | undefined;
+}
+
+/** Izbor slike u formi: slika se šalje odmah, a uz zapis se upisuje kad se forma sačuva. */
+export function ImageField<TValues extends FieldValues, TTransformed>(props: ImageFieldProps<TValues, TTransformed>) {
+  const { control, name, label } = props;
+  const { t } = useTranslation();
   const labelId = useId();
   const errorId = useId();
-  const { field } = useController({ control: callForm.form.control, name: "image" });
+  const { field } = useController({ control, name });
   const [isRemoved, setIsRemoved] = useState(false);
   const upload = useImageUpload((uploaded) => {
     setIsRemoved(false);
     field.onChange(uploaded);
   });
   const input = useRef<HTMLInputElement | null>(null);
-  const image = field.value;
-  const error = upload.error ?? callForm.errorOf("image");
+  const image: PageImage | null = field.value;
+  const error = upload.error ?? props.error;
 
   function remove(): void {
     field.onChange(null);
@@ -35,7 +43,7 @@ export function CallImageField({ callForm }: { callForm: CallForm }) {
   return (
     <div role="group" aria-labelledby={labelId} className="flex min-w-0 flex-col gap-1.5 sm:col-span-full">
       <p id={labelId} className="font-semibold">
-        {t("field.image")}
+        {label}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {image && (

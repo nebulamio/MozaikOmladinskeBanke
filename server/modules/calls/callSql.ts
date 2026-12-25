@@ -5,7 +5,6 @@ import { CALL_STATUS, type CallStatus } from "@shared/constants/call.const";
 import { bankYearBudgets, calls } from "@shared/schema/index";
 import { isNotDeleted } from "@shared/schema/audit";
 import { textLiteral } from "@shared/schema/sqlConstraint";
-import type { PageImage } from "@shared/validation/pageBlock.schema";
 
 const { SCHEDULED, OPEN, CLOSED } = CALL_STATUS;
 
@@ -48,11 +47,3 @@ export const sumAmountSql = sql<number>`coalesce(sum(${bankYearBudgets.amount}),
 export const isActiveCall = isNotDeleted(calls.deletedAt);
 
 export const imageColumns = { imageId: calls.imageId, imageWidth: calls.imageWidth, imageHeight: calls.imageHeight };
-
-/** Baza garantuje da slika ima ili sve tri vrijednosti ili nijednu (`calls_image_check`). */
-export function toPageImage(row: { imageId: string | null; imageWidth: number | null; imageHeight: number | null }): PageImage | null {
-  const { imageId, imageWidth, imageHeight } = row;
-  return imageId === null || imageWidth === null || imageHeight === null
-    ? null
-    : { id: imageId, width: imageWidth, height: imageHeight };
-}

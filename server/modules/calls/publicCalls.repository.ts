@@ -5,6 +5,7 @@ import { bankYearBudgets, banks, callBanks, calls } from "@shared/schema/index";
 import type { PublicCallListQuery } from "@shared/validation/callQuery.schema";
 import type { DbExecutor } from "../../db/client";
 import { countWhere } from "../../db/countWhere";
+import { toPageImage } from "../images/pageImage";
 import {
   callStatusSql,
   imageColumns,
@@ -12,7 +13,6 @@ import {
   isActiveCall,
   isCallBudgetOf,
   sumAmountSql,
-  toPageImage,
 } from "./callSql";
 import { withCallTotals } from "./callTotals.repository";
 

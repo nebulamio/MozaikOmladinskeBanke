@@ -67,15 +67,6 @@ export const calls = {
     documentationHint: "Datum na računima i drugoj priloženoj dokumentaciji mora biti unutar navedenog raspona.",
     supportHint: "Stranica s uslovima i pomoći za ovaj poziv.",
   },
-  image: {
-    choose: "Izaberi sliku",
-    replace: "Promijeni sliku",
-    remove: "Ukloni sliku",
-    uploading: "Slika se učitava…",
-    uploaded: "Slika je učitana.",
-    removed: "Slika je uklonjena.",
-    preview: "Izabrana slika poziva",
-  },
   banks: {
     selectAll: "Izaberi sve",
     clear: "Poništi izbor",

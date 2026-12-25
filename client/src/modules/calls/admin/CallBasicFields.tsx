@@ -1,22 +1,22 @@
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { slugFromTitle } from "@shared/calls/callSlug";
 import { GRANT_TYPE } from "@shared/constants/bank.const";
 import {
   CALL_DESCRIPTION_MAX_LENGTH,
-  CALL_SLUG_MAX_LENGTH,
   CALL_STATUS,
   CALL_TITLE_MAX_LENGTH,
   callPath,
 } from "@shared/constants/call.const";
+import { SLUG_MAX_LENGTH } from "@shared/constants/slug.const";
+import { slugFromTitle } from "@shared/text/slug";
 import { Field } from "../../../components/form/Field";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { TextArea } from "../../../components/form/TextArea";
 import { TextInput } from "../../../components/form/TextInput";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import { ImageField } from "../../images/ImageField";
 import { CallCheckbox } from "./CallCheckbox";
 import { CallField, CallHint } from "./CallField";
-import { CallImageField } from "./CallImageField";
 import type { CallForm } from "./useCallForm";
 
 interface CallBasicFieldsProps {
@@ -56,7 +56,7 @@ export function CallBasicFields({ callForm, years, isNew }: CallBasicFieldsProps
         name="slug"
         label={t("field.slug")}
         isRequired
-        maxLength={CALL_SLUG_MAX_LENGTH}
+        maxLength={SLUG_MAX_LENGTH}
         hint={typeof slug === "string" && slug ? callPath(slug) : undefined}
         className="sm:col-span-full"
       />
@@ -105,7 +105,7 @@ export function CallBasicFields({ callForm, years, isNew }: CallBasicFieldsProps
         )}
       </Field>
       <CallCheckbox callForm={callForm} name="isStatusAutomatic" label={t("field.isStatusAutomatic")} />
-      <CallImageField callForm={callForm} />
+      <ImageField control={form.control} name="image" label={t("field.image")} error={errorOf("image")} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { bankSlugFromPlace } from "@shared/banks/bankSlug";
 import { bankYearBudgets, bankYears, banks } from "@shared/schema/index";
 import type { BankInput } from "@shared/validation/bank.schema";
 import type { Transaction } from "../../db/client";
@@ -24,7 +25,7 @@ export async function findImportedBanks(tx: Transaction): Promise<Map<number, nu
   return new Map(rows.flatMap(({ id, legacyId }) => (legacyId === null ? [] : [[legacyId, id]])));
 }
 
-/** `undefined` ako mjesto ili OB ID već ima druga banka u novoj bazi. */
+/** `undefined` ako mjesto, OB ID ili javnu adresu već ima druga banka u novoj bazi. */
 export async function insertImportedBank(
   tx: Transaction,
   legacyId: number,
@@ -33,7 +34,7 @@ export async function insertImportedBank(
 ): Promise<number | undefined> {
   const [created] = await tx
     .insert(banks)
-    .values({ ...bank, legacyId, ...oldTimes(times) })
+    .values({ ...bank, slug: bankSlugFromPlace(bank.place), legacyId, ...oldTimes(times) })
     .onConflictDoNothing()
     .returning({ id: banks.id });
   return created?.id;

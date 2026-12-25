@@ -1,7 +1,8 @@
 import { APP_NAME } from "@shared/constants/app.const";
-import { CALL_SLUG_PATTERN, CALLS_PATH, callPath } from "@shared/constants/call.const";
+import { CALLS_PATH, callPath } from "@shared/constants/call.const";
 import { DEFAULT_LOCALE } from "@shared/constants/locale.const";
 import { PAGE_TEXT_MAX_LENGTH } from "@shared/constants/publicPage.const";
+import { SLUG_PATTERN } from "@shared/constants/slug.const";
 import { CALL_LIST_TEXTS } from "@shared/i18n/callListTexts";
 import { normalizePath } from "@shared/pages/normalizePath";
 import { getTabTitle } from "@shared/pages/pageTitle";
@@ -47,7 +48,7 @@ const listHead = (path: string): PageHead => ({
 async function readCallHead(path: string): Promise<PageHead | null> {
   if (!path.startsWith(CALL_PATH_PREFIX)) return null;
   const slug = path.slice(CALL_PATH_PREFIX.length);
-  if (!CALL_SLUG_PATTERN.test(slug)) return null;
+  if (!SLUG_PATTERN.test(slug)) return null;
   try {
     return await buildCallHead(slug);
   } catch (error) {

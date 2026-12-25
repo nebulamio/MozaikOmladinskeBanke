@@ -1,5 +1,5 @@
 import type { PublicCall } from "@shared/api/callContract";
-import { PageImageView } from "../../public-pages/content/PageImageView";
+import { PageImageView } from "../../images/PageImageView";
 import { GRANT_FILL_STYLE } from "../grantStyles";
 
 const CLOSED_STYLE = "bg-divider";

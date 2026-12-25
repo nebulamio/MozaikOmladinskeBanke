@@ -11,9 +11,10 @@ import type {
 } from "@shared/api/callContract";
 import type { ListResponse } from "@shared/api/listContract";
 import { callSchema, callUpdateSchema } from "@shared/validation/call.schema";
-import { callBankOptionsQuerySchema, callListQuerySchema, callSlugParamsSchema, publicCallListQuerySchema } from "@shared/validation/callQuery.schema";
+import { callBankOptionsQuerySchema, callListQuerySchema, publicCallListQuerySchema } from "@shared/validation/callQuery.schema";
 import { callPageUpdateSchema } from "@shared/validation/callPage.schema";
 import { idParamsSchema } from "@shared/validation/list.schema";
+import { slugParamsSchema } from "@shared/validation/slug.schema";
 import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { parseInput } from "../../http/parseInput";
 import type { AuthenticatedSession } from "../auth/session.service";
@@ -81,7 +82,7 @@ export async function handlePublicStats(_req: Request, res: Response): Promise<v
 
 /** Adresa neispravnog oblika nije ničiji poziv, pa posjetilac vidi „Stranica ne postoji“. */
 function readCallSlug(req: Request): string {
-  const params = callSlugParamsSchema.safeParse(req.params);
+  const params = slugParamsSchema.safeParse(req.params);
   if (!params.success) throw callNotFound();
   return params.data.slug;
 }

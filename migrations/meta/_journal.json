@@ -169,6 +169,13 @@
       "when": 1798194297679,
       "tag": "20261225102457_korisnici_postavke_obavijesti",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798197390611,
+      "tag": "20261225111630_clanci_banke_kviz",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,7 @@ import { db, type DbExecutor } from "../../db/client";
 import { findBankYearList } from "../banks/bankYears.repository";
 import { transactUnique } from "../../db/transactUnique";
 import { requireUploadedImage } from "../images/images.service";
-import { toPageImage } from "./callSql";
+import { toPageImage } from "../images/pageImage";
 import { callBankNotEligible, callNotFound, callSlugTaken, callVersionConflict } from "./callsErrors";
 import {
   findCall,

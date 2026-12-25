@@ -1,4 +1,5 @@
 import { and, asc, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
+import { bankSlugFromPlace } from "@shared/banks/bankSlug";
 import type { BankDetails, BankListItem } from "@shared/api/bankContract";
 import { BANK_NAME_PREFIX } from "@shared/constants/bank.const";
 import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
@@ -71,7 +72,7 @@ export async function findBank(executor: DbExecutor, bankId: number): Promise<Ba
 export async function insertBank(tx: Transaction, input: BankInput, actorId: number): Promise<number> {
   const [created] = await tx
     .insert(banks)
-    .values({ ...input, createdBy: actorId, updatedBy: actorId })
+    .values({ ...input, slug: bankSlugFromPlace(input.place), createdBy: actorId, updatedBy: actorId })
     .returning({ id: banks.id });
   if (!created) throw new Error("Bank insert returned no row");
   return created.id;

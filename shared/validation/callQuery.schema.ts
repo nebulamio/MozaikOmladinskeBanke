@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GRANT_TYPE } from "../constants/bank.const";
-import { CALL_SLUG_MAX_LENGTH, CALL_SLUG_PATTERN, CALL_STATUS } from "../constants/call.const";
+import { CALL_STATUS } from "../constants/call.const";
 import { MAX_PAGE_SIZE } from "../constants/list.const";
 import { yearParam } from "./dateFields";
 import { bodyIdSchema, dateParam, listQuerySchema, optionalParam } from "./list.schema";
@@ -32,6 +32,3 @@ export const publicCallListQuerySchema = z.object({
 });
 export type PublicCallListQuery = z.infer<typeof publicCallListQuerySchema>;
 
-export const callSlugParamsSchema = z.object({
-  slug: z.string().max(CALL_SLUG_MAX_LENGTH).regex(CALL_SLUG_PATTERN),
-});

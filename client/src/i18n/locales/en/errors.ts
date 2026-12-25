@@ -67,6 +67,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.BANK.NOT_FOUND]: "The bank does not exist. Refresh the list.",
   [ErrorKey.BANK.PLACE_TAKEN]: "A bank with this name already exists. Enter a different name.",
   [ErrorKey.BANK.CODE_TAKEN]: "Another bank already has this OB ID. Enter a different one.",
+  [ErrorKey.BANK.SLUG_TAKEN]: "Another bank already has this address. Change it.",
   [ErrorKey.BANK.VERSION_CONFLICT]: "Someone else has changed this bank in the meantime. Close this window and open the bank again.",
   [ErrorKey.BANK.YEAR_NOT_FOUND]: "The bank does not have this year. Refresh the list.",
   [ErrorKey.BANK.YEAR_NOT_NEXT]: "Someone else has added this year in the meantime. Close this window and open the bank again.",
@@ -98,9 +99,6 @@ export const errors: typeof bsErrors = {
     "One of the selected banks is no longer active or does not have the selected year. Check the selected banks.",
   [ErrorKey.VALIDATION.CALL_TITLE_REQUIRED]: "Enter the call title.",
   [ErrorKey.VALIDATION.CALL_DESCRIPTION_REQUIRED]: "Enter the call description.",
-  [ErrorKey.VALIDATION.CALL_SLUG_REQUIRED]: "Enter the page address.",
-  [ErrorKey.VALIDATION.CALL_SLUG_INVALID]:
-    "The address may contain only lowercase letters without diacritics, digits and hyphens, e.g. call-2027.",
   [ErrorKey.VALIDATION.CALL_GRANT_TYPE_REQUIRED]: "Choose the grant type.",
   [ErrorKey.VALIDATION.CALL_YEAR_REQUIRED]: "Choose the year.",
   [ErrorKey.VALIDATION.CALL_STATUS_REQUIRED]: "Choose the status.",
@@ -117,6 +115,9 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.PERIOD_INVALID]: "The end cannot be before the start.",
   [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
     "Someone else has changed the page in the meantime. Copy your text, cancel, then edit the new version.",
+  [ErrorKey.VALIDATION.SLUG_REQUIRED]: "Enter the page address.",
+  [ErrorKey.VALIDATION.SLUG_INVALID]:
+    "The address may contain only lowercase letters without diacritics, digits and hyphens, e.g. page-name-2027.",
   [ErrorKey.VALIDATION.TEXT_REQUIRED]: "Enter the text.",
   [ErrorKey.VALIDATION.TEXT_TOO_LONG]: "The text is too long. Shorten it.",
   [ErrorKey.NOTIFICATION_TEMPLATE.NOT_FOUND]: "The template does not exist. Refresh the list.",

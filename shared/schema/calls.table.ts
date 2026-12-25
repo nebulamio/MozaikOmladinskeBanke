@@ -7,8 +7,6 @@ import {
   CALL_DESCRIPTION_MAX_LENGTH,
   CALL_REPORT_DEADLINE_DAYS_MAX,
   CALL_REPORT_DEADLINE_DAYS_MIN,
-  CALL_SLUG_MAX_LENGTH,
-  CALL_SLUG_PATTERN,
   CALL_STATUS,
   CALL_SUPPORT_URL_MAX_LENGTH,
   CALL_TEAM_MEMBERS_MAX,
@@ -16,6 +14,7 @@ import {
   CALL_TITLE_MAX_LENGTH,
   type CallStatus,
 } from "../constants/call.const";
+import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "../constants/slug.const";
 import type { CallPageContent } from "../validation/callPage.schema";
 import { actorColumn, auditColumns, deletedByRequiresDeletedAt, isNotDeleted, softDeleteColumns } from "./audit";
 import { banks } from "./banks.table";
@@ -38,7 +37,7 @@ export const calls = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     title: varchar("title", { length: CALL_TITLE_MAX_LENGTH }).notNull(),
     /** Dio javne adrese: `/pozivi/<slug>`. */
-    slug: varchar("slug", { length: CALL_SLUG_MAX_LENGTH }).notNull(),
+    slug: varchar("slug", { length: SLUG_MAX_LENGTH }).notNull(),
     description: varchar("description", { length: CALL_DESCRIPTION_MAX_LENGTH }).notNull(),
     grantType: text("grant_type").$type<GrantType>().notNull(),
     /** Godina banaka čiji se budžet i plan grantova čitaju. */
@@ -81,7 +80,7 @@ export const calls = pgTable(
     uniqueIndex(CALLS_SLUG_UNIQUE).on(table.slug).where(isNotDeleted(table.deletedAt)),
     check("calls_title_not_blank_check", isNotBlank(table.title)),
     check("calls_description_not_blank_check", isNotBlank(table.description)),
-    check("calls_slug_check", matchesPattern(table.slug, CALL_SLUG_PATTERN)),
+    check("calls_slug_check", matchesPattern(table.slug, SLUG_PATTERN)),
     check("calls_grant_type_check", isOneOf(table.grantType, Object.values(GRANT_TYPE))),
     check("calls_year_check", isBetween(table.year, BANK_YEAR_MIN, BANK_YEAR_MAX)),
     check("calls_status_check", isOneOf(table.status, Object.values(CALL_STATUS))),

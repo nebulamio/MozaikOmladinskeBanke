@@ -7,8 +7,6 @@ import {
   CALL_DESCRIPTION_MAX_LENGTH,
   CALL_REPORT_DEADLINE_DAYS_MAX,
   CALL_REPORT_DEADLINE_DAYS_MIN,
-  CALL_SLUG_MAX_LENGTH,
-  CALL_SLUG_PATTERN,
   CALL_STATUS,
   CALL_SUPPORT_URL_MAX_LENGTH,
   CALL_TEAM_MEMBERS_MAX,
@@ -23,6 +21,7 @@ import { optionalDay } from "./dateFields";
 import { bodyIdSchema } from "./list.schema";
 import { COUNT_PATTERN, parseNumber } from "./number";
 import { pageImageSchema } from "./pageBlock.schema";
+import { slugSchema } from "./slug.schema";
 import { cleanMultilineText, optionalText, requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
@@ -52,10 +51,7 @@ const appTime = z.preprocess(
 /** Polja koja ima svaki poziv. */
 const commonFields = {
   title: requiredText(KEY.CALL_TITLE_REQUIRED, KEY.TEXT_TOO_LONG, CALL_TITLE_MAX_LENGTH),
-  slug: requiredText(KEY.CALL_SLUG_REQUIRED, KEY.TEXT_TOO_LONG, CALL_SLUG_MAX_LENGTH).refine(
-    (value) => CALL_SLUG_PATTERN.test(value),
-    { error: KEY.CALL_SLUG_INVALID },
-  ),
+  slug: slugSchema,
   description: requiredText(
     KEY.CALL_DESCRIPTION_REQUIRED,
     KEY.TEXT_TOO_LONG,

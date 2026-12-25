@@ -1,5 +1,5 @@
 import type { PageImage } from "@shared/validation/pageBlock.schema";
-import { imageUrl } from "../../images/images.api";
+import { imageUrl } from "./images.api";
 import { BUILT_IN_IMAGE_URL } from "./builtInImages.const";
 
 interface PageImageViewProps {

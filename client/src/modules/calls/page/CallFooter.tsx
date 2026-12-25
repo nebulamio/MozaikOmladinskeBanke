@@ -3,7 +3,7 @@ import type { PageImage } from "@shared/validation/pageBlock.schema";
 import { isRichTextEmpty } from "@shared/validation/richText.schema";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { imageUrl } from "../../images/images.api";
-import { PageImageView } from "../../public-pages/content/PageImageView";
+import { PageImageView } from "../../images/PageImageView";
 import { RichTextView } from "../../public-pages/content/RichTextView";
 import { EditableRichText } from "../../public-pages/editor/EditableRichText";
 import { useIsEditing } from "../../public-pages/editor/PageContentContext";

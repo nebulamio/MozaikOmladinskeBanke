@@ -5,7 +5,7 @@ import { parseYoutubeUrl, videoUrlSchema } from "@shared/validation/contentLink"
 import type { BlockData } from "@shared/validation/pageBlock.schema";
 import { REDUCED_MOTION_QUERY } from "../../../components/ui/reducedMotion";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { PageImageView } from "../content/PageImageView";
+import { PageImageView } from "../../images/PageImageView";
 import { EditableText } from "../editor/EditableText";
 import { EditorInput } from "../editor/EditorInput";
 import { EDITOR_BOX_STYLE } from "../editor/editorStyles";

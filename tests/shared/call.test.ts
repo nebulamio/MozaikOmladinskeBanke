@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { slugFromTitle } from "@shared/calls/callSlug";
+import { slugFromTitle } from "@shared/text/slug";
 import { GRANT_TYPE } from "@shared/constants/bank.const";
-import { CALL_SLUG_PATTERN, CALL_STATUS } from "@shared/constants/call.const";
+import { CALL_STATUS } from "@shared/constants/call.const";
+import { SLUG_PATTERN } from "@shared/constants/slug.const";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { fromAppTime, toAppTime } from "@shared/time/appTime";
 import { callSchema } from "@shared/validation/call.schema";
@@ -69,7 +70,7 @@ describe("adresa poziva iz naslova", () => {
   });
 
   it("rezultat je uvijek ispravna adresa ili prazan", () => {
-    for (const title of ["Poziv 2027", "--a--b--", "š", "A  -  B"]) assert.match(slugFromTitle(title), CALL_SLUG_PATTERN);
+    for (const title of ["Poziv 2027", "--a--b--", "š", "A  -  B"]) assert.match(slugFromTitle(title), SLUG_PATTERN);
     assert.equal(slugFromTitle("!!!"), "");
   });
 });
@@ -133,7 +134,7 @@ describe("pravila forme poziva", () => {
 
   it("adresa prima samo mala slova, brojeve i crtice", () => {
     for (const slug of ["Poziv", "poziv--2027", "-poziv", "poziv 2027", "poživ", ""]) {
-      assert.equal(issuesOf({ ...orange, slug }).slug, KEY.CALL_SLUG_INVALID, slug);
+      assert.equal(issuesOf({ ...orange, slug }).slug, KEY.SLUG_INVALID, slug);
     }
   });
 });

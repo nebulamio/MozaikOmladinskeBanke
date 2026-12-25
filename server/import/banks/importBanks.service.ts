@@ -93,7 +93,7 @@ async function importBankRows(tx: Transaction, source: OldBanksExport, report: I
     const bank = isCodeShared ? { ...result.value, code: null } : result.value;
     const id = await insertImportedBank(tx, old.id, bank, old);
     if (id === undefined) {
-      reject(old, ["mjesto ili OB ID već ima druga banka u novom sistemu"]);
+      reject(old, ["mjesto, OB ID ili javnu adresu već ima druga banka u novom sistemu"]);
       continue;
     }
     newIds.set(old.id, id);

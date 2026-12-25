@@ -12,7 +12,7 @@ import { TextInput } from "../../../components/form/TextInput";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { SectionTitle } from "../../../components/ui/SectionTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { PageImageView } from "../content/PageImageView";
+import { PageImageView } from "../../images/PageImageView";
 import { DraftDialog } from "./DraftDialog";
 import { ImagePicker } from "./ImagePicker";
 import { usePageField } from "./usePageField";

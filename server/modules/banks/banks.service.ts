@@ -1,11 +1,11 @@
 import type { BankDetails, BankListItem, CreatedBank } from "@shared/api/bankContract";
 import type { ListResponse } from "@shared/api/listContract";
-import { BANKS_CODE_UNIQUE, BANKS_PLACE_UNIQUE } from "@shared/schema/banks.table";
+import { BANKS_CODE_UNIQUE, BANKS_PLACE_UNIQUE, BANKS_SLUG_UNIQUE } from "@shared/schema/banks.table";
 import type { BankInput, BankListQuery, BankUpdate } from "@shared/validation/bank.schema";
 import { db } from "../../db/client";
 import { transactUnique } from "../../db/transactUnique";
 import { findTeamsOfBanks } from "./team/bankTeam.repository";
-import { bankCodeTaken, bankNotFound, bankPlaceTaken, bankVersionConflict } from "./banksErrors";
+import { bankCodeTaken, bankNotFound, bankPlaceTaken, bankSlugTaken, bankVersionConflict } from "./banksErrors";
 import {
   currentYearSql,
   findBank,
@@ -16,7 +16,11 @@ import {
   updateBankRow,
 } from "./banks.repository";
 
-const UNIQUE_ERRORS = { [BANKS_PLACE_UNIQUE]: bankPlaceTaken, [BANKS_CODE_UNIQUE]: bankCodeTaken };
+const UNIQUE_ERRORS = {
+  [BANKS_PLACE_UNIQUE]: bankPlaceTaken,
+  [BANKS_CODE_UNIQUE]: bankCodeTaken,
+  [BANKS_SLUG_UNIQUE]: bankSlugTaken,
+};
 
 export async function listBanks(query: BankListQuery): Promise<ListResponse<BankListItem>> {
   const { items, total } = await findBanks(db, query);

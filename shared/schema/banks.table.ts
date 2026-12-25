@@ -1,11 +1,12 @@
 import { sql } from "drizzle-orm";
-import { check, date, foreignKey, index, integer, numeric, pgTable, primaryKey, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, index, integer, numeric, pgTable, primaryKey, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import {
   BANK_ADDRESS_MAX_LENGTH,
   BANK_AMOUNT_MAX,
   BANK_CODE_MAX_LENGTH,
   BANK_FOUNDED_YEAR_MAX,
   BANK_FOUNDED_YEAR_MIN,
+  BANK_LOGO_KIND,
   BANK_PLACE_MAX_LENGTH,
   BANK_STATUS,
   BANK_YEAR_DESCRIPTION_MAX_LENGTH,
@@ -21,22 +22,26 @@ import {
   MUNICIPALITY_PHONE_MAX_LENGTH,
   MUNICIPALITY_TYPE,
   PROTOCOL_MAX_LENGTH,
+  type BankLogoKind,
   type BankStatus,
   type BudgetCategory,
   type BudgetSource,
   type GrantType,
   type MunicipalityType,
 } from "../constants/bank.const";
+import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "../constants/slug.const";
 import { EMAIL_MAX_LENGTH } from "../constants/user.const";
 import { ONE_BANK_TEAM_ROLES, TEAM_ROLE, type TeamRole } from "../constants/teamRole.const";
 import { actorColumn, auditColumns } from "./audit";
-import { foldedText, isBetween, isNotBlank, isOneOf, isUppercase, textLiteral } from "./sqlConstraint";
+import { images } from "./images.table";
+import { foldedText, isBetween, isNotBlank, isOneOf, isUppercase, matchesPattern, textLiteral } from "./sqlConstraint";
 import { createdAt } from "./timestamps";
 import { users } from "./users.table";
 
-/** Server po ovim imenima prepoznaje zauzet naziv i zauzet OB ID. */
+/** Server po ovim imenima prepoznaje zauzet naziv, zauzet OB ID i zauzetu javnu adresu. */
 export const BANKS_PLACE_UNIQUE = "banks_place_unique";
 export const BANKS_CODE_UNIQUE = "banks_code_unique";
+export const BANKS_SLUG_UNIQUE = "banks_slug_unique";
 
 /** Omladinska banka; ono što se mijenja iz godine u godinu stoji u `bank_years`. */
 export const banks = pgTable(
@@ -45,6 +50,8 @@ export const banks = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     /** Samo mjesto; „Omladinska banka“ dodaje prikaz. */
     place: varchar("place", { length: BANK_PLACE_MAX_LENGTH }).notNull(),
+    /** Dio javne adrese: `/omladinske-banke/<slug>`. Promjena mjesta ga ne mijenja, da link ostane isti. */
+    slug: varchar("slug", { length: SLUG_MAX_LENGTH }).notNull(),
     municipalityType: text("municipality_type").$type<MunicipalityType>().notNull(),
     /** OB ID; neobavezan. */
     code: varchar("code", { length: BANK_CODE_MAX_LENGTH }),
@@ -61,8 +68,10 @@ export const banks = pgTable(
     // „Čapljina“ i „capljina“ su ista banka.
     uniqueIndex(BANKS_PLACE_UNIQUE).on(foldedText(table.place)),
     uniqueIndex(BANKS_CODE_UNIQUE).on(table.code),
+    uniqueIndex(BANKS_SLUG_UNIQUE).on(table.slug),
     uniqueIndex("banks_legacy_id_unique").on(table.legacyId),
     check("banks_place_not_blank_check", isNotBlank(table.place)),
+    check("banks_slug_check", matchesPattern(table.slug, SLUG_PATTERN)),
     check("banks_code_not_blank_check", isNotBlank(table.code)),
     // Jedinstvenost važi samo ako je OB ID uvijek velikim slovima.
     check("banks_code_uppercase_check", isUppercase(table.code)),
@@ -156,6 +165,34 @@ export const bankYearBudgets = pgTable(
     check("bank_year_budgets_category_check", isOneOf(table.category, Object.values(BUDGET_CATEGORY))),
     check("bank_year_budgets_source_check", isOneOf(table.source, Object.values(BUDGET_SOURCE))),
     check("bank_year_budgets_amount_check", isBetween(table.amount, 0, BANK_AMOUNT_MAX)),
+  ],
+);
+
+/**
+ * Logotipi banke za godinu, jedan red po vrsti; bez reda nema ni logotipa. Uklonjen logo briše red,
+ * a ko je i kada mijenjao godinu ostaje na `bank_years`.
+ */
+export const bankYearLogos = pgTable(
+  "bank_year_logos",
+  {
+    bankId: integer("bank_id").notNull(),
+    year: integer("year").notNull(),
+    kind: text("kind").$type<BankLogoKind>().notNull(),
+    imageId: uuid("image_id")
+      .notNull()
+      .references(() => images.id, { onDelete: "restrict" }),
+    /** Dimenzije stoje uz sliku, za oznake stranice na društvenim mrežama. */
+    imageWidth: integer("image_width").notNull(),
+    imageHeight: integer("image_height").notNull(),
+    ...auditColumns(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bankId, table.year, table.kind] }),
+    foreignKey({ columns: [table.bankId, table.year], foreignColumns: [bankYears.bankId, bankYears.year] }).onDelete(
+      "cascade",
+    ),
+    check("bank_year_logos_kind_check", isOneOf(table.kind, Object.values(BANK_LOGO_KIND))),
+    check("bank_year_logos_image_size_check", sql`${table.imageWidth} > 0 AND ${table.imageHeight} > 0`),
   ],
 );
 

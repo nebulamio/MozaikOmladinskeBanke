@@ -1,8 +1,8 @@
-import { CALL_SLUG_MAX_LENGTH } from "../constants/call.const";
+import { SLUG_MAX_LENGTH } from "../constants/slug.const";
 
 const PLAIN_LETTER: Readonly<Record<string, string>> = { š: "s", č: "c", ć: "c", ž: "z", đ: "d" };
 
-/** Javna adresa poziva iz njegovog naslova, po pravilu starog sistema: „Poziv za Čapljinu 2027“ → `poziv-za-capljinu-2027`. */
+/** Javna adresa iz naslova, po pravilu starog sistema: „Poziv za Čapljinu 2027“ → `poziv-za-capljinu-2027`. */
 export function slugFromTitle(title: string): string {
   return title
     .toLowerCase()
@@ -10,6 +10,6 @@ export function slugFromTitle(title: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/[\s-]+/g, "-")
-    .slice(0, CALL_SLUG_MAX_LENGTH)
+    .slice(0, SLUG_MAX_LENGTH)
     .replace(/^-+|-+$/g, "");
 }

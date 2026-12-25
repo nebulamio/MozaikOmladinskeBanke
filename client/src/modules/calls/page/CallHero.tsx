@@ -4,7 +4,7 @@ import { CALL_STATUS, callPath, type CallStatus } from "@shared/constants/call.c
 import { LockIcon } from "../../../components/ui/icons";
 import { usePageHeadingFocus } from "../../../components/ui/PageTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { PageImageView } from "../../public-pages/content/PageImageView";
+import { PageImageView } from "../../images/PageImageView";
 import { useIsEditing } from "../../public-pages/editor/PageContentContext";
 import { GRANT_TAG_STYLE } from "../grantStyles";
 import { CallActions } from "./CallActions";

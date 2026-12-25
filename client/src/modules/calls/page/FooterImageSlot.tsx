@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { PageImage } from "@shared/validation/pageBlock.schema";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { PageImageView } from "../../public-pages/content/PageImageView";
+import { PageImageView } from "../../images/PageImageView";
 import { ImagePicker } from "../../public-pages/editor/ImagePicker";
 import { usePageField } from "../../public-pages/editor/usePageField";
 
