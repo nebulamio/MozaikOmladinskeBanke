@@ -25,6 +25,7 @@ export const queryKeys = {
   },
   account: {
     profile: ["account", "profile"],
+    notificationPreferences: ["account", "notification-preferences"],
   },
   access: {
     mine: ["access", "mine"],

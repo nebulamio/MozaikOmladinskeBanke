@@ -71,7 +71,7 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 
 | Modul | Stara tabela | Nova tabela | Pretvaranje | Status |
 |---|---|---|---|---|
-| Račun | `users` | `users` | podjela imena, email malim slovima, izbor hasha (`password_hash` ili `wordpress_password_hash`) | pravila potvrđena (dio 2) |
+| Račun | `users` | `users` | podjela imena, email malim slovima, izbor hasha (`password_hash` ili `wordpress_password_hash`); `notif_in_app` i `notif_email` se prenose | pravila potvrđena (dio 2) |
 | Račun | `individual_profiles` | `user_profiles` | telefon u oblik `+387…`, `lnob_categories` → `social_categories` | pravila potvrđena (dio 2) |
 | Prava | `user_permissions` | `user_packages` | admin bira paket za svaku staru ulogu i permisiju, osim 4 uloge tima | mapiranje nije napravljeno |
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |

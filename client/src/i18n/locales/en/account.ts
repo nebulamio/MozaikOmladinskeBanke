@@ -18,6 +18,14 @@ export const account: typeof bs = {
     submit: "Save",
     saved: "Your details are saved.",
   },
+  notifications: {
+    title: "Notification settings",
+    inApp: "In-app notifications",
+    inAppHint: "Notifications inside the app (bell)",
+    email: "Email notifications",
+    emailHint: "Notifications sent to your email address",
+    saved: "Notification settings are saved.",
+  },
   password: {
     current: "Current password",
     submit: "Change password",

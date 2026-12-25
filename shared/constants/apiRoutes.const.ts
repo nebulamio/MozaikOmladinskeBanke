@@ -28,6 +28,8 @@ export const API_ROUTES = {
   ACCOUNT: {
     /** GET čita, PUT upisuje ime, prezime i lične podatke. */
     PROFILE: `${ACCOUNT_PREFIX}/profile`,
+    /** GET čita, PUT upisuje koje obavijesti osoba prima. */
+    NOTIFICATION_PREFERENCES: `${ACCOUNT_PREFIX}/notification-preferences`,
     CHANGE_PASSWORD: `${ACCOUNT_PREFIX}/password/change`,
     DEACTIVATE: `${ACCOUNT_PREFIX}/deactivate`,
   },

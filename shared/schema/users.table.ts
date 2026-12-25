@@ -40,6 +40,9 @@ export const users = pgTable(
     lastLoginAt: timestamptz("last_login_at"),
     /** Upisuje je samo seed. Ta osoba ima ekrane system admina; paketi i pojedinačne akcije na nju ne utiču. */
     isSystemAdmin: boolean("is_system_admin").notNull().default(false),
+    /** Obavijesti koje osoba prima; emailovi o računu (kodovi, link za lozinku) stižu uvijek. */
+    notifInApp: boolean("notif_in_app").notNull().default(true),
+    notifEmail: boolean("notif_email").notNull().default(true),
     ...auditColumns(),
     ...softDeleteColumns(),
   },

@@ -82,7 +82,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 
 | Tabela | Šta čuva |
 |---|---|
-| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave (uslovi i privatnost su oba upisana ili oba prazna; prazni su kod računa koji je napravio system admin); `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
+| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave (uslovi i privatnost su oba upisana ili oba prazna; prazni su kod računa koji je napravio system admin); `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza); `notif_in_app` i `notif_email`: koje obavijesti osoba prima |
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
@@ -148,6 +148,8 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/auth/password/reset-link/check` | javna | 204 dok link važi; ne troši ga. Stranica ga zove pri otvaranju, pa istekao link odmah javlja grešku |
 | `GET /api/account/profile` | prijavljena osoba | 200 ime, prezime, email i lični podaci (`personal`, `null` za račun bez njih) |
 | `PUT /api/account/profile` | prijavljena osoba | 204 |
+| `GET /api/account/notification-preferences` | prijavljena osoba | 200 `{ notifInApp, notifEmail }` |
+| `PUT /api/account/notification-preferences` | prijavljena osoba | 204 |
 | `POST /api/account/password/change` | prijavljena osoba | 204; 400 `ACCOUNT_PASSWORD_INCORRECT` |
 | `POST /api/account/deactivate` | prijavljena osoba | 204 i brisanje kolačića; 403 `ACCOUNT_SYSTEM_ADMIN_LOCKED` |
 
@@ -312,6 +314,7 @@ Plan: `docs/plan/07-profil-postavke.md`. Server: `server/modules/account/`, klij
 - Rute rade samo nad osobom iz sesije i ne primaju ID, pa nemaju akciju u katalogu.
 - **Profil:** osoba mijenja ime, prezime, telefon, grad, datum rođenja i spol, po istim pravilima kao u registraciji (`personNameShape` i `personalDataShape` u `shared/validation/auth.schema.ts`). Email i pripadnost grupama se ne mijenjaju. Poslije izmjene se osvježava kontakt u Brevu.
 - Račun bez ličnih podataka (system admin) šalje `personal: null` i mijenja samo ime. Zahtjev koji se ne slaže s računom dobija 409 `USER_PERSONAL_DATA_MISMATCH`.
+- **Postavke obavještenja** (kartica na „Moj profil“): in-app i email obavijesti, obje uključene dok ih osoba ne isključi (`users.notif_in_app`, `users.notif_email`). Izmjena se čuva čim se prekidač pomjeri. Slanje ih još ne čita: danas idu samo emailovi o računu (kodovi i link za lozinku), a oni se, kao u starom sistemu, ne isključuju. Prva obavijest iz dijela 2b mora provjeriti obje kolone.
 - **Promjena lozinke:** traži trenutnu lozinku. Briše ostale sesije i sve kodove osobe; sesija iz koje je promijenjena ostaje.
 - **Deaktivacija:** traži lozinku. Račun postaje suspendovan, sesije i kodovi se brišu, a u `access_audit` se upisuje `user_suspended` s osobom kao autorom. Vraća ga system admin na ekranu Korisnici. System admin svoj račun ne može deaktivirati.
 - Pogrešna lozinka u obje radnje broji se zajedno, po osobi (dio 8).

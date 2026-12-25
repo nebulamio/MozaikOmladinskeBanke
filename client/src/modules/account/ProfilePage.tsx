@@ -12,6 +12,7 @@ import { PageHero } from "../../components/ui/PageHero";
 import { formatDate } from "../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { fullName } from "../access/fullName";
+import { NotificationPreferencesCard } from "./components/NotificationPreferencesCard";
 import { useOwnProfile } from "./useOwnProfile";
 
 /** Vlastiti profil prijavljene osobe; podaci se mijenjaju u Postavkama. */
@@ -26,6 +27,7 @@ export function ProfilePage() {
         {profile && <ProfileCard profile={profile} />}
         {!profile && (error ? <LoadError error={error} onRetry={() => void refetch()} /> : <LoadingState />)}
       </div>
+      <NotificationPreferencesCard />
     </div>
   );
 }

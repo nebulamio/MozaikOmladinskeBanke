@@ -26,7 +26,7 @@ Faza 1 ne traži migraciju, pa ide uporedo s obavijestima 2a. Faza 2 dodaje kolo
 | Postavke → Privatnost i podaci | tekst i linkovi | |
 | Postavke → Račun | deaktivacija uz lozinku | brisanje računa |
 
-Prekidači obavijesti dolaze s obavijestima 2b (`03-faza-2-obavijesti.md`, korak 6).
+**Prekidači obavijesti** (in-app i email) su na „Moj profil“, kao u starom sistemu, urađeni 25.12.2026 na zahtjev vlasnice, prije dijela 2b. Počinju djelovati s prvom obavijesti iz 2b (`03-faza-2-obavijesti.md`, korak 6); emailovi o računu stižu uvijek. U starom ih je na tuđem profilu mijenjao i admin; tuđih profila u novom nema, pa svako mijenja samo svoje.
 
 ## 3. Šta se mijenja u odnosu na staro
 
@@ -49,6 +49,8 @@ Stranice i rute su za svaku prijavljenu osobu i rade samo nad njenim računom (`
 |---|---|
 | `GET /api/account/profile` | ime, prezime, email i lični podaci (`personal`, `null` za račun bez njih) |
 | `PUT /api/account/profile` | upisuje ime, prezime i lične podatke; poslije toga osvježava Brevo kontakt |
+| `GET /api/account/notification-preferences` | in-app i email obavijesti: uključene ili isključene |
+| `PUT /api/account/notification-preferences` | upisuje oba izbora |
 | `POST /api/account/password/change` | provjeri trenutnu lozinku, upiše novu, ugasi ostale sesije i kodove |
 | `POST /api/account/deactivate` | provjeri lozinku, suspenduje račun, ugasi sve sesije i kodove, upiše historiju |
 
