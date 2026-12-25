@@ -162,7 +162,7 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 
 ## 7. Prijave za asistente (ekran odbora)
 
-**Odluka (25.12.2026):** radi se odmah poslije kviza, kao zaseban ekran koji se dodjeljuje kroz „Osobe i ekrani“ ili paket. Osoba vidi samo prijave banaka koje su joj dodijeljene (`05-banke.md`, dio 5).
+**Odluka (25.12.2026):** radi se odmah poslije kviza, kao zaseban ekran koji se dodjeljuje kroz „Osobe i ekrani“ ili paket. Osoba vidi samo prijave banaka koje su joj dodijeljene (`05-banke.md`, dio 4).
 
 Stari kod: `client/src/components/ob/odbor/tabs/team/RezultatiKviza.tsx`, `components/quiz/*`, `server/services/quiz.service.ts`.
 
@@ -177,7 +177,7 @@ Stari kod: `client/src/components/ob/odbor/tabs/team/RezultatiKviza.tsx`, `compo
 
 Podaci se ne gube ako ekran dođe kasnije: predaja od početka čuva osobu, banku, rezultat i vrijeme.
 
-**Preporuka:** zaseban korak poslije kviza, jer helper za opseg mijenja jezgro prava i treba i modulu Prijave.
+**Zašto zaseban korak:** helper za opseg mijenja jezgro prava i treba i modulu Prijave.
 
 ## 8. Zavisi od drugih
 
