@@ -22,7 +22,8 @@ export const auth: typeof bsAuth = {
     birthDate: "Date of birth",
     gender: "Gender",
     socialCategories: "Do you belong to any of these groups?",
-    socialCategoriesHint: "This information is confidential and available only to the Mozaik Foundation.",
+    socialCategoriesHint:
+      "This information is confidential, available only to the Mozaik Foundation, and helps us make activities accessible and supportive for all participants.",
     code: "Code from the email",
   },
   gender: {
@@ -76,10 +77,10 @@ export const auth: typeof bsAuth = {
     enterLatest:
       "Enter the latest code sent to <email>{{email}}</email>. A code is valid for {{codeTtlMinutes}} minutes after it is sent.",
     submit: "Verify",
-    notReceived: "Did not get the code?",
+    notReceived: "Did not get the code? Check your inbox and spam folder.",
     resend: "Send a new code",
     resendIn: "New code in {{seconds}} s",
-    resent: "A new code has been sent.",
+    resent: "If the account is not verified, a new code has been sent.",
     changeEmail: "Wrong email? Register again",
   },
   forgot: {

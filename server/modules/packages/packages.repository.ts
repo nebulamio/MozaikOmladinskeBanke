@@ -5,7 +5,7 @@ import { isNotDeleted } from "@shared/schema/audit";
 import { accessActions, bankTeam, packageActions, packages, userPackages, users } from "@shared/schema/index";
 import type { PackageListQuery } from "@shared/validation/access.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
-import { containsText } from "../../db/search";
+import { containsFoldedText } from "../../db/search";
 import { isGrantableAction } from "../access/access.repository";
 
 /** Neobrisane osobe kojima je paket dodijeljen; `packageId` je broj ili kolona vanjskog upita. */
@@ -58,7 +58,7 @@ export async function findPackages(
 ): Promise<{ items: PackageRow[]; total: number }> {
   const where: SQL | undefined = and(
     isNotDeleted(packages.deletedAt),
-    q === undefined ? undefined : containsText(packages.name, q),
+    q === undefined ? undefined : containsFoldedText(packages.name, q),
   );
   const [items, total] = await Promise.all([
     selectListItems(executor)

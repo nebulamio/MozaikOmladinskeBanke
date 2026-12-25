@@ -6,6 +6,7 @@ import type { SecurityEventListItem } from "@shared/api/securityContract";
 import { SECURITY_EVENT_STATUS, SECURITY_EVENT_VIEW, type SecurityEventView } from "@shared/constants/securityEvent.const";
 import { queryKeys } from "../../../api/queryKeys";
 import type { Column } from "../../../components/list/DataTable";
+import { Alert } from "../../../components/ui/Alert";
 import { ListView } from "../../../components/list/ListView";
 import { useListQuery } from "../../../components/list/useListQuery";
 import { EyeIcon } from "../../../components/ui/icons";
@@ -15,26 +16,29 @@ import { useCan } from "../../access/useMyAccess";
 import { LocationCell, StackedCell, TimeCell } from "../components/cells";
 import { RowButton } from "../components/RowButton";
 import { fetchSecurityEvents } from "../security.api";
+import type { SecurityListProps } from "../useSecurityDone";
 import { EventDialog } from "./EventDialog";
 import { EventFilters, type EventListFilters } from "./EventFilters";
 import { EventPerson } from "./EventPerson";
 import { EventStatusTag } from "./EventStatusTag";
 import { describeEvent } from "./eventText";
+import { ReviewButton } from "./ReviewButton";
 
-interface EventListProps {
+interface EventListProps extends SecurityListProps {
   view: SecurityEventView;
-  onDone: (message: string) => void;
 }
 
 /** Upozorenja se otvaraju s onima koja još nisu pregledana. */
-export function EventList({ view, onDone }: EventListProps) {
+export function EventList({ view, onDone, onStart }: EventListProps) {
   const { t } = useTranslation(I18N_NAMESPACE.SECURITY);
   const isAlerts = view === SECURITY_EVENT_VIEW.ALERTS;
   const hasReviewRight = useCan(ACTION.SECURITY_EVENTS_REVIEW);
   const { query, filters, setFilters, setPage } = useListQuery<EventListFilters>(
     isAlerts ? { status: SECURITY_EVENT_STATUS.NEW } : {},
   );
+  const canReview = ({ reviewed }: SecurityEventListItem) => isAlerts && hasReviewRight && reviewed === null;
   const [opened, setOpened] = useState<SecurityEventListItem | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const viewQuery = { ...query, view };
   const events = useQuery({
     queryKey: queryKeys.security.events(viewQuery),
@@ -62,12 +66,25 @@ export function EventList({ view, onDone }: EventListProps) {
       header: t("field.operations"),
       isActions: true,
       cell: (event) => (
-        <RowButton
-          label={t("event.view", { type: t(`eventType.${event.type}`), date: formatDateTime(event.createdAt) })}
-          onClick={() => setOpened(event)}
-        >
-          <EyeIcon />
-        </RowButton>
+        <>
+          <RowButton
+            label={t("event.view", { type: t(`eventType.${event.type}`), date: formatDateTime(event.createdAt) })}
+            onClick={() => setOpened(event)}
+          >
+            <EyeIcon />
+          </RowButton>
+          {canReview(event) && (
+            <ReviewButton
+              event={event}
+              onStart={() => {
+                onStart();
+                setReviewError(null);
+              }}
+              onReviewed={() => onDone(t("event.reviewDone"))}
+              onFailed={setReviewError}
+            />
+          )}
+        </>
       ),
     },
   ];
@@ -75,6 +92,7 @@ export function EventList({ view, onDone }: EventListProps) {
   return (
     <>
       <EventFilters view={view} filters={filters} onChange={setFilters} />
+      <Alert tone="error">{reviewError}</Alert>
       <ListView
         caption={t(`eventView.${view}`)}
         query={events}
@@ -85,7 +103,7 @@ export function EventList({ view, onDone }: EventListProps) {
       {opened && (
         <EventDialog
           event={opened}
-          canReview={isAlerts && hasReviewRight && opened.reviewed === null}
+          canReview={canReview(opened)}
           onReviewed={() => {
             setOpened(null);
             onDone(t("event.reviewDone"));

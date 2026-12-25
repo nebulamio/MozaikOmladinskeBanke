@@ -44,8 +44,9 @@ export function useCallFacts(call: PublicCall): CallFact[] {
       label: t("fact.team", { count: maxTeamMembers }),
     });
   }
+  // Zakazan poziv kao u starom sistemu najavljuje samo donju granicu godina.
   facts.push(
-    maxAge === null
+    maxAge === null || status === CALL_STATUS.SCHEDULED
       ? { key: "age", value: t("fact.from", { min: minAge }), label: t("fact.ageFrom") }
       : { key: "age", value: range(minAge, maxAge), label: t("fact.age", { count: maxAge }) },
   );

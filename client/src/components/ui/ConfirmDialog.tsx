@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { getApiErrorMessage } from "../../api/getApiErrorMessage";
 import { useSingleMutation } from "../../api/useSingleMutation";
@@ -20,12 +21,14 @@ interface ConfirmDialogProps {
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const { title, text, confirmLabel, isDangerous = false, onConfirm, onDone, onClose } = props;
   const { t } = useTranslation();
+  const textId = useId();
   const { run, isPending, error } = useSingleMutation(onConfirm, onDone);
 
   return (
     <Dialog
       title={title}
       layout="center"
+      describedBy={textId}
       onClose={onClose}
       footer={
         <>
@@ -44,7 +47,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       }
     >
       <Alert tone="error">{error && getApiErrorMessage(error)}</Alert>
-      <p className="wrap-anywhere">{text}</p>
+      <p id={textId} className="wrap-anywhere">{text}</p>
     </Dialog>
   );
 }

@@ -27,6 +27,9 @@ export const RATE_LIMIT_RULE = {
 
   PASSWORD_RESET_PER_IP: { keyPrefix: "password_reset_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
 
+  /** Provjera linka pri otvaranju; ne troši pokušaje za promjenu lozinke. */
+  PASSWORD_RESET_LINK_CHECK_PER_IP: { keyPrefix: "password_reset_link_check_ip", max: 30, windowMinutes: STANDARD_WINDOW_MINUTES },
+
   /** Poruke podršci: prijavljenoj osobi se broji račun, posjetiocu IP. */
   SUPPORT_TICKET_PER_USER: { keyPrefix: "support_ticket_user", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },
   SUPPORT_TICKET_PER_IP: { keyPrefix: "support_ticket_ip", max: 5, windowMinutes: STANDARD_WINDOW_MINUTES },

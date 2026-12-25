@@ -62,9 +62,7 @@ export const calls = {
     delete: "Obriši: {{title}}",
   },
   form: {
-    selectType: "Izaberi vrstu",
     selectYear: "Izaberi godinu",
-    selectStatus: "Izaberi status",
     statusHint: "Kad su upisana oba datuma prijava, status se računa iz njih.",
     documentationHint: "Datum na računima i drugoj priloženoj dokumentaciji mora biti unutar navedenog raspona.",
     supportHint: "Stranica s uslovima i pomoći za ovaj poziv.",

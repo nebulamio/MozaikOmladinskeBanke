@@ -9,7 +9,6 @@ import { LoadError } from "../../../components/ui/LoadError";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useScreenTexts } from "../../access/useScreenTexts";
-import { currentYear } from "../../banks/bankYears";
 import { createCall, deleteCall, fetchCall, updateCall } from "../calls.api";
 import { CallFormDialog } from "./CallFormDialog";
 import { useCallForm } from "./useCallForm";
@@ -96,8 +95,8 @@ function LoadedCallDialog({ call, onSaved, onClose }: CallDialogProps & { call?:
 
 function CreateCallDialog({ years, onSaved, onClose }: CallDialogProps & { years: readonly number[] }) {
   const { t } = useTranslation(I18N_NAMESPACE.CALLS);
-  const year = currentYear();
-  const callForm = useCallForm({ defaultYear: years.includes(year) ? year : undefined, save: createCall, onSaved });
+  // Godine su od najnovije, a novi poziv je za nju.
+  const callForm = useCallForm({ defaultYear: years[0], save: createCall, onSaved });
   return <CallFormDialog title={t("button.create")} callForm={callForm} years={years} onClose={onClose} />;
 }
 

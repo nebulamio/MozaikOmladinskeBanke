@@ -18,6 +18,7 @@ import { HTTP_STATUS } from "../../errors/httpStatus.const";
 import { parseInput } from "../../http/parseInput";
 import type { AuthenticatedSession } from "../auth/session.service";
 import { getCallPageDraft, saveCallPage } from "./callPage.service";
+import { callNotFound } from "./callsErrors";
 import { createCall, deleteCall, getCall, listCallBankOptions, listCallYears, listCalls, updateCall } from "./calls.service";
 import { getPublicCall, getPublicCallStats, listPublicCalls } from "./publicCalls.service";
 
@@ -78,7 +79,14 @@ export async function handlePublicStats(_req: Request, res: Response): Promise<v
   res.json(body);
 }
 
+/** Adresa neispravnog oblika nije ničiji poziv, pa posjetilac vidi „Stranica ne postoji“. */
+function readCallSlug(req: Request): string {
+  const params = callSlugParamsSchema.safeParse(req.params);
+  if (!params.success) throw callNotFound();
+  return params.data.slug;
+}
+
 export async function handlePublicDetails(req: Request, res: Response): Promise<void> {
-  const body: PublicCallDetails = await getPublicCall(parseInput(callSlugParamsSchema, req.params).slug);
+  const body: PublicCallDetails = await getPublicCall(readCallSlug(req));
   res.json(body);
 }

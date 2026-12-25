@@ -16,7 +16,7 @@ import {
 } from "../constants/user.const";
 import { isBirthDateInRange, isOldEnough } from "./birthDate";
 import { isPasswordStrong, isPasswordTooLong } from "./password";
-import { normalizePhone } from "./phone";
+import { hasFullLocalNumber, normalizePhone } from "./phone";
 import { requiredText } from "./text";
 
 // Jedan izvor pravila za formu na FE i za server. Svaka poruka je ErrorKey.
@@ -45,7 +45,8 @@ const phoneField = z
   .string({ error: KEY.PHONE_REQUIRED })
   .overwrite(normalizePhone)
   .min(1, { error: KEY.PHONE_REQUIRED })
-  .regex(PHONE_PATTERN, { error: KEY.PHONE_INVALID });
+  .regex(PHONE_PATTERN, { error: KEY.PHONE_INVALID })
+  .refine(hasFullLocalNumber, { error: KEY.PHONE_INVALID });
 
 const birthDateField = z
   .string({ error: KEY.BIRTH_DATE_REQUIRED })
@@ -159,13 +160,14 @@ export const resetPasswordSchema = z
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 /** Token je u adresi linka; neispravan oblik ima isti odgovor kao istekao link. */
-export const resetPasswordByLinkSchema = z
-  .object({
-    token: z.string({ error: ErrorKey.AUTH.RESET_LINK_INVALID }).regex(PASSWORD_RESET_LINK_TOKEN_PATTERN, {
-      error: ErrorKey.AUTH.RESET_LINK_INVALID,
-    }),
-    ...passwordPairShape,
-  })
+export const resetLinkTokenSchema = z.object({
+  token: z.string({ error: ErrorKey.AUTH.RESET_LINK_INVALID }).regex(PASSWORD_RESET_LINK_TOKEN_PATTERN, {
+    error: ErrorKey.AUTH.RESET_LINK_INVALID,
+  }),
+});
+
+export const resetPasswordByLinkSchema = resetLinkTokenSchema
+  .extend(passwordPairShape)
   .refine(passwordsMatch.check, passwordsMatch.params);
 export type ResetPasswordByLinkInput = z.infer<typeof resetPasswordByLinkSchema>;
 

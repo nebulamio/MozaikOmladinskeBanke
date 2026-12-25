@@ -145,6 +145,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
 | `POST /api/auth/password/reset-link` | javna | 204; nova lozinka preko linka koji je poslao system admin |
+| `POST /api/auth/password/reset-link/check` | javna | 204 dok link važi; ne troši ga. Stranica ga zove pri otvaranju, pa istekao link odmah javlja grešku |
 | `GET /api/account/profile` | prijavljena osoba | 200 ime, prezime, email i lični podaci (`personal`, `null` za račun bez njih) |
 | `PUT /api/account/profile` | prijavljena osoba | 204 |
 | `POST /api/account/password/change` | prijavljena osoba | 204; 400 `ACCOUNT_PASSWORD_INCORRECT` |
@@ -333,7 +334,7 @@ Plan: `docs/plan/07-profil-postavke.md`. Server: `server/modules/account/`, klij
 
 Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Kod provjerava akciju, nikad ulogu.
 
-Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Dodjela uloge na banci dolazi s modulom Banke; do tada ove pakete niko nema.
+Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Osoba ga dobija kad joj se na banci dodijeli uloga.
 
 Paket uloge važi samo za banku i godinu u kojoj osoba ima ulogu, pa prima samo akcije ekrana označenih u katalogu s `isBankScoped` (`TEAM_ROLE_CATALOG`, `isTeamRoleAction`). Drugu akciju server odbija (`PACKAGE_ROLE_ACTION_NOT_ALLOWED`), a forma paketa je ne nudi. Takvog ekrana još nema, pa su paketi uloga prazni. Oznaku dobija prvi ekran čije rute provjeravaju banku i godinu; s njim dolazi i provjera opsega u `can()`.
 
@@ -406,7 +407,7 @@ Migracija nije potrebna.
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
-- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu, osim alata u dijelu 11 Politike („Kolačići i analitika“). Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu, osim alata u dijelu 11 Politike („Kolačići i praćenje“). Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
 ### Korisnici
 
@@ -476,7 +477,7 @@ Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/
 - **Pretraga banaka na stranici poziva** radi u browseru, jer su sve banke poziva već učitane; kao pretraga u listama ne razlikuje velika slova ni kvačice (`shared/text/foldText.ts`).
 - **Zajednički dijelovi nastali uz pozive:** slanje slike (`client/src/modules/images/`), okvir liste sa stanjima i stranicama (`components/list/ListFrame.tsx`; koristi ga i `ListView`), sekcija forme (`components/ui/PanelSection.tsx`), meni dijeljenja (`public-pages/content/ShareMenu.tsx`) i `PageEditor` koji prima shemu stranice.
 - **Uraditi kasnije:** uvod iznad banaka na plavom pozivu je prenesen doslovno i upućuje na „Upravljačka zona“, „Moje aplikacije“ i „Kampus“ (u starom sistemu tab Upravljačke zone koji otvara vanjsku stranicu Kampusa) te na njenu sekciju „Preduzetnici“. Nova aplikacija Upravljačku zonu još nema; kad se prenese, provjeriti da put iz teksta postoji ili tekst uskladiti (`client/src/i18n/locales/bs/callPage.ts`, `banks.lead.blue`).
-- **Još nema:** prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
+- **Još nema:** logotip banke na kartici (stoji prvo slovo mjesta), javna lista banaka na koju vodi „Pronađi ih u njihovim bankama“ (stranica je u pripremi), prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
 
 ### Uređivanje javnih stranica
 
@@ -489,6 +490,7 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `http://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
+- **YouTube video s uključenim „Pusti sam“** kreće bez zvuka kad uđe u vidljivi dio ekrana, a staje kad izađe; svira samo jedan (`useYoutubeAutoplay.ts`, kao u starom). Osobi koja je na uređaju tražila manje pokreta ne kreće sam.
 - **Početni sadržaj landinga** (tekst, fotografija i dva YouTube videa) prenesen je sa stare stranice `/ob` 24.12.2026. Fotografija je dio aplikacije (`BUILT_IN_IMAGE`, `client/src/assets/landing/`), pa se vidi i prije prvog čuvanja i nije u bucketu ni u tabeli `images`; u editoru se mijenja kao i svaka druga. Fajl i njegov id se ne brišu dok ih neka sačuvana stranica koristi.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
 - **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Dugme „Podijeli“ (`content/SharePageButton.tsx`) vodi na Facebook, LinkedIn i X ili kopira link; u uređivanju se ne prikazuje. Članaka još nema.
@@ -584,6 +586,7 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Novi kod za potvrdu | 10 u 15 min po IP-u; po emailu 1 u minuti, 3 u 15 min i 10 u 24 sata |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; po osobi 1 kod u minuti i 5 na sat |
 | Postavljanje nove lozinke | 30 u 15 min po IP-u |
+| Provjera linka za novu lozinku | 30 u 15 min po IP-u, odvojeno od postavljanja lozinke |
 | Poruka podršci | 5 u 15 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
 | Potvrda lozinkom u Postavkama (promjena lozinke, deaktivacija), neuspjela | 10 u 15 min po osobi |
 

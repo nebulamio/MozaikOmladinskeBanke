@@ -33,6 +33,8 @@ function toDate({ year, month, day }: Parts, edge: Edge): string | undefined {
   return [year, fullMonth, fullDay].join("-");
 }
 
+const isReversedRange = ({ from, to }: Range) => from !== undefined && to !== undefined && from > to;
+
 interface BirthRangeFilterProps {
   label: string;
   onChange: (range: Range) => void;
@@ -45,19 +47,20 @@ export function BirthRangeFilter({ label, onChange }: BirthRangeFilterProps) {
   const errorId = useId();
   const [parts, setParts] = useState<Record<Edge, Parts>>({ from: EMPTY, to: EMPTY });
   const range = { from: toDate(parts.from, "from"), to: toDate(parts.to, "to") };
-  const isReversed = range.from !== undefined && range.to !== undefined && range.from > range.to;
+  const isReversed = isReversedRange(range);
 
   function change(next: Record<Edge, Parts>): void {
     setParts(next);
-    onChange({ from: toDate(next.from, "from"), to: toDate(next.to, "to") });
+    const changed = { from: toDate(next.from, "from"), to: toDate(next.to, "to") };
+    // Obrnut raspon ima poruku uz polje; lista do ispravke ostaje kakva je bila.
+    if (!isReversedRange(changed)) onChange(changed);
   }
 
   function describe(edge: Edge): string | undefined {
     const { year, month, day } = parts[edge];
-    const monthKey = MONTHS.find((value) => value === month);
     if (!year) return undefined;
-    if (!monthKey) return t("birth.year", { year });
-    if (!day) return t("birth.month", { month: tCommon(`month.${monthKey}`), year });
+    if (!month) return t("birth.year", { year });
+    if (!day) return t("birth.month", { month: Number(month), year });
     return t("birth.day", { day: Number(day), month: Number(month), year });
   }
 

@@ -360,7 +360,7 @@ Pregledano 23.12.2026: 59 commita (48 bez merge commita), `d8aecbea1..5c416e3e0`
 | Račun | `/onboarding` | `client/src/pages/onboarding.tsx` | Onboarding (3 koraka) | izmijenjeno | djelimično (korak 1 je u registraciji; interesovanja iz koraka 2: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
 | Račun | `/login` | `client/src/pages/login.tsx` | Prijava | faza 1 | djelimično (bez povratne adrese i poruke pri prekidu sesije suspendovane osobe: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
 | Račun | `/forgot-password` | `client/src/pages/forgot-password.tsx` | Zaboravljena lozinka | faza 1 | izmijenjeno (kod i nova lozinka na jednom ekranu; kod ima 8 cifara) | `client/src/modules/auth/`, `server/modules/auth/` |
-| Račun | `/password-reset, /reset-password` | `client/src/pages/PasswordReset.tsx` | Nova lozinka | faza 1 | izmijenjeno (nova lozinka kodom; link s tokenom koji šalje admin: čeka odluku (dio 6)) | `client/src/modules/auth/`, `server/modules/auth/` |
+| Račun | `/password-reset, /reset-password` | `client/src/pages/PasswordReset.tsx` | Nova lozinka | faza 1 | izmijenjeno (nova lozinka kodom; link s tokenom koji šalje system admin se provjerava pri otvaranju, bez prikaza imena i emaila) | `client/src/modules/auth/`, `server/modules/auth/` |
 | Račun | `/admin/login` | `client/src/pages/admin-login.tsx` | Prijava admina |  | nije preneseno | |
 | Račun | `/external/login, /register, /logout` | `client/src/pages/external/` | Vanjska integracija (SSO za partnere) | `06-sso.md`; na čekanju, klijent potvrđuje da li još treba | nije preneseno | |
 | Admin | `/admin/forms…` | `client/src/pages/admin/forms/` | Forme: lista, nova, uređivanje, odgovori |  | nije preneseno | |

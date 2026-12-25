@@ -39,7 +39,7 @@ export function RangePopover({ label, text, isEmpty, error, onClear, children }:
       <Popover
         anchor="field"
         panelLabel={label}
-        label={t("list.dateRangeLabel", { label, range: error ? `${text}. ${error}` : text })}
+        label={t("list.dateRangeLabel", { label, range: error ? `${text}; ${error}` : text })}
         buttonClassName={`${FILTER_STYLE} flex items-center justify-between gap-2 text-left ${error ? "border-danger" : ""}`}
         trigger={
           <>

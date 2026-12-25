@@ -21,6 +21,8 @@ export const API_ROUTES = {
     RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
     /** Nova lozinka preko linka koji je poslao system admin. */
     RESET_PASSWORD_BY_LINK: `${AUTH_PREFIX}/password/reset-link`,
+    /** Da li link još važi; ne troši ga. POST, da token ne ostane u dnevnicima pristupa. */
+    CHECK_RESET_LINK: `${AUTH_PREFIX}/password/reset-link/check`,
   },
   /** Račun prijavljene osobe; osoba se uzima iz sesije. */
   ACCOUNT: {

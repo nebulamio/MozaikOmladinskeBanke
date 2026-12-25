@@ -27,11 +27,12 @@ import { cleanMultilineText, optionalText, requiredText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
 
-/** Cijeli broj iz forme; prazno polje je `null`, pa ga obavezno polje odbija istom porukom. */
+/** Obavezan cijeli broj iz forme; prazno polje je `null`, pa ga shema odbija istom porukom. */
 function wholeNumber(min: number, max: number, error: ErrorKeyValue) {
-  const parse = (value: unknown) => parseNumber(value, COUNT_PATTERN);
-  const number = z.int32({ error }).min(min, { error }).max(max, { error });
-  return { required: z.preprocess(parse, number), optional: z.preprocess(parse, number.nullable()) };
+  return z.preprocess(
+    (value: unknown) => parseNumber(value, COUNT_PATTERN),
+    z.int32({ error }).min(min, { error }).max(max, { error }),
+  );
 }
 
 const teamMembers = wholeNumber(CALL_TEAM_MEMBERS_MIN, CALL_TEAM_MEMBERS_MAX, KEY.CALL_TEAM_MEMBERS_INVALID);
@@ -77,8 +78,8 @@ const commonFields = {
     CALL_REPORT_DEADLINE_DAYS_MIN,
     CALL_REPORT_DEADLINE_DAYS_MAX,
     KEY.CALL_REPORT_DEADLINE_INVALID,
-  ).optional,
-  minAge: age.required,
+  ),
+  minAge: age,
   /** Samo puna web adresa: link se otvara izvan aplikacije. */
   supportUrl: optionalText(CALL_SUPPORT_URL_MAX_LENGTH).refine((value) => value === null || isWebLink(value), {
     error: KEY.CALL_SUPPORT_URL_INVALID,
@@ -96,9 +97,9 @@ const orangeFields = z.object({
   crowdfundingStartAt: appTime,
   crowdfundingEndAt: appTime,
   isBankCrowdfundingAllowed: z.boolean(),
-  minTeamMembers: teamMembers.required,
-  maxTeamMembers: teamMembers.required,
-  maxAge: age.required,
+  minTeamMembers: teamMembers,
+  maxTeamMembers: teamMembers,
+  maxAge: age,
 });
 
 /** Polje koje poziv te vrste nema: šta god stigne iz forme, ne provjerava se i ne čuva. */

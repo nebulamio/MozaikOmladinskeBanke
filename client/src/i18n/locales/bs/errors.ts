@@ -12,7 +12,7 @@ export const errors = {
 
   [ErrorKey.AUTH.NOT_AUTHENTICATED]: "Prijava je istekla. Prijavi se ponovo.",
   [ErrorKey.AUTH.INVALID_CREDENTIALS]: "Email ili lozinka nisu ispravni.",
-  [ErrorKey.AUTH.ACCOUNT_SUSPENDED]: "Račun je suspendovan. Obrati se Fondaciji Mozaik.",
+  [ErrorKey.AUTH.ACCOUNT_SUSPENDED]: "Račun je deaktiviran. Za ponovnu aktivaciju kontaktiraj podršku.",
   [ErrorKey.AUTH.EMAIL_NOT_VERIFIED]: "Email još nije potvrđen. Upiši kod koji je stigao na email.",
   [ErrorKey.AUTH.EMAIL_TAKEN]: "Račun s ovim emailom već postoji. Prijavi se ili promijeni lozinku.",
   [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "S ovog email domena registracija nije moguća. Upiši drugi email.",
@@ -33,7 +33,7 @@ export const errors = {
   [ErrorKey.VALIDATION.PASSWORD_CONFIRMATION_REQUIRED]: "Ponovi lozinku.",
   [ErrorKey.VALIDATION.PASSWORDS_DO_NOT_MATCH]: "Lozinke se ne poklapaju.",
   [ErrorKey.VALIDATION.PHONE_REQUIRED]: "Upiši broj telefona.",
-  [ErrorKey.VALIDATION.PHONE_INVALID]: "Broj telefona nije ispravan.",
+  [ErrorKey.VALIDATION.PHONE_INVALID]: "Broj telefona nije ispravan. Primjer: +387 61 234 567.",
   [ErrorKey.VALIDATION.CITY_REQUIRED]: "Upiši grad.",
   [ErrorKey.VALIDATION.CITY_TOO_LONG]: "Naziv grada je predug. Upiši kraći naziv.",
   [ErrorKey.VALIDATION.BIRTH_DATE_REQUIRED]: "Izaberi dan, mjesec i godinu.",

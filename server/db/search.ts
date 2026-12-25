@@ -10,6 +10,6 @@ export function containsText(target: AnyPgColumn | SQL, text: string): SQL {
 }
 
 /** Kao `containsText`, ali „capljina“ nalazi i „Čapljina“. */
-export function containsFoldedText(target: AnyPgColumn, text: string): SQL {
+export function containsFoldedText(target: AnyPgColumn | SQL, text: string): SQL {
   return sql`${foldedText(target)} LIKE ${foldedText(sql`${containsPattern(text)}`)}`;
 }

@@ -75,8 +75,6 @@ export function CallBasicFields({ callForm, years, isNew }: CallBasicFieldsProps
         {(field) => (
           <SelectInput
             {...field}
-            aria-label={undefined}
-            placeholder={t("form.selectType")}
             options={Object.values(GRANT_TYPE).map((type) => ({ value: type, label: t(`grantTypeOption.${type}`) }))}
             {...register("grantType")}
           />
@@ -101,8 +99,6 @@ export function CallBasicFields({ callForm, years, isNew }: CallBasicFieldsProps
         {(field) => (
           <SelectInput
             {...field}
-            aria-label={undefined}
-            placeholder={t("form.selectStatus")}
             options={Object.values(CALL_STATUS).map((status) => ({ value: status, label: t(`status.${status}`) }))}
             {...register("status")}
           />

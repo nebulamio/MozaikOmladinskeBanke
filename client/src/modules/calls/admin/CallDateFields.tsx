@@ -77,6 +77,7 @@ export function CallDateFields({ callForm, grantType }: { callForm: CallForm; gr
         callForm={callForm}
         name="reportDeadlineDays"
         label={t("field.reportDeadlineDays")}
+        isRequired
         inputMode="numeric"
         maxLength={DAYS_LENGTH}
         className="sm:col-span-full"

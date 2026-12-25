@@ -64,9 +64,7 @@ export const calls: typeof bs = {
     delete: "Delete: {{title}}",
   },
   form: {
-    selectType: "Choose a type",
     selectYear: "Choose a year",
-    selectStatus: "Choose a status",
     statusHint: "When both application dates are entered, the status is calculated from them.",
     documentationHint: "Dates on invoices and other attached documents must fall within this range.",
     supportHint: "A page with the conditions and help for this call.",

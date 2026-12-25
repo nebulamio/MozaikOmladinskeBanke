@@ -5,6 +5,7 @@ import {
   emailOnlySchema,
   loginSchema,
   registerSchema,
+  resetLinkTokenSchema,
   resetPasswordByLinkSchema,
   resetPasswordSchema,
   verifyEmailSchema,
@@ -16,7 +17,7 @@ import { clearSessionCookie, readSessionCookie, setSessionCookie } from "../../h
 import { resendVerification, verifyEmail, type SignedIn } from "./emailVerification.service";
 import { login } from "./login.service";
 import { completeProfile } from "./profileCompletion.service";
-import { requestPasswordReset, resetPassword, resetPasswordByLink } from "./passwordReset.service";
+import { checkResetLink, requestPasswordReset, resetPassword, resetPasswordByLink } from "./passwordReset.service";
 import { register } from "./registration.service";
 import { endSession, type AuthenticatedSession } from "./session.service";
 
@@ -74,5 +75,12 @@ export async function handleResetPassword(req: Request, res: Response): Promise<
 
 export async function handleResetPasswordByLink(req: Request, res: Response): Promise<void> {
   await resetPasswordByLink(parseInput(resetPasswordByLinkSchema, req.body), getRequestContext(req));
+  res.status(HTTP_STATUS.NO_CONTENT).end();
+}
+
+export async function handleCheckResetLink(req: Request, res: Response): Promise<void> {
+  // Neispravan oblik (npr. odsječen link) nije greška polja, nego isti odgovor kao istekao link.
+  const { data } = resetLinkTokenSchema.safeParse(req.body);
+  await checkResetLink(data?.token, getRequestContext(req));
   res.status(HTTP_STATUS.NO_CONTENT).end();
 }

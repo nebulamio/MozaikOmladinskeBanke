@@ -105,6 +105,7 @@ export const security: typeof bsSecurity = {
   event: {
     view: "Details: {{type}}, {{date}}",
     review: "Mark as reviewed",
+    reviewItem: "Mark as reviewed: {{type}}, {{date}}",
     reviewDone: "The alert is marked as reviewed.",
     attempts: "Failed attempts in {{autoBlockWindowMinutes}} minutes: {{count}}",
     rangeChanged: "{{from}} → {{to}}",

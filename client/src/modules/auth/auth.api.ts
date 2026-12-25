@@ -30,5 +30,6 @@ export const requestPasswordReset = (email: string) => apiPostAction(API_ROUTES.
 export const resetPassword = (input: ResetPasswordInput) => apiPostAction(API_ROUTES.AUTH.RESET_PASSWORD, input);
 export const resetPasswordByLink = (input: ResetPasswordByLinkInput) =>
   apiPostAction(API_ROUTES.AUTH.RESET_PASSWORD_BY_LINK, input);
+export const checkResetLink = (token: string) => apiPostAction(API_ROUTES.AUTH.CHECK_RESET_LINK, { token });
 export const completeProfile = (input: CompleteProfileInput) => apiPost<CurrentUser>(API_ROUTES.AUTH.PROFILE, input);
 export const signOut = () => apiPostAction(API_ROUTES.AUTH.LOGOUT);

@@ -5,7 +5,7 @@ import { USER_STATUS } from "@shared/constants/user.const";
 import { isNotDeleted } from "@shared/schema/audit";
 import { bankTeam, packages, userPackages, users } from "@shared/schema/index";
 import type { DbExecutor } from "../../db/client";
-import { containsText } from "../../db/search";
+import { containsFoldedText } from "../../db/search";
 
 /** Upiti koje dijele liste osoba (Korisnici, Osobe i ekrani, Ljudi). */
 
@@ -30,8 +30,11 @@ export async function findPerson(executor: DbExecutor, userId: number): Promise<
   return person;
 }
 
-export function matchesPerson(text: string): SQL {
-  return containsText(sql`${users.firstName} || ' ' || ${users.lastName} || ' ' || ${users.email}`, text);
+/** Svaka riječ iz pretrage mora biti u imenu, prezimenu ili emailu, bilo kojim redom i bez razlike u kvačicama. */
+export function matchesPerson(text: string): SQL | undefined {
+  const person = sql`${users.firstName} || ' ' || ${users.lastName} || ' ' || ${users.email}`;
+  const words = text.split(/\s+/).filter(Boolean);
+  return and(...words.map((word) => containsFoldedText(person, word)));
 }
 
 /** Neobrisani paketi dodijeljeni osobi iz vanjskog upita; `isWanted` ih sužava. */

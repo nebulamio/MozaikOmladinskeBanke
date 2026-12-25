@@ -14,7 +14,7 @@ import { MINUTES_PER_HOUR } from "@shared/constants/time.const";
 import { bodyIdSchema } from "@shared/validation/list.schema";
 import type { DbExecutor, Transaction } from "../../db/client";
 import { HASH_PURPOSE, keyedHash } from "../../security/keyedHash";
-import { deleteAuthCode, lockAuthCode, setFailedAttempts, upsertAuthCode } from "./authCode.repository";
+import { deleteAuthCode, findAuthCode, lockAuthCode, setFailedAttempts, upsertAuthCode } from "./authCode.repository";
 
 export const CODE_CHECK = {
   VALID: "valid",
@@ -89,6 +89,13 @@ export function parseResetLinkToken(token: string): ResetLinkToken | undefined {
   const [, id, secret] = PASSWORD_RESET_LINK_TOKEN_PATTERN.exec(token) ?? [];
   const { data: userId } = bodyIdSchema.safeParse(Number(id));
   return userId === undefined || secret === undefined ? undefined : { userId, secret };
+}
+
+/** Samo provjera: link i poslije nje važi. */
+export async function isResetLinkTokenValid(executor: DbExecutor, { userId, secret }: ResetLinkToken): Promise<boolean> {
+  const owner = { userId, purpose: AUTH_CODE_PURPOSE.PASSWORD_RESET_LINK };
+  const stored = await findAuthCode(executor, userId, owner.purpose);
+  return stored !== undefined && !stored.isExpired && isSameHash(stored.codeHash, hashCode(owner, secret));
 }
 
 /**

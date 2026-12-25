@@ -38,7 +38,7 @@ export const users = {
     from: "Od",
     to: "Do",
     year: "{{year}}.",
-    month: "{{month}} {{year}}.",
+    month: "{{month}}. {{year}}.",
     day: "{{day}}. {{month}}. {{year}}.",
     reversed: "Datum „od“ je poslije datuma „do“.",
   },

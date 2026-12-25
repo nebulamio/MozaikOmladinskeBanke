@@ -12,7 +12,7 @@ export const errors: typeof bsErrors = {
 
   [ErrorKey.AUTH.NOT_AUTHENTICATED]: "Your session has expired. Sign in again.",
   [ErrorKey.AUTH.INVALID_CREDENTIALS]: "The email or password is incorrect.",
-  [ErrorKey.AUTH.ACCOUNT_SUSPENDED]: "The account is suspended. Contact the Mozaik Foundation.",
+  [ErrorKey.AUTH.ACCOUNT_SUSPENDED]: "The account is deactivated. Contact support to reactivate it.",
   [ErrorKey.AUTH.EMAIL_NOT_VERIFIED]: "The email is not verified yet. Enter the code sent to your email.",
   [ErrorKey.AUTH.EMAIL_TAKEN]: "An account with this email already exists. Sign in or change your password.",
   [ErrorKey.AUTH.EMAIL_DOMAIN_BLOCKED]: "Registration is not possible from this email domain. Enter a different email.",
@@ -33,7 +33,7 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.PASSWORD_CONFIRMATION_REQUIRED]: "Repeat the password.",
   [ErrorKey.VALIDATION.PASSWORDS_DO_NOT_MATCH]: "The passwords do not match.",
   [ErrorKey.VALIDATION.PHONE_REQUIRED]: "Enter your phone number.",
-  [ErrorKey.VALIDATION.PHONE_INVALID]: "The phone number is not valid.",
+  [ErrorKey.VALIDATION.PHONE_INVALID]: "The phone number is not valid. Example: +387 61 234 567.",
   [ErrorKey.VALIDATION.CITY_REQUIRED]: "Enter your city.",
   [ErrorKey.VALIDATION.CITY_TOO_LONG]: "The city name is too long. Enter a shorter name.",
   [ErrorKey.VALIDATION.BIRTH_DATE_REQUIRED]: "Select the day, month and year.",

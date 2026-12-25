@@ -1,7 +1,9 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { IMAGE_POSITION, YOUTUBE_EMBED_ORIGIN, type VideoSize } from "@shared/constants/pageBlock.const";
 import { parseYoutubeUrl, videoUrlSchema } from "@shared/validation/contentLink";
 import type { BlockData } from "@shared/validation/pageBlock.schema";
+import { REDUCED_MOTION_QUERY } from "../../../components/ui/reducedMotion";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { PageImageView } from "../content/PageImageView";
 import { EditableText } from "../editor/EditableText";
@@ -10,6 +12,10 @@ import { EDITOR_BOX_STYLE } from "../editor/editorStyles";
 import { ImagePicker } from "../editor/ImagePicker";
 import { useIsEditing, useIsPreview, usePageValue } from "../editor/PageContentContext";
 import type { BlockViewProps } from "./blockViews";
+import { useYoutubeAutoplay } from "./useYoutubeAutoplay";
+
+/** Osobi koja je na uređaju tražila manje pokreta video ne kreće sam. */
+const allowsMotion = () => !window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
 export function ImageBlock({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
@@ -57,7 +63,7 @@ export function VideoBlock({ name }: BlockViewProps) {
           src={url}
           controls
           // Browser sam pušta samo video bez zvuka; u uređivanju bi smetao.
-          autoPlay={isAutoplay && canPlay}
+          autoPlay={isAutoplay && canPlay && allowsMotion()}
           muted={isAutoplay}
           playsInline
           preload="metadata"
@@ -78,7 +84,11 @@ export function YoutubeBlock({ name }: BlockViewProps) {
   const canPlay = !isEditing && !isPreview;
   const { url, title, isAutoplay, size } = usePageValue<BlockData["youtube"]>(name);
   const video = parseYoutubeUrl(url);
-  const autoplay = isAutoplay && canPlay ? "?autoplay=1&mute=1" : "";
+  const hasAutoplay = isAutoplay && canPlay && allowsMotion();
+  // `enablejsapi` dozvoljava puštanje i zaustavljanje sa stranice; browser sam pušta samo video bez zvuka.
+  const src = video ? `${YOUTUBE_EMBED_ORIGIN}/embed/${video.videoId}${hasAutoplay ? "?enablejsapi=1&mute=1" : ""}` : "";
+  const frame = useRef<HTMLIFrameElement>(null);
+  useYoutubeAutoplay(frame, hasAutoplay, src);
   return (
     <div className="space-y-2">
       <VideoTitle name={name} />
@@ -89,7 +99,8 @@ export function YoutubeBlock({ name }: BlockViewProps) {
       )}
       {video && (
         <iframe
-          src={`${YOUTUBE_EMBED_ORIGIN}/embed/${video.videoId}${autoplay}`}
+          ref={frame}
+          src={src}
           title={title || t("block.youtube.name")}
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen

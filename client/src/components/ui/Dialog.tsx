@@ -30,6 +30,8 @@ interface DialogProps {
   /** Mali tekst iznad naslova. */
   eyebrow?: string;
   layout: keyof typeof LAYOUT_STYLE;
+  /** `id` teksta koji čitač ekrana čita uz naslov pri otvaranju. */
+  describedBy?: string;
   onClose: () => void;
   /** Zatvaranje trenutno ne radi, npr. dok traje slanje forme. */
   isCloseDisabled?: boolean;
@@ -39,7 +41,8 @@ interface DialogProps {
 }
 
 /** Otvoren je dok je u DOM-u. `<dialog>` sam drži fokus unutra, zatvara se na Escape i vraća fokus na dugme. */
-export function Dialog({ title, eyebrow, layout, onClose, isCloseDisabled = false, children, footer }: DialogProps) {
+export function Dialog(props: DialogProps) {
+  const { title, eyebrow, layout, describedBy, onClose, isCloseDisabled = false, children, footer } = props;
   const { t } = useTranslation();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -61,6 +64,7 @@ export function Dialog({ title, eyebrow, layout, onClose, isCloseDisabled = fals
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       onCancel={(event) => {
         // Isti događaj stiže i iz prozora otvorenog unutar ovog i iz polja za fajl kad osoba odustane od izbora.
         if (event.target !== event.currentTarget) return;

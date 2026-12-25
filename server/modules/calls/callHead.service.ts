@@ -5,6 +5,7 @@ import { PAGE_TEXT_MAX_LENGTH } from "@shared/constants/publicPage.const";
 import { CALL_LIST_TEXTS } from "@shared/i18n/callListTexts";
 import { normalizePath } from "@shared/pages/normalizePath";
 import { getTabTitle } from "@shared/pages/pageTitle";
+import { excerpt } from "@shared/text/excerpt";
 import { EMPTY_PAGE_SEO } from "@shared/validation/pageSeo.schema";
 import { env } from "../../config/env";
 import { db } from "../../db/client";
@@ -61,12 +62,12 @@ async function buildCallHead(slug: string): Promise<PageHead | null> {
   if (!call) return null;
   const saved = await findCallPage(db, call.id);
   const seo = (saved && readCallPage(call.id, saved.content)?.seo) || EMPTY_PAGE_SEO;
-  const description = seo.description || call.description.slice(0, PAGE_TEXT_MAX_LENGTH.SEO_DESCRIPTION);
   return {
     title: getTabTitle(seo, call.title),
-    description,
+    description: seo.description || excerpt(call.description, PAGE_TEXT_MAX_LENGTH.SEO_DESCRIPTION),
     socialTitle: seo.socialTitle || seo.title || call.title || APP_NAME,
-    socialDescription: seo.socialDescription || description,
+    socialDescription:
+      seo.socialDescription || seo.description || excerpt(call.description, PAGE_TEXT_MAX_LENGTH.SOCIAL_DESCRIPTION),
     image: seo.image ?? call.image,
     path: callPath(call.slug),
     locale: LOCALE,

@@ -11,6 +11,7 @@ export const authRoutes: readonly RouteDefinition[] = [
   publicRoute("post", API_ROUTES.AUTH.FORGOT_PASSWORD, controller.handleForgotPassword),
   publicRoute("post", API_ROUTES.AUTH.RESET_PASSWORD, controller.handleResetPassword),
   publicRoute("post", API_ROUTES.AUTH.RESET_PASSWORD_BY_LINK, controller.handleResetPasswordByLink),
+  publicRoute("post", API_ROUTES.AUTH.CHECK_RESET_LINK, controller.handleCheckResetLink),
   sessionRoute("get", API_ROUTES.AUTH.ME, controller.handleMe),
   sessionRoute("post", API_ROUTES.AUTH.PROFILE, controller.handleCompleteProfile),
 ];

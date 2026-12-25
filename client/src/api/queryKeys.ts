@@ -21,6 +21,7 @@ import type { AccessHistoryQuery, UserListQuery } from "@shared/validation/user.
 export const queryKeys = {
   auth: {
     currentUser: ["auth", "current-user"],
+    resetLink: (token: string) => ["auth", "reset-link", token],
   },
   account: {
     profile: ["account", "profile"],

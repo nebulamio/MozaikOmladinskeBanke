@@ -22,7 +22,8 @@ export const auth = {
     birthDate: "Datum rođenja",
     gender: "Spol",
     socialCategories: "Da li pripadaš nekoj od navedenih grupa?",
-    socialCategoriesHint: "Podaci su povjerljivi i dostupni samo Fondaciji Mozaik.",
+    socialCategoriesHint:
+      "Podaci su povjerljivi i dostupni samo Fondaciji Mozaik na uvid te nam pomažu da aktivnosti budu pristupačne i podržavajuće za sve učesnike i učesnice.",
     code: "Kod iz emaila",
   },
   gender: {
@@ -76,10 +77,10 @@ export const auth = {
     enterLatest:
       "Upiši zadnji kod poslan na <email>{{email}}</email>. Kod važi {{codeTtlMinutes}} minuta od slanja.",
     submit: "Potvrdi",
-    notReceived: "Nije stigao kod?",
+    notReceived: "Nije stigao kod? Provjeri inbox i spam folder.",
     resend: "Pošalji novi kod",
     resendIn: "Novi kod za {{seconds}} s",
-    resent: "Novi kod je poslan.",
+    resent: "Ako račun nije potvrđen, novi kod je poslan.",
     changeEmail: "Pogrešan email? Registruj se ponovo",
   },
   forgot: {
