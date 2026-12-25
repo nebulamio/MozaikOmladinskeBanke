@@ -36,7 +36,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [location]);
 
   return (
-    <div className={`flex min-h-dvh flex-col ${backgroundStyle}`}>
+    <div className={`group/layout flex min-h-dvh flex-col ${backgroundStyle}`}>
       {/* Prvo u redoslijedu, da se do njega tastaturom dođe odmah. */}
       <CookieBanner />
       <AppHeader
@@ -56,8 +56,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
-      {isInMySpace && <WaitingDock />}
-      <CookieSettingsCornerButton hasDock={isInMySpace} />
+      {/* Na uskom ekranu bi prekrila polja i dugme za slanje, pa ih nema dok je na stranici forma. */}
+      <div className="max-lg:group-has-[main_form]/layout:hidden">
+        {isInMySpace && <WaitingDock />}
+        <CookieSettingsCornerButton hasDock={isInMySpace} />
+      </div>
     </div>
   );
 }
