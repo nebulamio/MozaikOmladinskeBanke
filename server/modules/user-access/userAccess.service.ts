@@ -8,13 +8,17 @@ import { db } from "../../db/client";
 import { insertAccessAudit } from "../access/accessAudit.repository";
 import { assertNotOwnAccess, lockAssignablePackages } from "../access/accessRules.service";
 import { difference } from "../access/difference";
-import { findPackagesOfUsers, findPerson } from "../access/people.repository";
+import {
+  findHeldPackagesOfUsers,
+  findPackagesOfUsers,
+  findPerson,
+  findTeamRolePackagesOfUsers,
+} from "../access/people.repository";
 import { lockAccount } from "../auth/user.repository";
 import { userNotFound } from "../users/usersErrors";
 import {
   addUserActions,
   addUserPackages,
-  countDirectActions,
   findDirectActions,
   findPackagesWithActions,
   findPeoplePage,
@@ -24,33 +28,32 @@ import {
 
 export async function listUserAccess(query: UserAccessListQuery): Promise<ListResponse<UserAccessListItem>> {
   const { people, total } = await findPeoplePage(db, query);
-  const userIds = people.map(({ id }) => id);
-  const [packagesByUser, actionCountByUser] = await Promise.all([
-    findPackagesOfUsers(db, userIds),
-    countDirectActions(db, userIds),
-  ]);
+  const packagesByUser = await findHeldPackagesOfUsers(db, people.map(({ id }) => id));
   const items = people.map((person) => ({
     ...person,
     packages: packagesByUser.get(person.id) ?? [],
-    directActionCount: actionCountByUser.get(person.id) ?? 0,
   }));
   return { items, total, page: query.page, pageSize: query.pageSize };
 }
 
 export async function getUserAccess(userId: number): Promise<UserAccessDetails> {
-  const [user, rows, directActions] = await Promise.all([
+  const [user, rows, directActions, rolePackagesByUser] = await Promise.all([
     findPerson(db, userId),
     findPackagesWithActions(db, userId),
     findDirectActions(db, userId),
+    findTeamRolePackagesOfUsers(db, [userId]),
   ]);
   if (!user) throw userNotFound();
+  const rolePackageIds = new Set(rolePackagesByUser.get(userId)?.map(({ id }) => id));
   const packages = rows.map(({ isAssigned, ...item }) => ({
     isHeld: isAssigned || item.systemKey === SYSTEM_PACKAGE.USER_ZONE,
+    hasTeamRole: rolePackageIds.has(item.id),
     item: { ...item, actions: inCatalogOrder(item.actions) },
   }));
   return {
     user,
     packages: packages.filter(({ isHeld }) => isHeld).map(({ item }) => item),
+    teamRolePackages: packages.filter(({ hasTeamRole }) => hasTeamRole).map(({ item }) => item),
     directActions: inCatalogOrder(directActions),
     assignablePackages: packages
       .map(({ item }) => item)

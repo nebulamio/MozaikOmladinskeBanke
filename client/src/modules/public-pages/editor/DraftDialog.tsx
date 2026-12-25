@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useIsMutating } from "@tanstack/react-query";
 import { FormProvider, type DefaultValues, type FieldValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
-import { queryKeys } from "../../../api/queryKeys";
+import { useIsImageUploading } from "../../images/useImageUpload";
 import { useApiForm } from "../../../components/form/useApiForm";
 import { Alert } from "../../../components/ui/Alert";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
@@ -12,7 +11,7 @@ import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { Dialog } from "../../../components/ui/Dialog";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { PageEditProvider } from "./PageContentContext";
-import { useUnsavedChanges } from "./useUnsavedChanges";
+import { useUnsavedChanges } from "../../../components/ui/useUnsavedChanges";
 
 const FIRST_FIELD = "textarea, input:not([type=file], [type=checkbox])";
 
@@ -43,7 +42,7 @@ export function DraftDialog<TInput extends FieldValues, TOutput>(props: DraftDia
   });
   const { isDirty } = form.formState;
   // Slika koja se još šalje ne bi ušla u podatke.
-  const isUploading = useIsMutating({ mutationKey: queryKeys.publicPages.uploadImage }) > 0;
+  const isUploading = useIsImageUploading();
   const leave = () => (isDirty ? setIsLeaving(true) : onClose());
   useUnsavedChanges(isDirty, () => setIsLeaving(true));
 

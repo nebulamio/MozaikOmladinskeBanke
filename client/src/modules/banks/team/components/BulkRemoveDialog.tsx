@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { BankPerson } from "@shared/api/bankContract";
 import { DEFAULT_LOCALE } from "@shared/constants/locale.const";
+import { textCollator } from "@shared/i18n/textCollator";
 import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
 import { I18N_NAMESPACE } from "../../../../i18n/namespaces";
 import { removePeopleFromBanks } from "../bankTeam.api";
@@ -16,7 +17,8 @@ function banksOf(people: readonly BankPerson[]): Required<ChecklistBank>[] {
     const peopleCount = (banks.get(bankId)?.peopleCount ?? 0) + 1;
     banks.set(bankId, { id: bankId, place, peopleCount });
   }
-  return [...banks.values()].sort((a, b) => a.place.localeCompare(b.place, DEFAULT_LOCALE));
+  const { compare } = textCollator(DEFAULT_LOCALE);
+  return [...banks.values()].sort((a, b) => compare(a.place, b.place));
 }
 
 /** Označene osobe iz izabranih banaka; prije uklanjanja uvijek pita. */

@@ -1,17 +1,23 @@
 import { useState } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, type FieldValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import { getPageDefaults } from "@shared/pages/pageTitle";
-import type { PageContent } from "@shared/validation/pageContent.schema";
+import type { PageDefaults } from "@shared/pages/pageTitle";
+import type { PageSeo } from "@shared/validation/pageSeo.schema";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { SeoDialog } from "./SeoDialog";
 
-/** Dugme u traci uređivanja. Stoji unutar `FormProvider` stranice i mijenja samo njeno polje `seo`. */
-export function SeoButton({ pageKey }: { pageKey: PublicPageKey }) {
+interface SeoButtonProps<TContent extends FieldValues & { seo: PageSeo }> {
+  /** Naslov i opis koji važe dok se ovdje ne upišu drugi; računaju se iz sadržaja u formi kad se prozor otvori. */
+  getDefaults: (content: TContent) => PageDefaults;
+}
+
+/** Dugme uz „Sačuvaj“ dok uređivanje traje. Stoji unutar `FormProvider` stranice i mijenja samo njeno polje `seo`. */
+export function SeoButton<TContent extends FieldValues & { seo: PageSeo }>({ getDefaults }: SeoButtonProps<TContent>) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
-  const { getValues, setValue } = useFormContext<PageContent>();
+  // Ista forma, dva pogleda: cijeli sadržaj stranice za zadane vrijednosti i polje `seo` koje se ovdje mijenja.
+  const { getValues: getContent } = useFormContext<TContent>();
+  const { getValues, setValue } = useFormContext<{ seo: PageSeo }>();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -22,7 +28,7 @@ export function SeoButton({ pageKey }: { pageKey: PublicPageKey }) {
       {isOpen && (
         <SeoDialog
           seo={getValues("seo")}
-          defaults={getPageDefaults(getValues(), t(`page.${pageKey}`))}
+          defaults={getDefaults(getContent())}
           onApply={(seo) => {
             setValue("seo", seo, { shouldDirty: true });
             setIsOpen(false);

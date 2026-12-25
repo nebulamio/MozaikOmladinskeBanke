@@ -16,7 +16,7 @@ import { countryLabel } from "../../../i18n/countryLabel";
 import { formatCount } from "../../../i18n/formatAmount";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
-import { TimeCell } from "../components/cells";
+import { StackedCell, TimeCell } from "../components/cells";
 import { RowButton } from "../components/RowButton";
 import { allowCountry, fetchRejectedCountries } from "../security.api";
 import type { SecurityListProps } from "../useSecurityDone";
@@ -39,7 +39,7 @@ export function RejectedCountryList({ onDone, onStart }: SecurityListProps) {
     {
       key: "country",
       header: t("field.country"),
-      cell: ({ code }) => <span className="font-semibold">{countryLabel(code)}</span>,
+      cell: ({ code }) => <StackedCell isStrong title={countryLabel(code)} notes={[code]} />,
     },
     { key: "attempts", header: t("field.rejectedVisits"), cell: ({ attempts }) => formatCount(attempts) },
     { key: "lastAt", header: t("field.lastRejection"), cell: ({ lastAt }) => <TimeCell at={lastAt} /> },

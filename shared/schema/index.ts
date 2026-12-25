@@ -12,5 +12,6 @@ export { accessActions, packages, packageActions, userPackages, userActions, acc
 export { pageContents } from "./pageContents.table";
 export { images } from "./images.table";
 export { banks, bankYears, bankYearGrants, bankYearBudgets, bankTeam, userBanks } from "./banks.table";
+export { calls, callBanks, callPages } from "./calls.table";
 export { notificationTemplates, notificationTemplateTexts, notificationEmails } from "./notifications.table";
 export { supportTickets, supportTicketAttachments, supportTicketEvents } from "./support.table";

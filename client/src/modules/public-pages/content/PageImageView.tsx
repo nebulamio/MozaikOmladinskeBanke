@@ -1,5 +1,6 @@
-import { API_ROUTES, withId } from "@shared/constants/apiRoutes.const";
 import type { PageImage } from "@shared/validation/pageBlock.schema";
+import { imageUrl } from "../../images/images.api";
+import { BUILT_IN_IMAGE_URL } from "./builtInImages.const";
 
 interface PageImageViewProps {
   image: PageImage;
@@ -9,7 +10,6 @@ interface PageImageViewProps {
 }
 
 export function PageImageView({ image: { id, width, height }, alt, className }: PageImageViewProps) {
-  return (
-    <img src={withId(API_ROUTES.IMAGES.FILE, id)} width={width} height={height} alt={alt} loading="lazy" className={className} />
-  );
+  const src = BUILT_IN_IMAGE_URL.get(id) ?? imageUrl(id);
+  return <img src={src} width={width} height={height} alt={alt} loading="lazy" className={className} />;
 }

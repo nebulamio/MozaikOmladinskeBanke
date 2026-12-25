@@ -3,18 +3,19 @@ import type { InitialContent, LandingContent } from "@shared/validation/pageCont
 import { PUBLIC_PAGE_TEXTS } from "@shared/i18n/publicPageTexts";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { createCard } from "../../../modules/public-pages/content/createCard";
+import { createLandingPhoto, LANDING_VIDEO } from "../../../modules/public-pages/landing/landingMedia";
 
 /** Tekst početne stranice iz starog sistema (`/ob`); važi dok je neko u editoru ne sačuva. */
 const landing: InitialContent<LandingContent> = {
   hero: {
-    title: "Razvijaj vještine budućnosti kroz doprinos zajednici ili razvoj inovativnog biznisa",
+    title: "Gradimo lokalne zajednice. Gradimo prilike za mlade.",
     subtitle: PUBLIC_PAGE_TEXTS.bs.landingSubtitle,
     button: { label: "Počni skills journey", link: CLIENT_ROUTE.SIGN_IN },
-    statsTitle: "Mozaik omladinske banke kroz brojke:",
+    statsTitle: "Mozaik Omladinske banke od 2008. godine",
     stats: [
-      { value: "6.000+", label: "Realizovanih projekata" },
-      { value: "550+", label: "Podržanih biznisa" },
-      { value: "88.000+", label: "Volontera i volonterki" },
+      { value: "6.038", label: "Realizovanih projekata" },
+      { value: "463", label: "Podržana biznisa" },
+      { value: "88.279", label: "Volontera i Volonterki" },
     ],
     blocks: [],
   },
@@ -27,7 +28,9 @@ const landing: InitialContent<LandingContent> = {
       createCard(CONTENT_ICON.TARGET, "Kreiraš pozitivne promjene u lokalnoj sredini i/ili razvijaš inovativan biznis"),
       createCard(CONTENT_ICON.ROCKET, "Stičeš praktično iskustvo i praviš značajan karijerni iskorak"),
     ],
-    blocks: [],
+    blocks: [
+      createLandingPhoto("Učesnici i učesnice programa Mozaik Omladinske banke s nagradama i priznanjima"),
+    ],
   },
   how: {
     title: "KAKO te podržavamo?",
@@ -38,7 +41,7 @@ const landing: InitialContent<LandingContent> = {
       createCard("", "Plavi grant do 10.000 KM"),
       createCard("", "Edukacije, mentorstvo i umrežavanje"),
     ],
-    blocks: [],
+    blocks: [LANDING_VIDEO.HOW],
   },
   what: {
     title: "ŠTA dobijaš?",
@@ -49,11 +52,11 @@ const landing: InitialContent<LandingContent> = {
       createCard(CONTENT_ICON.BUILDING_2, "Razvijaš preduzetničke vještine i pokrećeš ili dodatno razvijaš svoj inovativni biznis"),
       createCard(CONTENT_ICON.GRADUATION_CAP, "Dobijaš reputaciju i prepoznatljivost koja te ističe u poslovnom svijetu"),
     ],
-    blocks: [],
+    blocks: [LANDING_VIDEO.WHAT],
   },
   callToAction: {
-    title: "Počnite vašu skills journey",
-    description: "Ne čekajte više. Vaš razvoj počinje danas kroz praktične projekte.",
+    title: "Počni svoj skills journey",
+    description: "Ne čekaj više. Tvoj razvoj počinje danas kroz praktične projekte.",
     button: { label: "Počni odmah", link: CLIENT_ROUTE.SIGN_IN },
   },
 };

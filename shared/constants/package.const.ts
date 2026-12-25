@@ -5,6 +5,9 @@ export const PACKAGE_NAME_MAX_LENGTH = 80;
 /** Gornja granica paketa po osobi; štiti server od neograničenog ulaza. */
 export const USER_PACKAGES_MAX = 100;
 
+/** Vrijednost filtera paketa za osobe koje nemaju nijedan paket osim onog koji imaju svi. */
+export const NO_PACKAGE = "none";
+
 /** Paketi koje pravi aplikacija; ne mogu se preimenovati ni obrisati. */
 export const SYSTEM_PACKAGE = {
   /** Imaju ga svi, bez dodjele; akcije mu mijenja samo system admin. */

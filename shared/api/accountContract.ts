@@ -1,7 +1,7 @@
-import type { PersonalData } from "../validation/account.schema";
+import type { NotificationPreferences, PersonalData } from "../validation/account.schema";
 import type { CurrentUser } from "./authContract";
 
-export type { PersonalData };
+export type { NotificationPreferences, PersonalData };
 
 /** Vlastiti profil prijavljene osobe. */
 export interface OwnProfile extends Pick<CurrentUser, "email" | "firstName" | "lastName"> {

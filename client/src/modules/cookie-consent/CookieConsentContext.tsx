@@ -16,6 +16,13 @@ interface CookieConsentValue {
 
 const CookieConsentContext = createContext<CookieConsentValue | null>(null);
 
+/** Naslov javne stranice inače ne prima fokus. */
+function focusableHeading(): HTMLElement | null {
+  const heading = document.querySelector("h1");
+  if (heading && !heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+  return heading;
+}
+
 export function CookieConsentProvider({ children }: { children: ReactNode }) {
   const [consent, setConsent] = useState(readConsent);
   const [settingsRequest, setSettingsRequest] = useState(0);
@@ -40,7 +47,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
   const closeSettings = useCallback(() => setSettingsRequest(0), []);
   const saveChoice = useCallback((choice: ConsentChoice) => {
     // Poslije prvog izbora nema dugmeta na koje bi se fokus vratio, pa ide na naslov stranice.
-    opener.current ??= document.querySelector("h1");
+    opener.current ??= focusableHeading();
     storeConsent(choice);
     channel.current?.postMessage(null);
     setConsent(choice);

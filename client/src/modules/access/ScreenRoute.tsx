@@ -1,8 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Redirect } from "wouter";
+import { Link, Redirect } from "wouter";
 import type { ScreenKey } from "@shared/access/catalog";
 import { CLIENT_ROUTE } from "../../app/clientRoutes.const";
+import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { LoadError } from "../../components/ui/LoadError";
 import { LoadingState } from "../../components/ui/LoadingState";
 import { PageCard } from "../../components/ui/PageCard";
@@ -26,6 +27,9 @@ export function ScreenRoute({ screen, children }: { screen: ScreenKey; children:
     ) : (
       <PageCard title={t("noAccess.title")} width="form">
         <p>{t("noAccess.text")}</p>
+        <Link href={CLIENT_ROUTE.HOME} className={`${BUTTON_STYLE.primary} mt-4 w-full`}>
+          {t("notFound.home")}
+        </Link>
       </PageCard>
     );
   }

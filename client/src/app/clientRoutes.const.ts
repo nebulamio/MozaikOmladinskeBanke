@@ -1,6 +1,7 @@
 import { SCREEN, type ScreenKey } from "@shared/access/catalog";
 import { NEW_PASSWORD_PATH } from "@shared/constants/passwordResetLink.const";
 import { normalizePath } from "@shared/pages/normalizePath";
+import { CALL_PATH_PATTERN, CALLS_PATH } from "@shared/constants/call.const";
 import { PUBLIC_PAGE, PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
 
 export const CLIENT_ROUTE = {
@@ -19,7 +20,9 @@ export const CLIENT_ROUTE = {
   PRIVACY_POLICY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PRIVACY_POLICY],
   PAYMENT_SECURITY: PUBLIC_PAGE_PATH[PUBLIC_PAGE.PAYMENT_SECURITY],
   YOUTH_BANKS: "/omladinske-banke",
-  CALLS: "/pozivi",
+  CALLS: CALLS_PATH,
+  /** Javna stranica jednog poziva. */
+  CALL: CALL_PATH_PATTERN,
   SUPPORT_PROJECTS: "/podrzi-projekte",
   RESULTS: PUBLIC_PAGE_PATH[PUBLIC_PAGE.RESULTS],
   CALENDAR: "/kalendar",
@@ -52,6 +55,8 @@ export const SETTINGS_ROUTE: Record<SettingsSection, string> = {
 export const SCREEN_ROUTE: Record<ScreenKey, string> = {
   [SCREEN.BANKS]: "/banke",
   [SCREEN.BANK_PEOPLE]: "/banke-ljudi",
+  // Javna lista je na `/pozivi`, pa administracija ima svoju adresu.
+  [SCREEN.CALLS]: "/upravljanje-pozivima",
   [SCREEN.USERS]: "/korisnici",
   [SCREEN.PACKAGES]: "/paketi",
   [SCREEN.USER_BANKS]: "/osobe-banke",
@@ -79,9 +84,15 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   CLIENT_ROUTE.HELP,
 ]);
 
+/** Javna lista poziva ili stranica jednog poziva. */
+export function isCallsRoute(location: string): boolean {
+  const path = normalizePath(location);
+  return path === CLIENT_ROUTE.CALLS || path.startsWith(`${CLIENT_ROUTE.CALLS}/`);
+}
+
 /** Javna stranica: prijavljena osoba je vidi kao posjetilac, bez menija aplikacije. */
 export function isPublicRoute(location: string): boolean {
-  return PUBLIC_ROUTES.has(normalizePath(location));
+  return PUBLIC_ROUTES.has(normalizePath(location)) || isCallsRoute(location);
 }
 
 /** Adresa ekrana ili stranice ispod njega. */

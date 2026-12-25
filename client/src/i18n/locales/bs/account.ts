@@ -17,6 +17,14 @@ export const account = {
     submit: "Sačuvaj",
     saved: "Podaci su sačuvani.",
   },
+  notifications: {
+    title: "Postavke obavještenja",
+    inApp: "In-app notifikacije",
+    inAppHint: "Obavještenja unutar aplikacije (zvono)",
+    email: "Email notifikacije",
+    emailHint: "Obavještenja putem email adrese",
+    saved: "Postavke obavještenja su sačuvane.",
+  },
   password: {
     current: "Trenutna lozinka",
     submit: "Promijeni lozinku",

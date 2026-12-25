@@ -1,17 +1,14 @@
-import { useEffect } from "react";
 import { PUBLIC_PAGE } from "@shared/constants/publicPage.const";
 import { getTabTitle } from "@shared/pages/pageTitle";
 import type { PageSeo } from "@shared/validation/pageSeo.schema";
+import { useDocumentTitle } from "../../../components/ui/useDocumentTitle";
 import { EditablePage } from "../editor/EditablePage";
 import { usePageValue } from "../editor/PageContentContext";
 import { LandingSections } from "./LandingSections";
 import { useDefaultLandingContent } from "./useDefaultLandingContent";
 
 function LandingTabTitle() {
-  const title = getTabTitle(usePageValue<PageSeo>("seo"), null);
-  useEffect(() => {
-    document.title = title;
-  }, [title]);
+  useDocumentTitle(getTabTitle(usePageValue<PageSeo>("seo"), null));
   return null;
 }
 

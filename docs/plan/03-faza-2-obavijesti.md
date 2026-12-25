@@ -153,7 +153,7 @@ Počinje s prvim modulom koji šalje obavijest o radu u aplikaciji. Redoslijed:
 | 3 | Red za email s ponovnim pokušajima (1, 5, 30 i 120 min); „Pošalji ponovo“ u dnevniku | neuspjelo slanje se samo ponovi; kod se nikad ne ponavlja |
 | 4 | Primaoci: iz događaja (autor, tim, pozvana osoba, donator) i osobe s akcijom na banci i godini | obavijest dobije samo osoba koja ima akciju na toj banci |
 | 5 | Zvono, stranica Obavijesti, WebSocket | nova obavijest stigne bez osvježavanja; pročitano se pamti |
-| 6 | Postavke obavijesti osobe | isključena vrsta ne stiže; emailovi o računu se ne mogu isključiti |
+| 6 | Postavke obavijesti osobe: prekidači i kolone postoje od 25.12.2026 (`07-profil-postavke.md`), ostaje da ih slanje poštuje | isključena vrsta ne stiže; emailovi o računu se ne mogu isključiti |
 | 7 | Ekran Izgled emaila (boje, tekst dugmeta, tri podnožja) | izmjena se vidi u sljedećem emailu |
 | 8 | Uvoz svih starih šablona (tekst neizmijenjen; primaoci se prevode iz uloga u akcije) | broj i tekst šablona jednaki izvozu; razlike u izvještaju |
 | 9 | Recenzenti, 390 px, tehnička dokumentacija, mapa prenosa | nema otvorenih nalaza |

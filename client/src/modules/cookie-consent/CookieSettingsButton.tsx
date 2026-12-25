@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { BUTTON_STYLE } from "../../components/ui/buttonStyles";
+import { BUTTON_STYLE, FLOATING_BUTTON_STYLE } from "../../components/ui/buttonStyles";
 import { CookieIcon } from "../../components/ui/icons";
 import { I18N_NAMESPACE } from "../../i18n/namespaces";
 import { useCookieConsent } from "./CookieConsentContext";
@@ -17,7 +17,7 @@ export function CookieSettingsCornerButton({ hasDock }: { hasDock: boolean }) {
       aria-label={t("settings")}
       title={t("settings")}
       // Na uskom ekranu je u samom uglu „Šta čeka mene“, pa je dugme iznad njega.
-      className={`fixed z-5 size-touch place-items-center rounded-panel border border-divider bg-card text-muted shadow-panel transition-colors not-[[hidden]]:grid hover:text-ink max-lg:right-3 lg:right-1 lg:bottom-4 lg:size-control ${hasDock ? "max-lg:bottom-18" : "max-lg:bottom-4"}`}
+      className={`${FLOATING_BUTTON_STYLE} size-touch place-items-center rounded-panel border border-divider bg-card text-muted shadow-panel transition-colors not-[[hidden]]:grid hover:text-ink max-lg:right-3 lg:right-1 lg:bottom-4 lg:size-control ${hasDock ? "max-lg:bottom-18" : "max-lg:bottom-4"}`}
     >
       <CookieIcon />
     </button>

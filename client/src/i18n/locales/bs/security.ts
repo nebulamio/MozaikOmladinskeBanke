@@ -116,6 +116,7 @@ export const security = {
   event: {
     view: "Detalji: {{type}}, {{date}}",
     review: "Označi kao pregledano",
+    reviewItem: "Označi kao pregledano: {{type}}, {{date}}",
     reviewDone: "Upozorenje je označeno kao pregledano.",
     attempts: "Neuspjelih pokušaja u {{autoBlockWindowMinutes}} minuta: {{count}}",
     rangeChanged: "{{from}} → {{to}}",

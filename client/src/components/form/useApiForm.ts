@@ -17,6 +17,24 @@ interface ApiFormOptions<TInput extends FieldValues, TOutput> {
   fieldByErrorKey?: Partial<Record<ErrorKeyValue, Path<TInput>>>;
 }
 
+const INCOMPLETE_DATE_ERROR: Record<string, ErrorKeyValue> = {
+  date: ErrorKey.VALIDATION.DATE_INVALID,
+  "datetime-local": ErrorKey.VALIDATION.DATE_TIME_INVALID,
+};
+
+/**
+ * Polja s nepotpunim datumom (npr. dan bez godine). Browser za njih daje praznu vrijednost,
+ * pa bi se neobavezan datum bez ove provjere sačuvao kao prazan, bez ikakve poruke.
+ */
+function findIncompleteDates(target: EventTarget | null): { name: string; errorKey: ErrorKeyValue }[] {
+  if (!(target instanceof HTMLFormElement)) return [];
+  return [...target.elements].flatMap((element) => {
+    if (!(element instanceof HTMLInputElement) || !element.validity.badInput) return [];
+    const errorKey = INCOMPLETE_DATE_ERROR[element.type];
+    return errorKey ? [{ name: element.name, errorKey }] : [];
+  });
+}
+
 /** Forma koja se provjerava zajedničkom shemom i greške servera prikazuje uz polje na koje se odnose. */
 export function useApiForm<TInput extends FieldValues, TOutput>(options: ApiFormOptions<TInput, TOutput>) {
   const { schema, defaultValues, onSubmit, fieldByErrorKey = {} } = options;
@@ -54,6 +72,14 @@ export function useApiForm<TInput extends FieldValues, TOutput>(options: ApiForm
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
     if (isRunning.current) return;
+    const incompleteDates = findIncompleteDates(event.currentTarget).filter(({ name }) => name in form.getValues());
+    if (incompleteDates.length > 0) {
+      setServerMessage(null);
+      incompleteDates.forEach(({ name, errorKey }, index) => {
+        form.setError(name as Path<TInput>, { message: errorKey }, { shouldFocus: index === 0 });
+      });
+      return;
+    }
     isRunning.current = true;
     try {
       await sendValues(event);

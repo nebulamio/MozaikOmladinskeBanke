@@ -6,11 +6,9 @@ import { HeadingSection } from "../content/HeadingLevel";
 import { EditableButton } from "../editor/EditableButton";
 import { EditableText } from "../editor/EditableText";
 import { LandingCards, type LandingCardsLook } from "./LandingCards";
+import { FULL_WIDTH_STYLE } from "../../../components/ui/fullWidthStyle";
 import { StatMosaic } from "./StatMosaic";
 
-/** Podloga ili linija do ivica ekrana, a sadržaj ostaje u širini stranice. Ista računica kao za blok „Banner“ (`TextBlocks.tsx`). */
-const FULL_WIDTH_STYLE =
-  "relative isolate before:absolute before:inset-y-0 before:left-[calc(50%-50cqw+var(--content-shift,0px))] before:-z-1 before:w-[100cqw]";
 const SECTION_SPACE_STYLE = "py-12 @4xl:py-20";
 const SECTION_TITLE_STYLE = "font-heading text-2xl leading-tight font-bold tracking-tight text-balance sm:text-4xl";
 const BUTTON_SIZE_STYLE = "px-6 py-3.5 text-base";

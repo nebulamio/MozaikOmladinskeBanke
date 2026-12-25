@@ -6,7 +6,7 @@ import type { SupportTicketListQuery } from "@shared/validation/support.schema";
 import type { DbExecutor } from "../../db/client";
 import { countWhere } from "../../db/countWhere";
 import { isWithinDays } from "../../db/dateRange";
-import { containsText } from "../../db/search";
+import { containsFoldedText } from "../../db/search";
 
 const sender = alias(users, "sender");
 const assignee = alias(users, "assignee");
@@ -32,7 +32,7 @@ function matchesSearch(text: string): SQL | undefined {
     || ' ' || coalesce(${sender.firstName} || ' ' || ${sender.lastName}, '')`;
   const ticketNumber = TICKET_NUMBER_PATTERN.exec(text)?.[1];
   return or(
-    containsText(searched, text),
+    containsFoldedText(searched, text),
     ticketNumber === undefined ? undefined : eq(supportTickets.id, Number(ticketNumber)),
   );
 }

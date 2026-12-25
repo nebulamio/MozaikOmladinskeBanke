@@ -61,7 +61,8 @@ export function DateRangeFilter({ label, from, to, onChange }: DateRangeFilterPr
           locale={CALENDAR_LOCALE[currentLocale()]}
           selected={selected}
           defaultMonth={selected.to ?? selected.from}
-          onSelect={(range) => onChange({ from: toDate(range?.from), to: toDate(range?.to) })}
+          // Klik na izabran dan kalendar javlja kao prazan raspon; i tada počinje novi, od tog dana.
+          onSelect={(range, day) => onChange({ from: toDate(range?.from ?? day), to: toDate(range?.to) })}
           className="mx-auto w-fit"
           style={CALENDAR_STYLE}
           modifiersClassNames={{ today: "underline" }}

@@ -76,13 +76,20 @@ export function plainText(nodes: readonly (RichTextNode | RichTextInline | RichT
     .join("");
 }
 
-export const richTextSchema = z
-  .object({
-    type: z.literal("doc"),
-    content: z.array(z.union([paragraph, heading, listSchema(LIST_DEPTH_MAX)])),
-  })
-  .refine(({ content }) => plainText(content).trim() !== "", { error: ErrorKey.VALIDATION.TEXT_REQUIRED })
-  .refine(({ content }) => plainText(content).length <= PAGE_TEXT_MAX_LENGTH.RICH_TEXT, {
-    error: ErrorKey.VALIDATION.TEXT_TOO_LONG,
-  });
+const document = z.object({
+  type: z.literal("doc"),
+  content: z.array(z.union([paragraph, heading, listSchema(LIST_DEPTH_MAX)])),
+});
+type RichTextDocument = z.infer<typeof document>;
+
+export const isRichTextEmpty = ({ content }: RichTextDocument): boolean => plainText(content).trim() === "";
+const isWithinLimit = ({ content }: RichTextDocument) => plainText(content).length <= PAGE_TEXT_MAX_LENGTH.RICH_TEXT;
+
+export const richTextSchema = document
+  .refine((value) => !isRichTextEmpty(value), { error: ErrorKey.VALIDATION.TEXT_REQUIRED })
+  .refine(isWithinLimit, { error: ErrorKey.VALIDATION.TEXT_TOO_LONG });
+/** Smije ostati prazan; tada se na stranici ne prikazuje. */
+export const optionalRichTextSchema = document.refine(isWithinLimit, { error: ErrorKey.VALIDATION.TEXT_TOO_LONG });
 export type RichText = z.infer<typeof richTextSchema>;
+
+export const EMPTY_RICH_TEXT: RichText = { type: "doc", content: [{ type: "paragraph", attrs: { textAlign: null } }] };

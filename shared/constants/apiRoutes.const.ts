@@ -21,11 +21,15 @@ export const API_ROUTES = {
     RESET_PASSWORD: `${AUTH_PREFIX}/password/reset`,
     /** Nova lozinka preko linka koji je poslao system admin. */
     RESET_PASSWORD_BY_LINK: `${AUTH_PREFIX}/password/reset-link`,
+    /** Da li link još važi; ne troši ga. POST, da token ne ostane u dnevnicima pristupa. */
+    CHECK_RESET_LINK: `${AUTH_PREFIX}/password/reset-link/check`,
   },
   /** Račun prijavljene osobe; osoba se uzima iz sesije. */
   ACCOUNT: {
     /** GET čita, PUT upisuje ime, prezime i lične podatke. */
     PROFILE: `${ACCOUNT_PREFIX}/profile`,
+    /** GET čita, PUT upisuje koje obavijesti osoba prima. */
+    NOTIFICATION_PREFERENCES: `${ACCOUNT_PREFIX}/notification-preferences`,
     CHANGE_PASSWORD: `${ACCOUNT_PREFIX}/password/change`,
     DEACTIVATE: `${ACCOUNT_PREFIX}/deactivate`,
   },
@@ -69,6 +73,25 @@ export const API_ROUTES = {
     YEAR_TEAM_MEMBER: `${API_PREFIX}/banks/:id/years/:year/team/:userId`,
     /** Banke koje imaju izabranu godinu, za padajuće izbore. */
     OPTIONS: `${API_PREFIX}/bank-options`,
+  },
+  CALLS: {
+    /** GET lista, POST novi poziv. */
+    LIST: `${API_PREFIX}/calls`,
+    /** GET poziv u obliku forme, PUT izmjena, DELETE brisanje. */
+    DETAILS: `${API_PREFIX}/calls/:id`,
+    /** Godine koje ima bar jedna banka, od najnovije. */
+    YEARS: `${API_PREFIX}/call-years`,
+    /** Banke koje se nude u formi poziva. */
+    BANK_OPTIONS: `${API_PREFIX}/call-bank-options`,
+    /** Sadržaj stranice poziva za uređivanje: GET čita i sakrivene blokove, PUT upisuje cijeli novi sadržaj. */
+    PAGE: `${API_PREFIX}/calls/:id/page`,
+  },
+  /** Ono što vidi posjetilac. */
+  PUBLIC_CALLS: {
+    LIST: `${API_PREFIX}/public-calls`,
+    /** Broj poziva po statusu; ne zavisi od filtera. */
+    STATS: `${API_PREFIX}/public-call-stats`,
+    DETAILS: `${API_PREFIX}/public-calls/:slug`,
   },
   BANK_PEOPLE: {
     LIST: `${API_PREFIX}/bank-people`,
@@ -154,4 +177,8 @@ export function withId(route: string, id: number | string): string {
 
 export function withPageKey(route: string, key: PublicPageKey): string {
   return route.replace(":key", key);
+}
+
+export function withSlug(route: string, slug: string): string {
+  return route.replace(":slug", slug);
 }

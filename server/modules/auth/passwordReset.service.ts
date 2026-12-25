@@ -9,12 +9,13 @@ import { ipSubject } from "../../rate-limit/clientSubject";
 import { consumeOrThrow, tryConsume } from "../../rate-limit/rateLimit.service";
 import { hashPassword } from "../../security/password";
 import { deleteUserAuthCodes } from "./authCode.repository";
-import { CODE_CHECK, consumeAuthCode, consumeResetLinkToken, parseResetLinkToken } from "./authCode.service";
+import { CODE_CHECK, consumeAuthCode, consumeResetLinkToken, isResetLinkTokenValid, parseResetLinkToken } from "./authCode.service";
 import { sendAuthCode } from "./authCodeEmail";
 import { codeInvalid, resetLinkInvalid } from "./authErrors";
 import { deleteUserSessions } from "./session.repository";
 import {
   discardUnverifiedRegistration,
+  findAccount,
   findAccountByEmail,
   lockAccount,
   markEmailVerified,
@@ -50,6 +51,15 @@ export async function resetPassword(input: ResetPasswordInput, context: RequestC
     return (await consumeAuthCode(tx, owner, input.code)) === CODE_CHECK.VALID;
   });
   if (!isReset) throw codeInvalid();
+}
+
+/** Provjera pri otvaranju linka, da osoba ne upisuje lozinku uzalud. Svaki neuspjeh ima isti odgovor. */
+export async function checkResetLink(rawToken: string | undefined, context: RequestContext): Promise<void> {
+  await consumeOrThrow([{ rule: RATE_LIMIT_RULE.PASSWORD_RESET_LINK_CHECK_PER_IP, subject: ipSubject(context.ip) }]);
+  const token = rawToken === undefined ? undefined : parseResetLinkToken(rawToken);
+  if (!token || !(await isResetLinkTokenValid(db, token))) throw resetLinkInvalid();
+  const account = await findAccount(db, token.userId);
+  if (account?.status !== USER_STATUS.ACTIVE) throw resetLinkInvalid();
 }
 
 /** Link koji je osobi poslao system admin; ishod je isti kao kod koda iz emaila. */

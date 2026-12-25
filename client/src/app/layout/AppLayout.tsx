@@ -5,9 +5,10 @@ import { useMyAccess } from "../../modules/access/useMyAccess";
 import { MosaicMotionProvider } from "../../components/ui/mosaic/MosaicMotionContext";
 import { CookieBanner } from "../../modules/cookie-consent/CookieBanner";
 import { CookieSettingsCornerButton } from "../../modules/cookie-consent/CookieSettingsButton";
-import { CLIENT_ROUTE, isPublicRoute } from "../clientRoutes.const";
+import { CLIENT_ROUTE, isCallsRoute, isPublicRoute } from "../clientRoutes.const";
 import { useServerCanonical } from "../useServerCanonical";
 import { AppHeader } from "./AppHeader";
+import { PageActionsSlot } from "./PageActions";
 import { Sidebar } from "./Sidebar";
 import { useReturnPath } from "./useReturnPath";
 import { WaitingDock } from "./WaitingDock";
@@ -23,10 +24,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
   // Dok osoba ne dopuni lične podatke, meni aplikacije joj ne treba: ništa iz njega ne bi radilo.
   const isInMySpace = Boolean(user) && !user?.mustCompleteProfile && !isPublic;
   const returnPath = useReturnPath(isInMySpace);
-  const isLanding = location === CLIENT_ROUTE.LANDING;
-  // Landing, prijava i registracija (`AuthPage`) su na bijelom; ostale stranice bez menija zadržavaju podlogu ispod kartice.
+  // Landing, pozivi, prijava i registracija (`AuthPage`) su na bijelom; ostale stranice bez menija zadržavaju podlogu ispod kartice.
+  const isOnWhite = location === CLIENT_ROUTE.LANDING || isCallsRoute(location);
   const pageBackgroundStyle = isInMySpace ? "bg-canvas" : "has-data-auth-page:bg-card";
-  const backgroundStyle = isLanding ? "bg-card" : pageBackgroundStyle;
+  const backgroundStyle = isOnWhite ? "bg-card" : pageBackgroundStyle;
 
   useServerCanonical(location);
 
@@ -35,7 +36,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [location]);
 
   return (
-    <div className={`flex min-h-dvh flex-col ${backgroundStyle}`}>
+    <div className={`group/layout flex min-h-dvh flex-col ${backgroundStyle}`}>
       {/* Prvo u redoslijedu, da se do njega tastaturom dođe odmah. */}
       <CookieBanner />
       <AppHeader
@@ -44,6 +45,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         isInMySpace={isInMySpace}
         returnPath={returnPath}
       />
+      <PageActionsSlot />
       <div className="flex flex-1">
         {isInMySpace && <Sidebar screens={screens} isSystemAdmin={isSystemAdmin} />}
         {/* Dodatni razmak: „Šta čeka mene“ stoji uz ivicu, a na uskom ekranu preko dna liste; tamo je i dugme za kolačiće. */}

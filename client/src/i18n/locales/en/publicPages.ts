@@ -2,6 +2,7 @@ import { CONTENT_ICON } from "@shared/constants/pageBlock.const";
 import { PUBLIC_PAGE_TEXTS } from "@shared/i18n/publicPageTexts";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { createCard } from "../../../modules/public-pages/content/createCard";
+import { createLandingPhoto, LANDING_VIDEO } from "../../../modules/public-pages/landing/landingMedia";
 import type { publicPages as bsPublicPages } from "../bs/publicPages";
 
 export const publicPages: typeof bsPublicPages = {
@@ -317,14 +318,14 @@ export const publicPages: typeof bsPublicPages = {
   },
   landing: {
     hero: {
-      title: "Develop future skills by contributing to your community or building an innovative business",
+      title: "We build local communities. We build opportunities for young people.",
       subtitle: PUBLIC_PAGE_TEXTS.en.landingSubtitle,
       button: { label: "Start your skills journey", link: CLIENT_ROUTE.SIGN_IN },
-      statsTitle: "Mozaik Youth Banks in numbers:",
+      statsTitle: "Mozaik Youth Banks since 2008",
       stats: [
-        { value: "6,000+", label: "Completed projects" },
-        { value: "550+", label: "Supported businesses" },
-        { value: "88,000+", label: "Volunteers" },
+        { value: "6,038", label: "Completed projects" },
+        { value: "463", label: "Supported businesses" },
+        { value: "88,279", label: "Volunteers" },
       ],
       blocks: [],
     },
@@ -337,7 +338,9 @@ export const publicPages: typeof bsPublicPages = {
         createCard(CONTENT_ICON.TARGET, "You create positive change locally and/or develop an innovative business"),
         createCard(CONTENT_ICON.ROCKET, "You gain practical experience and take a significant career step"),
       ],
-      blocks: [],
+      blocks: [
+        createLandingPhoto("Mozaik Youth Bank participants with their awards and certificates"),
+      ],
     },
     how: {
       title: "HOW do we support you?",
@@ -348,7 +351,7 @@ export const publicPages: typeof bsPublicPages = {
         createCard("", "Blue grant up to BAM 10,000"),
         createCard("", "Education, mentoring and networking"),
       ],
-      blocks: [],
+      blocks: [LANDING_VIDEO.HOW],
     },
     what: {
       title: "WHAT do you get?",
@@ -359,7 +362,7 @@ export const publicPages: typeof bsPublicPages = {
         createCard(CONTENT_ICON.BUILDING_2, "You develop entrepreneurial skills and start or grow your innovative business"),
         createCard(CONTENT_ICON.GRADUATION_CAP, "You gain a reputation and recognition that sets you apart in the business world"),
       ],
-      blocks: [],
+      blocks: [LANDING_VIDEO.WHAT],
     },
     callToAction: {
       title: "Start your skills journey",

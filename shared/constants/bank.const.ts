@@ -13,6 +13,9 @@ export const MUNICIPALITY_TYPE = {
 } as const;
 export type MunicipalityType = (typeof MUNICIPALITY_TYPE)[keyof typeof MUNICIPALITY_TYPE];
 
+/** U bazi stoji samo mjesto, a pretraga prima i puni naziv, npr. „Omladinska banka Doboj“. */
+export const BANK_NAME_PREFIX = "Omladinska banka";
+
 export const BANK_PLACE_MAX_LENGTH = 100;
 /** OB ID, npr. „GRČ“. */
 export const BANK_CODE_MAX_LENGTH = 10;
@@ -60,6 +63,12 @@ export const BUDGET_SOURCE = {
   FM: "fm",
 } as const;
 export type BudgetSource = (typeof BUDGET_SOURCE)[keyof typeof BUDGET_SOURCE];
+
+/** Iz koje namjene budžeta banke se finansira koja vrsta granta. */
+export const GRANT_BUDGET_CATEGORY = {
+  [GRANT_TYPE.ORANGE]: BUDGET_CATEGORY.PROJECTS,
+  [GRANT_TYPE.BLUE]: BUDGET_CATEGORY.BUSINESSES,
+} as const satisfies Record<GrantType, BudgetCategory>;
 
 /** Najviše banaka koje jedna osoba može dobiti za godinu; BiH ima manje općina i gradova. */
 export const USER_BANKS_MAX = 200;

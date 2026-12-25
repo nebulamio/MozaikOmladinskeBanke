@@ -82,7 +82,7 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 
 | Tabela | Šta čuva |
 |---|---|
-| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave (uslovi i privatnost su oba upisana ili oba prazna; prazni su kod računa koji je napravio system admin); `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza) |
+| `users` | račun: email, ime, prezime, heš lozinke, status, datumi potvrde, prihvatanja uslova i zadnje prijave (uslovi i privatnost su oba upisana ili oba prazna; prazni su kod računa koji je napravio system admin); `is_system_admin` ima samo jedna osoba, čiji račun mora biti aktivan i potvrđen (to čuva baza); `notif_in_app` i `notif_email`: koje obavijesti osoba prima |
 | `user_profiles` | telefon, grad, datum rođenja, spol, pripadnost grupama; jedan red po osobi. System admin iz seeda ga nema |
 | `auth_codes` | kod za potvrdu emaila ili novu lozinku, samo kao heš; jedan po osobi i namjeni |
 | `user_sessions` | sesije; samo heš tokena |
@@ -106,6 +106,9 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `bank_year_budgets` | plan budžeta za godinu, jedan red po izvoru (OOG, FM) i namjeni (program, projekti, biznisi); neunesen iznos je prazan, a zbirovi se računaju |
 | `bank_team` | tim banke za jednu godinu: osoba, banka, godina i uloga. Asistent, koordinator i savjetnik mogu biti samo u jednoj banci po godini (čuva i baza). Red se briše, a trag ostaje u `access_audit` (`bank_team_added`, `bank_team_removed`) |
 | `user_banks` | banke koje je osobi za jednu godinu dodijelio system admin, bez uloge. Red se briše, a trag ostaje u `access_audit` (`user_banks_changed`) |
+| `calls` | pozivi: naslov, adresa stranice (`slug`, jedinstven među neobrisanim), opis, vrsta granta, godina, ručno izabran status i oznaka da ga određuju datumi, datumi prijava i crowdfundinga (s vremenom), datumi aktivnosti, rok za izvještaj, granice tima i godina, link za podršku, slika i verzija. Plavi poziv nema tim, gornju granicu godina ni crowdfunding (prazno). Budžet se ne čuva. Briše se kroz `deleted_at` |
+| `call_banks` | banke poziva, jedan red po pozivu i banci; izmjena poziva upisuje samo razliku |
+| `call_pages` | dio stranice poziva koji se uređuje na stranici (JSON): tekst dugmeta, tri brojke, blokovi, „Trebaš pomoć?“, traka na dnu i SEO podaci; jedan red po pozivu, nastaje pri prvom čuvanju |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga `db:migrate` drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
@@ -142,8 +145,11 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/auth/password/forgot` | javna | 204 |
 | `POST /api/auth/password/reset` | javna | 204 |
 | `POST /api/auth/password/reset-link` | javna | 204; nova lozinka preko linka koji je poslao system admin |
+| `POST /api/auth/password/reset-link/check` | javna | 204 dok link važi; ne troši ga. Stranica ga zove pri otvaranju, pa istekao link odmah javlja grešku |
 | `GET /api/account/profile` | prijavljena osoba | 200 ime, prezime, email i lični podaci (`personal`, `null` za račun bez njih) |
 | `PUT /api/account/profile` | prijavljena osoba | 204 |
+| `GET /api/account/notification-preferences` | prijavljena osoba | 200 `{ notifInApp, notifEmail }` |
+| `PUT /api/account/notification-preferences` | prijavljena osoba | 204 |
 | `POST /api/account/password/change` | prijavljena osoba | 204; 400 `ACCOUNT_PASSWORD_INCORRECT` |
 | `POST /api/account/deactivate` | prijavljena osoba | 204 i brisanje kolačića; 403 `ACCOUNT_SYSTEM_ADMIN_LOCKED` |
 
@@ -167,7 +173,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/public-pages/:key/content` | javno | 200 sadržaj bez sakrivenih blokova; `content` je `null` dok stranica nije sačuvana |
 | `GET /api/public-pages/:key/draft` | akcija ekrana kojem stranica pripada | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
 | `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
-| `POST /api/images` | uređivanje bar jedne vrste stranica | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
+| `POST /api/images` | uređivanje bar jedne vrste stranica ili `pozivi.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
 | `POST /api/support-tickets` | javno | forma s fajlovima; 204 |
 | `GET /api/support-tickets` | `podrska.pregled` | 200 lista |
@@ -202,6 +208,17 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/bank-people/bulk-add` | `banke-ljudi.dodijeli` | 200 `{ added, skipped }`; tijelo `year`, `userIds` (do 500) i `bankIds` (do 100); 403 `ACCESS_OWN_ACCESS` |
 | `POST /api/bank-people/bulk-remove` | `banke-ljudi.dodijeli` | 200 `{ removed }`; tijelo `year`, `userIds`, `bankIds`; 403 `ACCESS_OWN_ACCESS` |
 | `GET /api/bank-options?year=` | `banke-ljudi.pregled` ili `osobe-banke.pregled` | 200 banke koje imaju tu godinu |
+| `GET /api/calls` | `pozivi.pregled` | 200 lista s budžetom i brojem banaka; filteri `grantType`, `year`, `status` (onaj koji poziv trenutno ima), `applicationsFrom` i `applicationsTo` (period prijava), a `q` traži naslov bez razlike u kvačicama |
+| `GET /api/calls/:id` | `pozivi.pregled` | 200 poziv kako ga čita forma, s bankama i verzijom; 404 `CALL_NOT_FOUND` |
+| `POST /api/calls` | `pozivi.uredi` | 201 `{ id }`; 409 `CALL_SLUG_TAKEN`, `CALL_BANK_NOT_ELIGIBLE` |
+| `PUT /api/calls/:id` | `pozivi.uredi` | 204; isti 409 i `CALL_VERSION_CONFLICT` |
+| `DELETE /api/calls/:id` | `pozivi.obrisi` | 204 |
+| `GET /api/call-years` | `pozivi.pregled` | 200 godine koje ima bar jedna banka, od najnovije |
+| `GET /api/call-bank-options?year=&grantType=` | `pozivi.uredi` | 200 aktivne banke koje imaju tu godinu, s planom budžeta i brojem grantova za tu vrstu; uz `callId` i banke koje poziv već ima |
+| `GET`, `PUT /api/calls/:id/page` | `javne-stranice.uredi` | cijeli sadržaj stranice poziva i verzija (`content` je `null` dok nije sačuvana); `PUT` 204, 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
+| `GET /api/public-calls?status=` | javna | 200 pozivi jednog statusa (obavezan), s budžetom i brojem banaka; `grantType`, `page`, `pageSize` |
+| `GET /api/public-call-stats` | javna | 200 broj poziva po statusu |
+| `GET /api/public-calls/:slug` | javna | 200 poziv, njegove banke s budžetom i sadržaj stranice bez sakrivenih blokova; 404 `CALL_NOT_FOUND` |
 | `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
 | `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
 | `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
@@ -297,6 +314,7 @@ Plan: `docs/plan/07-profil-postavke.md`. Server: `server/modules/account/`, klij
 - Rute rade samo nad osobom iz sesije i ne primaju ID, pa nemaju akciju u katalogu.
 - **Profil:** osoba mijenja ime, prezime, telefon, grad, datum rođenja i spol, po istim pravilima kao u registraciji (`personNameShape` i `personalDataShape` u `shared/validation/auth.schema.ts`). Email i pripadnost grupama se ne mijenjaju. Poslije izmjene se osvježava kontakt u Brevu.
 - Račun bez ličnih podataka (system admin) šalje `personal: null` i mijenja samo ime. Zahtjev koji se ne slaže s računom dobija 409 `USER_PERSONAL_DATA_MISMATCH`.
+- **Postavke obavještenja** (kartica na „Moj profil“): in-app i email obavijesti, obje uključene dok ih osoba ne isključi (`users.notif_in_app`, `users.notif_email`). Izmjena se čuva čim se prekidač pomjeri. Slanje ih još ne čita: danas idu samo emailovi o računu (kodovi i link za lozinku), a oni se, kao u starom sistemu, ne isključuju. Prva obavijest iz dijela 2b mora provjeriti obje kolone.
 - **Promjena lozinke:** traži trenutnu lozinku. Briše ostale sesije i sve kodove osobe; sesija iz koje je promijenjena ostaje.
 - **Deaktivacija:** traži lozinku. Račun postaje suspendovan, sesije i kodovi se brišu, a u `access_audit` se upisuje `user_suspended` s osobom kao autorom. Vraća ga system admin na ekranu Korisnici. System admin svoj račun ne može deaktivirati.
 - Pogrešna lozinka u obje radnje broji se zajedno, po osobi (dio 8).
@@ -319,7 +337,7 @@ Plan: `docs/plan/07-profil-postavke.md`. Server: `server/modules/account/`, klij
 
 Katalog u `shared/access/catalog.ts` je jedini izvor: modul → ekran → akcije. Svaki ekran ima akciju pregleda, a svaka druga akcija istog ekrana je povlači sa sobom. Kod provjerava akciju, nikad ulogu.
 
-Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Dodjela uloge na banci dolazi s modulom Banke; do tada ove pakete niko nema.
+Pored system admina postoje samo 4 uloge (`shared/constants/teamRole.const.ts`): asistent, koordinator, voditelj i savjetnik. Svaka ima svoj sistemski paket s istim ključem. Akcije mu bira system admin na ekranu „Paketi“, a ne može se preimenovati, obrisati ni ručno dodijeliti. Osoba ga dobija kad joj se na banci dodijeli uloga.
 
 Paket uloge važi samo za banku i godinu u kojoj osoba ima ulogu, pa prima samo akcije ekrana označenih u katalogu s `isBankScoped` (`TEAM_ROLE_CATALOG`, `isTeamRoleAction`). Drugu akciju server odbija (`PACKAGE_ROLE_ACTION_NOT_ALLOWED`), a forma paketa je ne nudi. Takvog ekrana još nema, pa su paketi uloga prazni. Oznaku dobija prvi ekran čije rute provjeravaju banku i godinu; s njim dolazi i provjera opsega u `can()`.
 
@@ -392,7 +410,7 @@ Migracija nije potrebna.
 - Na adresi `/` svi vide landing stranicu. Osoba poslije prijave dolazi na Početnu (`/pocetna`); logo uvijek vodi na landing.
 - Javne stranice (`isPublicRoute` u `client/src/app/clientRoutes.const.ts`) prijavljena osoba vidi kao posjetilac: bez bočnog menija, obavještenja, poruka i „Šta čeka mene“. U headeru umjesto „Prijava“ i „Registracija“ ima „Nazad u moj prostor“, koje vodi na zadnju otvorenu stranicu njenog prostora (`useReturnPath`), a poslije osvježavanja na Početnu. Filteri lista se pri povratku ne pamte. Nova javna stranica se dodaje u `PUBLIC_ROUTES`.
 - Početna pozdravlja osobu; ko vidi ekran „Korisnici“, vidi i broj aktivnih računa i registracija u zadnjih 7 dana. Osoba bez ijednog ekrana vidi poruku da joj ništa nije dodijeljeno.
-- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu, osim alata u dijelu 11 Politike („Kolačići i analitika“). Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
+- Početni tekst politike privatnosti, uslova korištenja i stranice „Sigurnost plaćanja“ (`/sigurnost-placanja`) je isti kao u starom sistemu, osim alata u dijelu 11 Politike („Kolačići i praćenje“). Mijenja ga samo osoba s akcijom `pravne-stranice.uredi`, u editoru.
 
 ### Korisnici
 
@@ -404,6 +422,16 @@ Ekran je samo za system admina (`client/src/modules/users/`, `server/modules/use
 - **Izmjena:** ime, prezime, email i lični podaci, ako ih račun ima. Upisuje se samo stvarna promjena, a u historiji ostaju nazivi promijenjenih polja, bez vrijednosti. Promjena emaila briše kodove i sve prijave osobe i mijenja kontakt u Brevu (stari se uklanja).
 - **Brisanje** (`userDeletion.service.ts`) se ne može poništiti. U jednoj transakciji: brišu se sesije, kodovi, lični podaci i sve dodjele (paketi, akcije, banke, timovi); u dnevnicima aktivnosti, sigurnosnih događaja i emailova i u porukama podršci (i onim poslanim bez prijave s istog emaila) nestaju adresa, IP, uređaj, naslov i tekst emaila; račun dobija ime „Deleted User“, email `deleted_<id>@deleted.local` i `deleted_at`. Red ostaje radi historije, a email se može ponovo registrovati. Šta je račun imao ostaje u `access_audit` (`user_deleted`). Kontakt potvrđenog računa se uklanja iz Breva. Tekst i slike poruka podršci ostaju. Modul koji doda tabelu s ličnim podacima dodaje svoj korak u `anonymiseUser`.
 - **Historija pristupa** u panelu osobe čita `access_audit` te osobe, najnovije prvo, s nazivima paketa i banaka. Historija obrisanog računa se ne prikazuje.
+
+### Osobe i ekrani
+
+Ekran je samo za system admina (`client/src/modules/user-access/`, `server/modules/user-access/`). Lista ima sve neobrisane osobe osim system admina, po prezimenu i imenu, s pretragom po imenu ili emailu.
+
+- **Kolona „Paketi“** pokazuje pakete uloga koje osoba ima u timu bilo koje banke i godine (`bank_team`), pa ručno dodijeljene pakete (`user_packages`). „Korisnička zona“ se ne navodi, jer je imaju svi. Osoba bez ijednog ima „Bez dodijeljenog paketa“. Isto se vidi u panelu osobe na ekranu „Korisnici“ (`findHeldPackagesOfUsers`).
+- **Filter „Paket“** (`package` u adresi) nudi „Bez dodijeljenog paketa“ (`NO_PACKAGE`), četiri paketa uloga i pakete koje je napravio admin; „Korisnička zona“ nije u izboru. Paket uloge vraća osobe s tom ulogom u bilo kojoj banci i godini, isto kako ih broji lista paketa. Uslovi su u `server/modules/access/people.repository.ts` (`holdsPackage`, `holdsNoPackage`).
+- Iste opcije (`GET` `API_ROUTES.PACKAGES.OPTIONS`) koristi i izbor „Kopiraj akcije iz paketa“ pri pravljenju novog paketa, pa se akcije mogu kopirati i iz paketa uloge.
+- **Panel za uređivanje** (`EditUserAccessDialog`) pokazuje „Korisničku zonu“ i pakete uloga osobe kao žute kartice samo za čitanje (napomene „Imaju ga svi“ i „Kroz ulogu u timu banke“); ne mogu se ukloniti ni dodati. Akcije paketa uloge se u izboru akcija ne zaključavaju, jer važe samo za banku i godinu uloge. Server ih šalje odvojeno, u `teamRolePackages`.
+- Pojedinačne akcije osobe se vide samo u panelu za uređivanje, ne u listi.
 
 ### Banke
 
@@ -420,7 +448,7 @@ Kartica „Tim“ u panelu godine i ekran „Ljudi“ (`/banke-ljudi`) čitaju i
 
 - **Pravila** (`shared/access/teamRules.ts`, zajednička za server i prikaz, i `server/modules/banks/team/bankTeam.service.ts`): osoba u jednoj godini ima jednu ulogu; u više banaka može biti samo voditelj ili voditeljica; dodaje se samo aktivan račun s potvrđenim emailom; niko ne mijenja vlastitu dodjelu; system admin ne može biti u timu. Provjerava se uz zaključan red osobe.
 - Ekran „Ljudi“ pokazuje samo osobe koje su te godine u nekoj banci. Osoba bez banke se dodaje na kartici Tim.
-- Ekran „Ljudi“ nudi samo aktivne banke koje imaju izabranu godinu. Na kartici Tim status banke nije uslov, kao ni u starom sistemu.
+- Ekran „Ljudi“ nudi samo aktivne banke koje imaju izabranu godinu, i u filteru i pri dodjeli. U listi piše broj banaka osobe, a nazivi su u panelu (kao u starom sistemu). Na kartici Tim status banke nije uslov, kao ni u starom sistemu.
 - Izmjena se upisuje odmah. Uklanjanje traži potvrdu, jer osoba gubi prava uloge za tu banku i godinu.
 - **Grupno** (`bulkTeam.service.ts`): osobe se označavaju kroz više stranica liste, a promjena godine briše izbor. U novoj banci osoba dobija ulogu koju već ima te godine. Dodjela koju pravila ne dopuštaju se preskače, a pregled prije čuvanja kaže zašto. Server pravila računa ponovo, nad zaključanim osobama. Svaka dodjela ima svoj zapis u `access_audit`.
 - Prava uloge još ne daju ništa: računaće ih helper za opseg, uz prvu akciju koja važi po banci.
@@ -433,9 +461,30 @@ Ekran `/osobe-banke` (samo system admin) osobi za izabranu godinu dodjeljuje ban
 - Čuva se cijelo novo stanje jedne godine, a upisuje se samo razlika. „Izaberi sve banke“ uzima banke koje tada imaju tu godinu; banka dodana poslije se dodjeljuje posebno.
 - Red sam ne daje pravo. Na kojim bankama važe akcije osobe računaće helper za opseg, uz prvu akciju koja važi po banci; do tada dodjela ne mijenja šta osoba vidi.
 
+### Pozivi
+
+Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/`, `page/`); pravila unosa su u `shared/validation/call.schema.ts`, a stari sistem je pregledan na commitu `210f4a827`.
+
+- **Ekran „Pozivi“** (`/upravljanje-pozivima`, modul „Omladinske banke“) ima akcije `pozivi.pregled`, `pozivi.uredi` (novi poziv i izmjena) i `pozivi.obrisi`. Dodjeljuje ih system admin; sam ovaj ekran nema. Javna lista je na `/pozivi`, a stranica poziva na `/pozivi/:slug`.
+- **Status** koji poziv ima računa baza pri svakom čitanju (`callStatusSql`): uz „Automatsko zatvaranje“ i oba datuma prijava iz datuma (prije početka zakazan, do kraja otvoren, poslije zatvoren), inače ručno izabran. Zato nema posla koji ga mijenja po satu, a lista, filter i javne stranice daju isto. Prijave se primaju samo dok je poziv otvoren i unutar datuma (`isAcceptingApplicationsSql`).
+- **Budžet** poziva je zbir planova njegovih banaka za godinu poziva: namjena „projekti“ za narandžasti, „biznisi“ za plavi, oba izvora (`GRANT_BUDGET_CATEGORY`). Ne čuva se, pa izmjena plana banke odmah mijenja i budžet poziva.
+- **Vrijeme** u formi (`YYYY-MM-DDTHH:mm`) uvijek znači vrijeme u Sarajevu, bez obzira na zonu browsera (`shared/time/appTime.ts`).
+- **Adresa stranice** (`slug`) u novom pozivu prati naslov dok je osoba sama ne promijeni (`slugFromTitle`); pri uređivanju se ne mijenja sama, da postojeći linkovi ostanu ispravni. Sadržaj stranice je vezan za poziv, ne za adresu.
+- **Banke** se nude za izabranu godinu i vrstu granta; promjena godine ostavlja u izboru samo banke koje se i dalje nude. Server odbija banku koja nije među ponuđenim.
+- **Vrsta granta** određuje polja: plavi poziv nema tim, gornju granicu godina ni crowdfunding. Forma ih tada ne prikazuje, a shema ih zanemari šta god da stigne.
+- **Slika** se šalje istom rutom kao slike javnih stranica; rutu smije koristiti i ko ima `pozivi.uredi`.
+- **Stranica poziva** ima dva dijela. Naslov, opis, sliku, datume, vrstu, godinu i banke daje poziv i mijenjaju se u formi. Tekst dugmeta, tri brojke, blokove, „Trebaš pomoć?“, traku na dnu i SEO podatke uređuje na samoj stranici ko ima `javne-stranice.uredi` (`callPageSchema`), istim editorom kao ostale javne stranice. Prazna brojka prikazuje podatak poziva (budžet, broj banaka, godine).
+- **Zaglavlje za pretraživače i dijeljenje** (`callHead.service.ts`): SEO podaci stranice poziva, a gdje su prazni, naslov, opis i slika poziva. Nepostojeći poziv dobija `noindex`.
+- **Javna lista** čita svaki status posebno (`/api/public-calls?status=`), a zatvorene po stranicama od `PUBLIC_CALLS_PAGE_SIZE`. Kad odbrojavanje zakazanog poziva istekne, liste se ponovo čitaju. Na dnu su logotipi partnera i općina, iste dvije slike kao u starom sistemu (`client/src/assets/calls/`).
+- **Forma poziva** se provjerava istom shemom kao server. Nepotpun datum (npr. dan bez godine) forma ne šalje, nego ga označi kao grešku (`useApiForm` pregleda polja datuma prije slanja); polja para „početak i kraj“ jedno drugom ograničavaju izbor datuma. Ako server javi da banka više nije u ponudi ili da poziva više nema, ponuda banaka odnosno lista se čita ponovo (`client/src/app/queryClient.ts`).
+- **Pretraga banaka na stranici poziva** radi u browseru, jer su sve banke poziva već učitane; kao pretraga u listama ne razlikuje velika slova ni kvačice (`shared/text/foldText.ts`).
+- **Zajednički dijelovi nastali uz pozive:** slanje slike (`client/src/modules/images/`), okvir liste sa stanjima i stranicama (`components/list/ListFrame.tsx`; koristi ga i `ListView`), sekcija forme (`components/ui/PanelSection.tsx`), meni dijeljenja (`public-pages/content/ShareMenu.tsx`) i `PageEditor` koji prima shemu stranice.
+- **Uraditi kasnije:** uvod iznad banaka na plavom pozivu je prenesen doslovno i upućuje na „Upravljačka zona“, „Moje aplikacije“ i „Kampus“ (u starom sistemu tab Upravljačke zone koji otvara vanjsku stranicu Kampusa) te na njenu sekciju „Preduzetnici“. Nova aplikacija Upravljačku zonu još nema; kad se prenese, provjeriti da put iz teksta postoji ili tekst uskladiti (`client/src/i18n/locales/bs/callPage.ts`, `banks.lead.blue`).
+- **Još nema:** logotip banke na kartici (stoji prvo slovo mjesta), javna lista banaka na koju vodi „Pronađi ih u njihovim bankama“ (stranica je u pripremi), prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
+
 ### Uređivanje javnih stranica
 
-Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Svaka stranica, i landing na `/`, uređuje se na svojoj javnoj adresi: osoba s pravom tamo vidi traku s dugmetom „Uredi stranicu“, a ostali samo stranicu. Kod je u `client/src/modules/public-pages/`.
+Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Svaka stranica, i landing na `/`, uređuje se na svojoj javnoj adresi: osoba s pravom tamo dolje desno vidi žuto dugme „Uredi stranicu“ oko kojeg se širi prsten (`EditPageButton`), a u uređivanju na istom mjestu „SEO podaci“, „Odustani“ i „Sačuvaj“ (`EditorBar`). Ostali vide samo stranicu. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
 - **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner i layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
@@ -444,6 +493,8 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `http://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
 - **Slike:** JPG, PNG ili WebP do 10 MB. Server ih po sadržaju provjeri i ponovo kodira u WebP do 1920 px, čime nestaju skriveni podaci (npr. lokacija). U sadržaju stoji id, ne adresa, pa promjena skladišta mijenja samo `server/storage/fileStorage.ts`. Slika koja se učita, a stranica se ne sačuva, ostaje u skladištu; čišćenje ne postoji.
 - **Boje** se biraju slobodno, kao u starom editoru: ponuđene su u `contentColors.const.ts`, a server prima samo oblik `#rrggbb`. Čitljivost izabranih boja se ne provjerava. Ikona je ključ iz `CONTENT_ICON` (62, iz `lucide-react`) ili emoji.
+- **YouTube video s uključenim „Pusti sam“** kreće bez zvuka kad uđe u vidljivi dio ekrana, a staje kad izađe; svira samo jedan (`useYoutubeAutoplay.ts`, kao u starom). Osobi koja je na uređaju tražila manje pokreta ne kreće sam.
+- **Početni sadržaj landinga** (tekst, fotografija i dva YouTube videa) prenesen je sa stare stranice `/ob` 24.12.2026. Fotografija je dio aplikacije (`BUILT_IN_IMAGE`, `client/src/assets/landing/`), pa se vidi i prije prvog čuvanja i nije u bucketu ni u tabeli `images`; u editoru se mijenja kao i svaka druga. Fajl i njegov id se ne brišu dok ih neka sačuvana stranica koristi.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
 - **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Dugme „Podijeli“ (`content/SharePageButton.tsx`) vodi na Facebook, LinkedIn i X ili kopira link; u uređivanju se ne prikazuje. Članaka još nema.
 - **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
@@ -458,7 +509,7 @@ Nova stranica: ključ u `PUBLIC_PAGE` (i migracija za `page_contents_page_key_ch
 
 Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisuje server u `index.html` prije slanja, svakom posjetiocu isto (`server/http/clientPage.ts`, `server/modules/public-pages/head/`). Društvene mreže ne pokreću JavaScript, pa ih klijent ne može dopisati. Build zato šablon stranice stavlja u `dist/index.html`, izvan javnih fajlova.
 
-- **Uređivanje:** dugme „SEO podaci“ u traci uređivanja, s istim pravom kao stranica. Podaci su polje `seo` u sadržaju stranice (`shared/validation/pageSeo.schema.ts`) i čuvaju se s njom. Nijedno polje nije obavezno.
+- **Uređivanje:** dugme „SEO podaci“ uz „Sačuvaj“, s istim pravom kao stranica. Podaci su polje `seo` u sadržaju stranice (`shared/validation/pageSeo.schema.ts`) i čuvaju se s njom. Nijedno polje nije obavezno.
 - **Prazna polja:** naslov je prvi vidljivi blok „Naslov“, pa naziv stranice; landing nosi naziv platforme, a opis mu je podnaslov. Ostale stranice bez opisa nemaju oznaku opisa. Podaci za društvene mreže preuzimaju one za pretraživače, a bez slike se prikazuje znak platforme.
 - **Pretraživači:** javne stranice se smiju upisati samo kad je `ALLOW_SEARCH_INDEXING=true` u `.env`. Bez toga, i uvijek za ostale adrese, stoji `noindex, nofollow`. Na pravom serveru se mora uključiti, a na testnom ostaje prazno.
 - **Adrese** u oznakama se prave od `APP_ORIGIN`.
@@ -468,7 +519,7 @@ Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisu
 
 ### Kolačići i analitika
 
-Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja dugmetom s ikonom kolačića u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti.
+Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja dugmetom s ikonom kolačića u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti. Na uskom ekranu dugme u uglu i „Šta čeka mene“ nestanu dok je na stranici forma ili prekidač (`Switch`), da ih ne prekriju (`FLOATING_BUTTON_STYLE`).
 
 - **Izbor** stoji 180 dana u kolačiću `mozaik_consent` na uređaju; u bazu se ne upisuje. Povećanje `CONSENT_VERSION` poništava sve izbore i ponovo otvara obavještenje.
 - **Google Tag Manager** se učitava tek kad osoba dozvoli analitičke ili marketinške kolačiće. Vanjski alati dolaze samo kroz njega. ID je u `APP_GTM_ID`, a server ga upisuje u `<head>` (`server/http/clientPage.ts`).
@@ -538,6 +589,7 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Novi kod za potvrdu | 10 u 15 min po IP-u; po emailu 1 u minuti, 3 u 15 min i 10 u 24 sata |
 | Zaboravljena lozinka | 10 u 15 min po IP-u; po osobi 1 kod u minuti i 5 na sat |
 | Postavljanje nove lozinke | 30 u 15 min po IP-u |
+| Provjera linka za novu lozinku | 30 u 15 min po IP-u, odvojeno od postavljanja lozinke |
 | Poruka podršci | 5 u 15 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
 | Potvrda lozinkom u Postavkama (promjena lozinke, deaktivacija), neuspjela | 10 u 15 min po osobi |
 

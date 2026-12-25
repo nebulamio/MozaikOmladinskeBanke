@@ -5,7 +5,7 @@ const BASE =
 export const BUTTON_STYLE = {
   primary: `${BASE} bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110`,
   secondary: `${BASE} bg-soft text-ink not-aria-disabled:hover:bg-divider`,
-  /** Glavna radnja na tamnoplavoj površini. */
+  /** Glavna radnja na tamnoplavoj površini i u uređivanju stranice. */
   accent: `${BASE} bg-accent text-ink not-aria-disabled:hover:brightness-105`,
   danger: `${BASE} bg-danger text-on-brand not-aria-disabled:hover:brightness-90`,
   /** Opasna radnja koja tek otvara potvrdu. */
@@ -23,3 +23,9 @@ export const TEXT_LINK_STYLE =
 /** Izbor između dijelova stranice: link (`aria-current`) ili dugme (`aria-pressed`). */
 export const PILL_STYLE =
   "inline-flex min-h-touch items-center rounded-field bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand aria-pressed:bg-brand-strong aria-pressed:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline forced-colors:aria-pressed:underline";
+
+/**
+ * Dugme koje lebdi u uglu: na uskom ekranu bi prekrilo polja, prekidače i dugme za slanje, pa ga nema dok su na stranici.
+ * Ide na samo dugme, ne na omotač, jer bi se tako sakrio i prozor koji je iz njega otvoren. `group/layout` je u `AppLayout`.
+ */
+export const FLOATING_BUTTON_STYLE = "fixed z-5 max-lg:group-has-[main_:is(form,[role=switch])]/layout:invisible";

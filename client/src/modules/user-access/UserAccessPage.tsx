@@ -53,11 +53,6 @@ export function UserAccessPage() {
     { key: "person", header: t("field.person"), cell: (person) => <PersonCell person={person} /> },
     { key: "packages", header: t("field.packages"), cell: ({ packages }) => <PackageTags packages={packages} /> },
     {
-      key: "directActionCount",
-      header: t("field.directActionCount"),
-      cell: ({ directActionCount }) => directActionCount,
-    },
-    {
       key: "operations",
       header: t("field.operations"),
       isActions: true,

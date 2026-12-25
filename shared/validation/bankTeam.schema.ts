@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { BANK_YEAR_MAX, BANK_YEAR_MIN } from "../constants/bank.const";
 import { ErrorKey } from "../constants/errorKeys.const";
 import { BULK_TEAM_BANKS_MAX, BULK_TEAM_PEOPLE_MAX, TEAM_ROLE } from "../constants/teamRole.const";
 import { bankYearParamsSchema, bodyYearSchema } from "./bankYear.schema";
+import { yearParam } from "./dateFields";
 import { bodyIdSchema, idSchema, listQuerySchema, optionalParam } from "./list.schema";
 
 const KEY = ErrorKey.VALIDATION;
 
 /** Tim i Ljudi uvijek pokazuju jednu godinu. */
-export const yearQuerySchema = z.object({ year: z.coerce.number().int().min(BANK_YEAR_MIN).max(BANK_YEAR_MAX) });
+export const yearQuerySchema = z.object({ year: yearParam });
 
 /** Osobe koje su te godine u nekoj banci. */
 export const bankPeopleListQuerySchema = listQuerySchema.extend({

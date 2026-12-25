@@ -1,23 +1,23 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { PackageWithActions } from "@shared/api/accessContract";
 import { INPUT_STYLE } from "../../../components/form/inputStyles";
 import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { SectionTitle } from "../../../components/ui/SectionTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import type { AssignedPackage } from "../packageAccess";
 import { PACKAGE_GRID_STYLE, PackageCard } from "./PackageCard";
 
 const NOT_CHOSEN = "";
 
 interface PackagePickerProps {
-  /** Paketi koje imaju svi; ne mijenjaju se. */
-  forEveryone: readonly AssignedPackage[];
-  assignable: readonly AssignedPackage[];
+  /** Paketi koje osoba ima bez dodjele: paket koji imaju svi i paketi uloga iz timova banaka. Ne mijenjaju se. */
+  automatic: readonly PackageWithActions[];
+  assignable: readonly PackageWithActions[];
   selectedIds: readonly number[];
   onChange: (packageIds: number[]) => void;
 }
 
-export function PackagePicker({ forEveryone, assignable, selectedIds, onChange }: PackagePickerProps) {
+export function PackagePicker({ automatic, assignable, selectedIds, onChange }: PackagePickerProps) {
   const { t } = useTranslation(I18N_NAMESPACE.USER_ACCESS);
   const [chosenId, setChosenId] = useState(NOT_CHOSEN);
   const addSelect = useRef<HTMLSelectElement>(null);
@@ -44,7 +44,7 @@ export function PackagePicker({ forEveryone, assignable, selectedIds, onChange }
         {t("package.selected", { count: selected.length })}
       </p>
       <ul className={PACKAGE_GRID_STYLE}>
-        {forEveryone.map((item) => (
+        {automatic.map((item) => (
           <PackageCard key={item.id} item={item} />
         ))}
         {selected.map((item) => (

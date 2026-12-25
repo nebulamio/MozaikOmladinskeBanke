@@ -135,6 +135,9 @@ export const banks = {
     removed: "Uklonjeno dodjela: {{count}}.",
   },
   people: {
+    bankCount_one: "{{count}} banka",
+    bankCount_few: "{{count}} banke",
+    bankCount_other: "{{count}} banaka",
     search: "Ime, prezime ili email",
     allBanks: "Sve banke",
     allRoles: "Sve uloge",

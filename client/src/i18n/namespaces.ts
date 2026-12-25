@@ -11,6 +11,12 @@ export const I18N_NAMESPACE = {
   USER_ACCESS: "userAccess",
   USER_BANKS: "userBanks",
   BANKS: "banks",
+  /** Administracija poziva. */
+  CALLS: "calls",
+  /** Javna lista poziva. */
+  CALL_LIST: "callList",
+  /** Javna stranica jednog poziva. */
+  CALL_PAGE: "callPage",
   PUBLIC_PAGES: "publicPages",
   HELP: "help",
   SUPPORT: "support",

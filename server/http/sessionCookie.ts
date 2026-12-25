@@ -1,9 +1,9 @@
 import { parseCookie } from "cookie";
 import type { CookieOptions, Request, Response } from "express";
 import { SESSION_ABSOLUTE_TTL_DAYS, SESSION_COOKIE_NAME } from "@shared/constants/session.const";
+import { MS_PER_DAY } from "@shared/constants/time.const";
 import { env, isProduction } from "../config/env";
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const COOKIE_NAME = SESSION_COOKIE_NAME[env.NODE_ENV];
 
 // `__Host-` traži Secure, Path=/ i bez Domain.

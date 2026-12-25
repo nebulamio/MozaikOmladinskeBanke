@@ -30,7 +30,7 @@ export function SecurityEventsPage() {
       }
       views={VIEWS.map((value) => ({ value, label: t(`eventView.${value}`) }))}
       firstView={SECURITY_EVENT_VIEW.ALERTS}
-      renderList={(view, { onDone }) => <EventList view={view} onDone={onDone} />}
+      renderList={(view, actions) => <EventList view={view} {...actions} />}
     />
   );
 }

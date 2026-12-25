@@ -39,7 +39,7 @@ export const users: typeof bs = {
     from: "From",
     to: "Until",
     year: "{{year}}.",
-    month: "{{month}} {{year}}.",
+    month: "{{month}}. {{year}}.",
     day: "{{day}}. {{month}}. {{year}}.",
     reversed: "The “from” date is after the “until” date.",
   },

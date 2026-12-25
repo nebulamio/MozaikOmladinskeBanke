@@ -75,6 +75,7 @@
 
   --animate-tile-drop: tile-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
   --animate-dock-in: dock-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.9s backwards;
+  --animate-attention: attention 1.8s ease-out infinite;
 
   @keyframes tile-drop {
     from {
@@ -86,6 +87,17 @@
   @keyframes dock-in {
     from {
       transform: translateX(100%);
+    }
+  }
+
+  /* Prsten koji se širi oko dugmeta i nestaje. */
+  @keyframes attention {
+    from {
+      box-shadow: 0 0 0 0 var(--color-accent-strong);
+    }
+    70%,
+    to {
+      box-shadow: 0 0 0 14px transparent;
     }
   }
 }

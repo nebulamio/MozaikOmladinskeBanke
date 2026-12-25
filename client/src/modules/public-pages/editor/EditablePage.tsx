@@ -3,17 +3,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { pageEditAction } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
-import type { PageContent, PageContentMap } from "@shared/validation/pageContent.schema";
+import { getPageDefaults } from "@shared/pages/pageTitle";
+import {
+  PAGE_CONTENT_SCHEMA,
+  type PageContent,
+  type PageContentInput,
+  type PageContentMap,
+} from "@shared/validation/pageContent.schema";
 import { queryKeys } from "../../../api/queryKeys";
 import { Alert } from "../../../components/ui/Alert";
-import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
 import { LoadError } from "../../../components/ui/LoadError";
 import { LoadingState } from "../../../components/ui/LoadingState";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
 import { savePageContent } from "../publicPages.api";
 import { usePageContent, usePageDraft } from "../usePageContent";
-import { EditorBar } from "./EditorBar";
+import { EditPageButton } from "./EditPageButton";
 import { PageViewProvider } from "./PageContentContext";
 import { PageEditor } from "./PageEditor";
 
@@ -25,7 +30,7 @@ interface EditablePageProps<Key extends PublicPageKey> {
   children: ReactNode;
 }
 
-/** Bilo koja javna stranica; osoba s pravom vidi i traku za uređivanje. */
+/** Bilo koja javna stranica; osoba s pravom vidi i dugme za uređivanje. */
 export function EditablePage<Key extends PublicPageKey>(props: EditablePageProps<Key>) {
   // Tip stranice i njenog sadržaja važi za poziv; ovdje se svaka obrađuje isto.
   const { pageKey, defaultContent, children }: EditablePageProps<PublicPageKey> = props;
@@ -40,7 +45,7 @@ export function EditablePage<Key extends PublicPageKey>(props: EditablePageProps
   const [draft, setDraft] = useState<{ content: PageContent; version: number } | null>(null);
   const isEditing = draft !== null;
 
-  // Traka uređivanja nestaje, pa se fokus vraća na dugme kojim je uređivanje počelo.
+  // Dugmad uređivanja nestaju, pa se fokus vraća na dugme kojim je uređivanje počelo.
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
   useEffect(() => {
@@ -57,9 +62,10 @@ export function EditablePage<Key extends PublicPageKey>(props: EditablePageProps
   const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.publicPages.draft(pageKey) });
   if (draft) {
     return (
-      <PageEditor
-        pageKey={pageKey}
+      <PageEditor<PageContentInput, PageContent>
+        schema={PAGE_CONTENT_SCHEMA[pageKey]}
         content={draft.content}
+        getSeoDefaults={(current) => getPageDefaults(current, t(`page.${pageKey}`))}
         save={(next) => savePageContent(pageKey, { content: next, version: draft.version })}
         reload={reload}
         onSaved={() => {
@@ -76,19 +82,13 @@ export function EditablePage<Key extends PublicPageKey>(props: EditablePageProps
   return (
     <>
       {canEdit && saved.data && (
-        <EditorBar title={t(`page.${pageKey}`)} isEditing={false}>
-          <button
-            ref={editButton}
-            type="button"
-            onClick={() => {
-              setIsSaved(false);
-              setDraft({ content, version: saved.data.version });
-            }}
-            className={BUTTON_STYLE.primary}
-          >
-            {t("editor.edit")}
-          </button>
-        </EditorBar>
+        <EditPageButton
+          ref={editButton}
+          onClick={() => {
+            setIsSaved(false);
+            setDraft({ content, version: saved.data.version });
+          }}
+        />
       )}
       <Alert tone="success">{isSaved && t("editor.saved")}</Alert>
       <PageViewProvider content={content}>{children}</PageViewProvider>

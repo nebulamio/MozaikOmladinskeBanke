@@ -8,6 +8,9 @@ import { help as bsHelp } from "./locales/bs/help";
 import { legal as bsLegal } from "./locales/bs/legal";
 import { access as bsAccess } from "./locales/bs/access";
 import { banks as bsBanks } from "./locales/bs/banks";
+import { callList as bsCallList } from "./locales/bs/callList";
+import { callPage as bsCallPage } from "./locales/bs/callPage";
+import { calls as bsCalls } from "./locales/bs/calls";
 import { notifications as bsNotifications } from "./locales/bs/notifications";
 import { packages as bsPackages } from "./locales/bs/packages";
 import { publicPages as bsPublicPages } from "./locales/bs/publicPages";
@@ -25,6 +28,9 @@ import { help as enHelp } from "./locales/en/help";
 import { legal as enLegal } from "./locales/en/legal";
 import { access as enAccess } from "./locales/en/access";
 import { banks as enBanks } from "./locales/en/banks";
+import { callList as enCallList } from "./locales/en/callList";
+import { callPage as enCallPage } from "./locales/en/callPage";
+import { calls as enCalls } from "./locales/en/calls";
 import { notifications as enNotifications } from "./locales/en/notifications";
 import { packages as enPackages } from "./locales/en/packages";
 import { publicPages as enPublicPages } from "./locales/en/publicPages";
@@ -48,6 +54,9 @@ const bs = {
   [I18N_NAMESPACE.USER_ACCESS]: bsUserAccess,
   [I18N_NAMESPACE.USER_BANKS]: bsUserBanks,
   [I18N_NAMESPACE.BANKS]: bsBanks,
+  [I18N_NAMESPACE.CALLS]: bsCalls,
+  [I18N_NAMESPACE.CALL_LIST]: bsCallList,
+  [I18N_NAMESPACE.CALL_PAGE]: bsCallPage,
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
   [I18N_NAMESPACE.HELP]: bsHelp,
   [I18N_NAMESPACE.SUPPORT]: bsSupport,
@@ -74,6 +83,9 @@ export const resources: Record<Locale, Resources> = {
     [I18N_NAMESPACE.USER_ACCESS]: enUserAccess,
     [I18N_NAMESPACE.USER_BANKS]: enUserBanks,
     [I18N_NAMESPACE.BANKS]: enBanks,
+  [I18N_NAMESPACE.CALLS]: enCalls,
+  [I18N_NAMESPACE.CALL_LIST]: enCallList,
+  [I18N_NAMESPACE.CALL_PAGE]: enCallPage,
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
     [I18N_NAMESPACE.HELP]: enHelp,
     [I18N_NAMESPACE.SUPPORT]: enSupport,

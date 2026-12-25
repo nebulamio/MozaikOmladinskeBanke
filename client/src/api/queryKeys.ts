@@ -1,6 +1,7 @@
 import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
 import type { BankListQuery } from "@shared/validation/bank.schema";
+import type { CallBankOptionsQuery, CallListQuery, PublicCallListQuery } from "@shared/validation/callQuery.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
 import type { NotificationEmailListQuery, NotificationTemplateListQuery } from "@shared/validation/notification.schema";
 import type {
@@ -20,9 +21,11 @@ import type { AccessHistoryQuery, UserListQuery } from "@shared/validation/user.
 export const queryKeys = {
   auth: {
     currentUser: ["auth", "current-user"],
+    resetLink: (token: string) => ["auth", "reset-link", token],
   },
   account: {
     profile: ["account", "profile"],
+    notificationPreferences: ["account", "notification-preferences"],
   },
   access: {
     mine: ["access", "mine"],
@@ -57,6 +60,29 @@ export const queryKeys = {
     candidateList: (query: Partial<TeamCandidatesQuery>) => ["bank-team", "candidates", query],
     person: (id: number, year: number) => ["bank-team", "person", id, year],
     bankOptions: (year: number) => ["bank-team", "bank-options", year],
+  },
+  images: {
+    /** Ključ slanja slike, po kojem forma zna da slanje još traje. */
+    upload: ["images", "upload"],
+  },
+  calls: {
+    /** Poslije svake izmjene poziva osvježavaju se liste, i javna. */
+    lists: ["calls", "list"],
+    list: (query: Partial<CallListQuery>) => ["calls", "list", "admin", query],
+    details: (id: number) => ["calls", "details", id],
+    years: ["calls", "years"],
+    /** Ponuda banaka za svaku godinu i vrstu granta. */
+    allBankOptions: ["calls", "bank-options"],
+    bankOptions: (query: CallBankOptionsQuery) => ["calls", "bank-options", query],
+    /** Dok godina ili vrsta granta nisu izabrane. */
+    noBankOptions: ["calls", "bank-options", "none"],
+    publicList: (query: Partial<PublicCallListQuery>) => ["calls", "list", "public", query],
+    publicStats: ["calls", "list", "public-stats"],
+    /** Sve javne stranice poziva; osvježavaju se poslije izmjene poziva. */
+    allPublicDetails: ["calls", "public-details"],
+    publicDetails: (slug: string) => ["calls", "public-details", slug],
+    /** Sadržaj stranice poziva za osobu koja uređuje. */
+    page: (id: number) => ["calls", "page", id],
   },
   userAccess: {
     all: ["user-access"],
@@ -109,6 +135,5 @@ export const queryKeys = {
     list: (screen: PageScreenKey) => ["public-pages", "list", screen],
     content: (key: PublicPageKey) => ["public-pages", "content", key],
     draft: (key: PublicPageKey) => ["public-pages", "draft", key],
-    uploadImage: ["public-pages", "upload-image"],
   },
 } as const;

@@ -136,6 +136,9 @@ export const banks: typeof bs = {
     removed: "Assignments removed: {{count}}.",
   },
   people: {
+    bankCount_one: "{{count}} bank",
+    bankCount_few: "{{count}} banks",
+    bankCount_other: "{{count}} banks",
     search: "First name, last name or email",
     allBanks: "All banks",
     allRoles: "All roles",

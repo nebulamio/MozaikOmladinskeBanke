@@ -2,6 +2,7 @@ import { useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ACTION, SCREEN } from "@shared/access/catalog";
+import { isAssignableBank } from "@shared/access/teamRules";
 import type { BankPerson } from "@shared/api/bankContract";
 import { TEAM_ROLE } from "@shared/constants/teamRole.const";
 import type { BankPeopleListQuery } from "@shared/validation/bankTeam.schema";
@@ -102,7 +103,7 @@ export function BankPeoplePage() {
     {
       key: "banks",
       header: t("people.banks", { year }),
-      cell: ({ assignments }) => assignments.map(({ place }) => place).join(", "),
+      cell: ({ assignments }) => t("people.bankCount", { count: assignments.length }),
     },
     {
       key: "operations",
@@ -142,7 +143,7 @@ export function BankPeoplePage() {
         <SelectFilter
           label={t("team.bank")}
           emptyLabel={t("people.allBanks")}
-          options={banks.map(({ id, place }) => ({ value: String(id), label: place }))}
+          options={banks.filter(isAssignableBank).map(({ id, place }) => ({ value: String(id), label: place }))}
           value={filters.bank?.toString()}
           onChange={(value) => setFilters({ bank: value === undefined ? undefined : Number(value) })}
         />

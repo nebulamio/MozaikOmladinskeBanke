@@ -17,8 +17,15 @@ export function useBankOptions(year: number) {
 export function useRefreshTeam() {
   const queryClient = useQueryClient();
   return async function refresh(): Promise<void> {
-    // Tim se vidi i u listi banaka, a broj osoba uz paket uloge.
-    for (const queryKey of [queryKeys.banks.lists, queryKeys.packages.all]) void queryClient.invalidateQueries({ queryKey });
+    // Tim se vidi i u listi banaka i na „Osobe i banke“, broj osoba uz paket uloge, a paket uloge uz osobu na „Osobe i ekrani“ i „Korisnici“.
+    const affected = [
+      queryKeys.banks.lists,
+      queryKeys.userBanks.lists,
+      queryKeys.packages.all,
+      queryKeys.userAccess.all,
+      queryKeys.users.all,
+    ];
+    for (const queryKey of affected) void queryClient.invalidateQueries({ queryKey });
     await queryClient.invalidateQueries({ queryKey: queryKeys.bankTeam.all });
   };
 }

@@ -3,7 +3,7 @@ import type { PgColumn } from "drizzle-orm/pg-core";
 import { APP_TIME_ZONE } from "@shared/constants/timeZone.const";
 
 /** Trenutak u kojem u zoni aplikacije počinje dan `date` pomjeren za `addDays`. */
-function startOfDay(date: string, addDays = 0): SQL {
+export function startOfDay(date: string, addDays = 0): SQL {
   return sql`((${date}::date + ${addDays}::integer)::timestamp AT TIME ZONE ${APP_TIME_ZONE})`;
 }
 

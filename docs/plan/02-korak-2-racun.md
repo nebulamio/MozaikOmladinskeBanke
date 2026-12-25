@@ -111,7 +111,7 @@ Kolona za jezik osobe se ne pravi sada. Dodaje se tek kad dođe prebacivanje jez
 | `rate_limit_hits` | `key`, `hits`, `reset_at` | ograničenje pokušaja u bazi: radi s više instanci i poslije restarta (staro je bilo u memoriji) |
 
 - Lozinke: bcrypt, cost 12 (kao staro, `server/routes/auth-routes-extracted.ts:260`).
-- Pravila lozinke ostaju kao u starom sistemu (`shared/password-policy.ts`): najmanje 8 znakova, veliko i malo slovo, broj i specijalni znak; računaju se i č, ć, ž, š, đ. Lozinka duža od 72 bajta se odbija (bcrypt ostatak odsiječe). Razlog: svi postojeći korisnici imaju lozinku po tim pravilima.
+- Pravila lozinke ostaju kao u starom sistemu (`shared/password-policy.ts`): najmanje 8 znakova, veliko i malo slovo, broj i specijalni znak; č, ć, ž, š i đ se računaju kao slova (u starom sistemu kao specijalni znak). Lozinka duža od 72 bajta se odbija (bcrypt ostatak odsiječe). Razlog: svi postojeći korisnici imaju lozinku po tim pravilima.
 - **Otvoreno:** NIST SP 800-63B-4 savjetuje bez obaveznih vrsta znakova, ali najmanje 15 znakova kad je lozinka jedina zaštita. Odluka ostaje za kasnije, najranije uz uvoz korisnika iz starog sistema.
 - Nova osoba se upisuje i u Brevo kontakte, ali tek kad potvrdi email (staro odmah pri registraciji, `auth-routes-extracted.ts:294`): inače bi neko tuđim emailom prepisao postojeći kontakt.
 

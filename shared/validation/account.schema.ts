@@ -18,6 +18,13 @@ export const updateProfileSchema = z.object({
 });
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
+/** Koje obavijesti osoba prima: u aplikaciji (zvono) i na email. */
+export const notificationPreferencesSchema = z.object({
+  notifInApp: z.boolean(),
+  notifEmail: z.boolean(),
+});
+export type NotificationPreferences = z.infer<typeof notificationPreferencesSchema>;
+
 export const changePasswordSchema = z
   .object({
     currentPassword: currentPasswordField,

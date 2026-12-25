@@ -6,11 +6,10 @@ import {
   BANK_FOUNDED_YEAR_MIN,
   BANK_PLACE_MAX_LENGTH,
   BANK_STATUS,
-  BANK_YEAR_MAX,
-  BANK_YEAR_MIN,
   MUNICIPALITY_TYPE,
 } from "../constants/bank.const";
 import { ErrorKey } from "../constants/errorKeys.const";
+import { yearParam } from "./dateFields";
 import { listQuerySchema, optionalParam } from "./list.schema";
 import { cleanText, optionalText, requiredText } from "./text";
 
@@ -32,7 +31,7 @@ const foundedYear = z.preprocess(
 
 export const bankListQuerySchema = listQuerySchema.extend({
   status: optionalParam(z.enum(BANK_STATUS)),
-  year: optionalParam(z.coerce.number().int().min(BANK_YEAR_MIN).max(BANK_YEAR_MAX)),
+  year: optionalParam(yearParam),
 });
 export type BankListQuery = z.infer<typeof bankListQuerySchema>;
 

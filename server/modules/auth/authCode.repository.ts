@@ -28,13 +28,8 @@ export async function upsertAuthCode(
     .onConflictDoUpdate({ target: [authCodes.userId, authCodes.purpose], set: fresh });
 }
 
-/** Zaključan red: istovremeni unosi se broje jedan po jedan. */
-export async function lockAuthCode(
-  tx: Transaction,
-  userId: number,
-  purpose: AuthCodePurpose,
-): Promise<StoredAuthCode | undefined> {
-  const [code] = await tx
+const selectAuthCode = (executor: DbExecutor, userId: number, purpose: AuthCodePurpose) =>
+  executor
     .select({
       id: authCodes.id,
       codeHash: authCodes.codeHash,
@@ -42,8 +37,24 @@ export async function lockAuthCode(
       isExpired: sql<boolean>`${authCodes.expiresAt} <= now()`,
     })
     .from(authCodes)
-    .where(and(eq(authCodes.userId, userId), eq(authCodes.purpose, purpose)))
-    .for("update");
+    .where(and(eq(authCodes.userId, userId), eq(authCodes.purpose, purpose)));
+
+export async function findAuthCode(
+  executor: DbExecutor,
+  userId: number,
+  purpose: AuthCodePurpose,
+): Promise<StoredAuthCode | undefined> {
+  const [code] = await selectAuthCode(executor, userId, purpose);
+  return code;
+}
+
+/** Zaključan red: istovremeni unosi se broje jedan po jedan. */
+export async function lockAuthCode(
+  tx: Transaction,
+  userId: number,
+  purpose: AuthCodePurpose,
+): Promise<StoredAuthCode | undefined> {
+  const [code] = await selectAuthCode(tx, userId, purpose).for("update");
   return code;
 }
 

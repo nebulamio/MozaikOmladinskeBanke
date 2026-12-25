@@ -14,22 +14,15 @@ import {
 import { ErrorKey } from "../constants/errorKeys.const";
 import { EMAIL_MAX_LENGTH } from "../constants/user.const";
 import { versionSchema } from "./bank.schema";
+import { optionalDay } from "./dateFields";
 import { idSchema } from "./list.schema";
+import { COUNT_PATTERN, parseNumber } from "./number";
 import { cleanMultilineText, optionalText } from "./text";
 
 const KEY = ErrorKey.VALIDATION;
 
 /** „1500,50“ i „1500.50“; „1.500“ se odbija, jer se ne zna je li hiljadu i po ili jedan i po. */
 const AMOUNT_PATTERN = /^\d+(?:[.,]\d{1,2})?$/;
-const COUNT_PATTERN = /^\d+$/;
-
-/** Tekst iz forme u broj: prazno je `null`, a neispravno `NaN`, koji shema odbija. */
-function parseNumber(value: unknown, pattern: RegExp): unknown {
-  if (typeof value !== "string") return value;
-  const text = value.trim();
-  if (text === "") return null;
-  return pattern.test(text) ? Number(text.replace(",", ".")) : Number.NaN;
-}
 
 const amount = z.preprocess(
   (value) => parseNumber(value, AMOUNT_PATTERN),
@@ -45,15 +38,6 @@ const amount = z.preprocess(
 const count = z.preprocess(
   (value) => parseNumber(value, COUNT_PATTERN),
   z.int32({ error: KEY.COUNT_INVALID }).min(0, { error: KEY.COUNT_INVALID }).nullable(),
-);
-
-/** Postgres nema godinu 0. */
-const date = z.preprocess(
-  (value) => (value === "" ? null : value),
-  z.iso
-    .date({ error: KEY.DATE_INVALID })
-    .refine((value) => value >= "0001-01-01", { error: KEY.DATE_INVALID })
-    .nullable(),
 );
 
 const personName = () => optionalText(MUNICIPALITY_PERSON_NAME_MAX_LENGTH);
@@ -72,9 +56,9 @@ export const bankYearDetailsSchema = z
     fundingPackage: optionalText(FUNDING_PACKAGE_MAX_LENGTH),
     description: optionalText(BANK_YEAR_DESCRIPTION_MAX_LENGTH, cleanMultilineText),
     oogProtocol: optionalText(PROTOCOL_MAX_LENGTH),
-    oogProtocolDate: date,
+    oogProtocolDate: optionalDay,
     fmProtocol: optionalText(PROTOCOL_MAX_LENGTH),
-    fmProtocolDate: date,
+    fmProtocolDate: optionalDay,
     mayorName: personName(),
     mayorPhone: optionalText(MUNICIPALITY_PHONE_MAX_LENGTH),
     mayorEmail: optionalText(EMAIL_MAX_LENGTH),

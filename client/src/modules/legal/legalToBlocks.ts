@@ -1,10 +1,10 @@
-import { BLOCK_SPACING, BLOCK_TYPE, TEXT_ALIGN, type TextAlign } from "@shared/constants/pageBlock.const";
+import { BLOCK_TYPE, TEXT_ALIGN, type TextAlign } from "@shared/constants/pageBlock.const";
 import type { PageBlock, PageCard } from "@shared/validation/pageBlock.schema";
 import type { BlockPageContent, InitialContent } from "@shared/validation/pageContent.schema";
 import type { RichTextInline, RichTextNode } from "@shared/validation/richText.schema";
 import { LEGAL_BLOCK, type LegalBlock, type LegalDocument, type LegalText } from "../../i18n/legalDocument";
+import { BLOCK_DEFAULTS } from "../public-pages/content/blockDefaults.const";
 
-const LOOK = { isHidden: false, spacing: BLOCK_SPACING.NONE } as const;
 const NO_ALIGN = { textAlign: null };
 
 function toInline({ label, text, link }: LegalText): RichTextInline[] {
@@ -35,28 +35,28 @@ function toNode(block: LegalBlock): RichTextNode {
 }
 
 export const toTitleBlock = (id: string, text: string): PageBlock => ({
-  ...LOOK,
+  ...BLOCK_DEFAULTS,
   id,
   type: BLOCK_TYPE.HEADING,
   data: { text, align: TEXT_ALIGN.LEFT },
 });
 
 export const toSubheadingBlock = (id: string, text: string): PageBlock => ({
-  ...LOOK,
+  ...BLOCK_DEFAULTS,
   id,
   type: BLOCK_TYPE.SUBHEADING,
   data: { text, align: TEXT_ALIGN.LEFT },
 });
 
 export const toTextBlock = (id: string, blocks: LegalBlock[], align: TextAlign = TEXT_ALIGN.LEFT): PageBlock => ({
-  ...LOOK,
+  ...BLOCK_DEFAULTS,
   id,
   type: BLOCK_TYPE.TEXT,
   data: { body: { type: "doc", content: blocks.map(toNode) }, align },
 });
 
 export const toCardsBlock = (id: string, items: PageCard[]): PageBlock => ({
-  ...LOOK,
+  ...BLOCK_DEFAULTS,
   id,
   type: BLOCK_TYPE.CARDS,
   data: { title: "", items },

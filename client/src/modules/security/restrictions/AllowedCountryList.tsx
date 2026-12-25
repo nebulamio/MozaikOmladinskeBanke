@@ -14,7 +14,7 @@ import { countryLabel } from "../../../i18n/countryLabel";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { useCan } from "../../access/useMyAccess";
 import { AddedFilters, type AddedListFilters } from "../components/AddedFilters";
-import { AddedCell } from "../components/cells";
+import { AddedCell, StackedCell } from "../components/cells";
 import { CreateButton } from "../../../components/ui/CreateButton";
 import { RowButton } from "../components/RowButton";
 import { deleteAllowedCountry, fetchAllowedCountries } from "../security.api";
@@ -39,7 +39,7 @@ export function AllowedCountryList({ onDone, onStart }: SecurityListProps) {
     {
       key: "country",
       header: t("field.country"),
-      cell: ({ code }) => <span className="font-semibold">{countryLabel(code)}</span>,
+      cell: ({ code }) => <StackedCell isStrong title={countryLabel(code)} notes={[code]} />,
     },
     {
       key: "createdAt",

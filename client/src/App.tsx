@@ -27,6 +27,8 @@ import { SignInPage } from "./modules/auth/pages/SignInPage";
 import { VerifyEmailPage } from "./modules/auth/pages/VerifyEmailPage";
 import { SignedInRoute } from "./modules/auth/SignedInRoute";
 import { PendingVerificationProvider } from "./modules/auth/PendingVerificationContext";
+import { CallsPage } from "./modules/calls/list/CallsPage";
+import { CallPage } from "./modules/calls/page/CallPage";
 import { CookieConsentProvider } from "./modules/cookie-consent/CookieConsentContext";
 import { HelpPage } from "./modules/help/HelpPage";
 import { HomePage } from "./modules/home/HomePage";
@@ -79,6 +81,8 @@ export function App() {
                   ))}
                   <Route path={CLIENT_ROUTE.HELP} component={HelpPage} />
                   <Route path={CLIENT_ROUTE.RESULTS} component={ResultsPage} />
+                  <Route path={CLIENT_ROUTE.CALLS} component={CallsPage} />
+                  <Route path={CLIENT_ROUTE.CALL} component={CallPage} />
                   {Object.values(SCREEN).map((screen) => {
                     const { path, Page } = SCREEN_PAGE[screen];
                     return (

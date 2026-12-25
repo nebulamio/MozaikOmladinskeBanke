@@ -93,6 +93,7 @@ export const common: typeof bsCommon = {
     dateRangeClear: "Clear",
     dateRangeDone: "Done",
     none: "None",
+    noPackage: "No assigned package",
     empty: "No results.",
     range: "{{from}}–{{to}} of {{total}}",
     pages: "Pages",

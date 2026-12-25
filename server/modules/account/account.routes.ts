@@ -6,6 +6,8 @@ import * as controller from "./account.controller";
 export const accountRoutes: readonly RouteDefinition[] = [
   authenticatedRoute("get", API_ROUTES.ACCOUNT.PROFILE, controller.handleGetProfile),
   authenticatedRoute("put", API_ROUTES.ACCOUNT.PROFILE, controller.handleUpdateProfile),
+  authenticatedRoute("get", API_ROUTES.ACCOUNT.NOTIFICATION_PREFERENCES, controller.handleGetNotificationPreferences),
+  authenticatedRoute("put", API_ROUTES.ACCOUNT.NOTIFICATION_PREFERENCES, controller.handleUpdateNotificationPreferences),
   authenticatedRoute("post", API_ROUTES.ACCOUNT.CHANGE_PASSWORD, controller.handleChangePassword),
   authenticatedRoute("post", API_ROUTES.ACCOUNT.DEACTIVATE, controller.handleDeactivate),
 ];
