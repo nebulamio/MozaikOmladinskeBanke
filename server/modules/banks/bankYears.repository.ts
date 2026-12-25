@@ -81,7 +81,7 @@ export async function findBankYear(executor: DbExecutor, key: BankYearKey): Prom
   };
 }
 
-async function findGrants(executor: DbExecutor, { bankId, year }: BankYearKey) {
+export async function findGrants(executor: DbExecutor, { bankId, year }: BankYearKey) {
   const rows = await executor
     .select()
     .from(bankYearGrants)
@@ -98,7 +98,7 @@ async function findGrants(executor: DbExecutor, { bankId, year }: BankYearKey) {
   };
 }
 
-async function findBudget(executor: DbExecutor, { bankId, year }: BankYearKey): Promise<BankYearBudget> {
+export async function findBudget(executor: DbExecutor, { bankId, year }: BankYearKey): Promise<BankYearBudget> {
   const rows = await executor
     .select({ category: bankYearBudgets.category, source: bankYearBudgets.source, amount: bankYearBudgets.amount })
     .from(bankYearBudgets)

@@ -15,6 +15,7 @@ import { Field } from "../../../components/form/Field";
 import { INPUT_STYLE } from "../../../components/form/inputStyles";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { TextInput } from "../../../components/form/TextInput";
+import { useFollowingSlug } from "../../../components/form/useFollowingSlug";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import type { BankForm } from "../useBankForm";
 
@@ -25,12 +26,7 @@ export function BankFields({ bankForm: { form, errorOf, isNew } }: { bankForm: B
   const { register, control } = form;
   const prefixId = useId();
   const slug = useWatch({ control, name: "slug" });
-
-  /** Nova banka: adresa stranice prati mjesto dok je osoba sama ne promijeni. */
-  function followPlace(place: string): void {
-    if (!isNew || form.getFieldState("slug").isDirty) return;
-    form.setValue("slug", place.trim() ? bankSlugFromPlace(place) : "", { shouldValidate: form.formState.isSubmitted });
-  }
+  const followPlace = useFollowingSlug(form, bankSlugFromPlace);
 
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -49,7 +45,7 @@ export function BankFields({ bankForm: { form, errorOf, isNew } }: { bankForm: B
               autoComplete="off"
               maxLength={BANK_PLACE_MAX_LENGTH}
               className={`${INPUT_STYLE} rounded-l-none`}
-              {...register("place", { onChange: (event) => followPlace(event.target.value) })}
+              {...register("place", { onChange: (event) => isNew && followPlace(event.target.value) })}
             />
           </div>
         )}
@@ -60,7 +56,17 @@ export function BankFields({ bankForm: { form, errorOf, isNew } }: { bankForm: B
         description={slug && <p className="text-hint wrap-anywhere text-muted">{bankPath(slug)}</p>}
         className="sm:col-span-full"
       >
-        {(field) => <TextInput {...field} autoComplete="off" maxLength={SLUG_MAX_LENGTH} {...register("slug")} />}
+        {(field) => (
+          <TextInput
+            {...field}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={SLUG_MAX_LENGTH}
+            {...register("slug")}
+          />
+        )}
       </Field>
       <Field label={t("field.municipalityType")} error={errorOf("municipalityType")}>
         {(field) => (

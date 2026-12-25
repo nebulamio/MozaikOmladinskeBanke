@@ -13,7 +13,7 @@ import { BUDGET_FIELDS } from "@shared/constants/bankYearFields.const";
 import type { BankYearBudget } from "@shared/validation/bankYear.schema";
 import { formatAmount, formatCount } from "../../../i18n/formatAmount";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { GRANT_FILL_STYLE } from "../../calls/grantStyles";
+import { GRANT_FILL_STYLE } from "../../../components/ui/grantStyles";
 import { BUDGET_SOURCES, budgetTotals } from "../budgetTotals";
 import { BAND_STYLE, SECTION_TITLE_STYLE } from "./bankPageStyles";
 

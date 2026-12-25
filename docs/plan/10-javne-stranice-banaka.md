@@ -128,7 +128,7 @@ Drizzle bi napravio `ADD COLUMN "slug" … NOT NULL`, što pada čim tabela ima 
 |---|---|---|
 | `GET /api/public-banks?q=&status=&page=` | javno | lista: `slug`, `place`, `logo`; `status` je `active` (zadano) ili `inactive` |
 | `GET /api/public-banks/:slug` | javno | `slug`, `place`, `municipalityType`, `address`, `logo`, `years`; 404 `BANK_NOT_FOUND` |
-| `GET /api/public-banks/:slug/years/:year` | javno | `mayorName`, `representativeName`, `description`, `grants`, `budget`, `team`; 404 `BANK_YEAR_NOT_FOUND` |
+| `GET /api/public-banks/:slug/years/:year` | javno | `mayorName`, `representativeName`, `description`, `plannedGrants`, `budget`, `team`; 404 `BANK_YEAR_NOT_FOUND` |
 | `POST`, `PUT /api/banks…` | kao sada | uz `slug`; 409 `BANK_SLUG_TAKEN` |
 | `GET /api/banks` | kao sada | uz `slug`, za link na javnu stranicu |
 | `/api/banks/:id/years…` | kao sada | uz `logoBank` i `logoMunicipality` |

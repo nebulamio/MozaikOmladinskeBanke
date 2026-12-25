@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { GrantType } from "@shared/constants/bank.const";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { GRANT_TAG_STYLE } from "../grantStyles";
+import { GRANT_TAG_STYLE } from "../../../components/ui/grantStyles";
 
 const CLOSED_STYLE = "bg-divider text-muted";
 

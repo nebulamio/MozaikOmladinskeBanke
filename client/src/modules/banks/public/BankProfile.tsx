@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PublicBankDetails } from "@shared/api/bankContract";
-import { PILL_STYLE } from "../../../components/ui/buttonStyles";
+import { PILL_ON_PAGE_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { BankHeader } from "./BankHeader";
 import { BankYearSections } from "./BankYearSections";
@@ -28,7 +28,7 @@ export function BankProfile({ bank }: { bank: PublicBankDetails }) {
                 type="button"
                 aria-pressed={item === year}
                 onClick={() => setYear(item)}
-                className={`${PILL_STYLE} not-aria-pressed:not-hover:bg-card`}
+                className={PILL_ON_PAGE_STYLE}
               >
                 {item}
               </button>

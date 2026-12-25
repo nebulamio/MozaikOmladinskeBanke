@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { GrantType } from "@shared/constants/bank.const";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { GRANT_FILL_STYLE } from "../grantStyles";
+import { GRANT_FILL_STYLE } from "../../../components/ui/grantStyles";
 
 /** Vrsta granta s kockicom u njegovoj boji. */
 export function GrantTypeLabel({ grantType }: { grantType: GrantType }) {

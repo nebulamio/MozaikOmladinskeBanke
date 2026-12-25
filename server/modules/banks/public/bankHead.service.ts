@@ -12,7 +12,7 @@ import { db } from "../../../db/client";
 import { describeError } from "../../../errors/describeError";
 import { renderPageHead, type PageHead } from "../../public-pages/head/renderPageHead";
 import { findPublicLogos } from "../bankLogos.repository";
-import { findPublicBank, findPublicYears } from "./publicBanks.repository";
+import { findPublicBank, findPublicDescription } from "./publicBanks.repository";
 
 /** Naziv i opis banke postoje samo na jednom jeziku. */
 const LOCALE = DEFAULT_LOCALE;
@@ -59,9 +59,9 @@ async function readBankHead(path: string): Promise<PageHead | null> {
 async function buildBankHead(slug: string): Promise<PageHead | null> {
   const bank = await findPublicBank(db, slug);
   if (!bank) return null;
-  const [logos, [newestYear]] = await Promise.all([findPublicLogos(db, [bank.id]), findPublicYears(db, bank.id)]);
+  const [logos, yearDescription] = await Promise.all([findPublicLogos(db, [bank.id]), findPublicDescription(db, bank.id)]);
   const name = `${BANK_NAME_PREFIX} ${bank.place}`;
-  const description = newestYear?.description || `${name} — ${TEXTS.bankOnPlatform}`;
+  const description = yearDescription || `${name} — ${TEXTS.bankOnPlatform}`;
   return {
     title: getTabTitle(EMPTY_PAGE_SEO, name),
     description: excerpt(description, PAGE_TEXT_MAX_LENGTH.SEO_DESCRIPTION),

@@ -13,6 +13,7 @@ import { Field } from "../../../components/form/Field";
 import { SelectInput } from "../../../components/form/SelectInput";
 import { TextArea } from "../../../components/form/TextArea";
 import { TextInput } from "../../../components/form/TextInput";
+import { useFollowingSlug } from "../../../components/form/useFollowingSlug";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { ImageField } from "../../images/ImageField";
 import { CallCheckbox } from "./CallCheckbox";
@@ -32,11 +33,7 @@ export function CallBasicFields({ callForm, years, isNew }: CallBasicFieldsProps
   const { form, errorOf, isPending } = callForm;
   const { register, control } = form;
   const [slug, isStatusAutomatic] = useWatch({ control, name: ["slug", "isStatusAutomatic"] });
-
-  function followTitle(title: string): void {
-    if (!isNew || form.getFieldState("slug").isDirty) return;
-    form.setValue("slug", slugFromTitle(title), { shouldValidate: form.formState.isSubmitted });
-  }
+  const followTitle = useFollowingSlug(form, slugFromTitle);
 
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -47,7 +44,7 @@ export function CallBasicFields({ callForm, years, isNew }: CallBasicFieldsProps
             autoComplete="off"
             readOnly={isPending}
             maxLength={CALL_TITLE_MAX_LENGTH}
-            {...register("title", { onChange: (event) => followTitle(event.target.value) })}
+            {...register("title", { onChange: (event) => isNew && followTitle(event.target.value) })}
           />
         )}
       </Field>

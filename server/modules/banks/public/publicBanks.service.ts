@@ -4,10 +4,10 @@ import { GRANT_TYPE } from "@shared/constants/bank.const";
 import type { PublicBankListQuery } from "@shared/validation/bank.schema";
 import { db } from "../../../db/client";
 import { findPublicLogos } from "../bankLogos.repository";
-import { getBankYear } from "../bankYears.service";
+import { findBudget, findGrants } from "../bankYears.repository";
 import { bankNotFound, bankYearNotFound } from "../banksErrors";
 import { findTeam } from "../team/bankTeam.repository";
-import { findPublicBank, findPublicBanks, findPublicYearKey, findPublicYears } from "./publicBanks.repository";
+import { findPublicBank, findPublicBanks, findPublicYear, findPublicYears } from "./publicBanks.repository";
 
 export async function listPublicBanks(query: PublicBankListQuery): Promise<ListResponse<PublicBankListItem>> {
   const { items, total } = await findPublicBanks(db, query);
@@ -25,21 +25,20 @@ export async function getPublicBank(slug: string): Promise<PublicBankDetails> {
   if (!found) throw bankNotFound();
   const { id, ...bank } = found;
   const [logos, years] = await Promise.all([findPublicLogos(db, [id]), findPublicYears(db, id)]);
-  return { ...bank, logo: logos.get(id) ?? null, years: years.map(({ year }) => year) };
+  return { ...bank, logo: logos.get(id) ?? null, years };
 }
 
-/** Polja se navode jedno po jedno, da lični podaci iz godine i tima ne dođu u javni odgovor. */
+/** Polja tima se navode jedno po jedno, da email ne dođe u javni odgovor. */
 export async function getPublicBankYear(slug: string, year: number): Promise<PublicBankYear> {
-  const key = await findPublicYearKey(db, slug, year);
-  if (!key) throw bankYearNotFound();
-  const [{ details, budget }, team] = await Promise.all([getBankYear(key), findTeam(db, key)]);
+  const found = await findPublicYear(db, slug, year);
+  if (!found) throw bankYearNotFound();
+  const { key, details } = found;
+  const [grants, budget, team] = await Promise.all([findGrants(db, key), findBudget(db, key), findTeam(db, key)]);
   return {
-    mayorName: details.mayorName,
-    representativeName: details.representativeName,
-    description: details.description,
+    ...details,
     plannedGrants: {
-      [GRANT_TYPE.ORANGE]: details.orangePlannedCount,
-      [GRANT_TYPE.BLUE]: details.bluePlannedCount,
+      [GRANT_TYPE.ORANGE]: grants.orangePlannedCount,
+      [GRANT_TYPE.BLUE]: grants.bluePlannedCount,
     },
     budget,
     team: team.map(({ firstName, lastName, teamRole }) => ({ firstName, lastName, teamRole })),

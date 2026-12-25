@@ -6,7 +6,7 @@ import { usePageHeadingFocus } from "../../../components/ui/PageTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { PageImageView } from "../../images/PageImageView";
 import { useIsEditing } from "../../public-pages/editor/PageContentContext";
-import { GRANT_TAG_STYLE } from "../grantStyles";
+import { GRANT_TAG_STYLE } from "../../../components/ui/grantStyles";
 import { CallActions } from "./CallActions";
 import { CallStats } from "./CallStats";
 import { LockedNotice } from "./LockedNotice";

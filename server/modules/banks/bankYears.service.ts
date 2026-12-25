@@ -1,5 +1,6 @@
 import type { BankYear, SavedBankYear } from "@shared/api/bankContract";
 import { BANK_YEARS_AHEAD } from "@shared/constants/bank.const";
+import { LOGO_FIELDS } from "@shared/constants/bankYearFields.const";
 import type { BankYearBudgetUpdate, BankYearCreate, BankYearDetails, BankYearDetailsUpdate } from "@shared/validation/bankYear.schema";
 import { db, type Transaction } from "../../db/client";
 import { requireUploadedImage } from "../images/images.service";
@@ -69,8 +70,11 @@ export function updateBankYearBudget(
   });
 }
 
-async function requireUploadedLogos({ logoBank, logoMunicipality }: Pick<BankYearDetails, "logoBank" | "logoMunicipality">): Promise<void> {
-  for (const logo of [logoBank, logoMunicipality]) if (logo) await requireUploadedImage(logo.id);
+async function requireUploadedLogos(details: BankYearDetails): Promise<void> {
+  for (const field of Object.values(LOGO_FIELDS)) {
+    const logo = details[field];
+    if (logo) await requireUploadedImage(logo.id);
+  }
 }
 
 async function yearNotUpdated(tx: Transaction, key: BankYearKey) {

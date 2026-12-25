@@ -6,7 +6,7 @@ import type { PublicCallListQuery } from "@shared/validation/callQuery.schema";
 import { queryKeys } from "../../../api/queryKeys";
 import { ListFrame } from "../../../components/list/ListFrame";
 import { useListQuery } from "../../../components/list/useListQuery";
-import { PILL_STYLE } from "../../../components/ui/buttonStyles";
+import { PILL_ON_PAGE_STYLE } from "../../../components/ui/buttonStyles";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { fetchPublicCalls } from "../calls.api";
 import { CallSection } from "./CallSection";
@@ -15,7 +15,6 @@ import { ClosedCallRow } from "./ClosedCallRow";
 type ClosedFilters = Pick<PublicCallListQuery, "grantType">;
 
 /** Na podlozi dijela neizabran izbor je bijel. */
-const FILTER_STYLE = `${PILL_STYLE} not-aria-pressed:not-hover:bg-card`;
 
 interface GrantTypeFilterProps {
   /** Prazno: sve vrste. */
@@ -27,7 +26,7 @@ function GrantTypeFilter({ value, onChange }: GrantTypeFilterProps) {
   const { t } = useTranslation(I18N_NAMESPACE.CALL_LIST);
   return (
     <div role="group" aria-label={t("filter.label")} className="flex flex-wrap gap-2">
-      <button type="button" aria-pressed={value === undefined} onClick={() => onChange(undefined)} className={FILTER_STYLE}>
+      <button type="button" aria-pressed={value === undefined} onClick={() => onChange(undefined)} className={PILL_ON_PAGE_STYLE}>
         {t("filter.all")}
       </button>
       {Object.values(GRANT_TYPE).map((grantType) => (
@@ -36,7 +35,7 @@ function GrantTypeFilter({ value, onChange }: GrantTypeFilterProps) {
           type="button"
           aria-pressed={value === grantType}
           onClick={() => onChange(grantType)}
-          className={FILTER_STYLE}
+          className={PILL_ON_PAGE_STYLE}
         >
           {t(`filter.${grantType}`)}
         </button>

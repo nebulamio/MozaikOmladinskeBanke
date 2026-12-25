@@ -7,14 +7,13 @@ import { queryKeys } from "../../../api/queryKeys";
 import { SearchFilter } from "../../../components/list/filters";
 import { ListFrame } from "../../../components/list/ListFrame";
 import { useListQuery } from "../../../components/list/useListQuery";
-import { PILL_STYLE } from "../../../components/ui/buttonStyles";
+import { PILL_ON_PAGE_STYLE } from "../../../components/ui/buttonStyles";
 import { PageTitle } from "../../../components/ui/PageTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { fetchPublicBanks } from "./publicBanks.api";
 import { PublicBankCard } from "./PublicBankCard";
 
 /** Na podlozi stranice neizabran izbor je bijel. */
-const FILTER_STYLE = `${PILL_STYLE} not-aria-pressed:not-hover:bg-card`;
 
 interface StatusFilterProps {
   value: PublicBankStatus;
@@ -26,7 +25,7 @@ function StatusFilter({ value, onChange }: StatusFilterProps) {
   return (
     <div role="group" aria-label={t("status.label")} className="flex flex-wrap gap-2">
       {PUBLIC_BANK_STATUS.map((status) => (
-        <button key={status} type="button" aria-pressed={status === value} onClick={() => onChange(status)} className={FILTER_STYLE}>
+        <button key={status} type="button" aria-pressed={status === value} onClick={() => onChange(status)} className={PILL_ON_PAGE_STYLE}>
           {t(`status.${status}`)}
         </button>
       ))}

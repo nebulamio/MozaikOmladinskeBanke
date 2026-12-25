@@ -53,14 +53,15 @@ export function YearDetailsFields({ yearForm: form, municipalityType }: YearDeta
       <PanelSection title={t("year.section.logos")}>
         <div className="grid gap-5 lg:grid-cols-2">
           {LOGO_KINDS.map((kind) => (
-            <ImageField
-              key={kind}
-              control={form.form.control}
-              name={LOGO_FIELDS[kind]}
-              label={t(`year.logo.${kind}`)}
-              error={form.errorOf(LOGO_FIELDS[kind])}
-              fit="contain"
-            />
+            <div key={kind} className="grid min-w-0">
+              <ImageField
+                control={form.form.control}
+                name={LOGO_FIELDS[kind]}
+                label={t(`year.logo.${kind}`)}
+                error={form.errorOf(LOGO_FIELDS[kind])}
+                fit="contain"
+              />
+            </div>
           ))}
         </div>
       </PanelSection>

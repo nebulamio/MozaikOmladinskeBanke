@@ -24,6 +24,9 @@ export const TEXT_LINK_STYLE =
 export const PILL_STYLE =
   "inline-flex min-h-touch items-center rounded-field bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand aria-pressed:bg-brand-strong aria-pressed:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline forced-colors:aria-pressed:underline";
 
+/** Isti izbor direktno na podlozi javne stranice, gdje se siva neizabranog ne vidi. */
+export const PILL_ON_PAGE_STYLE = `${PILL_STYLE} not-aria-pressed:not-hover:bg-card`;
+
 /**
  * Dugme koje lebdi u uglu: na uskom ekranu bi prekrilo polja, prekidače i dugme za slanje, pa ga nema dok su na stranici.
  * Ide na samo dugme, ne na omotač, jer bi se tako sakrio i prozor koji je iz njega otvoren. `group/layout` je u `AppLayout`.

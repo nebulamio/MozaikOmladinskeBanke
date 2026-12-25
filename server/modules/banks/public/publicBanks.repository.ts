@@ -5,7 +5,6 @@ import type { PublicBankListQuery } from "@shared/validation/bank.schema";
 import type { DbExecutor } from "../../../db/client";
 import { containsFoldedText } from "../../../db/search";
 import { bankNameSql, currentYearSql } from "../banks.repository";
-import type { BankYearKey } from "../bankYears.repository";
 
 type WithBankId<T> = Omit<T, "logo"> & { id: number };
 
@@ -49,24 +48,40 @@ export async function findPublicBank(
 /** Javne su godine do tekuće; plan budućih vidi samo osoba s pravom na ekranu Banke. */
 const isPublicYear = lte(bankYears.year, currentYearSql);
 
-/** Javne godine banke s opisom, od najnovije. */
-export async function findPublicYears(executor: DbExecutor, bankId: number) {
-  return executor
-    .select({ year: bankYears.year, description: bankYears.description })
+/** Javne godine banke, od najnovije. */
+export async function findPublicYears(executor: DbExecutor, bankId: number): Promise<number[]> {
+  const rows = await executor
+    .select({ year: bankYears.year })
     .from(bankYears)
     .where(and(eq(bankYears.bankId, bankId), isPublicYear))
     .orderBy(desc(bankYears.year));
+  return rows.map(({ year }) => year);
 }
 
-export async function findPublicYearKey(
-  executor: DbExecutor,
-  slug: string,
-  year: number,
-): Promise<BankYearKey | undefined> {
-  const [key] = await executor
-    .select({ bankId: bankYears.bankId, year: bankYears.year })
+/** Opis iz najnovije javne godine. */
+export async function findPublicDescription(executor: DbExecutor, bankId: number): Promise<string | null> {
+  const [newest] = await executor
+    .select({ description: bankYears.description })
+    .from(bankYears)
+    .where(and(eq(bankYears.bankId, bankId), isPublicYear))
+    .orderBy(desc(bankYears.year))
+    .limit(1);
+  return newest?.description ?? null;
+}
+
+/** Podaci javne godine; telefon i email načelnika ili načelnice se i ne čitaju. */
+export async function findPublicYear(executor: DbExecutor, slug: string, year: number) {
+  const [found] = await executor
+    .select({
+      key: { bankId: bankYears.bankId, year: bankYears.year },
+      details: {
+        mayorName: bankYears.mayorName,
+        representativeName: bankYears.representativeName,
+        description: bankYears.description,
+      },
+    })
     .from(bankYears)
     .innerJoin(banks, eq(banks.id, bankYears.bankId))
     .where(and(eq(banks.slug, slug), eq(bankYears.year, year), isPublicYear));
-  return key;
+  return found;
 }
