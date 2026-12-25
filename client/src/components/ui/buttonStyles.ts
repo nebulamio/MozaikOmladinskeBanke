@@ -25,7 +25,7 @@ export const PILL_STYLE =
   "inline-flex min-h-touch items-center rounded-field bg-soft px-4 font-semibold transition-colors hover:bg-divider aria-[current=page]:bg-brand-strong aria-[current=page]:text-on-brand aria-pressed:bg-brand-strong aria-pressed:text-on-brand md:min-h-control forced-colors:aria-[current=page]:underline forced-colors:aria-pressed:underline";
 
 /**
- * Dugme koje lebdi u uglu: na uskom ekranu bi prekrilo polja i dugme za slanje, pa ga nema dok je na stranici forma.
+ * Dugme koje lebdi u uglu: na uskom ekranu bi prekrilo polja, prekidače i dugme za slanje, pa ga nema dok su na stranici.
  * Ide na samo dugme, ne na omotač, jer bi se tako sakrio i prozor koji je iz njega otvoren. `group/layout` je u `AppLayout`.
  */
-export const FLOATING_BUTTON_STYLE = "fixed z-5 max-lg:group-has-[main_form]/layout:invisible";
+export const FLOATING_BUTTON_STYLE = "fixed z-5 max-lg:group-has-[main_:is(form,[role=switch])]/layout:invisible";

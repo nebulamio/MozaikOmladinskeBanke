@@ -519,7 +519,7 @@ Ikonu, naslov, opis, `canonical`, `og:` oznake i pravilo za pretraživače upisu
 
 ### Kolačići i analitika
 
-Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja dugmetom s ikonom kolačića u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti. Na uskom ekranu dugme u uglu i „Šta čeka mene“ nestanu dok je na stranici forma, da ne prekriju polja i dugme za slanje (`FLOATING_BUTTON_STYLE`).
+Kod je u `client/src/modules/cookie-consent/`. Obavještenje se otvara svakome ko još nije birao, i bez prijave. Izbor se kasnije mijenja dugmetom s ikonom kolačića u uglu ili dugmetom „Postavke kolačića“ u Politici privatnosti. Na uskom ekranu dugme u uglu i „Šta čeka mene“ nestanu dok je na stranici forma ili prekidač (`Switch`), da ih ne prekriju (`FLOATING_BUTTON_STYLE`).
 
 - **Izbor** stoji 180 dana u kolačiću `mozaik_consent` na uređaju; u bazu se ne upisuje. Povećanje `CONSENT_VERSION` poništava sve izbore i ponovo otvara obavještenje.
 - **Google Tag Manager** se učitava tek kad osoba dozvoli analitičke ili marketinške kolačiće. Vanjski alati dolaze samo kroz njega. ID je u `APP_GTM_ID`, a server ga upisuje u `<head>` (`server/http/clientPage.ts`).
