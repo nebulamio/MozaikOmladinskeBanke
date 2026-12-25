@@ -110,6 +110,10 @@ Baza se mora napraviti s ICU jezikom `bs` (komanda u `README.md`). Bez toga pret
 | `calls` | pozivi: naslov, adresa stranice (`slug`, jedinstven među neobrisanim), opis, vrsta granta, godina, ručno izabran status i oznaka da ga određuju datumi, datumi prijava i crowdfundinga (s vremenom), datumi aktivnosti, rok za izvještaj, granice tima i godina, link za podršku, slika i verzija. Plavi poziv nema tim, gornju granicu godina ni crowdfunding (prazno). Budžet se ne čuva. Briše se kroz `deleted_at` |
 | `call_banks` | banke poziva, jedan red po pozivu i banci; izmjena poziva upisuje samo razliku |
 | `call_pages` | dio stranice poziva koji se uređuje na stranici (JSON): tekst dugmeta, tri brojke, blokovi, „Trebaš pomoć?“, traka na dnu i SEO podaci; jedan red po pozivu, nastaje pri prvom čuvanju |
+| `article_categories` | kategorije članaka: naziv (jedinstven bez razlike u kvačicama i velikim slovima), `slug`, opis, ikona, status, redoslijed i verzija. Briše se kroz `deleted_at` |
+| `articles` | članci: naslov, adresa stranice (`slug`, jedinstven među neobrisanim), kratki opis, status, naslovna fotografija i verzija. Briše se kroz `deleted_at` |
+| `article_category_links` | kategorije članka, jedan red po paru. Red obrisane kategorije ostaje, a upiti ga preskaču |
+| `article_pages` | tekst članka (blokovi i SEO podaci, JSON) s vlastitom verzijom; jedan red po članku, nastaje pri prvom čuvanju |
 | `notification_templates` | šabloni obavijesti, jedan po akciji |
 | `notification_template_texts` | naslov i tekst (HTML) šablona po jeziku; prazan `updated_by` znači da ga niko nije mijenjao, pa ga `db:migrate` drži jednakim početnom tekstu iz koda; `version` raste sa svakom izmjenom |
 | `notification_emails` | dnevnik slanja: jedan red po emailu, s cijelim tekstom, ishodom (`sending`, `sent`, `failed`) i greškom; kod je uvijek maskiran |
@@ -174,7 +178,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/public-pages/:key/content` | javno | 200 sadržaj bez sakrivenih blokova; `content` je `null` dok stranica nije sačuvana |
 | `GET /api/public-pages/:key/draft` | akcija ekrana kojem stranica pripada | 200 cijeli sadržaj i verzija; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
 | `PUT /api/public-pages/:key/content` | akcija ekrana kojem stranica pripada | 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
-| `POST /api/images` | uređivanje bar jedne vrste stranica ili `pozivi.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
+| `POST /api/images` | uređivanje bar jedne vrste stranica, `pozivi.uredi` ili `clanci.uredi` | tijelo je sam fajl; 201 `{ id, width, height }`; 413 `IMAGE_TOO_LARGE`, 400 `IMAGE_NOT_SUPPORTED` |
 | `GET /api/images/:id` | javno | 200 WebP slika |
 | `POST /api/support-tickets` | javno | forma s fajlovima; 204 |
 | `GET /api/support-tickets` | `podrska.pregled` | 200 lista |
@@ -223,6 +227,20 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/public-calls?status=` | javna | 200 pozivi jednog statusa (obavezan), s budžetom i brojem banaka; `grantType`, `page`, `pageSize` |
 | `GET /api/public-call-stats` | javna | 200 broj poziva po statusu |
 | `GET /api/public-calls/:slug` | javna | 200 poziv, njegove banke s logom i budžetom, i sadržaj stranice bez sakrivenih blokova; 404 `CALL_NOT_FOUND` |
+| `GET /api/articles` | `clanci.pregled` | 200 lista s kategorijama; filteri `categoryId`, `status`, `createdFrom`, `createdTo`, a `q` traži naslov i adresu bez razlike u kvačicama |
+| `GET /api/articles/:id` | `clanci.pregled` | 200 članak kako ga čita forma, s verzijom; 404 `ARTICLE_NOT_FOUND` |
+| `POST /api/articles` | `clanci.uredi` | 201 `{ id }`; 409 `ARTICLE_SLUG_TAKEN`, `ARTICLE_CATEGORY_UNAVAILABLE`; 400 `IMAGE_NOT_FOUND` |
+| `PUT /api/articles/:id` | `clanci.uredi` | 204; iste greške i 409 `ARTICLE_VERSION_CONFLICT` |
+| `DELETE /api/articles/:id` | `clanci.obrisi` | 204 |
+| `PUT /api/articles/:id/page` | `clanci.uredi` | tekst članka; 204; 409 `PUBLIC_PAGE_VERSION_CONFLICT` |
+| `GET /api/article-drafts/:slug` | `clanci.pregled` | 200 stranica članka bilo kojeg statusa, sa sakrivenim blokovima i verzijom teksta; 409 `PUBLIC_PAGE_CONTENT_UNREADABLE` |
+| `GET /api/article-category-options` | `clanci.pregled` | 200 sve kategorije sa statusom, za formu članka i filter |
+| `GET /api/article-categories`, `/:id` | `clanci-kategorije.pregled` | 200 lista po redoslijedu (filteri `status`, `createdFrom`, `createdTo`, `q`), odnosno kategorija s verzijom; 404 `ARTICLE_CATEGORY_NOT_FOUND` |
+| `POST /api/article-categories`, `PUT /:id` | `clanci-kategorije.uredi` | 201 `{ id }`, odnosno 204; 409 `ARTICLE_CATEGORY_NAME_TAKEN`, `ARTICLE_CATEGORY_SLUG_TAKEN`, a za izmjenu i `ARTICLE_CATEGORY_VERSION_CONFLICT` |
+| `DELETE /api/article-categories/:id` | `clanci-kategorije.obrisi` | 204; članci ostaju |
+| `GET /api/public-articles?categoryId=` | javna | 200 objavljeni članci objavljene kategorije (obavezna), od najstarijeg; `page`, `pageSize` |
+| `GET /api/public-article-categories` | javna | 200 objavljene kategorije po redoslijedu |
+| `GET /api/public-articles/:slug` | javna | 200 objavljen članak bez sakrivenih blokova; 404 `ARTICLE_NOT_FOUND` |
 | `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
 | `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
 | `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
@@ -491,7 +509,7 @@ Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/
 - **Adresa stranice** (`slug`) u novom pozivu prati naslov dok je osoba sama ne promijeni (`slugFromTitle`); pri uređivanju se ne mijenja sama, da postojeći linkovi ostanu ispravni. Sadržaj stranice je vezan za poziv, ne za adresu.
 - **Banke** se nude za izabranu godinu i vrstu granta; promjena godine ostavlja u izboru samo banke koje se i dalje nude. Server odbija banku koja nije među ponuđenim.
 - **Vrsta granta** određuje polja: plavi poziv nema tim, gornju granicu godina ni crowdfunding. Forma ih tada ne prikazuje, a shema ih zanemari šta god da stigne.
-- **Slika** se šalje istom rutom kao slike javnih stranica; rutu smije koristiti i ko ima `pozivi.uredi`.
+- **Slika** se šalje istom rutom kao slike javnih stranica; rutu smije koristiti i ko ima `pozivi.uredi`, odnosno `clanci.uredi` za članke.
 - **Stranica poziva** ima dva dijela. Naslov, opis, sliku, datume, vrstu, godinu i banke daje poziv i mijenjaju se u formi. Tekst dugmeta, tri brojke, blokove, „Trebaš pomoć?“, traku na dnu i SEO podatke uređuje na samoj stranici ko ima `javne-stranice.uredi` (`callPageSchema`), istim editorom kao ostale javne stranice. Prazna brojka prikazuje podatak poziva (budžet, broj banaka, godine).
 - **Zaglavlje za pretraživače i dijeljenje** (`callHead.service.ts`): SEO podaci stranice poziva, a gdje su prazni, naslov, opis i slika poziva. Nepostojeći poziv dobija `noindex`.
 - **Javna lista** čita svaki status posebno (`/api/public-calls?status=`), a zatvorene po stranicama od `PUBLIC_CALLS_PAGE_SIZE`. Kad odbrojavanje zakazanog poziva istekne, liste se ponovo čitaju. Na dnu su logotipi partnera i općina, iste dvije slike kao u starom sistemu (`client/src/assets/calls/`).
@@ -501,12 +519,26 @@ Kod je u `server/modules/calls/` i `client/src/modules/calls/` (`admin/`, `list/
 - **Uraditi kasnije:** uvod iznad banaka na plavom pozivu je prenesen doslovno i upućuje na „Upravljačka zona“, „Moje aplikacije“ i „Kampus“ (u starom sistemu tab Upravljačke zone koji otvara vanjsku stranicu Kampusa) te na njenu sekciju „Preduzetnici“. Nova aplikacija Upravljačku zonu još nema; kad se prenese, provjeriti da put iz teksta postoji ili tekst uskladiti (`client/src/i18n/locales/bs/callPage.ts`, `banks.lead.blue`).
 - **Još nema:** prijava na poziv (dugme po banci), crowdfunding stranica poziva, kviz i zabrana brisanja poziva koji ima prijave; dolaze sa svojim modulima.
 
+### Članci i kategorije
+
+Kod je u `server/modules/articles/` i `client/src/modules/articles/` (`admin/`, `page/`), a blok u `public-pages/blocks/ArticlesBlock.tsx`. Pravila unosa su u `shared/validation/article.schema.ts`; stari sistem je pregledan na commitu `210f4a827`.
+
+- **Ekrani „Članci“** (`/clanci`) i **„Kategorije članaka“** (`/clanci-kategorije`) u modulu „Sadržaj“ imaju svaki svoje akcije `pregled`, `uredi` i `obrisi`. Dodjeljuje ih system admin; sam ove ekrane nema. Članci nemaju opseg banke.
+- **Status** (nacrt, objavljeno, arhivirano) je isti za članak i kategoriju i bira se ručno. Posjetilac vidi samo objavljeno. U bloku se članak vidi kad je objavljen i on i bar jedna njegova kategorija; njegova stranica od kategorija ne zavisi.
+- **Adresa** novog zapisa prati naslov dok je osoba sama ne promijeni (`useFollowingSlug`), a upisani razmaci, kvačice i velika slova se pretvaraju kad osoba napusti polje (`admin/slugField.ts`). Kasnija promjena naslova adresu ne mijenja.
+- **Stranica članka** (`/nasi-rezultati/:slug`) je stranica od blokova i uređuje se na istoj adresi, s akcijom `clanci.uredi` (ne `javne-stranice.uredi`). Ko ima `clanci.pregled` vidi i neobjavljen članak, s napomenom o statusu; ostali dobijaju „Stranica ne postoji“. Bez vidljivih blokova prikazuju se naslov i kratki opis iz forme. „Podijeli“ postoji samo na objavljenom članku.
+- **Podaci i tekst** imaju odvojene verzije (`articles.version`, `article_pages.version`), pa izmjena naslova ne odbija čuvanje teksta. Tekst je vezan za ID članka i promjena adrese ga ne dira.
+- **Blok „Kategorije i članci“** prikazuje sve objavljene kategorije; prva je izabrana. Članci izabrane kategorije se čitaju po `PUBLIC_ARTICLES_PAGE_SIZE`, od najstarijeg. U bloku se uređuju naslov i dvije boje.
+- **Zaglavlje za pretraživače i dijeljenje** (`articleHead.service.ts`): SEO podaci sa stranice članka, a gdje su prazni, naslov, kratki opis i fotografija; `og:type` je `article`. Neobjavljen ili nepostojeći članak dobija `noindex`.
+- **Zajednički dijelovi nastali uz članke:** `readSavedPage` (čita sačuvan sadržaj javnih stranica, poziva i članaka) i `EMPTY_BLOCK_PAGE`.
+- **Još nema:** blokovi „Kviz“ i „Forma“ u tekstu članka; dolaze sa svojim modulima.
+
 ### Uređivanje javnih stranica
 
 Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravne-stranice`) u modulu „Sadržaj“ su spiskovi stranica sa zadnjom izmjenom; olovka otvara stranicu u novom tabu. Svaki ima samo akciju uređivanja, jer stranice čita svako. Kojem ekranu stranica pripada, a time i ko je uređuje, piše u `shared/access/publicPageAccess.ts`. Svaka stranica, i landing na `/`, uređuje se na svojoj javnoj adresi: osoba s pravom tamo dolje desno vidi žuto dugme „Uredi stranicu“ oko kojeg se širi prsten (`EditPageButton`), a u uređivanju na istom mjestu „SEO podaci“, „Odustani“ i „Sačuvaj“ (`EditorBar`). Ostali vide samo stranicu. Kod je u `client/src/modules/public-pages/`.
 
 - **Sadržaj** je jedan JSON po stranici, čiji oblik propisuje `PAGE_CONTENT_SCHEMA` (`shared/validation/pageContent.schema.ts`); istu shemu koriste server i editor. Novo polje mora imati `.default(…)`, jer se shemom čita i ranije sačuvan sadržaj. Sadržaj koji shemi ne odgovara posjetilac ne vidi (dobija početni tekst), a uređivanje se odbija da ga ne bi prepisalo.
-- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner i layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
+- **Blokovi** (`shared/validation/pageBlock.schema.ts`) su `{ id, type, isHidden, spacing, data }` u poljima `blocks`: naslov, podnaslov, tekst, slika, video, YouTube, dugme, kartice, statistike, timeline, FAQ, uslovi, testimonial, banner, kategorije i članci te layout (kolone). U koloni ne može biti novih kolona. Sakrivene blokove server posjetiocu ne šalje.
 - **Uređivanje bloka:** na stranici stoji pregled bloka s trakom (gore, dolje, sakrij, uredi, obriši), a olovka otvara prozor s poljima i izgledom (`BlockDialog`). „Primijeni“ upisuje blok u stranicu, a stranicu čuva tek „Sačuvaj“. Novi blok nije na stranici dok se ne primijeni.
 - **Formatiran tekst** uređuje Tiptap, a čuva se kao stablo (`richText.schema.ts`), nikad kao HTML. Prolazi samo ono što shema nabraja: podebljano, kurziv, podvučeno, precrtano, link, boja i veličina slova, podnaslov, liste do tri nivoa i poravnanje pasusa. Prikaz crta `RichTextView`; editor se učitava tek u uređivanju.
 - **Linkovi:** adresa u aplikaciji (`/…`), `https://`, `http://`, `mailto:` i `tel:`; dugme smije voditi i na vidljiv blok iste stranice (`#id`).
@@ -515,7 +547,7 @@ Ekrani „Javne stranice“ (`/javne-stranice`) i „Pravne stranice“ (`/pravn
 - **YouTube video s uključenim „Pusti sam“** kreće bez zvuka kad uđe u vidljivi dio ekrana, a staje kad izađe; svira samo jedan (`useYoutubeAutoplay.ts`, kao u starom). Osobi koja je na uređaju tražila manje pokreta ne kreće sam.
 - **Početni sadržaj landinga** (tekst, fotografija i dva YouTube videa) prenesen je sa stare stranice `/ob` 24.12.2026. Fotografija je dio aplikacije (`BUILT_IN_IMAGE`, `client/src/assets/landing/`), pa se vidi i prije prvog čuvanja i nije u bucketu ni u tabeli `images`; u editoru se mijenja kao i svaka druga. Fajl i njegov id se ne brišu dok ih neka sačuvana stranica koristi.
 - **Početni tekst** landinga je u katalogu `publicPages.landing`, a pravnih stranica u `legal`, po ključu stranice (`legalToBlocks` pretvara uslove i privatnost u blokove; „Sigurnost plaćanja“ je napisana kao blokovi jer ima i kartice). Važi dok se stranica prvi put ne sačuva.
-- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Dugme „Podijeli“ (`content/SharePageButton.tsx`) vodi na Facebook, LinkedIn i X ili kopira link; u uređivanju se ne prikazuje. Članaka još nema.
+- **„Naši rezultati“** (`/nasi-rezultati`) je stranica samo od blokova na ekranu „Javne stranice“ i uređuje se na svojoj javnoj adresi (`results/ResultsPage.tsx`). Nema početni sadržaj: dok nema nijedan vidljiv blok, piše „Stranica u izradi.“. Dugme „Podijeli“ (`content/SharePageButton.tsx`) vodi na Facebook, LinkedIn i X ili kopira link; u uređivanju se ne prikazuje. Članci se prikazuju kroz blok „Kategorije i članci“ (odjeljak „Članci i kategorije“).
 - **Logotipi banke i kartica** na stranici „Sigurnost plaćanja“ su fiksni dio (`BankLogos`, `inset` u `BlockZone`): ne uređuju se, stoje ispod bloka „Sigurnost online plaćanja“, a ako se taj blok obriše ili sakrije, i tokom uređivanja, ispod svih blokova.
 - **Prethodna verzija** se ne čuva; prepisan sadržaj se ne može vratiti.
 - **`Editable…` komponente** crtaju sadržaj, a unutar `PageEditor` polje na istom mjestu. Prazan neobavezan tekst se posjetiocu ne prikazuje.

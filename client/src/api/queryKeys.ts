@@ -1,5 +1,6 @@
 import type { PageScreenKey } from "@shared/access/publicPageAccess";
 import type { PublicPageKey } from "@shared/constants/publicPage.const";
+import type { ArticleCategoryListQuery, ArticleListQuery, PublicArticleListQuery } from "@shared/validation/articleQuery.schema";
 import type { BankListQuery, PublicBankListQuery } from "@shared/validation/bank.schema";
 import type { CallBankOptionsQuery, CallListQuery, PublicCallListQuery } from "@shared/validation/callQuery.schema";
 import type { BankPeopleListQuery, TeamCandidatesQuery } from "@shared/validation/bankTeam.schema";
@@ -86,6 +87,23 @@ export const queryKeys = {
     publicDetails: (slug: string) => ["calls", "public-details", slug],
     /** Sadržaj stranice poziva za osobu koja uređuje. */
     page: (id: number) => ["calls", "page", id],
+  },
+  articles: {
+    /** Sve što prikazuje članke i kategorije; poslije svake izmjene se osvježava zajedno. */
+    views: ["articles", "view"],
+    lists: ["articles", "view", "list"],
+    list: (query: Partial<ArticleListQuery>) => ["articles", "view", "list", query],
+    categoryLists: ["articles", "view", "category-list"],
+    categoryList: (query: Partial<ArticleCategoryListQuery>) => ["articles", "view", "category-list", query],
+    categoryOptions: ["articles", "view", "category-options"],
+    publicList: (query: Partial<PublicArticleListQuery>) => ["articles", "view", "public-list", query],
+    publicCategories: ["articles", "view", "public-categories"],
+    publicDetails: (slug: string) => ["articles", "view", "public-details", slug],
+    /** Stranica članka za osobu s pristupom, i neobjavljena. */
+    draft: (slug: string) => ["articles", "view", "draft", slug],
+    /** Podaci forme se ne osvježavaju dok je otvorena. */
+    details: (id: number) => ["articles", "details", id],
+    categoryDetails: (id: number) => ["articles", "category-details", id],
   },
   userAccess: {
     all: ["user-access"],

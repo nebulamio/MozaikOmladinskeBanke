@@ -25,7 +25,7 @@ Slabosti koje ne prenosimo:
 
 Svaka sljedeća stranica (Naši rezultati, Pozivi, Podrži projekte) koristi isti editor.
 
-**Blokovi:** svi iz starog editora (vlasnica, 23.12.2026: završiti sve opcije), osim onih koji zavise od drugih modula: kviz i forma dolaze s Builderom, „Kategorije i članci“ s „Našim rezultatima“. Embed je isključen i u starom, pa se ne prenosi.
+**Blokovi:** svi iz starog editora (vlasnica, 23.12.2026: završiti sve opcije), osim onih koji zavise od drugih modula: kviz i forma dolaze s Builderom, „Kategorije i članci“ je dodan s člancima (`09-clanci.md`). Embed je isključen i u starom, pa se ne prenosi.
 
 ## 3. Baza
 

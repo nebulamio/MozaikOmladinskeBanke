@@ -111,6 +111,21 @@ export const errors = {
   [ErrorKey.VALIDATION.CALL_SUPPORT_URL_INVALID]: "Upiši punu web adresu, npr. https://mozaik.ba.",
   [ErrorKey.VALIDATION.DATE_TIME_INVALID]: "Upiši ispravan datum i vrijeme.",
   [ErrorKey.VALIDATION.PERIOD_INVALID]: "Kraj ne može biti prije početka.",
+  [ErrorKey.ARTICLE.NOT_FOUND]: "Članak ne postoji. Osvježi listu.",
+  [ErrorKey.ARTICLE.SLUG_TAKEN]: "Ovu adresu već ima drugi članak. Promijeni je.",
+  [ErrorKey.ARTICLE.VERSION_CONFLICT]:
+    "Članak je u međuvremenu promijenila druga osoba. Zatvori prozor i otvori članak ponovo.",
+  [ErrorKey.ARTICLE.CATEGORY_UNAVAILABLE]: "Neka od izabranih kategorija više ne postoji. Provjeri izbor kategorija.",
+  [ErrorKey.ARTICLE_CATEGORY.NOT_FOUND]: "Kategorija ne postoji. Osvježi listu.",
+  [ErrorKey.ARTICLE_CATEGORY.NAME_TAKEN]: "Kategorija s ovim nazivom već postoji. Upiši drugi naziv.",
+  [ErrorKey.ARTICLE_CATEGORY.SLUG_TAKEN]: "Ovu adresu već ima druga kategorija. Promijeni je.",
+  [ErrorKey.ARTICLE_CATEGORY.VERSION_CONFLICT]:
+    "Kategoriju je u međuvremenu promijenila druga osoba. Zatvori prozor i otvori kategoriju ponovo.",
+  [ErrorKey.VALIDATION.ARTICLE_TITLE_REQUIRED]: "Upiši naslov članka.",
+  [ErrorKey.VALIDATION.ARTICLE_STATUS_REQUIRED]: "Izaberi status.",
+  [ErrorKey.VALIDATION.ARTICLE_CATEGORY_NAME_REQUIRED]: "Upiši naziv kategorije.",
+  [ErrorKey.VALIDATION.ARTICLE_SORT_ORDER_INVALID]:
+    "Upiši cijeli broj od {{articleSortOrderMin}} do {{articleSortOrderMax}}.",
   [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
     "Stranicu je u međuvremenu promijenila druga osoba. Kopiraj svoj tekst, odustani, pa uredi novu verziju.",
   [ErrorKey.VALIDATION.SLUG_REQUIRED]: "Upiši adresu stranice.",

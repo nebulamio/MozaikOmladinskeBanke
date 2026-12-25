@@ -1,3 +1,4 @@
+import { ARTICLE_CATEGORY_SORT_ORDER } from "@shared/constants/article.const";
 import { AUTH_CODE_TTL_MINUTES } from "@shared/constants/authCode.const";
 import { BANK_FOUNDED_YEAR_MAX, BANK_FOUNDED_YEAR_MIN, BANK_YEARS_AHEAD } from "@shared/constants/bank.const";
 import {
@@ -36,6 +37,8 @@ export const INTERPOLATION_DEFAULTS = {
   callAgeMax: CALL_AGE_MAX,
   callReportDaysMin: CALL_REPORT_DEADLINE_DAYS_MIN,
   callReportDaysMax: CALL_REPORT_DEADLINE_DAYS_MAX,
+  articleSortOrderMin: ARTICLE_CATEGORY_SORT_ORDER.MIN,
+  articleSortOrderMax: ARTICLE_CATEGORY_SORT_ORDER.MAX,
   imageMaxMegabytes: IMAGE_MAX_MEGABYTES,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   codeTtlMinutes: AUTH_CODE_TTL_MINUTES,

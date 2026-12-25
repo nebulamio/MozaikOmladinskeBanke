@@ -17,6 +17,7 @@ import { AnnouncerProvider } from "./components/ui/Announcer";
 import { ScreenRoute } from "./modules/access/ScreenRoute";
 import { ProfilePage } from "./modules/account/ProfilePage";
 import { SettingsPage } from "./modules/account/SettingsPage";
+import { ArticlePage } from "./modules/articles/page/ArticlePage";
 import { GuestRoute } from "./modules/auth/GuestRoute";
 import { CompleteProfilePage } from "./modules/auth/pages/CompleteProfilePage";
 import { ProfileGate } from "./modules/auth/ProfileGate";
@@ -85,6 +86,7 @@ export function App() {
                   <Route path={CLIENT_ROUTE.RESULTS} component={ResultsPage} />
                   <Route path={CLIENT_ROUTE.YOUTH_BANKS} component={PublicBanksPage} />
                   <Route path={CLIENT_ROUTE.YOUTH_BANK} component={PublicBankPage} />
+                  <Route path={CLIENT_ROUTE.ARTICLE} component={ArticlePage} />
                   <Route path={CLIENT_ROUTE.CALLS} component={CallsPage} />
                   <Route path={CLIENT_ROUTE.CALL} component={CallPage} />
                   {Object.values(SCREEN).map((screen) => {

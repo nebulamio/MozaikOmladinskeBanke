@@ -50,13 +50,13 @@ export function itemList<TItem extends z.ZodType>(item: TItem) {
 const color = z.string().regex(HEX_COLOR_PATTERN);
 
 /** Ključ iz `CONTENT_ICON`, emoji ili prazno. Emoji se sastoji i od nevidljivih znakova, pa ih `cleanText` ne smije dirati. */
-const icon = z
+export const iconSchema = z
   .string()
   .overwrite((value) => value.replace(/[\p{Cc}\p{Cs}]/gu, "").trim())
   .max(EMOJI_MAX_LENGTH, { error: KEY.TEXT_TOO_LONG });
 
 export const cardSchema = z.object({
-  icon,
+  icon: iconSchema,
   iconShape: z.enum(ICON_SHAPE),
   iconColor: color,
   iconPosition: z.enum(ICON_POSITION),
@@ -150,8 +150,9 @@ const SIMPLE_BLOCKS = [
   block(BLOCK_TYPE.TESTIMONIAL, testimonialData),
   block(
     BLOCK_TYPE.BANNER,
-    z.object({ text: titleText, icon, color, width: z.enum(BANNER_WIDTH), align }),
+    z.object({ text: titleText, icon: iconSchema, color, width: z.enum(BANNER_WIDTH), align }),
   ),
+  block(BLOCK_TYPE.ARTICLES, z.object({ title: optionalText, chipColor: color, linkColor: color })),
 ] as const;
 
 function blockList<TBlock extends z.ZodType>(item: TBlock) {

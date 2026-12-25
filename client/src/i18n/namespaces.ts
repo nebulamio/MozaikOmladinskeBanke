@@ -20,6 +20,8 @@ export const I18N_NAMESPACE = {
   /** Javna stranica jednog poziva. */
   CALL_PAGE: "callPage",
   PUBLIC_PAGES: "publicPages",
+  /** Članci i kategorije: administracija, stranica članka i blok na javnim stranicama. */
+  ARTICLES: "articles",
   HELP: "help",
   SUPPORT: "support",
   SECURITY: "security",

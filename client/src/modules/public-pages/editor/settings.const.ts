@@ -41,5 +41,7 @@ export const COLOR_SETTINGS = {
   statBackground: "statBackground",
   valueColor: "statText",
   labelColor: "statText",
+  chipColor: "accent",
+  linkColor: "accent",
 } as const satisfies Record<string, ColorPalette>;
 export type ColorSetting = keyof typeof COLOR_SETTINGS;

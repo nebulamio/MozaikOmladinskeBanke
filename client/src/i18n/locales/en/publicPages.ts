@@ -34,6 +34,7 @@ export const publicPages: typeof bsPublicPages = {
     checklist: { name: "Requirements", description: "A list with check marks" },
     testimonial: { name: "Testimonial", description: "A quote with a name and image" },
     banner: { name: "Banner", description: "A highlighted strip with an icon" },
+    articles: { name: "Categories and articles", description: "Published categories with articles" },
     columns: { name: "Layout", description: "2 or 3 columns with blocks" },
   },
   item: {
@@ -90,6 +91,8 @@ export const publicPages: typeof bsPublicPages = {
     statBackground: "Background",
     valueColor: "Number color",
     labelColor: "Label color",
+    chipColor: "Selected category color",
+    linkColor: "“Read more” link color",
   },
   option: {
     none: "None",

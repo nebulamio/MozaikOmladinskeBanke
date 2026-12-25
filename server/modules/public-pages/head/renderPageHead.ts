@@ -14,6 +14,9 @@ const ORGANIZATION_PROFILES = [
   "https://www.instagram.com/mozaikfondacija/",
 ] as const;
 
+/** Vrsta stranice za društvene mreže. */
+export const OG_TYPE = { WEBSITE: "website", ARTICLE: "article" } as const;
+
 export interface PageHead {
   title: string;
   description: string;
@@ -24,6 +27,8 @@ export interface PageHead {
   locale: Locale;
   /** Podaci o organizaciji idu samo na početnu stranicu. */
   isHome: boolean;
+  /** Izostavljeno: obična stranica. */
+  type?: (typeof OG_TYPE)[keyof typeof OG_TYPE];
 }
 
 const titleTag = (title: string) => `<title>${escapeHtml(title)}</title>`;
@@ -47,7 +52,7 @@ export function renderPageHead(head: PageHead, origin: string, isIndexingAllowed
     metaTag("name", "description", head.description),
     robotsTag(isIndexingAllowed),
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
-    metaTag("property", "og:type", "website"),
+    metaTag("property", "og:type", head.type ?? OG_TYPE.WEBSITE),
     metaTag("property", "og:site_name", APP_NAME),
     metaTag("property", "og:locale", OG_LOCALE[head.locale]),
     metaTag("property", "og:url", url),

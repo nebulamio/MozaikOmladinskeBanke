@@ -1,5 +1,7 @@
 # Članci i kategorije članaka
 
+**Status:** urađeno 25.12.2026 (ekrani, stranica članka, blok). Preostaje ono pod „Čeka drugi modul“ i uvoz starih podataka.
+
 Stari sistem: OB Admin › Builder › Članci i Kategorije, blok „Kategorije i članci“ i stranica članka `/nasi-rezultati/:slug`. Pregledano na `origin/development` `210f4a827` (24.12.2026); fajlovi članaka i kategorija nisu mijenjani od `82c0051f8`. Putanje starog koda su relativne na stari repo.
 
 U novom su to dva ekrana u modulu Sadržaj, **Članci** (`/clanci`) i **Kategorije članaka** (`/clanci-kategorije`), blok u inline editoru i javna stranica članka na istoj adresi kao u starom.
@@ -40,7 +42,7 @@ Sve su dodjeljive (`isSystemAdminOnly: false`). Tekst članka uređuje `clanci.u
 
 ## Baza
 
-Prijedlog je u `shared/schema/articles.table.ts`, konstante u `shared/constants/article.const.ts`.
+Šema je u `shared/schema/articles.table.ts`, konstante u `shared/constants/article.const.ts`.
 
 | Tabela | Kolone | Pravila |
 |---|---|---|
@@ -100,11 +102,11 @@ Filteri liste članaka: pretraga (naslov i adresa), kategorija, status, kreirano
 | Slug smije imati više crtica zaredom | pojedinačne crtice | isto kao Pozivi; stari slugovi: dio o uvozu |
 | Kategorija ima samo ikonu iz ponude | ikona ili emoji | isti izbor ikone kao u ostatku novog editora |
 | Zaglavlje samo za prepoznate robote | za svakoga, uz SEO podatke na stranici članka | tako rade sve nove javne stranice; prazna polja uzimaju naslov, kratki opis i fotografiju |
-| Zadana boja bloka `#2563eb` | plava iz dizajna, `#1d6491` | isto kao dugme i kartice u novom editoru |
+| Ispod kartica nema broja članaka | stoji raspon, npr. „1–3 od 3“ | isti okvir liste kao u ostatku aplikacije |
 
 ## Zajednički kod koji se mijenja
 
-- **Blok:** `BLOCK_TYPE.ARTICLES`, shema (među blokovima koji smiju u kolonu), `BLOCK_VIEW`, `createBlock`, `BlockSettings` (dvije boje), `COLOR_SETTINGS`, `CONTENT_COLOR` i katalog `publicPages`. Iste fajlove mijenja i blok „Kviz“.
+- **Blok:** `BLOCK_TYPE.ARTICLES`, shema (među blokovima koji smiju u kolonu), `BLOCK_VIEW`, `createBlock`, `BlockSettings` (dvije boje), `COLOR_SETTINGS`, `CONTENT_COLOR` (zadana boja je ista kao u starom, `#2563eb`) i katalog `publicPages`. Iste fajlove mijenja i blok „Kviz“.
 - **Uređivanje na stranici:** `EditablePage` i `EditableCallPage` imaju isti tok (nacrt, verzija, fokus, poruka). Članak bi bio treća kopija, pa se tok izdvaja u jednu komponentu u `public-pages/editor/`.
 - **Slika u formi:** `CallImageField` i `toPageImage` (`callSql.ts`) postaju zajednički.
 - **Slug:** `slugFromTitle`, granica i obrazac iz poziva postaju zajednički, uz pretvaranje pri kucanju iz starog Buildera. Dva stara pravila se razlikuju: pozivi interpunkciju brišu, a Builder je mijenja crticom.

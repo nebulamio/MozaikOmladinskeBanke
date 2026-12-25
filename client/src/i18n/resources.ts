@@ -1,5 +1,6 @@
 import { LOCALES, type Locale } from "@shared/constants/locale.const";
 import { account as bsAccount } from "./locales/bs/account";
+import { articles as bsArticles } from "./locales/bs/articles";
 import { auth as bsAuth } from "./locales/bs/auth";
 import { common as bsCommon } from "./locales/bs/common";
 import { cookieConsent as bsCookieConsent } from "./locales/bs/cookieConsent";
@@ -21,6 +22,7 @@ import { userAccess as bsUserAccess } from "./locales/bs/userAccess";
 import { userBanks as bsUserBanks } from "./locales/bs/userBanks";
 import { users as bsUsers } from "./locales/bs/users";
 import { account as enAccount } from "./locales/en/account";
+import { articles as enArticles } from "./locales/en/articles";
 import { auth as enAuth } from "./locales/en/auth";
 import { common as enCommon } from "./locales/en/common";
 import { cookieConsent as enCookieConsent } from "./locales/en/cookieConsent";
@@ -61,6 +63,7 @@ const bs = {
   [I18N_NAMESPACE.CALL_LIST]: bsCallList,
   [I18N_NAMESPACE.CALL_PAGE]: bsCallPage,
   [I18N_NAMESPACE.PUBLIC_PAGES]: bsPublicPages,
+  [I18N_NAMESPACE.ARTICLES]: bsArticles,
   [I18N_NAMESPACE.HELP]: bsHelp,
   [I18N_NAMESPACE.SUPPORT]: bsSupport,
   [I18N_NAMESPACE.SECURITY]: bsSecurity,
@@ -91,6 +94,7 @@ export const resources: Record<Locale, Resources> = {
   [I18N_NAMESPACE.CALL_LIST]: enCallList,
   [I18N_NAMESPACE.CALL_PAGE]: enCallPage,
     [I18N_NAMESPACE.PUBLIC_PAGES]: enPublicPages,
+    [I18N_NAMESPACE.ARTICLES]: enArticles,
     [I18N_NAMESPACE.HELP]: enHelp,
     [I18N_NAMESPACE.SUPPORT]: enSupport,
     [I18N_NAMESPACE.SECURITY]: enSecurity,

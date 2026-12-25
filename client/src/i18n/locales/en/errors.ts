@@ -113,6 +113,21 @@ export const errors: typeof bsErrors = {
   [ErrorKey.VALIDATION.CALL_SUPPORT_URL_INVALID]: "Enter a full web address, e.g. https://mozaik.ba.",
   [ErrorKey.VALIDATION.DATE_TIME_INVALID]: "Enter a valid date and time.",
   [ErrorKey.VALIDATION.PERIOD_INVALID]: "The end cannot be before the start.",
+  [ErrorKey.ARTICLE.NOT_FOUND]: "The article does not exist. Refresh the list.",
+  [ErrorKey.ARTICLE.SLUG_TAKEN]: "Another article already uses this address. Change it.",
+  [ErrorKey.ARTICLE.VERSION_CONFLICT]:
+    "Someone else changed the article in the meantime. Close this window and open the article again.",
+  [ErrorKey.ARTICLE.CATEGORY_UNAVAILABLE]: "One of the chosen categories no longer exists. Check the chosen categories.",
+  [ErrorKey.ARTICLE_CATEGORY.NOT_FOUND]: "The category does not exist. Refresh the list.",
+  [ErrorKey.ARTICLE_CATEGORY.NAME_TAKEN]: "A category with this name already exists. Enter another name.",
+  [ErrorKey.ARTICLE_CATEGORY.SLUG_TAKEN]: "Another category already uses this address. Change it.",
+  [ErrorKey.ARTICLE_CATEGORY.VERSION_CONFLICT]:
+    "Someone else changed the category in the meantime. Close this window and open the category again.",
+  [ErrorKey.VALIDATION.ARTICLE_TITLE_REQUIRED]: "Enter the article title.",
+  [ErrorKey.VALIDATION.ARTICLE_STATUS_REQUIRED]: "Choose the status.",
+  [ErrorKey.VALIDATION.ARTICLE_CATEGORY_NAME_REQUIRED]: "Enter the category name.",
+  [ErrorKey.VALIDATION.ARTICLE_SORT_ORDER_INVALID]:
+    "Enter a whole number from {{articleSortOrderMin}} to {{articleSortOrderMax}}.",
   [ErrorKey.PUBLIC_PAGE.VERSION_CONFLICT]:
     "Someone else has changed the page in the meantime. Copy your text, cancel, then edit the new version.",
   [ErrorKey.VALIDATION.SLUG_REQUIRED]: "Enter the page address.",

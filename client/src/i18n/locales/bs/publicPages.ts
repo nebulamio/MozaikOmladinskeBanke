@@ -90,6 +90,7 @@ export const publicPages = {
     checklist: { name: "Uslovi", description: "Lista s kvačicama" },
     testimonial: { name: "Testimonial", description: "Citat s imenom i slikom" },
     banner: { name: "Banner", description: "Istaknuta traka s ikonom" },
+    articles: { name: "Kategorije i članci", description: "Objavljene kategorije s člancima" },
     columns: { name: "Layout", description: "2 ili 3 kolone s blokovima" },
   },
   item: {
@@ -146,6 +147,8 @@ export const publicPages = {
     statBackground: "Pozadina",
     valueColor: "Boja broja",
     labelColor: "Boja opisa",
+    chipColor: "Boja izabrane kategorije",
+    linkColor: "Boja linka „Pročitaj više“",
   },
   option: {
     none: "Bez",

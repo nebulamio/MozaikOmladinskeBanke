@@ -37,6 +37,7 @@ const SETTINGS: Record<BlockType, TypeSettings> = {
   [BLOCK_TYPE.CHECKLIST]: { selects: ["align"] },
   [BLOCK_TYPE.TESTIMONIAL]: { selects: ["imagePosition"] },
   [BLOCK_TYPE.BANNER]: { selects: ["width", "align"], colors: [{ setting: "color" }] },
+  [BLOCK_TYPE.ARTICLES]: { colors: [{ setting: "chipColor" }, { setting: "linkColor" }] },
   [BLOCK_TYPE.COLUMNS]: {},
 };
 

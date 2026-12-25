@@ -13,7 +13,7 @@ import { EditableText } from "../editor/EditableText";
 import { useIsEditing, usePageValue } from "../editor/PageContentContext";
 import type { BlockViewProps } from "./blockViews";
 
-function BlockTitle({ name }: BlockViewProps) {
+export function BlockTitle({ name }: BlockViewProps) {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   const tag = useContentHeadingTag();
   return (
@@ -28,7 +28,7 @@ function BlockTitle({ name }: BlockViewProps) {
 }
 
 /** Stavke su nivo ispod naslova bloka, ako ga blok ima. */
-function BlockItems({ name, children }: BlockViewProps & { children: ReactNode }) {
+export function BlockItems({ name, children }: BlockViewProps & { children: ReactNode }) {
   return usePageValue<string>(`${name}.title`) === "" ? children : <HeadingSection>{children}</HeadingSection>;
 }
 

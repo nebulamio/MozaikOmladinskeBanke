@@ -3,18 +3,14 @@ import { UNSAVED_PAGE_VERSION } from "@shared/constants/publicPage.const";
 import { callPageSchema, collectCallPageImageIds, type CallPageContent, type CallPageUpdate } from "@shared/validation/callPage.schema";
 import { db } from "../../db/client";
 import { requireImages } from "../images/images.service";
+import { readSavedPage } from "../public-pages/readSavedPage";
 import { findCallPage, insertCallPage, updateCallPage } from "./callPage.repository";
 import { callNotFound, callPageUnreadable, callPageVersionConflict } from "./callsErrors";
 import { findCall } from "./calls.repository";
 
 /** `null` = sadržaj je sačuvan prije izmjene sheme i više joj ne odgovara. */
-export function readCallPage(callId: number, saved: unknown): CallPageContent | null {
-  const parsed = callPageSchema.safeParse(saved);
-  if (parsed.success) return parsed.data;
-  const places = parsed.error.issues.map(({ path }) => path.join(".")).join(", ");
-  console.error(`Saved page of call ${callId} does not match its schema: ${places}`);
-  return null;
-}
+export const readCallPage = (callId: number, saved: unknown): CallPageContent | null =>
+  readSavedPage(callPageSchema, `call ${callId}`, saved);
 
 export async function getCallPageDraft(callId: number): Promise<CallPageDraft> {
   const [call, saved] = await Promise.all([findCall(db, callId), findCallPage(db, callId)]);

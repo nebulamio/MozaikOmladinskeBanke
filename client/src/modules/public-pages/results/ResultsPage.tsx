@@ -2,8 +2,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { PUBLIC_PAGE, PUBLIC_PAGE_PATH } from "@shared/constants/publicPage.const";
 import type { PageBlock } from "@shared/validation/pageBlock.schema";
-import type { BlockPageContent } from "@shared/validation/pageContent.schema";
-import { EMPTY_PAGE_SEO } from "@shared/validation/pageSeo.schema";
+import { EMPTY_BLOCK_PAGE } from "@shared/validation/pageContent.schema";
 import { PageTitle } from "../../../components/ui/PageTitle";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { BlockZone } from "../blocks/BlockZone";
@@ -12,9 +11,6 @@ import { PageTitleSection } from "../content/HeadingLevel";
 import { SharePageButton } from "../content/SharePageButton";
 import { EditablePage } from "../editor/EditablePage";
 import { useIsEditing, usePageValue } from "../editor/PageContentContext";
-
-/** Stranica kreće prazna; sadržaj dodaje osoba s pravom uređivanja. */
-const DEFAULT_CONTENT: BlockPageContent = { seo: EMPTY_PAGE_SEO, blocks: [] };
 
 /** Poruka posjetiocu dok stranica nema nijedan vidljiv blok. */
 function UnderConstruction() {
@@ -36,7 +32,7 @@ export function ResultsPage() {
   const { t } = useTranslation(I18N_NAMESPACE.PUBLIC_PAGES);
   return (
     <div className="mx-auto w-full max-w-screen">
-      <EditablePage pageKey={PUBLIC_PAGE.RESULTS} defaultContent={DEFAULT_CONTENT}>
+      <EditablePage pageKey={PUBLIC_PAGE.RESULTS} defaultContent={EMPTY_BLOCK_PAGE}>
         <SharePageButton path={PUBLIC_PAGE_PATH[PUBLIC_PAGE.RESULTS]} fallbackTitle={t(`page.${PUBLIC_PAGE.RESULTS}`)} />
         <PageTitleSection>
           <BlockZone name="blocks" />

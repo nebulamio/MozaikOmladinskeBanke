@@ -76,6 +76,10 @@ Kad se modul završi, njegov vlasnik ovdje dodaje red za svaku staru tabelu tog 
 | Prava | `user_permissions` | `user_packages` | admin bira paket za svaku staru ulogu i permisiju, osim 4 uloge tima | mapiranje nije napravljeno |
 | Prava | `user_access_history` | `access_audit` | stari podaci u `details` | pravila potvrđena (dio 2) |
 | Javne stranice | `page_content_blocks` | `page_contents` | red stranice `/ob` → landing, a pravnih na `terms-of-use` i `privacy-policy`: stari blokovi u nove vrste, HTML tekst u stablo, slike u novo skladište, boje se prenose tačno; ostale stranice (pozivi, članci, rezultati) mapira njihov modul | djelimično (landing i pravne) |
+| Članci | `categories` | `article_categories` | ikona iz naziva komponente u ključ (`BookOpen` → `book-open`), prazan opis i ikona u `null`; provjeriti nazive koji se razlikuju samo u kvačicama | zapisano |
+| Članci | `articles` | `articles` | `cover_image_url` → slika u novom skladištu s dimenzijama; `content_page_id` se ne prenosi; provjeriti tekst duži od novih granica i slug s dvostrukom crticom | zapisano |
+| Članci | `article_categories` | `article_category_links` | isti naziv, drugo značenje: stara tabela je veza članka i kategorije | zapisano |
+| Članci | `page_content_blocks` (red `articles-<slug>`) | `article_pages` | blokovi u nove vrste, HTML u stablo, slike u novo skladište; redovi s `__orphan-` u ključu se ne prenose. Detalji: `09-clanci.md`, „Uvoz starih podataka“ | zapisano |
 | Banke | `youth_banks` | `banks` | dio 4 | zapisano |
 | Banke | `youth_bank_years` | `bank_years`, `bank_year_grants`, `bank_year_budgets` | dio 4; logotipi u `bank_year_logos` | provjereno s tabelama; fajlovi logotipa se još ne prenose |
 | Banke | `ob_committee_assignments` | `bank_team`, `user_banks` | dio 4 | zapisano; provjerava se kad tabele budu napravljene |

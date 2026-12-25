@@ -4,6 +4,8 @@ import { ScreenPlaceholder } from "../modules/placeholder/ScreenPlaceholder";
 import { SCREEN_ROUTE } from "./clientRoutes.const";
 
 // Svaki ekran je zaseban fajl u buildu: osoba preuzima samo ekrane koje otvori.
+const ArticleCategoriesPage = lazy(() => import("../modules/articles/admin/ArticleCategoriesPage").then((module) => ({ default: module.ArticleCategoriesPage })));
+const ArticlesPage = lazy(() => import("../modules/articles/admin/ArticlesPage").then((module) => ({ default: module.ArticlesPage })));
 const BankPeoplePage = lazy(() => import("../modules/banks/team/BankPeoplePage").then((module) => ({ default: module.BankPeoplePage })));
 const BanksPage = lazy(() => import("../modules/banks/BanksPage").then((module) => ({ default: module.BanksPage })));
 const NotificationLogPage = lazy(() => import("../modules/notifications/NotificationLogPage").then((module) => ({ default: module.NotificationLogPage })));
@@ -37,8 +39,8 @@ export const SCREEN_PAGE: Record<ScreenKey, { path: string; Page: ComponentType 
   [SCREEN.NOTIFICATION_LOG]: { path: SCREEN_ROUTE[SCREEN.NOTIFICATION_LOG], Page: NotificationLogPage },
   [SCREEN.PUBLIC_PAGES]: { path: SCREEN_ROUTE[SCREEN.PUBLIC_PAGES], Page: PublicPagesPage },
   [SCREEN.LEGAL_PAGES]: { path: SCREEN_ROUTE[SCREEN.LEGAL_PAGES], Page: LegalPagesPage },
-  [SCREEN.ARTICLES]: { path: SCREEN_ROUTE[SCREEN.ARTICLES], Page: ScreenPlaceholder },
-  [SCREEN.ARTICLE_CATEGORIES]: { path: SCREEN_ROUTE[SCREEN.ARTICLE_CATEGORIES], Page: ScreenPlaceholder },
+  [SCREEN.ARTICLES]: { path: SCREEN_ROUTE[SCREEN.ARTICLES], Page: ArticlesPage },
+  [SCREEN.ARTICLE_CATEGORIES]: { path: SCREEN_ROUTE[SCREEN.ARTICLE_CATEGORIES], Page: ArticleCategoriesPage },
   [SCREEN.QUIZZES]: { path: SCREEN_ROUTE[SCREEN.QUIZZES], Page: ScreenPlaceholder },
   [SCREEN.QUIZ_RESULTS]: { path: SCREEN_ROUTE[SCREEN.QUIZ_RESULTS], Page: ScreenPlaceholder },
   [SCREEN.SUPPORT]: { path: SCREEN_ROUTE[SCREEN.SUPPORT], Page: SupportPage },

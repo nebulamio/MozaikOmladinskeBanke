@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { BLOCK_TYPE, type BlockSpacing, type BlockType } from "@shared/constants/pageBlock.const";
+import { ArticlesBlock } from "./ArticlesBlock";
 import { ButtonBlock } from "./ButtonBlock";
 import { ColumnsBlock } from "./ColumnsBlock";
 import { CardsBlock, ChecklistBlock, FaqBlock, StatsBlock, StepsBlock } from "./ListBlocks";
@@ -29,6 +30,7 @@ export const BLOCK_VIEW: Record<BlockType, ComponentType<BlockViewProps>> = {
   [BLOCK_TYPE.CHECKLIST]: ChecklistBlock,
   [BLOCK_TYPE.TESTIMONIAL]: TestimonialBlock,
   [BLOCK_TYPE.BANNER]: BannerBlock,
+  [BLOCK_TYPE.ARTICLES]: ArticlesBlock,
   [BLOCK_TYPE.COLUMNS]: ColumnsBlock,
 };
 

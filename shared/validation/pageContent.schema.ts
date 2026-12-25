@@ -34,7 +34,7 @@ const landingContentSchema = z
   .superRefine(checkBlockLinks);
 
 /** Stranica sastavljena samo od blokova. */
-const blockPageSchema = z.object({ seo, blocks: pageBlocksSchema }).superRefine(checkBlockLinks);
+export const blockPageSchema = z.object({ seo, blocks: pageBlocksSchema }).superRefine(checkBlockLinks);
 
 /**
  * Oblik sadržaja svake stranice; isti za bazu, server i editor.
@@ -56,6 +56,8 @@ export type PageContentInput = z.input<(typeof PAGE_CONTENT_SCHEMA)[PublicPageKe
 export type InitialContent<TContent extends PageContent> = Omit<TContent, "seo">;
 export type LandingContent = PageContentMap[typeof PUBLIC_PAGE.LANDING];
 export type BlockPageContent = z.infer<typeof blockPageSchema>;
+/** Stranica od blokova na koju još niko ništa nije dodao. */
+export const EMPTY_BLOCK_PAGE: BlockPageContent = { seo: EMPTY_PAGE_SEO, blocks: [] };
 
 /** Sve slike stranice: iz blokova i ona za društvene mreže. */
 export function collectPageImageIds(content: PageContent): string[] {

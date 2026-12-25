@@ -5,6 +5,8 @@ export const CONTENT_COLOR = {
   BUTTON_BACKGROUND: "#1d6491",
   BUTTON_TEXT: "#ffffff",
   BANNER: "#15803d",
+  /** Izabrana kategorija i link „Pročitaj više“; ista kao u starom sistemu. */
+  ARTICLES: "#2563eb",
   STAT_BACKGROUND: "#ffffff",
   STAT_VALUE: "#1d6491",
   STAT_LABEL: "#55636f",

@@ -4,6 +4,7 @@ import { API_PREFIX, API_ROUTES } from "@shared/constants/apiRoutes.const";
 import { env } from "../config/env";
 import { accountRoutes } from "../modules/account/account.routes";
 import { accessRoutes } from "../modules/access/access.routes";
+import { articlesRoutes } from "../modules/articles/articles.routes";
 import { authRoutes } from "../modules/auth/auth.routes";
 import { publicBanksRoutes } from "../modules/banks/public/publicBanks.routes";
 import { bankTeamRoutes } from "../modules/banks/team/bankTeam.routes";
@@ -53,7 +54,12 @@ export async function createApp(options: {
 
   app.use(API_PREFIX, noStore, requireTrustedOrigin);
   app.use(
-    [API_ROUTES.PUBLIC_PAGES.CONTENT, API_ROUTES.CALLS.PAGE, API_ROUTES.NOTIFICATION_TEMPLATES.DETAILS],
+    [
+      API_ROUTES.PUBLIC_PAGES.CONTENT,
+      API_ROUTES.CALLS.PAGE,
+      API_ROUTES.ARTICLES.PAGE,
+      API_ROUTES.NOTIFICATION_TEMPLATES.DETAILS,
+    ],
     express.json({ limit: LONG_TEXT_BODY_LIMIT }),
   );
   app.use(API_PREFIX, express.json());
@@ -69,6 +75,7 @@ export async function createApp(options: {
     ...publicBanksRoutes,
     ...bankTeamRoutes,
     ...callsRoutes,
+    ...articlesRoutes,
     ...notificationTemplatesRoutes,
     ...notificationEmailsRoutes,
     ...imagesRoutes,

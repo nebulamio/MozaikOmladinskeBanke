@@ -16,6 +16,12 @@ export const ARTICLE_CATEGORY_DESCRIPTION_MAX_LENGTH = 1000;
 /** Manji broj ide prvi; granice i početna vrijednost su iz starog sistema. */
 export const ARTICLE_CATEGORY_SORT_ORDER = { MIN: -1_000_000, MAX: 1_000_000, DEFAULT: 0 } as const;
 
+/** Članak smije biti u ovoliko kategorija; granica samo štiti server. */
+export const ARTICLE_CATEGORIES_MAX = 100;
+
+/** Članci izabrane kategorije u bloku na javnoj stranici stižu po stranicama ove veličine. */
+export const PUBLIC_ARTICLES_PAGE_SIZE = 9;
+
 const ARTICLES_PATH = PUBLIC_PAGE_PATH[PUBLIC_PAGE.RESULTS];
 /** Javna stranica jednog članka, ispod stranice „Naši rezultati“. */
 export const ARTICLE_PATH_PATTERN = `${ARTICLES_PATH}/:slug`;
