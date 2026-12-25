@@ -162,6 +162,8 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 
 ## 7. Prijave za asistente (ekran odbora)
 
+**Odluka (25.12.2026):** radi se odmah poslije kviza, kao zaseban ekran koji se dodjeljuje kroz „Osobe i ekrani“ ili paket. Osoba vidi samo prijave banaka koje su joj dodijeljene (`05-banke.md`, dio 5).
+
 Stari kod: `client/src/components/ob/odbor/tabs/team/RezultatiKviza.tsx`, `components/quiz/*`, `server/services/quiz.service.ts`.
 
 **Kako radi staro:** lista predaja recruitment kviza s rezultatom „Da“ (osoba, status, banka, datum), detalj s ličnim podacima i odgovorima, odluka Prihvati ili Odbij samo jednom. Odluka samo upisuje status, ko i kada: ne dodaje osobu u tim i ne šalje obavijest. **Nije ograničeno po banci ni godini:** svaka uloga odbora vidi prijave svih banaka.

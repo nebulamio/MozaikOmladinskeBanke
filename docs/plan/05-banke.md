@@ -79,7 +79,10 @@ Ekran `/ob/admin` › Ljudi pokazuje iste dodjele iz ugla osobe i ima grupnu dod
 - Dodjelu bez uloge pravi system admin u „Osobe i banke“.
 - **Paket uloge prima samo akcije s opsegom banke.** Katalog ih označava; ostale (npr. `banke.uredi`, `javne-stranice.uredi`) nisu ponuđene u paketu uloge i server ih odbija, jer bi važile za sve banke. Oznaka dolazi s prvom takvom akcijom.
 - Niko ne mijenja vlastitu dodjelu.
-- Ekran Banke je registar: ko ima akciju, vidi sve banke. Opseg osoba × banka × godina počinje važiti na ekranima odbora (prijave, bodovanje, finansije banke).
+- **Kada se gleda dodijeljena banka (odluka vlasnice 25.12.2026):**
+  - **Sistemski ekrani** (Banke, Ljudi, Pozivi: pravljenje i popunjavanje banaka, dodjeljivanje osoba, pravljenje poziva) traže samo ekran i akciju, a važe za sve banke. Za njih se banka ne može ni dodijeliti.
+  - **Funkcionalnosti vezane za banku** (prijave za asistente, prijave za grantove, bodovanje, finansije banke) traže **i ekran i banku**: osoba ima akciju, a banka joj je dodijeljena za tu godinu (`user_banks` ili `bank_team`). Bez ijedne banke lista je prazna. Uloga se u kodu ne provjerava.
+  - Provjeru banke uvodi prvi takav ekran, „Prijave za asistente“ (`11-kviz.md`, dio 7); svi kasniji koriste istu.
 - System admin po pravilu nema ekran Banke; banke unosi osoba s paketom.
 
 ## 5. Ekrani
