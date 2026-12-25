@@ -38,6 +38,11 @@ export const RATE_LIMIT_RULE = {
   QUIZ_SUBMIT_PER_IP: { keyPrefix: "quiz_submit_ip", max: 60, windowMinutes: 10 },
   /** Odgovor otkriva da li email ima račun, pa je granica niska. */
   QUIZ_EMAIL_CHECK_PER_IP: { keyPrefix: "quiz_email_check_ip", max: 10, windowMinutes: 1 },
+  /**
+   * Provjera emaila i predaja posjetioca zajedno, jer obje otkrivaju da li email ima račun. Granica je šira od
+   * ostalih po IP adresi: cijela škola može popunjavati kviz iza jedne, a jedno popunjavanje troši dva pokušaja.
+   */
+  QUIZ_VISITOR_PER_IP_HOUR: { keyPrefix: "quiz_visitor_ip_hour", max: 300, windowMinutes: 60 },
   /** Pogrešna lozinka pri promjeni lozinke i deaktivaciji, zajedno po osobi. */
   ACCOUNT_PASSWORD_FAILED_PER_USER: {
     keyPrefix: "account_password_failed_user",

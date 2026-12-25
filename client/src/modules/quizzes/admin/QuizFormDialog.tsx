@@ -12,17 +12,10 @@ import { useScreenTexts } from "../../access/useScreenTexts";
 import { QuestionDialog } from "./QuestionDialog";
 import { QuizBasicFields } from "./QuizBasicFields";
 import { QuizResultFields } from "./QuizResultFields";
-import { QuizStepFields } from "./QuizStepFields";
+import { QuizStepFields, type QuestionPlace } from "./QuizStepFields";
 import { quizSlugForm } from "./quizSlugForm";
 import { getUsedItems } from "./usedItems";
 import type { QuizForm } from "./useQuizForm";
-
-/** Mjesto pitanja u formi; novo pitanje ide na kraj sekcije. */
-export interface QuestionPlace {
-  stepIndex: number;
-  /** `null`: novo pitanje. */
-  questionIndex: number | null;
-}
 
 interface QuizFormDialogProps {
   title: string;

@@ -165,7 +165,11 @@ export const ErrorKey = {
     SIGN_IN_REQUIRED: "QUIZ_SIGN_IN_REQUIRED",
     /** Email posjetioca pripada računu, pa kviz popunjava prijavljena osoba. */
     EMAIL_HAS_ACCOUNT: "QUIZ_EMAIL_HAS_ACCOUNT",
-    /** Odgovori ne odgovaraju kvizu, npr. jer je izmijenjen dok ga je osoba popunjavala. */
+    /** Kviz je izmijenjen dok ga je osoba popunjavala; klijent učita novi, a odgovori ostaju. */
+    CHANGED_WHILE_FILLING: "QUIZ_CHANGED_WHILE_FILLING",
+    /** Kviz ne postoji ili više nije objavljen; poruka je za osobu koja ga popunjava. */
+    NOT_AVAILABLE: "QUIZ_NOT_AVAILABLE",
+    /** Odgovori ne odgovaraju kvizu. */
     ANSWERS_INVALID: "QUIZ_ANSWERS_INVALID",
     SUBMISSION_NOT_FOUND: "QUIZ_SUBMISSION_NOT_FOUND",
     TOO_MANY_TO_EXPORT: "QUIZ_TOO_MANY_TO_EXPORT",

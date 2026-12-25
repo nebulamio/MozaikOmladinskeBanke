@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { quizResults, quizSubmissionAnswers, quizSubmissions } from "@shared/schema/index";
 import { inChunks } from "../../db/chunks";
 import type { DbExecutor, Transaction } from "../../db/client";
@@ -23,6 +23,12 @@ export async function findLastSubmission(executor: DbExecutor, quizId: number, r
     .orderBy(desc(quizSubmissions.attemptNumber))
     .limit(1);
   return submission;
+}
+
+/** Predaje iste osobe na istom kvizu idu jedna po jedna, zbog broja pokušaja; ostale osobe ne čekaju. */
+export async function lockRespondent(tx: Transaction, quizId: number, { userId, email }: Respondent): Promise<void> {
+  const key = `quiz_submission:${quizId}:${userId ?? email}`;
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
 }
 
 type NewSubmission = Omit<typeof quizSubmissions.$inferInsert, "id" | "createdAt">;

@@ -5,8 +5,6 @@ export interface QuizListItem {
   id: number;
   title: string;
   type: QuizType;
-  /** `null` dok nacrt nema adresu. */
-  slug: string | null;
   isAnonymousAllowed: boolean;
   status: QuizStatus;
   stepCount: number;
@@ -84,8 +82,7 @@ export interface QuizOption {
 export interface QuizSubmissionQuiz {
   id: number;
   title: string;
-  type: QuizType;
-  /** Banke koje su birane u predajama. */
+  /** Banke koje su birane u predajama; prazno i kad je kviz ranije nudio banke, a niko ih nije birao. */
   banks: QuizBank[];
 }
 
@@ -171,11 +168,13 @@ export interface PublicQuizQuestion {
 }
 
 export interface PublicQuiz {
+  /** Osoba je vraća uz odgovore, da server prepozna kviz izmijenjen tokom popunjavanja. */
+  version: number;
   title: string;
   isSignInRequired: boolean;
   /** Banke od kojih osoba bira jednu; `null` kad kviz ne traži banku. */
   banks: QuizBank[] | null;
-  steps: { id: number; title: string; questions: PublicQuizQuestion[] }[];
+  steps: { title: string; questions: PublicQuizQuestion[] }[];
   /** Zadnja predaja prijavljene osobe. */
   lastSubmission: (QuizOutcome & { createdAt: string }) | null;
 }

@@ -143,10 +143,20 @@ export function findAnswerCounts(executor: DbExecutor, filter: QuizSubmissionFil
 /** Kviz za izbor asistenata i asistentica je prvi, pa najnoviji. */
 export function findSubmissionQuizzes(executor: DbExecutor) {
   return executor
-    .select({ id: quizzes.id, title: quizzes.title, type: quizzes.type })
+    .select({ id: quizzes.id, title: quizzes.title })
     .from(quizzes)
     .where(isNotDeleted(quizzes.deletedAt))
     .orderBy(desc(sql`${quizzes.type} = ${QUIZ_TYPE.RECRUITMENT}`), desc(quizzes.createdAt), desc(quizzes.id));
+}
+
+/** Kviz je mogao promijeniti tip poslije predaja, pa o banci govore same predaje. */
+export async function hasSubmissionBanks(executor: DbExecutor, quizId: number): Promise<boolean> {
+  const [row] = await executor
+    .select({ id: quizSubmissions.id })
+    .from(quizSubmissions)
+    .where(and(eq(quizSubmissions.quizId, quizId), isNotNull(quizSubmissions.bankId)))
+    .limit(1);
+  return row !== undefined;
 }
 
 /** Banke izabrane u predajama, po kvizu. */

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { QUIZ_QUESTION_TYPE, QUIZ_STEP_TITLE_MAX_LENGTH } from "@shared/constants/quiz.const";
@@ -14,10 +15,16 @@ import { PencilIcon, PlusIcon, TrashIcon } from "../../../components/ui/icons";
 import { Tag } from "../../../components/ui/Tag";
 import { getFieldErrorMessage } from "../../../i18n/errorMessage";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import type { QuestionPlace } from "./QuizFormDialog";
 import { QuestionTags } from "./QuizTags";
 import type { UsedItems } from "./usedItems";
 import type { QuizForm } from "./useQuizForm";
+
+/** Mjesto pitanja u formi; novo pitanje ide na kraj sekcije. */
+export interface QuestionPlace {
+  stepIndex: number;
+  /** `null`: novo pitanje. */
+  questionIndex: number | null;
+}
 
 interface QuizStepFieldsProps {
   quizForm: QuizForm;
@@ -154,8 +161,9 @@ export function QuizStepFields({ quizForm, usedItems, onEditQuestion }: QuizStep
           isDangerous
           onConfirm={async () => undefined}
           onDone={() => {
+            // Pitanje se zatvara prvo: dok je otvoreno, ostatak forme ne može dobiti fokus.
+            flushSync(() => setDeletedIndex(null));
             removeStep(deletedIndex);
-            setDeletedIndex(null);
           }}
           onClose={() => setDeletedIndex(null)}
         />

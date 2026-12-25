@@ -87,7 +87,7 @@ export function Dialog(props: DialogProps) {
     >
       <div className={`flex items-start justify-between gap-3 ${HEAD_STYLE[layout]}`}>
         <div className="min-w-0 self-center">
-          {eyebrow && <p className="text-hint text-muted">{eyebrow}</p>}
+          {eyebrow && <p className="text-hint wrap-anywhere text-muted">{eyebrow}</p>}
           <h2 id={titleId} className="font-heading text-lg font-bold wrap-anywhere max-sm:line-clamp-2">
             {title}
           </h2>

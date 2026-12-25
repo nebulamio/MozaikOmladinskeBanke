@@ -42,7 +42,11 @@ export function QuizDialogs({ open, onClose, onDone }: QuizDialogsProps) {
       return (
         <LoadedQuizDialog
           quiz={open.quiz}
-          onSaved={(title) => finish(t("done.updated", { title }))}
+          onSaved={(title) => {
+            // Pregled se poslije čuvanja otvara s novim podacima i novom verzijom.
+            queryClient.removeQueries({ queryKey: queryKeys.quizzes.details(open.quiz.id) });
+            return finish(t("done.updated", { title }));
+          }}
           onClose={onClose}
         />
       );
@@ -60,6 +64,8 @@ export function QuizDialogs({ open, onClose, onDone }: QuizDialogsProps) {
         />
       );
     }
+    default:
+      return open satisfies never;
   }
 }
 

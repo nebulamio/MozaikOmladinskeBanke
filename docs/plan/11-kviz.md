@@ -99,7 +99,7 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 - **Jedna tabela predaja** umjesto dvije: tačno jedno od `user_id` i `email` je upisano (CHECK), pa lista, analitika i Excel imaju jedan upit.
 - **Izmjena kviza ne mijenja stare predaje:** tekst pitanja, tekst odgovora i bodovi se prepisuju u predaju. Analitika i dalje broji po ID-u pitanja i odgovora. Naziv i tip rezultata te oznake pitanja čitaju se iz kviza, kao u starom.
 - `bank_id` na predaji zamjenjuje `mob_recruitment_applications`: predaja i izbor banke nastaju u istom upisu, pa ne može ostati predaja bez prijave.
-- Baza sama odbija: objavljen kviz bez adrese, recruitment otvoren posjetiocima, zauzetu adresu, Big Five bez Firewalla ili s bodovanjem, odgovor koji ne pripada pitanju, isti broj pokušaja dvaput i brisanje pitanja, odgovora i rezultata koji su u predajama. Sam kviz se briše preko `deleted_at`, pa to pravilo provjerava server: brisanje i predaja zaključaju isti red kviza u svojoj transakciji.
+- Baza sama odbija: objavljen kviz bez adrese, recruitment otvoren posjetiocima, zauzetu adresu, Big Five bez Firewalla ili s bodovanjem, odgovor koji ne pripada pitanju, isti broj pokušaja dvaput i brisanje pitanja, odgovora i rezultata koji su u predajama. Sam kviz se briše preko `deleted_at`, pa to pravilo provjerava server: brisanje i predaja zaključaju isti red kviza u svojoj transakciji (predaja dijeljeno, da osobe ne čekaju jedna drugu).
 - Kviz se čuva kao cjelina (sekcije, pitanja, odgovori i rezultati u jednom zahtjevu), uz `version` i 409. Izbor banaka se čuva zasebno, uz istu verziju.
 - Preklapanje raspona, bar jedno pitanje, bar jedan (Big Five četiri) odgovora i banka iz ponude kviza provjerava server.
 
@@ -115,7 +115,7 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 | `PUT /api/quizzes/:id/status` | `kvizovi.objavi` |
 | `POST /api/quizzes/:id/duplicate` | `kvizovi.uredi` |
 | `PUT /api/quizzes/:id/banks` | `kvizovi.uredi` |
-| `GET /api/quiz-bank-options` (aktivne banke, a uz `quizId` i one koje kviz već ima) | `kvizovi.uredi` |
+| `GET /api/quiz-bank-options` (`quizId` je obavezan: aktivne banke i one koje kviz već ima) | `kvizovi.uredi` |
 | `GET /api/quiz-options` (objavljeni, za blok) | uređivanje javnih stranica, pravnih stranica ili članaka |
 | `GET /api/quiz-submission-quizzes` (izbor kviza na ekranu rezultata) | `rezultati-kvizova.pregled` |
 | `GET /api/quiz-submissions?quizId=` | `rezultati-kvizova.pregled` |
@@ -127,9 +127,9 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 | `POST /api/public-quizzes/:slug/email-check` | javno |
 | `POST /api/public-quizzes/:slug/submissions` | javno |
 
-**Javni odgovor** ima naslov, sekcije, tekst i tip pitanja, vidljive odgovore (ID i tekst), banke za izbor i, za prijavljenu osobu, datum i rezultat (naziv i opis) zadnje predaje. Ne sadrži bodove, zbir, tip rezultata, raspone ni oznake Bodovanje, Firewall i Big Five. Sakriveni odgovori se ne šalju.
+**Javni odgovor** ima verziju, naslov, sekcije, tekst i tip pitanja, vidljive odgovore (ID i tekst), banke za izbor i, za prijavljenu osobu, datum i rezultat (naziv i opis) zadnje predaje. Ne sadrži bodove, zbir, tip rezultata, raspone ni oznake Bodovanje, Firewall i Big Five. Sakriveni odgovori se ne šalju.
 
-**Server pri predaji** provjerava da je kviz objavljen, da pitanja i odgovori pripadaju kvizu i da su vidljivi, da su odgovorena sva obavezna pitanja, da je banka među ponuđenim i aktivna, i broji pokušaj (`server/rate-limit`) prije ostalih provjera.
+**Server pri predaji** provjerava da je kviz objavljen i da ga je osoba popunila u zadnjoj verziji, da pitanja i odgovori pripadaju kvizu i da su vidljivi, da su odgovorena sva obavezna pitanja, da je banka među ponuđenim i aktivna, i broji pokušaj (`server/rate-limit`) prije ostalih provjera.
 
 ## 5. Razlike prema starom
 
@@ -145,6 +145,7 @@ Rezultati su poseban ekran jer sadrže lične podatke: ko pravi kviz, ne mora ih
 | Recruitment se može objaviti bez adrese | Adresa je obavezna za objavu (potvrdila vlasnica 25.12.2026) | bez kviza na landingu takav se ne bi mogao otvoriti |
 | Adresa smije imati duple i rubne crtice | Zajednički `SLUG_PATTERN` ih ne prima; adresa u novom kvizu prati naslov dok je osoba ne promijeni | isto pravilo kao pozivi |
 | Rezultati se čuvaju zasebno, poslije kviza | Dio forme kviza | jedno čuvanje, jedna verzija |
+| Izmjena kviza tokom popunjavanja se ne prepoznaje | 409, učitava se novi kviz, a odgovori koji postoje ostaju | osoba mora vidjeti pitanja na koja odgovara |
 | Zadnje čuvanje prepisuje tuđe | Verzija i 409 | dvije osobe ne smiju jedna drugoj obrisati izmjenu |
 | Status se bira i u formi, i radnjama u listi | Samo iz pregleda kviza | objava je zasebna akcija |
 | Pitanje se uređuje u istoj formi | U svom prozoru („Primijeni“), a kviz se čuva cijeli | duga forma na telefonu |

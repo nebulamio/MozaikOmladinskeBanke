@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import PDFDocument from "pdfkit";
 import { APP_NAME } from "@shared/constants/app.const";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@shared/constants/locale.const";
-import { toAppTime } from "@shared/time/appTime";
+import { formatAppTime } from "@shared/time/appTime";
 
 /** Font mora biti u fajlu: ugrađeni PDF fontovi nemaju č, ć, š, ž ni đ. */
 const resolveFont = createRequire(import.meta.url).resolve;
@@ -99,8 +99,7 @@ function writeAnswers(doc: Doc, { answersTitle, answers }: ResponseDocument): vo
 
 /** Na kraju, kad je poznat broj stranica. */
 function writeFooters(doc: Doc, { kind }: ResponseDocument): void {
-  const [date = "", time] = toAppTime(new Date()).split("T");
-  const note = `${APP_NAME} | ${kind} | ${MADE} ${date.split("-").reverse().join(".")}. ${time}`;
+  const note = `${APP_NAME} | ${kind} | ${MADE} ${formatAppTime(new Date())}`;
   const { count } = doc.bufferedPageRange();
   for (let index = 0; index < count; index += 1) {
     doc.switchToPage(index);

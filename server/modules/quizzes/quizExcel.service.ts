@@ -2,7 +2,7 @@ import type { Writable } from "node:stream";
 import ExcelJS from "exceljs";
 import type { QuizStats } from "@shared/api/quizContract";
 import { DEFAULT_LOCALE } from "@shared/constants/locale.const";
-import { QUIZ_QUESTION_TYPE, QUIZ_TYPE } from "@shared/constants/quiz.const";
+import { QUIZ_QUESTION_TYPE } from "@shared/constants/quiz.const";
 import { toAppTime } from "@shared/time/appTime";
 import type { QuizSubmissionFilter } from "@shared/validation/quizQuery.schema";
 import { db } from "../../db/client";
@@ -12,6 +12,7 @@ import {
   findSubmissionAnswers,
   findSubmissionIds,
   findSubmissionsByIds,
+  hasSubmissionBanks,
   type SubmissionRow,
 } from "./quizSubmissions.repository";
 import { getSubmissionStats, requireQuiz, toSubmissionAnswer } from "./quizSubmissions.service";
@@ -75,13 +76,15 @@ function submissionCells(quiz: QuizRow, hasBank: boolean, row: SubmissionRow): C
 
 interface ExportData {
   quiz: QuizRow;
+  /** Bar jedna predaja ovog kviza ima banku. */
+  hasBank: boolean;
   submissionIds: number[];
   stats: QuizStats;
 }
 
-async function writeSubmissions(workbook: ExcelJS.stream.xlsx.WorkbookWriter, { quiz, submissionIds, stats }: ExportData) {
+async function writeSubmissions(workbook: ExcelJS.stream.xlsx.WorkbookWriter, data: ExportData) {
+  const { quiz, hasBank, submissionIds, stats } = data;
   const { column } = TEXTS;
-  const hasBank = quiz.type === QUIZ_TYPE.RECRUITMENT;
   const sheet = addSheet(workbook, TEXTS.resultsSheet, [
     [column.id, "narrow"],
     [column.person, "normal"],
@@ -140,12 +143,13 @@ function writeStats(workbook: ExcelJS.stream.xlsx.WorkbookWriter, { submissionCo
 /** Podaci se provjeravaju prije pisanja: kad fajl krene, greška više ne može postati odgovor s porukom. */
 export async function prepareExport(filter: QuizSubmissionFilter): Promise<ExportData> {
   const quiz = await requireQuiz(filter.quizId);
-  const [submissionIds, stats] = await Promise.all([
+  const [hasBank, submissionIds, stats] = await Promise.all([
+    hasSubmissionBanks(db, quiz.id),
     findSubmissionIds(db, filter, MAX_ROWS + 1),
     getSubmissionStats(filter),
   ]);
   if (submissionIds.length > MAX_ROWS) throw tooManySubmissionsToExport();
-  return { quiz, submissionIds, stats };
+  return { quiz, hasBank, submissionIds, stats };
 }
 
 /** List s predajama (kolona po pitanju) i list s analitikom. */

@@ -6,7 +6,7 @@ export function PanelSection({ title, children }: { title: string; children: Rea
   const titleId = useId();
   return (
     <section role="group" aria-labelledby={titleId}>
-      <div id={titleId}>
+      <div id={titleId} className="wrap-anywhere">
         <SectionTitle>{title}</SectionTitle>
       </div>
       {children}

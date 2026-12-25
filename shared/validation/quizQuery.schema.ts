@@ -8,8 +8,8 @@ export const quizListQuerySchema = listQuerySchema.extend({
 });
 export type QuizListQuery = z.infer<typeof quizListQuerySchema>;
 
-/** Aktivne banke, a uz `quizId` i one koje kviz već ima. */
-export const quizBankOptionsQuerySchema = z.object({ quizId: optionalParam(idSchema) });
+/** Aktivne banke i one koje kviz već ima. */
+export const quizBankOptionsQuerySchema = z.object({ quizId: idSchema });
 
 /** Filteri popunjenih kvizova; isti važe za listu, analitiku i Excel. */
 export const quizSubmissionFilterSchema = z.object({

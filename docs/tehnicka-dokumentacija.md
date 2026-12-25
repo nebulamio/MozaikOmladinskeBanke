@@ -256,7 +256,7 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `POST /api/quizzes/:id/duplicate` | `kvizovi.uredi` | 201 `{ id }`; kopija je nacrt bez adrese |
 | `PUT /api/quizzes/:id/status` | `kvizovi.objavi` | 204; 409 `QUIZ_STATUS_NOT_ALLOWED`, `QUIZ_SLUG_REQUIRED`, `QUIZ_BANKS_REQUIRED` |
 | `DELETE /api/quizzes/:id` | `kvizovi.obrisi` | 204; 409 `QUIZ_HAS_SUBMISSIONS` |
-| `GET /api/quiz-bank-options` | `kvizovi.uredi` | 200 aktivne banke; uz `quizId` i one koje kviz već ima |
+| `GET /api/quiz-bank-options` | `kvizovi.uredi` | 200 aktivne banke i one koje kviz već ima; `quizId` je obavezan |
 | `GET /api/quiz-options` | uređivanje javnih stranica, pravnih stranica ili članaka | 200 objavljeni kvizovi za blok |
 | `GET /api/quiz-submission-quizzes` | `rezultati-kvizova.pregled` | 200 kvizovi za izbor na ekranu rezultata |
 | `GET /api/quiz-submissions?quizId=` | `rezultati-kvizova.pregled` | 200 lista; filteri `respondent`, `resultType`, `bankId`, `submittedFrom`, `submittedTo`, a `q` traži ime i email |
@@ -264,9 +264,9 @@ Rute su konstante u `shared/constants/apiRoutes.const.ts`.
 | `GET /api/quiz-submission-stats?quizId=` | `rezultati-kvizova.pregled` | 200 broj izbora po odgovoru, uz iste filtere |
 | `GET /api/quiz-submission-export?quizId=` | `rezultati-kvizova.izvezi` | 200 Excel, uz iste filtere; 409 `QUIZ_TOO_MANY_TO_EXPORT` preko 50.000 redova |
 | `GET /api/quiz-submissions/:id/pdf` | `rezultati-kvizova.izvezi` | 200 PDF jednog popunjavanja |
-| `GET /api/public-quizzes/:slug` | javna | 200 objavljen kviz bez bodova, raspona, oznaka i sakrivenih odgovora; 404 `QUIZ_NOT_FOUND` |
+| `GET /api/public-quizzes/:slug` | javna | 200 objavljen kviz s verzijom, bez bodova, raspona, oznaka i sakrivenih odgovora; 404 `QUIZ_NOT_AVAILABLE` (i na druge dvije javne rute) |
 | `POST /api/public-quizzes/:slug/email-check` | javna | 200 da li email ima račun i da li je kviz već popunjen |
-| `POST /api/public-quizzes/:slug/submissions` | javna | 201 naziv i opis rezultata; pravila su u dijelu 7, „Kvizovi“ |
+| `POST /api/public-quizzes/:slug/submissions` | javna | 201 naziv i opis rezultata; 409 `QUIZ_CHANGED_WHILE_FILLING` kad `version` nije zadnja, a ostala pravila su u dijelu 7, „Kvizovi“ |
 | `GET /api/notification-templates` | `sabloni-obavijesti.pregled` | 200 lista; filteri `action`, `changedFrom`, `changedTo`, a `q` traži naslov |
 | `GET /api/notification-templates/:id` | `sabloni-obavijesti.pregled` | 200 naslov, tekst, početni tekst iz koda i verzija; 404 `NOTIFICATION_TEMPLATE_NOT_FOUND` |
 | `POST /api/notification-templates/:id/preview` | `sabloni-obavijesti.pregled` | 200 cijeli email s podacima iz primjera; ništa ne upisuje i ne šalje |
@@ -567,13 +567,16 @@ Kod je u `server/modules/quizzes/` i `client/src/modules/quizzes/` (`admin/`, `p
 
 - **Ekran „Kvizovi“** (`/kvizovi`) ima akcije `kvizovi.pregled`, `.uredi`, `.objavi` i `.obrisi`; **„Rezultati kvizova“** (`/rezultati-kvizova`) ima `rezultati-kvizova.pregled` i `.izvezi` (Excel i PDF). Odvojeni su jer rezultati nose lične podatke. Javna stranica je `/kviz/:slug`, ista adresa kao u starom sistemu.
 - **Tipovi:** kviz za izbor asistenata i asistentica traži prijavu na račun i izbor banke, i ne može se otvoriti posjetiocima. Narandžasti i plavi se razlikuju samo nazivom.
-- **Status:** nacrt → objavljen → arhiviran, a arhiviran se može vratiti u oba (`QUIZ_NEXT_STATUSES`). Mijenja se iz pregleda kviza. Za objavu je obavezna adresa, a kod izbora asistenata i bar jedna banka; isto važi dok je objavljen.
+- **Status:** nacrt → objavljen → arhiviran, a arhiviran se može vratiti u oba (`QUIZ_NEXT_STATUSES`). Mijenja se iz pregleda kviza. Za objavu je obavezna adresa, a kod izbora asistenata i bar jedna aktivna banka; isto važi dok je objavljen.
 - **Čuvanje:** kviz sa sekcijama, pitanjima, odgovorima i rezultatima ide u jednom zahtjevu, uz `version` i 409. Pitanje se uređuje u svom prozoru, a u bazu ide tek kad se sačuva cijeli kviz. Banke imaju svoj prozor i istu verziju.
 - **Bodovanje** je čista funkcija (`shared/quiz/quizScore.ts`): zbir bodova izabranih odgovora, ali 0 ako osoba izabere dva ili više Firewall odgovora s 0 bodova ili četvrti odgovor u Big Five pitanju. Rezultat je onaj u čiji raspon zbir pada. „Bodovanje“ na pitanju utiče samo na to da li se bodovi prikazuju. Osobi se ne kaže da je eliminisana.
-- **Popunjavanje** (`publicQuiz.service.ts`) zaključa red kviza do kraja upisa, pa se objava, brisanje i broj pokušaja ne mogu promijeniti usred predaje. Server provjerava prijavu ili email (email s računom vodi na prijavu), banku, da odgovori pripadaju kvizu i da su vidljivi i da su odgovorena sva pitanja s ponuđenim odgovorima. Slobodan tekst nije obavezan. Ponovno popunjavanje je dozvoljeno i svako je novi pokušaj.
+- **Popunjavanje** (`publicQuiz.service.ts`): server provjerava verziju kviza, prijavu ili email, banku, da odgovori pripadaju kvizu i da su vidljivi i da su odgovorena sva pitanja s ponuđenim odgovorima. Da li email posjetioca ima račun, provjerava tek kad su odgovori ispravni. Slobodan tekst nije obavezan. Ponovno popunjavanje je dozvoljeno i svako je novi pokušaj.
+- **Zaključavanje:** predaja drži red kviza s `FOR SHARE`, pa predaje različitih osoba idu istovremeno, a izmjena, promjena statusa i brisanje (`FOR NO KEY UPDATE`) čekaju da se upišu. Predaje iste osobe idu jedna po jedna (`pg_advisory_xact_lock` po kvizu i osobi), zbog broja pokušaja.
+- **Kviz izmijenjen tokom popunjavanja:** klijent učita novi, zadrži odgovore koji i dalje postoje i vrati osobu na prvu sekciju kojoj nešto nedostaje. Isto važi kad se izabrana banka više ne nudi; tada se bira druga.
+- **Prijava, odjava ili istek sesije** ne brišu odgovore: stoje u `QuizFill`, iznad koraka, a osoba ponovo prolazi samo prijavu, banku ili email. Dok je na prijavi, registraciji ili dopuni podataka, odgovori su u memoriji stranice (`quizDraft.ts`); osvježavanje stranice ih briše. Poslije svake greške slanja ponovo se čita ko je prijavljen.
 - **Stare predaje se ne mijenjaju:** tekst pitanja, tekst odgovora i bodovi se prepisuju u predaju. Naziv i tip rezultata se čitaju iz kviza. Kviz s predajama se ne briše, ni pitanje, odgovor ili rezultat koji su u predajama; forma im ne nudi brisanje.
 - **Blok „Kviz“** (`public-pages/blocks/QuizBlock.tsx`) čuva adresu i naziv izabranog kviza, a prikazuje isto što i javna stranica (`QuizFill`). U uređivanju se ne može popunjavati. Kviz koji više nije objavljen na stranici daje poruku da trenutno nije dostupan, pa promjena adrese kviza traži i novi izbor u bloku.
-- **Excel** (`exceljs`) se piše u odgovor po dijelovima, bez cijelog fajla u memoriji: list „Rezultati“ i list „Analitika“. Tekst koji počinje znakom `=`, `+`, `-` ili `@` ostaje tekst.
+- **Excel** (`exceljs`) se piše u odgovor po dijelovima, bez cijelog fajla u memoriji: list „Rezultati“ i list „Analitika“. Kolona s bankom, u Excelu i na ekranu, postoji kad je bar jedna osoba u tom kvizu birala banku, bez obzira na sadašnji tip kviza. Tekst koji počinje znakom `=`, `+`, `-` ili `@` ostaje tekst.
 - **PDF** (`server/pdf/responsePdf.ts`, `pdfkit`) prima naslov, podatke i parove pitanje–odgovor. Font Inter (`@expo-google-fonts/inter`) se ugrađuje jer ugrađeni PDF fontovi nemaju č, ć, š, ž ni đ.
 - **Još nema:** ekran s prijavama za asistente i odlukom Prihvati ili Odbij (`docs/plan/11-kviz.md`, dio 7). Predaja već čuva osobu, banku, rezultat i vrijeme.
 
@@ -688,6 +691,7 @@ Granice su u `shared/constants/rateLimit.const.ts`, a brojači u bazi, pa važe 
 | Poruka podršci | 5 u 15 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
 | Predaja kviza | 60 u 10 min: prijavljenoj osobi po računu, posjetiocu po IP-u |
 | Provjera emaila na kvizu | 10 u minuti po IP-u |
+| Provjera emaila i predaja kviza posjetioca, zajedno | 300 na sat po IP-u (oko 150 popunjavanja, jer svako troši dva pokušaja) |
 | Potvrda lozinkom u Postavkama (promjena lozinke, deaktivacija), neuspjela | 10 u 15 min po osobi |
 
 - Pokušaj se broji prije provjere; kod poruke podršci i prije čitanja forme, pa se broji i poruka koja ne prođe provjeru. Gdje se broje samo neuspjeli (prijava, potvrda koda, potvrda lozinkom), poslije uspjeha se vraća. Zato ni istovremeni zahtjevi ne prelaze granicu.

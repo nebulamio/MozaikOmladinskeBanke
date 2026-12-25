@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { z } from "zod";
 import type { QuizBank, QuizEmailCheck, QuizOutcome } from "@shared/api/quizContract";
+import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { quizEmailSchema, type QuizEmailInput } from "@shared/validation/quizSubmission.schema";
 import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { Field } from "../../../components/form/Field";
@@ -13,23 +14,35 @@ import { Alert } from "../../../components/ui/Alert";
 import { BUTTON_STYLE, TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
 import { formatDate } from "../../../i18n/formatDate";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { EmailField } from "../../auth/components/EmailField";
 import { withReturnPath } from "../../auth/useReturnAfterSignIn";
+import { useContentHeadingTag } from "../../public-pages/content/HeadingLevel";
 import { checkQuizEmail } from "../quizzes.api";
 import { getLastBankId, rememberBankId } from "./lastBank";
 import { ResultBox } from "./ResultBox";
 import { useCurrentPath } from "./useCurrentPath";
 
+/** Osoba je popunjavala kviz, pa je prijava, odjava ili istek sesije prekinuo. */
+export function KeptAnswers() {
+  const { t } = useTranslation(I18N_NAMESPACE.QUIZ_PAGE);
+  return <p className="text-muted">{t("keptAnswers")}</p>;
+}
+
+interface AccountStepProps {
+  isSignedIn: boolean;
+  /** Osoba odlazi s kviza i vratiće se. */
+  onLeave: () => void;
+}
+
 /** Kviz traži račun ili lične podatke na računu; poslije toga se osoba vraća ovdje. */
-export function AccountStep({ isSignedIn }: { isSignedIn: boolean }) {
+export function AccountStep({ isSignedIn, onLeave }: AccountStepProps) {
   const { t } = useTranslation(I18N_NAMESPACE.QUIZ_PAGE);
   const path = useCurrentPath();
   if (isSignedIn) {
     return (
       <>
         <p>{t("completeProfile.text")}</p>
-        <Link href={withReturnPath(CLIENT_ROUTE.COMPLETE_PROFILE, path)} className={BUTTON_STYLE.primary}>
+        <Link href={withReturnPath(CLIENT_ROUTE.COMPLETE_PROFILE, path)} onClick={onLeave} className={BUTTON_STYLE.primary}>
           {t("completeProfile.action")}
         </Link>
       </>
@@ -39,10 +52,10 @@ export function AccountStep({ isSignedIn }: { isSignedIn: boolean }) {
     <>
       <p>{t("signIn.text")}</p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Link href={withReturnPath(CLIENT_ROUTE.SIGN_IN, path)} className={BUTTON_STYLE.primary}>
+        <Link href={withReturnPath(CLIENT_ROUTE.SIGN_IN, path)} onClick={onLeave} className={BUTTON_STYLE.primary}>
           {t("signIn.action")}
         </Link>
-        <Link href={withReturnPath(CLIENT_ROUTE.REGISTER, path)} className={TEXT_LINK_STYLE}>
+        <Link href={withReturnPath(CLIENT_ROUTE.REGISTER, path)} onClick={onLeave} className={TEXT_LINK_STYLE}>
           {t("signIn.register")}
         </Link>
       </div>
@@ -58,9 +71,10 @@ interface AlreadyCompletedProps {
 
 export function AlreadyCompleted({ submission, onAgain }: AlreadyCompletedProps) {
   const { t } = useTranslation(I18N_NAMESPACE.QUIZ_PAGE);
+  const Heading = useContentHeadingTag();
   return (
     <>
-      <p className="font-semibold">{t("already.title")}</p>
+      <Heading className="font-semibold">{t("already.title")}</Heading>
       {submission && (
         <>
           <p className="text-muted">{t("already.submittedAt", { date: formatDate(submission.createdAt) })}</p>

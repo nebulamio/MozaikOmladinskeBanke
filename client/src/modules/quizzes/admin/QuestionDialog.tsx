@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { QUIZ_QUESTION_TEXT_MAX_LENGTH, QUIZ_QUESTION_TYPE } from "@shared/constants/quiz.const";
@@ -12,6 +12,7 @@ import { useApiForm } from "../../../components/form/useApiForm";
 import { useLeaveGuard } from "../../../components/ui/useLeaveGuard";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
 import { AnswerFields } from "./AnswerFields";
+import type { QuestionForm } from "./questionForm";
 import type { UsedItems } from "./usedItems";
 
 const NEW_QUESTION: QuizQuestionFormValues = {
@@ -24,6 +25,9 @@ const NEW_QUESTION: QuizQuestionFormValues = {
   answers: [],
 };
 
+const CHECKBOX_LABEL_STYLE =
+  "flex min-h-touch cursor-pointer items-center gap-2.5 has-aria-disabled:cursor-not-allowed has-aria-disabled:text-muted";
+
 interface QuestionDialogProps {
   /** Izostavljeno za novo pitanje. */
   question?: QuizQuestionFormValues;
@@ -34,8 +38,6 @@ interface QuestionDialogProps {
   onApply: (question: QuizQuestionFormValues) => void;
   onClose: () => void;
 }
-
-export type QuestionForm = ReturnType<typeof useApiForm<QuizQuestionFormValues, QuizQuestionInput>>;
 
 export function QuestionDialog({ question = NEW_QUESTION, title, eyebrow, usedItems, onApply, onClose }: QuestionDialogProps) {
   const { t } = useTranslation(I18N_NAMESPACE.QUIZZES);
@@ -50,6 +52,9 @@ export function QuestionDialog({ question = NEW_QUESTION, title, eyebrow, usedIt
   const [type, isBigFive] = useWatch({ control, name: ["type", "isBigFive"] });
   const { setHasChanges, leave, question: leaveQuestion } = useLeaveGuard();
   const { isDirty } = form.formState;
+  const lockId = useId();
+  // `aria-disabled`, jer `disabled` u ovoj formi briše vrijednost.
+  const lock = isBigFive ? { "aria-disabled": true, "aria-describedby": lockId } : {};
   useEffect(() => setHasChanges(isDirty), [isDirty, setHasChanges]);
 
   function changeType(next: string): void {
@@ -101,23 +106,29 @@ export function QuestionDialog({ question = NEW_QUESTION, title, eyebrow, usedIt
             />
           )}
         </Field>
-        <div className="flex flex-wrap gap-x-6">
-          <label className="flex min-h-touch cursor-pointer items-center gap-2.5">
-            {/* `aria-disabled`, jer `disabled` u ovoj formi briše vrijednost. */}
-            <Checkbox {...register("isScoring", { onChange: () => isBigFive && setValue("isScoring", false) })} aria-disabled={isBigFive} />
-            {t("question.isScoring")}
-          </label>
-          {type === QUIZ_QUESTION_TYPE.SINGLE && (
-            <>
-              <label className="flex min-h-touch cursor-pointer items-center gap-2.5">
-                <Checkbox {...register("isFirewall", { onChange: () => isBigFive && setValue("isFirewall", true) })} aria-disabled={isBigFive} />
-                {t("question.isFirewall")}
-              </label>
-              <label className="flex min-h-touch cursor-pointer items-center gap-2.5">
-                <Checkbox {...register("isBigFive", { onChange: (event) => changeBigFive(event.target.checked) })} />
-                {t("question.isBigFive")}
-              </label>
-            </>
+        <div>
+          <div className="flex flex-wrap gap-x-6">
+            <label className={CHECKBOX_LABEL_STYLE}>
+              <Checkbox {...register("isScoring", { onChange: () => isBigFive && setValue("isScoring", false) })} {...lock} />
+              {t("question.isScoring")}
+            </label>
+            {type === QUIZ_QUESTION_TYPE.SINGLE && (
+              <>
+                <label className={CHECKBOX_LABEL_STYLE}>
+                  <Checkbox {...register("isFirewall", { onChange: () => isBigFive && setValue("isFirewall", true) })} {...lock} />
+                  {t("question.isFirewall")}
+                </label>
+                <label className={CHECKBOX_LABEL_STYLE}>
+                  <Checkbox {...register("isBigFive", { onChange: (event) => changeBigFive(event.target.checked) })} />
+                  {t("question.isBigFive")}
+                </label>
+              </>
+            )}
+          </div>
+          {isBigFive && (
+            <p id={lockId} className="text-hint text-muted">
+              {t("question.bigFiveLock")}
+            </p>
           )}
         </div>
         {type === QUIZ_QUESTION_TYPE.SINGLE && <AnswerFields questionForm={questionForm} usedItems={usedItems} />}

@@ -17,6 +17,9 @@ const STALE_TEAM_ERRORS = [
   ErrorKey.BANK_TEAM.PERSON_NOT_ACTIVE,
 ];
 
+/** Kviz je u međuvremenu promijenila druga osoba. Ove greške vraćaju samo izmjene, pa čitanje ne može ući u krug. */
+const STALE_QUIZ_ERRORS = [ErrorKey.QUIZ.VERSION_CONFLICT, ErrorKey.QUIZ.STATUS_NOT_ALLOWED];
+
 /**
  * Istekla sesija vraća osobu na prijavu, a oduzeto pravo ponovo učitava spisak prava.
  * Kad stavke više nema, osvježavaju se samo liste: osvježavanje njenih detalja bi istu grešku ponavljalo bez kraja.
@@ -49,8 +52,13 @@ function handleError(error: unknown): void {
     void queryClient.invalidateQueries({ queryKey: queryKeys.articles.categoryOptions });
   } else if (hasErrorKey(error, ErrorKey.ARTICLE_CATEGORY.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.articles.categoryLists });
-  } else if (hasErrorKey(error, ErrorKey.QUIZ.NOT_FOUND) || hasErrorKey(error, ErrorKey.QUIZ.STATUS_NOT_ALLOWED)) {
+  } else if (hasErrorKey(error, ErrorKey.QUIZ.NOT_FOUND)) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.lists });
+  } else if (STALE_QUIZ_ERRORS.some((key) => hasErrorKey(error, key))) {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.lists });
+    // Zatvoren pregled se briše, da se sljedeći put ne otvori sa starim podacima i starom verzijom.
+    queryClient.removeQueries({ queryKey: queryKeys.quizzes.allDetails, type: "inactive" });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.allDetails });
   }
 }
 

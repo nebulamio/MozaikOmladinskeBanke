@@ -12,6 +12,8 @@ export const quizPage = {
     label: "Omladinska banka",
     choose: "Izaberi banku",
   },
+  email: "Email",
+  keptAnswers: "Odgovori koje si već dao ili dala su sačuvani.",
   next: "Nastavi",
   back: "Nazad",
   finish: "Završi",

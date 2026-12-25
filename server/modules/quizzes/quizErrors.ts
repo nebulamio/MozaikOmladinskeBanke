@@ -7,6 +7,8 @@ const { QUIZ, VALIDATION, COMMON } = ErrorKey;
 const conflict = (message: string, errorKey: ErrorKeyValue) => new AppError(message, HTTP_STATUS.CONFLICT, errorKey);
 
 export const quizNotFound = () => new AppError("Quiz not found", HTTP_STATUS.NOT_FOUND, QUIZ.NOT_FOUND);
+/** Za javne rute; „Osvježi listu“ iz `quizNotFound` nema smisla osobi koja popunjava kviz. */
+export const quizNotAvailable = () => new AppError("Quiz is not published", HTTP_STATUS.NOT_FOUND, QUIZ.NOT_AVAILABLE);
 export const quizSubmissionNotFound = () =>
   new AppError("Quiz submission not found", HTTP_STATUS.NOT_FOUND, QUIZ.SUBMISSION_NOT_FOUND);
 
@@ -19,6 +21,7 @@ export const quizSlugRequired = () => conflict("Published quiz needs a slug", QU
 export const quizBanksRequired = () => conflict("Published recruitment quiz needs a bank", QUIZ.BANKS_REQUIRED);
 export const quizBankNotAvailable = () => conflict("Bank is not offered in this quiz", QUIZ.BANK_NOT_AVAILABLE);
 export const quizEmailHasAccount = () => conflict("Email belongs to an account", QUIZ.EMAIL_HAS_ACCOUNT);
+export const quizChangedWhileFilling = () => conflict("Quiz was changed while filling in", QUIZ.CHANGED_WHILE_FILLING);
 export const quizAnswersInvalid = () => conflict("Answers do not match the quiz", QUIZ.ANSWERS_INVALID);
 export const tooManySubmissionsToExport = () => conflict("Too many submissions to export", QUIZ.TOO_MANY_TO_EXPORT);
 

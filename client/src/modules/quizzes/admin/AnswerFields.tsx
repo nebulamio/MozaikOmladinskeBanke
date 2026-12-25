@@ -14,7 +14,7 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from "../../../compon
 import { SectionTitle } from "../../../components/ui/SectionTitle";
 import { getFieldErrorMessage } from "../../../i18n/errorMessage";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
-import type { QuestionForm } from "./QuestionDialog";
+import type { QuestionForm } from "./questionForm";
 import type { UsedItems } from "./usedItems";
 
 const createAnswer = (): QuizAnswerFormValues => ({ id: null, text: "", score: "0", isVisible: true });
@@ -54,66 +54,72 @@ export function AnswerFields({ questionForm, usedItems }: AnswerFieldsProps) {
         {fields.map(({ key, id }, index) => {
           const number = index + 1;
           return (
-            <li key={key} className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-panel border border-divider bg-row p-3">
-              <Field label={t("answer.text", { number })} error={errorOf(`answers.${index}.text`)} className="min-w-52 flex-1">
-                {(field) => (
-                  <TextInput
-                    {...field}
-                    autoComplete="off"
-                    maxLength={QUIZ_ANSWER_TEXT_MAX_LENGTH}
-                    onKeyDown={(event) => addBelow(event, index)}
-                    {...register(`answers.${index}.text`)}
-                  />
-                )}
-              </Field>
-              <Field label={t("answer.score")} error={errorOf(`answers.${index}.score`)} className="w-24">
-                {(field) => (
-                  <TextInput
-                    {...field}
-                    autoComplete="off"
-                    inputMode="numeric"
-                    onKeyDown={preventEnterSubmit}
-                    {...register(`answers.${index}.score`)}
-                  />
-                )}
-              </Field>
-              <div className="flex flex-wrap items-center gap-x-1 sm:mt-6">
-                <label className="mr-2 flex min-h-touch cursor-pointer items-center gap-2.5 md:min-h-control">
-                  <Checkbox {...register(`answers.${index}.isVisible`)} />
-                  {t("answer.isVisible")}
-                </label>
-                <button
-                  type="button"
-                  aria-disabled={index === 0}
-                  onClick={() => index > 0 && moveTo(index, index - 1)}
-                  aria-label={t("answer.moveUp", { number })}
-                  className={ICON_BUTTON_STYLE}
-                >
-                  <ArrowUpIcon />
-                </button>
-                <button
-                  type="button"
-                  aria-disabled={number === fields.length}
-                  onClick={() => number < fields.length && moveTo(index, index + 1)}
-                  aria-label={t("answer.moveDown", { number })}
-                  className={ICON_BUTTON_STYLE}
-                >
-                  <ArrowDownIcon />
-                </button>
-                {!usedItems.hasAnswer(id) && (
+            <li key={key}>
+              <div
+                role="group"
+                aria-label={t("answer.text", { number })}
+                className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-panel border border-divider bg-row p-3"
+              >
+                <Field label={t("answer.text", { number })} error={errorOf(`answers.${index}.text`)} className="min-w-52 flex-1">
+                  {(field) => (
+                    <TextInput
+                      {...field}
+                      autoComplete="off"
+                      maxLength={QUIZ_ANSWER_TEXT_MAX_LENGTH}
+                      onKeyDown={(event) => addBelow(event, index)}
+                      {...register(`answers.${index}.text`)}
+                    />
+                  )}
+                </Field>
+                <Field label={t("answer.score")} error={errorOf(`answers.${index}.score`)} className="w-24">
+                  {(field) => (
+                    <TextInput
+                      {...field}
+                      autoComplete="off"
+                      inputMode="numeric"
+                      onKeyDown={preventEnterSubmit}
+                      {...register(`answers.${index}.score`)}
+                    />
+                  )}
+                </Field>
+                <div className="flex flex-wrap items-center gap-x-1 sm:mt-6">
+                  <label className="mr-2 flex min-h-touch cursor-pointer items-center gap-2.5 md:min-h-control">
+                    <Checkbox {...register(`answers.${index}.isVisible`)} />
+                    {t("answer.isVisible")}
+                  </label>
                   <button
                     type="button"
-                    onClick={() => {
-                      remove(index);
-                      setMessage(t("answer.removed"));
-                      addButton.current?.focus();
-                    }}
-                    aria-label={t("answer.delete", { number })}
+                    aria-disabled={index === 0}
+                    onClick={() => index > 0 && moveTo(index, index - 1)}
+                    aria-label={t("answer.moveUp", { number })}
                     className={ICON_BUTTON_STYLE}
                   >
-                    <TrashIcon />
+                    <ArrowUpIcon />
                   </button>
-                )}
+                  <button
+                    type="button"
+                    aria-disabled={number === fields.length}
+                    onClick={() => number < fields.length && moveTo(index, index + 1)}
+                    aria-label={t("answer.moveDown", { number })}
+                    className={ICON_BUTTON_STYLE}
+                  >
+                    <ArrowDownIcon />
+                  </button>
+                  {!usedItems.hasAnswer(id) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        remove(index);
+                        setMessage(t("answer.removed"));
+                        addButton.current?.focus();
+                      }}
+                      aria-label={t("answer.delete", { number })}
+                      className={ICON_BUTTON_STYLE}
+                    >
+                      <TrashIcon />
+                    </button>
+                  )}
+                </div>
               </div>
             </li>
           );

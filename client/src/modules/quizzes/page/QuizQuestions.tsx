@@ -1,47 +1,75 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
 import type { PublicQuiz, PublicQuizQuestion, QuizOutcome } from "@shared/api/quizContract";
 import { ErrorKey } from "@shared/constants/errorKeys.const";
 import { QUIZ_FREE_TEXT_MAX_LENGTH, QUIZ_QUESTION_TYPE } from "@shared/constants/quiz.const";
+import { hasErrorKey } from "../../../api/apiError";
 import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { queryKeys } from "../../../api/queryKeys";
+import { CLIENT_ROUTE } from "../../../app/clientRoutes.const";
 import { FieldError, RequiredLabel } from "../../../components/form/FieldLabel";
 import { OptionCard } from "../../../components/form/OptionCard";
 import { TextArea } from "../../../components/form/TextArea";
 import { Alert } from "../../../components/ui/Alert";
-import { BUTTON_STYLE } from "../../../components/ui/buttonStyles";
+import { BUTTON_STYLE, TEXT_LINK_STYLE } from "../../../components/ui/buttonStyles";
 import { getErrorMessage } from "../../../i18n/errorMessage";
 import { I18N_NAMESPACE } from "../../../i18n/namespaces";
+import { withReturnPath } from "../../auth/useReturnAfterSignIn";
 import { useContentHeadingTag } from "../../public-pages/content/HeadingLevel";
 import { submitQuiz } from "../quizzes.api";
-import { answerLetter, isUnanswered, toSubmittedAnswers, type Answer, type Answers } from "./answers";
+import {
+  answerLetter,
+  getAnswer,
+  getFilledSteps,
+  isUnanswered,
+  toSubmittedAnswers,
+  type Answer,
+  type QuizProgress,
+} from "./answers";
+import { useCurrentPath } from "./useCurrentPath";
 
 interface QuizQuestionsProps {
   slug: string;
-  steps: PublicQuiz["steps"];
+  quiz: PublicQuiz;
   bankId: number | null;
   email: string | null;
+  progress: QuizProgress;
+  onProgress: Dispatch<SetStateAction<QuizProgress>>;
+  /** Osoba odlazi na prijavu i vratiće se. */
+  onLeave: () => void;
+  /** Kviz na serveru više nije ovaj: učitava novi, a odgovore zadržava. */
+  onOutdated: () => Promise<void>;
   onDone: (outcome: QuizOutcome) => void;
 }
 
+/** Kviz ili ponuda banaka su izmijenjeni otkad je stranica otvorena. */
+const OUTDATED_QUIZ_ERRORS = [ErrorKey.QUIZ.CHANGED_WHILE_FILLING, ErrorKey.QUIZ.BANK_NOT_AVAILABLE];
+
 /** Pitanja sekciju po sekciju; svi odgovori se šalju jednom, na kraju. */
-export function QuizQuestions({ slug, steps: allSteps, bankId, email, onDone }: QuizQuestionsProps) {
+export function QuizQuestions(props: QuizQuestionsProps) {
+  const { slug, quiz, bankId, email, progress, onProgress, onLeave, onOutdated, onDone } = props;
   const { t } = useTranslation(I18N_NAMESPACE.QUIZ_PAGE);
   const queryClient = useQueryClient();
   const Heading = useContentHeadingTag();
-  const steps = allSteps.filter(({ questions }) => questions.length > 0);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
+  const path = useCurrentPath();
+  const { answers, stepIndex } = progress;
+  const steps = getFilledSteps(quiz.steps);
   const [isChecked, setIsChecked] = useState(false);
   const formElement = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const submission = useMutation({
-    mutationFn: () => submitQuiz(slug, { bankId, email, answers: toSubmittedAnswers(steps, answers) }),
-    onSuccess: async (outcome) => {
-      onDone(outcome);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.publicDetails(slug) });
+    mutationFn: () => submitQuiz(slug, { version: quiz.version, bankId, email, answers: toSubmittedAnswers(steps, answers) }),
+    onSuccess: onDone,
+    onError: async (error) => {
+      if (OUTDATED_QUIZ_ERRORS.some((key) => hasErrorKey(error, key))) {
+        await onOutdated();
+        setIsChecked(true);
+      }
+      // Sesija je možda istekla ili se osoba prijavila u drugoj kartici; tada se nudi prijava ili email.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.currentUser });
     },
   });
   const step = steps[stepIndex];
@@ -53,7 +81,7 @@ export function QuizQuestions({ slug, steps: allSteps, bankId, email, onDone }: 
   function goTo(index: number): void {
     submission.reset();
     flushSync(() => {
-      setStepIndex(index);
+      onProgress((current) => ({ ...current, stepIndex: index }));
       setIsChecked(false);
     });
     heading.current?.focus({ preventScroll: true });
@@ -95,13 +123,27 @@ export function QuizQuestions({ slug, steps: allSteps, bankId, email, onDone }: 
           key={question.id}
           question={question}
           number={firstNumber + index}
-          answer={answers[question.id]}
+          answer={getAnswer(question, answers)}
           isMissing={isChecked && isUnanswered(question, answers)}
           isDisabled={submission.isPending}
-          onChange={(answer) => setAnswers((current) => ({ ...current, [question.id]: answer }))}
+          onChange={(answer) =>
+            onProgress((current) => ({ ...current, answers: { ...current.answers, [question.id]: answer } }))
+          }
         />
       ))}
-      <Alert tone="error">{submission.error && getApiErrorMessage(submission.error)}</Alert>
+      <div>
+        <Alert tone="error">{submission.error && getApiErrorMessage(submission.error)}</Alert>
+        {hasErrorKey(submission.error, ErrorKey.QUIZ.EMAIL_HAS_ACCOUNT) && (
+          <Link
+            href={withReturnPath(CLIENT_ROUTE.SIGN_IN, path)}
+            state={{ email }}
+            onClick={onLeave}
+            className={TEXT_LINK_STYLE}
+          >
+            {t("signIn.action")}
+          </Link>
+        )}
+      </div>
       <div className="flex flex-wrap justify-between gap-2">
         {stepIndex > 0 && (
           <button

@@ -26,6 +26,12 @@ export function toAppTime(instant: Date): string {
   return new Date(clockAt(instant.getTime())).toISOString().slice(0, APP_TIME_LENGTH);
 }
 
+/** Trenutak u zoni aplikacije, za dokument: `01.03.2027. 14:00`. */
+export function formatAppTime(instant: Date): string {
+  const [date = "", time] = toAppTime(instant).split("T");
+  return `${date.split("-").reverse().join(".")}. ${time}`;
+}
+
 /**
  * Vrijeme u zoni aplikacije kao trenutak; `null` za vrijeme koje ne postoji
  * (31. februar ili sat koji se preskače pri prelasku na ljetno računanje).

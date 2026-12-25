@@ -19,7 +19,7 @@ import { SubmissionResult } from "./SubmissionResult";
 
 interface SubmissionListProps {
   query: Partial<QuizSubmissionListQuery>;
-  /** Banku bira samo kviz za izbor asistenata i asistentica. */
+  /** Bar jedna osoba je u ovom kvizu birala banku. */
   hasBanks: boolean;
   onPageChange: (page: number) => void;
 }
@@ -65,7 +65,10 @@ export function SubmissionList({ query, hasBanks, onPageChange }: SubmissionList
         <button
           type="button"
           onClick={() => setViewed(submission)}
-          aria-label={t("submission.open", { name: submission.user ? fullName(submission.user) : submission.email })}
+          aria-label={t("submission.open", {
+            name: submission.user ? fullName(submission.user) : submission.email,
+            attempt: submission.attemptNumber,
+          })}
           className={ICON_BUTTON_STYLE}
         >
           <EyeIcon />

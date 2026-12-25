@@ -30,7 +30,6 @@ export async function findQuizzes(
         id: quizzes.id,
         title: quizzes.title,
         type: quizzes.type,
-        slug: quizzes.slug,
         isAnonymousAllowed: quizzes.isAnonymousAllowed,
         status: quizzes.status,
         stepCount: executor.$count(quizSteps, eq(quizSteps.quizId, quizzes.id)),
@@ -57,7 +56,7 @@ export async function findQuiz(executor: DbExecutor, quizId: number): Promise<Qu
   return quiz;
 }
 
-/** Izmjena, status, brisanje i predaja istog kviza idu jedna po jedna. */
+/** Izmjena, status i brisanje istog kviza idu jedno po jedno, i čekaju predaje koje su u toku. */
 export async function lockQuiz(tx: Transaction, quizId: number): Promise<QuizRow | undefined> {
   const [quiz] = await tx
     .select()
@@ -75,9 +74,12 @@ export async function findPublishedQuiz(executor: DbExecutor, slug: string): Pro
   return quiz;
 }
 
-/** Kviz ostaje objavljen i neizmijenjen dok se predaja ne upiše. */
+/**
+ * Kviz ostaje objavljen i neizmijenjen dok se predaja ne upiše. `FOR SHARE` zaustavlja izmjenu, objavu i brisanje
+ * (`lockQuiz`), a predaje različitih osoba idu istovremeno.
+ */
 export async function lockPublishedQuiz(tx: Transaction, slug: string): Promise<QuizRow | undefined> {
-  const [quiz] = await tx.select().from(quizzes).where(isPublishedAt(slug)).for("no key update");
+  const [quiz] = await tx.select().from(quizzes).where(isPublishedAt(slug)).for("share");
   return quiz;
 }
 
@@ -154,17 +156,14 @@ export function findOfferedBanks(executor: DbExecutor, quizId: number): Promise<
     .orderBy(banks.place, banks.id);
 }
 
-/** Aktivne banke, a uz `quizId` i one koje kviz već ima, da neaktivna banka ne spriječi izmjenu izbora. */
-export function findQuizBankOptions(executor: DbExecutor, quizId: number | undefined): Promise<QuizBank[]> {
-  const isInQuiz =
-    quizId === undefined
-      ? undefined
-      : exists(
-          executor
-            .select({ found: sql`1` })
-            .from(quizBanks)
-            .where(and(eq(quizBanks.quizId, quizId), eq(quizBanks.bankId, banks.id))),
-        );
+/** Aktivne banke i one koje kviz već ima, da neaktivna banka ne spriječi izmjenu izbora. */
+export function findQuizBankOptions(executor: DbExecutor, quizId: number): Promise<QuizBank[]> {
+  const isInQuiz = exists(
+    executor
+      .select({ found: sql`1` })
+      .from(quizBanks)
+      .where(and(eq(quizBanks.quizId, quizId), eq(quizBanks.bankId, banks.id))),
+  );
   return executor
     .select(bankColumns)
     .from(banks)

@@ -13,12 +13,12 @@ import {
   getPublicQuiz,
   submitQuiz,
 } from "./publicQuiz.service";
-import { quizNotFound } from "./quizErrors";
+import { quizNotAvailable } from "./quizErrors";
 
 /** Adresa neispravnog oblika nije nijedan kviz, pa posjetilac vidi „Stranica ne postoji“. */
 function readQuizSlug(req: Request): string {
   const params = slugParamsSchema.safeParse(req.params);
-  if (!params.success) throw quizNotFound();
+  if (!params.success) throw quizNotAvailable();
   return params.data.slug;
 }
 

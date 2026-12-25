@@ -138,13 +138,15 @@ export const queryKeys = {
   quizzes: {
     lists: ["quizzes", "list"],
     list: (query: Partial<QuizListQuery>) => ["quizzes", "list", query],
+    allDetails: ["quizzes", "details"],
     details: (id: number) => ["quizzes", "details", id],
     /** Odvojeno od pregleda: forma uvijek kreće od svježih podataka, zbog verzije. */
     form: (id: number) => ["quizzes", "form", id],
     bankOptions: (id: number) => ["quizzes", "bank-options", id],
     /** Objavljeni kvizovi za blok na stranici. */
     options: ["quizzes", "options"],
-    publicDetails: (slug: string) => ["quizzes", "public-details", slug],
+    /** `null`: posjetilac. */
+    publicDetails: (slug: string, userId: number | null) => ["quizzes", "public-details", slug, userId],
   },
   quizResults: {
     quizzes: ["quiz-results", "quizzes"],

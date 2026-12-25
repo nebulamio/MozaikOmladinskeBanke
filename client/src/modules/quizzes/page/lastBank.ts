@@ -1,7 +1,6 @@
 import type { QuizBank } from "@shared/api/quizContract";
 
-/** Isti ključ kao u starom sistemu. */
-const STORAGE_KEY = "quiz-last-youth-bank-id";
+const STORAGE_KEY = "mob-quiz-last-bank-id";
 
 /** Banka koju je osoba zadnju izabrala na ovom uređaju, ako se i dalje nudi. */
 export function getLastBankId(banks: readonly QuizBank[]): number | undefined {

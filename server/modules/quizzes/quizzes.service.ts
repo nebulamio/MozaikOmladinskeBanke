@@ -28,6 +28,7 @@ import {
   findPublishedQuizOptions,
   findQuiz,
   findQuizBankOptions,
+  findOfferedBanks,
   findQuizBanks,
   findQuizzes,
   hasSubmissions,
@@ -97,7 +98,7 @@ export async function getQuiz(quizId: number): Promise<QuizDetails> {
 }
 
 export const listQuizOptions = (): Promise<QuizOption[]> => findPublishedQuizOptions(db);
-export const listQuizBankOptions = (quizId: number | undefined): Promise<QuizBank[]> => findQuizBankOptions(db, quizId);
+export const listQuizBankOptions = (quizId: number): Promise<QuizBank[]> => findQuizBankOptions(db, quizId);
 
 export async function createQuiz(actorId: number, { steps, results, ...values }: QuizInput): Promise<CreatedQuiz> {
   return transactUnique(UNIQUE_ERRORS, async (tx) => {
@@ -113,10 +114,10 @@ async function requireLockedQuiz(tx: Transaction, quizId: number): Promise<QuizR
   return quiz;
 }
 
-/** Objavljen kviz mora imati adresu, a onaj za izbor asistenata i asistentica i banku; inače ga niko ne bi mogao popuniti. */
-function requirePublishable({ type, slug }: Pick<QuizRow, "type" | "slug">, bankCount: number): void {
+/** Objavljen kviz mora imati adresu, a onaj za izbor asistenata i asistentica i aktivnu banku; inače ga niko ne bi mogao popuniti. */
+async function requirePublishable(tx: Transaction, quizId: number, { type, slug }: Pick<QuizRow, "type" | "slug">): Promise<void> {
   if (slug === null) throw quizSlugRequired();
-  if (type === QUIZ_TYPE.RECRUITMENT && bankCount === 0) throw quizBanksRequired();
+  if (type === QUIZ_TYPE.RECRUITMENT && (await findOfferedBanks(tx, quizId)).length === 0) throw quizBanksRequired();
 }
 
 export async function updateQuiz(
@@ -127,9 +128,7 @@ export async function updateQuiz(
   await transactUnique(UNIQUE_ERRORS, async (tx) => {
     const quiz = await requireLockedQuiz(tx, quizId);
     if (quiz.version !== version) throw quizVersionConflict();
-    if (quiz.status === QUIZ_STATUS.PUBLISHED) {
-      requirePublishable(values, (await findQuizBanks(tx, quizId)).length);
-    }
+    if (quiz.status === QUIZ_STATUS.PUBLISHED) await requirePublishable(tx, quizId, values);
     await updateQuizRow(tx, quizId, values, actorId);
     await saveQuizContent(tx, quizId, { steps, results });
   });
@@ -139,7 +138,7 @@ export async function changeQuizStatus(actorId: number, quizId: number, status: 
   await db.transaction(async (tx) => {
     const quiz = await requireLockedQuiz(tx, quizId);
     if (!QUIZ_NEXT_STATUSES[quiz.status].includes(status)) throw quizStatusNotAllowed();
-    if (status === QUIZ_STATUS.PUBLISHED) requirePublishable(quiz, (await findQuizBanks(tx, quizId)).length);
+    if (status === QUIZ_STATUS.PUBLISHED) await requirePublishable(tx, quizId, quiz);
     await updateQuizStatus(tx, quizId, status, actorId);
   });
 }
@@ -150,8 +149,8 @@ export async function setQuizBanks(actorId: number, quizId: number, { bankIds, v
     if (quiz.version !== version) throw quizVersionConflict();
     const offered = new Set((await findQuizBankOptions(tx, quizId)).map(({ id }) => id));
     if (!bankIds.every((id) => offered.has(id))) throw quizBankNotAvailable();
-    if (quiz.status === QUIZ_STATUS.PUBLISHED) requirePublishable(quiz, bankIds.length);
     await replaceQuizBanks(tx, quizId, bankIds, actorId);
+    if (quiz.status === QUIZ_STATUS.PUBLISHED) await requirePublishable(tx, quizId, quiz);
     await updateQuizRow(tx, quizId, {}, actorId);
   });
 }

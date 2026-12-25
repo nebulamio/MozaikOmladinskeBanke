@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ACTION } from "@shared/access/catalog";
 import type { QuizSubmissionQuiz } from "@shared/api/quizContract";
-import { QUIZ_RESPONDENT, QUIZ_RESULT_TYPE, QUIZ_TYPE } from "@shared/constants/quiz.const";
+import { QUIZ_RESPONDENT, QUIZ_RESULT_TYPE } from "@shared/constants/quiz.const";
 import type { QuizSubmissionFilter } from "@shared/validation/quizQuery.schema";
 import { getApiErrorMessage } from "../../../api/getApiErrorMessage";
 import { useSingleMutation } from "../../../api/useSingleMutation";
@@ -39,7 +39,7 @@ export function QuizResults({ quizzes, firstQuiz }: QuizResultsProps) {
   const [view, setView] = useState<View>(VIEW.LIST);
   const { query, filters, setFilters, setPage } = useListQuery<QuizSubmissionFilter>({ quizId: firstQuiz.id });
   const quiz = quizzes.find(({ id }) => id === filters.quizId) ?? firstQuiz;
-  const hasBanks = quiz.type === QUIZ_TYPE.RECRUITMENT;
+  const hasBanks = quiz.banks.length > 0;
   const excel = useSingleMutation(
     () => downloadSubmissions(filters, excelFileName(quiz.title)),
     () => undefined,

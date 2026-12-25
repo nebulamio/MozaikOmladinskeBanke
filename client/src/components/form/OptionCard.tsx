@@ -10,7 +10,7 @@ export const OptionCard = forwardRef<HTMLInputElement, OptionCardProps>(function
   return (
     <label className="flex min-h-touch cursor-pointer items-center gap-2.5 rounded-field border border-field bg-card px-3.5 py-2 has-checked:border-brand has-checked:bg-surface has-aria-invalid:border-danger">
       <input ref={ref} className="size-4 flex-none accent-brand-strong" {...props} />
-      <span className="min-w-0">{label}</span>
+      <span className="min-w-0 wrap-anywhere">{label}</span>
     </label>
   );
 });

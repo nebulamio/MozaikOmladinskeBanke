@@ -14,6 +14,8 @@ export const quizPage: typeof bsQuizPage = {
     label: "Youth bank",
     choose: "Choose a bank",
   },
+  email: "Email",
+  keptAnswers: "The answers you have already given are kept.",
   next: "Continue",
   back: "Back",
   finish: "Finish",
